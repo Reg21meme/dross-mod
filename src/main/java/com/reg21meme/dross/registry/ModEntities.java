@@ -3,6 +3,7 @@ package com.reg21meme.dross.registry;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.fire.FireCandidate;
 import com.reg21meme.dross.boss.blight.BlightCandidate;
+import com.reg21meme.dross.boss.trickster.TricksterCandidate;
 import com.reg21meme.dross.boss.knight.KnightCandidate;
 import com.reg21meme.dross.boss.knight.ElementalKnight;
 import com.reg21meme.dross.boss.knight.KnightAnchor;
@@ -183,6 +184,19 @@ public final class ModEntities
                     .fireImmune()
                     .clientTrackingRange(12)
                     .build("blight_candidate"));
+
+    /**
+     * Boss area: the trickster candidates (November 26, 2026), frozen models of the ideas for Blightwood's coming
+     * trickster (the thing that hides in its dead fields and among copies of itself) for /dross showcase boss_designs
+     * trickster. Their hitbox is set per design (TricksterCandidate).
+     */
+    public static final RegistryObject<EntityType<TricksterCandidate>> TRICKSTER_CANDIDATE = ENTITY_TYPES.register(
+            "trickster_candidate",
+            () -> EntityType.Builder.<TricksterCandidate>of(TricksterCandidate::new, MobCategory.MISC)
+                    .sized(2.0F, 2.6F)
+                    .fireImmune()
+                    .clientTrackingRange(12)
+                    .build("trickster_candidate"));
 
     /**
      * Boss area: the elemental knights on show (/dross showcase knights; November 7, 2026): frozen models, any design

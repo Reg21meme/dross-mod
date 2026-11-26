@@ -5,6 +5,7 @@ import com.reg21meme.dross.boss.blight.BlightDesigns;
 import com.reg21meme.dross.boss.knight.KnightDesigns;
 import com.reg21meme.dross.boss.fire.FireDesigns;
 import com.reg21meme.dross.boss.rimefall.RimefallDesigns;
+import com.reg21meme.dross.boss.trickster.TricksterDesigns;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.forgespi.language.IModFileInfo;
 
@@ -98,6 +99,18 @@ public final class ShowcaseOnly
     public static boolean blightCandidates()
     {
         return BlightDesigns.ALL.stream().anyMatch(ShowcaseOnly::has);
+    }
+
+    /** True if this trickster candidate's model is in this build (November 26, 2026: the gallery's models only). */
+    public static boolean has(TricksterDesigns.Design design)
+    {
+        return present("assets/dross/geo/entity/trickster/" + design.id() + ".geo.json");
+    }
+
+    /** True if the trickster gallery's models are in this build. */
+    public static boolean tricksterCandidates()
+    {
+        return TricksterDesigns.ALL.stream().anyMatch(ShowcaseOnly::has);
     }
 
     /** True if this elemental knight's model is in this build (November 7, 2026: the gallery's models only). */

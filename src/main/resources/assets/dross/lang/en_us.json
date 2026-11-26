@@ -358,6 +358,8 @@
   "dross.fire.showcase.info_anim": "No. %1$s %2$s (%3$s): %4$s",
   "entity.dross.blight_candidate": "Blightwood Candidate",
   "dross.blight.showcase.info": "No. %1$s %2$s (%3$s), about %4$s blocks tall",
+  "entity.dross.trickster_candidate": "Trickster Candidate",
+  "dross.trickster.showcase.info": "No. %1$s %2$s (%3$s), about %4$s blocks tall",
   "entity.dross.knight_candidate": "Elemental Knight",
   "dross.knight.showcase.info": "No. %1$s %2$s (%3$s), about %4$s blocks tall",
   "subtitles.dross.rimehorn.ambient": "Rimehorn snorts",

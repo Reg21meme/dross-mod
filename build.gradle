@@ -230,6 +230,9 @@ tasks.named('jar', Jar).configure {
     // The Blightwood candidates (November 7, 2026: fifteen boss and five mob designs, looks only).
     exclude 'assets/dross/geo/entity/blight/**', 'assets/dross/textures/entity/blight/**'
     exclude 'assets/dross/animations/entity/blight/**'
+    // The trickster candidates (November 26, 2026: eighteen designs for Blightwood's trickster, looks only).
+    exclude 'assets/dross/geo/entity/trickster/**', 'assets/dross/textures/entity/trickster/**'
+    exclude 'assets/dross/animations/entity/trickster/**'
     // The elemental knights (November 7, 2026: three poison, four fire, four thunder and four earth designs, looks only).
     exclude 'assets/dross/geo/entity/knight/**', 'assets/dross/textures/entity/knight/**'
     exclude 'assets/dross/animations/entity/knight/**'

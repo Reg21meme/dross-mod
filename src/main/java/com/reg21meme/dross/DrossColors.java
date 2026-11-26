@@ -161,6 +161,13 @@ public final class DrossColors {
     public static final int BLIGHT_SHOWCASE_BUTTON = 0x96D648;
 
     /**
+     * The clickable [go] buttons and group headings of /dross showcase boss_designs trickster (the trickster candidates,
+     * Blightwood's coming trickster), and the name in the chat when one is right-clicked. A sickly yellow-green, not the
+     * Dross blue: it serves the Plague Necromancer. Used in command/TricksterShowcase and boss/trickster/TricksterCandidate.
+     */
+    public static final int TRICKSTER_SHOWCASE_BUTTON = 0xB8DE5C;
+
+    /**
      * The clickable [go] buttons of /dross showcase knights (the elemental knights), and the name in the chat when one is
      * right-clicked: a knight's brass. Used in command/KnightShowcase and boss/knight/KnightCandidate.
      */

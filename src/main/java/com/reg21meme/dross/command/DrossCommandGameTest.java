@@ -87,6 +87,7 @@ public final class DrossCommandGameTest
             "dross showcase boss_designs ratking", "dross showcase rats", "dross showcase boss_sounds ratking",
             "dross showcase boss_designs rimefall", "dross showcase rimefall_mobs", "dross showcase mob_sounds rimefall",
             "dross showcase boss_designs cinder_wastes", "dross showcase boss_designs blightwood",
+            "dross showcase boss_designs trickster",
             "dross showcase knights", "dross showcase knights move1", "dross showcase boss_designs knights", "dross showcase knight_ruins", "dross showcase knight_ruins move1", "dross showcase knight_ruins thunder",
             "dross showcase boss_designs emberdactyl", "dross showcase cinder_mobs",
             "dross showcase boss_designs emberdactyl screech", "dross showcase boss_designs emberdactyl hover",

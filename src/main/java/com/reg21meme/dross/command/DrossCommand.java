@@ -406,6 +406,12 @@ public final class DrossCommand
             // The Blightwood candidates (fifteen bosses and five regular mobs, frozen; BlightShowcase).
             designs.then(Commands.literal("blightwood").executes(BlightShowcase::buildGallery));
         }
+        if (ShowcaseOnly.tricksterCandidates())
+        {
+            // The trickster candidates (eighteen ideas for Blightwood's trickster, frozen in a dead field;
+            // TricksterShowcase).
+            designs.then(Commands.literal("trickster").executes(TricksterShowcase::buildGallery));
+        }
         if (ShowcaseOnly.knightCandidates())
         {
             // The elemental knights' design candidates, element by element (KnightShowcase; since November 18, 2026
