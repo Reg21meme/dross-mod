@@ -6,7 +6,7 @@ one ... Blightwood"), each a different idea, with a title, regalia or size, a fi
 grandeur). Looks only for now: no animations. Their textures, the Java list the showcase reads, and the previews.
 
 The candidates come in three groups (GROUPS below; a design module's GROUP):
-  scarecrows   the classic: a figure on a pole in a frozen field, and its stranger kin
+  scarecrows   the classic: a figure on a pole in a dead field, and its stranger kin
   mimics       things of the field itself: a toadstool, a haystack, weeds, a stump, a sheaf, a harvest doll
   tricksters   the court's fools and illusionists: a ninja mushroom, a jester, a witch, a mummer, a puppet, a crow
 
@@ -67,7 +67,7 @@ JAVA = os.path.join(ROOT, "src", "main", "java", "com", "reg21meme", "dross", "b
 
 # The groups, in gallery order: (title on its signs, a line for the previews).
 GROUPS = {
-    "scarecrows": ("Scarecrows", "The classic: a figure on a pole in a frozen field, and its stranger kin."),
+    "scarecrows": ("Scarecrows", "The classic: a figure on a pole in a dead field, and its stranger kin."),
     "mimics": ("Field mimics", "Things of the field itself that are not what they seem."),
     "tricksters": ("Tricksters", "The Plague Necromancer's fools and illusionists."),
 }
