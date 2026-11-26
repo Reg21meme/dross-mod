@@ -33,17 +33,18 @@ import java.util.Objects;
 
 /**
  * {@code /dross showcase boss_designs trickster} (test tool, cheats only): builds a dead field in front of you with the
- * trickster candidates on show (the boss area's {@code boss.trickster.TricksterDesigns}, November 26, 2026: eighteen
- * ideas for Blightwood's coming trickster, the thing that hides in its fields and among copies of itself; frozen models
- * labelled "No. 1" to "No. 18", from about 3 to 8 blocks tall), so they can be looked at side by side. Use a flat world
- * (superflat is ideal): the field is about 190 blocks long and 40 wide.
+ * trickster candidates on show (the boss area's {@code boss.trickster.TricksterDesigns}, November 26, 2026: designs for
+ * Blightwood's coming trickster, the thing that hides in its fields and among copies of itself; round 2: the boss, the
+ * Empty Coat, in its versions "5A", "5B"..., then the three regular mobs the user kept, "13", "16" and "18"; frozen
+ * models from about 3 to 8 blocks tall), so they can be looked at side by side. Use a flat world (superflat is ideal):
+ * the field is about 100 blocks long and 40 wide.
  * <p>
  * The layout, seen from where the command was run:
  * <ul>
  *   <li>a dirt path runs straight ahead, {@link #WALK_HALF} blocks either side of you, through a dead field of
  *       Sporeloam, coarse dirt and podzol;</li>
- *   <li>three groups, one after another: the scarecrows, the field mimics, the tricksters, each opening with a sign on
- *       a hay bale either side of the path; the candidates stand either side of it in the list's order, taking turns
+ *   <li>the groups one after another (the boss, then the regular mobs), each opening with a sign on a hay bale either
+ *       side of the path; the candidates stand either side of it in the list's order, taking turns
  *       left and right, each facing the path; one much longer than it is wide ({@link #SIDEWAYS_RATIO}) stands sideways
  *       instead, facing back towards you, so you see it from the side;</li>
  *   <li>by each one, at the path's edge, a hay bale with a sign: its label ("No. 1"), name and mood;</li>
@@ -272,8 +273,9 @@ public final class TricksterShowcase
         String removedNote = removed == 0 ? "no old candidates nearby"
                 : "removed " + removed + " old candidate" + (removed == 1 ? "" : "s");
         String summary = "Built the trickster field: " + (failed.isEmpty() ? String.valueOf(spawned)
-                : spawned + " of " + layout.slots().size()) + " candidates along a path ahead of you, the scarecrows "
-                + "first, then the field mimics, then the tricksters (" + removedNote + "). Click [go] to stand by one:";
+                : spawned + " of " + layout.slots().size()) + " candidates along a path ahead of you, group by group ("
+                + String.join(", then ", TricksterDesigns.GROUP_TITLES) + "; " + removedNote + "). Click [go] to stand "
+                + "by one:";
         source.sendSuccess(() -> Component.literal(summary), true);
         for (Component line : lines)
         {

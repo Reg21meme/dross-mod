@@ -7,29 +7,30 @@ different designs ... then a showcase"; first said for Rimefall, then: "the pois
 no animations yet. In the game: `/dross showcase boss_designs trickster`.
 
 Each design has a title in the Plague Necromancer's court, a silhouette you'd know from far off, a field it haunts and a
-big moment (the user's rule for bosses: grandeur). Eighteen, in three groups (`GROUPS` in `build.py`, a module's
-`GROUP`):
+big moment (the user's rule for bosses: grandeur).
+
+**Round 2** (the user's picks of round 1, the same day: "keep 13 as a regular mob and 16 as a mob and 18 as a mob. i
+like 5 as the boss idea but include more scarecrow ideas, remove the other ones"). Two groups (`GROUPS` in `build.py`, a
+module's `GROUP`; a module's `LABEL` is what its sign says, its `NUMBER` its place, 5.1 for 5B):
 
 | No. | Name | Title | Idea |
 |---|---|---|---|
-| 1 | Rotgrin | the Laughing Blight | a rotting scarecrow on a pole it hops on, a grin of poison light, Blightcaps on its hat |
-| 2 | Jack o' Rot | the Lantern of the Dead Field | a stick-man with a carved rotten gourd for a head, a gourd lantern on a crook |
-| 3 | Old Three-Faces | Warden of the Furrows | a four-armed scarecrow on a double crossbar, a sack head of three faces |
-| 4 | Longshanks | the Stilt Watcher | a scarecrow on tall stilts, a long coat, spidery hands, a stovepipe hat |
-| 5 | The Empty Coat | Hollow Lord of the Fields | a floating coat and hat with nothing inside but poison light |
-| 6 | The Flock | the Murmuration | a scarecrow's coat and hat whose body is a flock of crows |
-| 7 | Grinning Cap | the Toadstool Who Laughs | a giant Blightcap with a grin across its stem |
-| 8 | The Haystack King | Lord of the Last Sheaf | rotting hay bales stacked into a king, a pitchfork and a sickle for hands |
-| 9 | Prince Thistle | the Weed That Wears a Crown | a gaunt prince of dead weeds, thistles and burrs |
-| 10 | Stumpgrin | the Old Stump of the Crossroads | a rotten stump with a knothole grin and root arms, an axe stuck in it |
-| 11 | Stalk Wraith | Hunger of the Fallow Field | a gaunt wraith of dead grain stalks with scythe-blade fingers |
-| 12 | Mother Straw | Mother of the Harvest Dolls | a giant faceless corn dolly hung with little straw dolls |
-| 13 | Blight Shinobi | Master of the Hundred Caps | a ninja mushroom with a kusarigama (the user's idea) |
-| 14 | The Rot Jester | Fool of the Rotting Court | a jester in motley with a cracked porcelain mask |
-| 15 | The Mirror Crone | the Hag of a Hundred Faces | the eldest witch, with a cracked mirror; she shatters into copies |
-| 16 | The Grey Mare | the Mummer at the Door | a horse skull on a pole under a mouldy sheet |
-| 17 | The Marionette | Puppet of the Unseen Hand | a toy-soldier puppet on strings of mycelium from a floating cross |
-| 18 | Count Corvus | the Crow in the Scarecrow's Coat | a crow-man dressed in the scarecrow's stolen clothes |
+| 5A | The Empty Coat | Hollow Lord of the Fields | round 1's No. 5: a floating coat and hat with nothing inside but poison light |
+| 5B | The Straw Coat | Hollow Lord of the Fields | stuffed like a scarecrow: straw bursting from its collar, seams and gloves, a straw hat |
+| 5C | The Sack Coat | Hollow Lord of the Fields | a burlap sack head with a stitched grin floats over the collar; floating gloves hold a scythe |
+| 5D | The Hanged Coat | the Coat on the Pole | the classic scarecrow shape, but empty: hung on a pole and crossbar, crows, a lantern |
+| 5E | Scarecrow King | Lord of Every Empty Coat | bigger and crowned: a straw mane, a crown of sickle blades, a scythe sceptre, a long train |
+| 5F | Patchwork Coat | the Coat of a Hundred Scarecrows | sewn of scarecrow rags, straw at every seam, a sackcloth hood, a pitchfork |
+| 5G | Coat of Crows | Lord of the Watching Flock | crows perched all over it, one peering out of the empty collar, a straw hat |
+| 13 | Blight Shinobi | Master of the Hundred Caps | regular mob: a ninja mushroom with a kusarigama (the user's idea) |
+| 16 | The Grey Mare | the Mummer at the Door | regular mob: a horse skull on a pole under a mouldy sheet |
+| 18 | Count Corvus | the Crow in the Scarecrow's Coat | regular mob: a crow-man dressed in the scarecrow's stolen clothes |
+
+5B-5G were written by three agents in parallel from 5A's module (the user's request: parallel agents, not one by one).
+
+**Round 1** (eighteen ideas in three groups, scarecrows, field mimics and tricksters): the fourteen not kept are archived
+in `trickdesigns/round1/` (its README) and their previews, with round 1's overview, in
+`boss-previews/blightwood/trickster/round1/`.
 
 Each design module's `BLURB` gives its idea: how it hides, how it strikes and laughs, its size; it's in the Java list
 too, so the game shows it (hover over a [go] button, or right-click a model).

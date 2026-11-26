@@ -408,8 +408,8 @@ public final class DrossCommand
         }
         if (ShowcaseOnly.tricksterCandidates())
         {
-            // The trickster candidates (eighteen ideas for Blightwood's trickster, frozen in a dead field;
-            // TricksterShowcase).
+            // The trickster candidates (Blightwood's trickster: the boss's looks and the regular mobs kept, frozen in
+            // a dead field; TricksterShowcase).
             designs.then(Commands.literal("trickster").executes(TricksterShowcase::buildGallery));
         }
         if (ShowcaseOnly.knightCandidates())

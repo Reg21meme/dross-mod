@@ -6,11 +6,12 @@ from trickkit import tmats as T
 from trickkit import tparts as P
 
 NUMBER = 5
+LABEL = "5A"
 ID = "emptycoat"
 NAME = "The Empty Coat"
 TITLE = "Hollow Lord of the Fields"
 MOOD = "nobody inside"
-GROUP = "scarecrows"
+GROUP = "boss"
 BLURB = ("A grand frock coat of mouldering green with brass buttons, fringed epaulettes and a blood-red sash, hovering a "
          "block over the dead furrows with nobody inside it: its high collar glows poison green from within, two eyes "
          "hang in the dark where a face should be, and its wide hat floats over the empty collar on wisps of glowing "
