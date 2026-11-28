@@ -13,6 +13,12 @@ feet on y = 0, the FRONT faces -z, the model's own LEFT is +x) and the fire kit'
   scythe        a long haft with a curved blade
   ribbon        a strip of cloth hanging along a curve
   tatters       a row of ragged strips hanging from a hem
+  blob_front    where the front of a Shape.blob really is at (x, y): its stepped slices, not a smooth ellipse
+  on_face       points on a blob's front (for eyes, mouths, stitches that sit on it, not inside it or off it)
+  front_over    the most forward front of a blob over a rectangle of its face
+  face_box      a flat feature (an eye, a tooth, a patch) that sits half in, half out of a blob's stepped face
+  face_line     a line of such pieces across a face (a mouth, a stitched brow, a scar)
+  settle_faces  slides face pieces apart so none flickers (call once after a face; the Coat of Crows' base does)
 """
 import math
 
@@ -239,4 +245,153 @@ def ring_points(center, radius, n, phase=0.0, yfn=None):
         if yfn is not None:
             p[1] = yfn(k, p)
         out.append(p)
+    return out
+
+
+def blob_front(center, radii, x, y, slices=None, cross=0.62):
+    """
+    The z of the front (-z side) of an upright Shape.blob(center, radii, slices=slices, cross=cross) at model x, y,
+    exactly as the game draws it: its slices are boxes rounded to whole units (the second, deeper one of each slice
+    grown by 0.1), two crossed per slice, so the surface is stepped. A smooth-ellipse guess hides features inside it or
+    leaves them floating off it. None if (x, y) misses the blob. For blobs with no `axis`.
+    """
+    c = v3(center)
+    rx, ry, rz = (float(r) for r in radii)
+    if slices is None:
+        slices = int(max(2, min(16, round(2.0 * ry / 3.2))))
+    t = float(max(1, int(round(2.0 * ry / slices))))
+    slices = max(2, int(round(2.0 * ry / t)))
+    ry = slices * t / 2.0
+    k = int(math.floor((y - c[1] + ry) / t))
+    if k < 0 or k >= slices:
+        return None
+    yc = -ry + k * t + t / 2.0
+    f = max(math.sqrt(max(0.0, 1.0 - (yc / (ry + t * 0.35)) ** 2)), 0.32)
+    a = rx * f
+    b = rz * f
+    dx = abs(x - c[0])
+    rnd = lambda v: max(1, int(round(v)))      # noqa: E731  (Shape.box's whole-unit sizes)
+    if a < 2.6 or b < 2.6:
+        return c[2] - rnd(2 * b) / 2.0 if dx <= rnd(2 * a) / 2.0 else None
+    if dx <= rnd(2 * a * cross) / 2.0 + 0.1:
+        return c[2] - rnd(2 * b) / 2.0 - 0.1
+    if dx <= rnd(2 * a) / 2.0:
+        return c[2] - rnd(2 * b * cross) / 2.0
+    return None
+
+
+_FACE_N = [0]
+
+
+def _record(s, cube):
+    """Remembers a face piece on its Shape, for settle_faces()."""
+    if not hasattr(s, "_face_cubes"):
+        s._face_cubes = []
+    s._face_cubes.append(cube)
+    return cube
+
+
+def _shift_z(cube, dz):
+    o = list(cube.origin)
+    o[2] += dz
+    cube.origin = tuple(o)
+    if cube.pivot is not None:
+        p = list(cube.pivot)
+        p[2] += dz
+        cube.pivot = tuple(p)
+
+
+def settle_faces(s, step=0.137, rounds=24):
+    """
+    Slides the face pieces made by face_box and face_line forward (towards -z), 0.137 units at a time (an uneven step:
+    the pieces' depths are whole units, so an even step lands them on each other's planes again), until none shares a
+    face plane with another box. Faces in one plane flicker in the game, and the flicker fix
+    (rimekit/zfight.py, which treats faces within 0.064 units as one plane) would otherwise swell the pieces by up to a
+    unit on every side, smearing eyes, mouths and stitches into blobs. Call it once after building a face (the Coat of
+    Crows' base does). Returns how many slides it made.
+    """
+    from rimekit import zfight
+    cubes = getattr(s, "_face_cubes", [])
+    if not cubes:
+        return 0
+    ids = {id(c) for c in cubes}
+    moved = 0
+    for _ in range(rounds):
+        pairs = [p for p in zfight.clashes(s.m) if id(p[0]) in ids or id(p[1]) in ids]
+        if not pairs:
+            break
+        done = set()
+        for a, b in pairs:
+            both = [x for x in (a, b) if id(x) in ids]
+            c = min(both, key=lambda x: int(np.prod(x.size)))      # the smaller piece slides (a stitch over a mouth)
+            if id(c) in done:
+                continue
+            done.add(id(c))
+            _shift_z(c, -step)
+            moved += 1
+    return moved
+
+
+def front_over(center, radii, x0, x1, y0, y1, slices=None, cross=0.62, step=0.5):
+    """The most forward front of the blob over the rectangle x0..x1, y0..y1 (the z a flat feature there must clear)."""
+    best = None
+    for x in np.arange(min(x0, x1), max(x0, x1) + 1e-6, step):
+        for y in np.arange(min(y0, y1), max(y0, y1) + 1e-6, step):
+            z = blob_front(center, radii, x, y, slices, cross)
+            if z is not None and (best is None or z < best):
+                best = z
+    return best if best is not None else v3(center)[2] - float(radii[2])
+
+
+def face_box(s, center, radii, at, size, mat, slices=None, cross=0.62, proud=0.6, depth=2, up=UP, rot_z=0.0,
+             zref=None):
+    """
+    A flat feature on a blob's face (an eye, a patch, a tooth, a piece of a mouth): `size` (w, h) units centred on
+    `at` (x, y), `depth` units deep, its front `proud` units in front of the most forward bit of the blob under it, so
+    it always sits half in and half out of the stepped surface (never buried, never floating). `rot_z` tilts it in the
+    face's plane (degrees, positive turns its top towards the model's own left, +x). `zref`: measure `proud` from this
+    z instead (give every layer of one feature the same zref, e.g. front_over the whole mouth, so a glow sits in front of
+    its dark slit and stitches in front of both). Keep a feature on the blob's broad front (Shape.blob's deeper box,
+    about cross x its width across): past it the surface steps back and the feature would stand off it.
+    """
+    w, h = size
+    r = math.hypot(w, h) / 2.0
+    zf = zref if zref is not None else front_over(center, radii, at[0] - r, at[0] + r, at[1] - r, at[1] + r, slices,
+                                                  cross)
+    zc = zf - proud + depth / 2.0
+    a = math.radians(rot_z)
+    upv = np.array([-math.sin(a), math.cos(a), 0.0])
+    return _record(s, s.plate((float(at[0]), float(at[1]), zc), (0, 0, -1), upv, w, h, depth, mat))
+
+
+def face_line(s, center, radii, pts, width, mat, slices=None, cross=0.62, proud=0.6, depth=2, zref=None):
+    """A line across a blob's face (a mouth, a stitched brow, a scar) through the (x, y) points, `width` units tall:
+    each piece flat, its front `proud` in front of the blob under it, or of `zref` (see face_box)."""
+    pts = [np.array([float(p[0]), float(p[1])]) for p in pts]
+    # Each line's pieces reach past their points by their own amount, and neighbouring pieces differ by a hair (as
+    # Shape.taper's do), so no two pieces' faces share a plane (they'd flicker, and the flicker fix would swell them).
+    _FACE_N[0] += 1
+    ext = 0.45 + 0.11 * (_FACE_N[0] % 4)
+    for i, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+        r = width / 2.0 + 0.5
+        zf = zref if zref is not None else front_over(center, radii, min(a[0], b[0]) - r, max(a[0], b[0]) + r,
+                                                      min(a[1], b[1]) - r, max(a[1], b[1]) + r, slices, cross)
+        zc = zf - proud + depth / 2.0
+        d = b - a
+        side = np.array([-d[1], d[0], 0.0])          # across the line, in the face's plane (`width` tall)
+        side = side / max(np.linalg.norm(side), 1e-9)
+        _record(s, s.seg((a[0], a[1], zc), (b[0], b[1], zc), width, depth, mat, side=side, ext=ext,
+                         inflate=0.1 * (i % 2)))
+def on_face(center, radii, points, lift=0.3, slices=None):
+    """
+    Each (x, y) of `points` put on the blob's front: z = the front there, brought forward by `lift`. A feature 1 unit
+    thick centred on such a point sticks out lift + 0.5 and sinks 0.5 - lift into the head (attached, not buried). Points
+    that miss the blob get its narrowest slice's front. Use them for eye plates, mouth segments and stitches.
+    """
+    out = []
+    for x, y in points:
+        z = blob_front(center, radii, x, y, slices)
+        if z is None:
+            z = v3(center)[2] - float(radii[2]) * 0.32
+        out.append(np.array([float(x), float(y), z - lift]))
     return out

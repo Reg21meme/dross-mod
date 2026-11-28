@@ -5,12 +5,15 @@ clones of itself and attacks, laughs ... it can be a ninja mushroom ... create 1
 one ... Blightwood"), each a different idea, with a title, regalia or size, a field it haunts and a big moment (the user's rule for bosses: they need
 grandeur). Looks only for now: no animations. Their textures, the Java list the showcase reads, and the previews.
 
-The candidates come in groups (GROUPS below; a design module's GROUP). Round 2 (the user's picks of round 1, November
-26, 2026: "keep 13 as a regular mob and 16 as a mob and 18 as a mob; I like 5 as the boss idea but include more
-scarecrow ideas; remove the other ones"):
-  boss    No. 5, the Empty Coat (5A), and its versions with more scarecrow in them (5B ...)
+The candidates come in groups (GROUPS below; a design module's GROUP). Round 3 (November 26, 2026; the user's
+picks of rounds 1 and 2: "keep 13 as a regular mob and 16 as a mob and 18 as a mob", "I like 5G but you need an evil
+scarecrow face in the center ... make the other 3 models have more detail ... give versions of 5G with different
+faces"):
+  boss    the Coat of Crows (trickdesigns/crowcoat_base.py) with an evil scarecrow face in its collar: 5G1 ...
   mobs    the regular Blightwood mobs the user kept: 13 Blight Shinobi, 16 The Grey Mare, 18 Count Corvus
-Round 1's other fourteen are archived in trickdesigns/round1/ (and boss-previews/blightwood/trickster/round1/).
+Rounds 1 and 2's others are archived in trickdesigns/round1/ and round2/ (and boss-previews/blightwood/trickster/round1/,
+round2/). Every build also warns about pieces running clean through other parts (trickkit/clip.py; clipcheck.py) and
+small pieces the flicker fix swelled.
 
 Every build warns about floating pieces and flickering faces (the Rimefall kit's checks: tools/rimefall/rimekit/
 connect.py and zfight.py).
@@ -59,6 +62,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 from kit import geo  # noqa: E402
 from kit.previews import font  # noqa: E402
 from rimekit import connect, shapes, texture, uvpack, view as V, zfight  # noqa: E402
+from trickkit import clip  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "dross")
 GEO = os.path.join(ASSETS, "geo", "entity", "trickster")
@@ -70,14 +74,16 @@ JAVA = os.path.join(ROOT, "src", "main", "java", "com", "reg21meme", "dross", "b
 # The groups, in gallery order: (title on its signs, a line for the previews).
 # (The title goes on a sign: at most 15 characters.)
 GROUPS = {
-    "boss": ("The boss", "No. 5, the Empty Coat, the user's pick for the boss (5A), and its versions with more scarecrow in "
-                         "them."),
-    "mobs": ("Regular mobs", "The user's picks of round 1 for regular Blightwood mobs, as they were."),
+    "boss": ("The boss", "The Coat of Crows (round 2's 5G, the user's pick) with an evil scarecrow face in its collar, in "
+                         "versions with different faces (5G1 ...)."),
+    "mobs": ("Regular mobs", "The user's picks of round 1 for regular Blightwood mobs, with more detail (round 3)."),
 }
 TITLE = "Blightwood trickster candidates"
-INTRO = ("Round 2 of Blightwood's coming trickster, a thing that hides in its dead fields and among copies of itself, "
-         "laughs and strikes. The user picked No. 5, the Empty Coat, as the boss ('include more scarecrow ideas'), and "
-         "kept Nos. 13, 16 and 18 as regular mobs. Looks only.")
+INTRO = ("Round 3 of Blightwood's coming trickster, a thing that hides in its dead fields and among copies of itself, "
+         "laughs and strikes. The user picked 5G, the Coat of Crows, as the boss ('you need an evil scarecrow face in the "
+         "center ... give versions of 5G with different faces'), and kept Nos. 13, 16 and 18 as regular mobs ('more "
+         "detail and look better'). Every model is checked for floating pieces, flickering faces, pieces running through "
+         "other parts and swollen pieces. Looks only.")
 COMMAND = "/dross showcase boss_designs trickster"
 
 MAX_SIGN_TEXT = 15
@@ -155,7 +161,16 @@ def build_model(e, verbose=True):
     for mats_, centre, count in floats:
         print(f"  WARNING {e.id}: {count} box(es) of {', '.join(mats_)} float free of the body near "
               f"({centre[0]:.0f}, {centre[1]:.0f}, {centre[2]:.0f})")
+    pierced = clip.unintended(m, getattr(e.mod, "PIERCE_OK", ()))
+    for piece, through in sorted({(a, b) for a, b, _p in pierced}):
+        n = sum(1 for a, b, _p in pierced if (a, b) == (piece, through))
+        print(f"  WARNING {e.id}: {n} piece(s) of {piece} run clean through {through} "
+              f"(python tools/trickster/clipcheck.py {e.label})")
     grown, left = zfight.fix(m)
+    puffed = clip.swollen(m)
+    if puffed:
+        print(f"  WARNING {e.id}: {len(puffed)} small piece(s) swollen by the flicker fix "
+              f"({', '.join(sorted({p[0] for p in puffed}))}): move them so no two faces share a plane")
     mats = e.mod.materials()
     missing = sorted({c.mat for c in m.cubes()} - set(mats))
     if missing:
@@ -175,7 +190,7 @@ def build_model(e, verbose=True):
         print(f"  WARNING {e.id}: {size['top']:.1f} blocks tall, over the {MAX_HEIGHT_BLOCKS} limit")
     if size["low"] < -0.5:
         print(f"  WARNING {e.id}: reaches {-size['low']:.2f} blocks under the ground")
-    e.problems = len(floats) + (1 if left else 0)
+    e.problems = len(floats) + (1 if left else 0) + len(pierced) + len(puffed)
     return m, tex, size
 
 
@@ -480,7 +495,8 @@ def build_everything(only=None, previews_only=False):
             remove_stale(GEO, ids, (".geo.json",))
             remove_stale(TEX, ids, SUFFIXES)
     if problems:
-        print(f"PROBLEMS (floating pieces or flickering faces) in: {', '.join(problems)}")
+        print(f"PROBLEMS (floating pieces, flickering faces, pieces running through parts or swollen pieces) in: "
+              f"{', '.join(problems)}")
     print("Done.")
 
 
