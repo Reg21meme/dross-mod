@@ -227,18 +227,35 @@ def frame_with(rails, fill):
     return e, f
 
 
+def straw_bundle(d, x, dirn, seed, burning=False):
+    """A big bundle of straw bursting out of an end of the crossbar (the user: "make the hay at the ends more
+    obvious"): a dozen long strands fanning out, tied round with twine where it leaves the wood."""
+    rnd = random.Random(seed)
+    for k in range(14):
+        ang = -1.15 + 2.3 * k / 13 + rnd.uniform(-0.08, 0.08)
+        length = rnd.randint(7, 12)
+        y0 = 2 + rnd.uniform(-1.5, 1.5)
+        for t in range(length):
+            yy = int(round(y0 + ang * t * 0.75))
+            c = STRAW[0] if t < length - 3 else (STRAW[1] if t < length - 1 else STRAW[2])
+            if k % 3 == 1:
+                c = STRAW[1] if t < length - 2 else STRAW[2]
+            if burning and t >= length - 2:
+                c = (255, 140, 40) if t == length - 1 else (255, 214, 96)
+            d.px(x + dirn * (t + 1), yy, c)
+    for y in range(-2, BAR_H + 2):                    # the twine wrapped round it
+        d.px(x + dirn * 2, y, (110, 40, 30))
+        d.px(x + dirn * 3, y, (82, 28, 22) if y % 2 else (110, 40, 30))
+
+
 def crossbar(d, burning=False):
-    """The bar a scarecrow's crossbar: knots in its wood, straw bursting out of both ends (smouldering in stage 3)."""
+    """The bar a scarecrow's crossbar: knots in its wood, a big bundle of straw bursting out of each end (its tips
+    smouldering in stage 3)."""
     for x in range(3, BAR_W, 11):
         d.px(x, -1, WOOD[0])
         d.px(x + 5, BAR_H, WOOD[3])
-    straw(d, -2, 2, -1, 1)
-    straw(d, BAR_W + 1, 2, 1, 2)
-    if burning:
-        for (x, y) in ((-6, 0), (-8, 3), (-5, 5), (BAR_W + 5, 0), (BAR_W + 7, 4), (BAR_W + 4, 5)):
-            d.px(x, y, (255, 140, 40))
-        for (x, y) in ((-7, -2), (BAR_W + 6, -2)):
-            d.px(x, y, (255, 214, 96))
+    straw_bundle(d, -1, -1, 1, burning)
+    straw_bundle(d, BAR_W, 1, 2, burning)
 
 
 def hat(d, cx, base=-2):
@@ -316,10 +333,43 @@ DEVIL_COLOURS = {"H": (54, 48, 56), "h": (96, 88, 98), "r": (96, 18, 16), "R": (
                  "g": (90, 160, 40), "E": (190, 255, 110), "k": OUTLINE, "f": BONE[0]}
 
 
+HORN = [
+    "kk.........",
+    ".kkh.......",
+    "..kkh......",
+    "...kkhh....",
+    "....kkkhh..",
+    ".....kkkkh.",
+]
+HORN_COLOURS = {"k": (40, 34, 40), "h": (88, 80, 90)}
+FACE3 = [
+    "..sSSSSSSSSSSs..",
+    ".sSSSSSSSSSSSSs.",
+    "sSSggSSSSSSggSSs",
+    "sSSSggSSSSggSSSs",
+    "sSkSSSSSSSSSSkSs",
+    "sSSkSSSSSSSSkSSs",
+    ".sSSkGkGkGkGSSs.",
+    "..sSSkkkkkkkSs..",
+]
+FACE3_COLOURS = {"s": SACK[3], "S": SACK[2], "g": GLOW, "k": OUTLINE, "G": GLOW}
+
+
+def revealed(d, cx):
+    """Stage 3: the hat lifted on his face rising out of the crossbar (the bleached sack, eyes glowing poison green, the
+    wide leer with its glowing teeth), two curling horns torn up through the hat's crown, embers drifting."""
+    sprite(d, FACE3, cx - 8, -9, FACE3_COLOURS)
+    hat(d, cx, base=-10)
+    sprite(d, HORN, cx - 16, -27, HORN_COLOURS)
+    sprite(d, HORN, cx + 6, -27, HORN_COLOURS, flip=True)
+    for (x, y, c) in ((cx - 20, -14, (255, 140, 40)), (cx + 21, -18, (255, 214, 96)), (cx - 12, -30, GLOW),
+                      (cx + 14, -31, (255, 140, 40)), (cx + 2, -32, GLOW)):
+        d.px(x, y, c)
+
+
 def stage_bar(stage):
-    """Stage 1: his hat in the middle of the crossbar; stage 2: his crows have come to it; stage 3: a devil's head on
-    top in the middle, horned, its eyes glowing poison green, the crows still there, the straw smouldering, the fill
-    gone blood red."""
+    """Stage 1: his hat in the middle of the crossbar; stage 2: his crows have come to it; stage 3: his face rises
+    out of the crossbar under the hat, horns tearing through it, the straw smouldering, the fill gone blood red."""
     cx = int(CENTRE_X)
     e, f = frame_with(WOOD, (FILL, FILL_SICK, FILL_RED)[stage - 1])
     d = Canvas()
@@ -327,7 +377,7 @@ def stage_bar(stage):
     if stage >= 2:
         flock(d, cx)
     if stage == 3:
-        sprite(d, DEVIL, cx - 12, -17, DEVIL_COLOURS)
+        revealed(d, cx)
     else:
         hat(d, cx)
         if stage == 2:
@@ -337,7 +387,7 @@ def stage_bar(stage):
 
 
 DESIGNS = [("1", "Stage 1: his hat", lambda: stage_bar(1)), ("2", "Stage 2: his crows come", lambda: stage_bar(2)),
-           ("3", "Stage 3: the devil's head", lambda: stage_bar(3))]
+           ("3", "Stage 3: his face, horned", lambda: stage_bar(3))]
 
 
 # ---------------------------------------------------------------- previews
