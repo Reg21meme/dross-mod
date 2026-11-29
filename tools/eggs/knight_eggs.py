@@ -135,8 +135,8 @@ WARD = pal([(24, 30, 20), (40, 50, 30), (58, 72, 40), (80, 98, 54)], d=(34, 40, 
            G=(150, 235, 70), g=(94, 170, 40), c=(122, 140, 60), y=(214, 226, 120), s=(190, 184, 150),
            m=(86, 128, 44), M=(46, 78, 30), o=(170, 220, 90))
 WARD_V1 = D({
-    0: r(7, "dD"), 1: r(1, "cc", 7, "dD", 13, "cc"), 2: r(0, "cy", 7, "dD", 14, "yc"),
-    3: r(0, "c", 2, "s", 5, "dDddDd", 13, "s", 15, "c"), 4: r(3, "sdddddddds"), 5: r(4, "dDddddDd"),
+    0: r(7, "dD"), 1: r(7, "dD"), 2: r(2, "cc", 7, "dD", 12, "cc"),
+    3: r(1, "cy", 5, "dDddDd", 13, "yc"), 4: r(1, "c", 3, "sdddddddds", 14, "c"), 5: r(4, "dDddddDd"),
     6: r(4, "dGGGGGGd"), 7: r(5, "G", 8, "g", 10, "G"), 8: r(5, "g", 10, "g"), 9: r(3, "mm", 10, "G"),
     10: r(2, "mMm", 11, "mm"), 11: r(4, "M", 8, "g", 9, "mm"), 12: r(5, "mm", 10, "M")})
 # (his Blightcaps growing up and out at an angle from the top of his sides: the user, November 29, 2026)    # his Blightcaps growing out of his sides (the user)
