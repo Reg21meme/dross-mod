@@ -355,21 +355,39 @@ FACE3 = [
 FACE3_COLOURS = {"s": SACK[3], "S": SACK[2], "g": GLOW, "k": OUTLINE, "G": GLOW}
 
 
-def revealed(d, cx):
-    """Stage 3: the hat lifted on his face rising out of the crossbar (the bleached sack, eyes glowing poison green, the
-    wide leer with its glowing teeth), two curling horns torn up through the hat's crown, embers drifting."""
-    sprite(d, FACE3, cx - 8, -9, FACE3_COLOURS)
+RED_EYE = (255, 46, 30)
+FACE3_RED = dict(FACE3_COLOURS, g=RED_EYE, G=(255, 120, 60))
+SKULL3 = [
+    "..sSSSSSSSSSSs..",
+    ".sSSSSSSSSSSSSs.",
+    "sSkkkSSSSSSkkkSs",
+    "sSkgkSSSSSSkgkSs",
+    "sSkkkSSkkSSkkkSs",
+    ".sSSSSSkkSSSSSs.",
+    "..sSfkfkfkfkSs..",
+    "...sSkkkkkkSs...",
+]
+SKULL3_COLOURS = {"s": BONE[1], "S": BONE[0], "g": RED_EYE, "k": OUTLINE, "f": BONE[0]}
+
+
+def revealed(d, cx, skull=False):
+    """Stage 3: his head rising out of the crossbar under his hat, its eyes burning red (the user, November 29, 2026:
+    "make the head thing regular, but at the end the eyes are red, with crows"): his bleached sack face with its leer,
+    or (`skull`) his face gone to a bare skull, red light in its sockets; embers drifting."""
+    if skull:
+        sprite(d, SKULL3, cx - 8, -9, SKULL3_COLOURS)
+    else:
+        sprite(d, FACE3, cx - 8, -9, FACE3_RED)
     hat(d, cx, base=-10)
-    sprite(d, HORN, cx - 16, -27, HORN_COLOURS)
-    sprite(d, HORN, cx + 6, -27, HORN_COLOURS, flip=True)
-    for (x, y, c) in ((cx - 20, -14, (255, 140, 40)), (cx + 21, -18, (255, 214, 96)), (cx - 12, -30, GLOW),
-                      (cx + 14, -31, (255, 140, 40)), (cx + 2, -32, GLOW)):
+    for (x, y, c) in ((cx - 20, -14, (255, 140, 40)), (cx + 21, -18, (255, 214, 96)), (cx - 13, -24, RED_EYE),
+                      (cx + 14, -25, (255, 140, 40))):
         d.px(x, y, c)
 
 
-def stage_bar(stage):
-    """Stage 1: his hat in the middle of the crossbar; stage 2: his crows have come to it; stage 3: his face rises
-    out of the crossbar under the hat, horns tearing through it, the straw smouldering, the fill gone blood red."""
+def stage_bar(stage, skull=False):
+    """Stage 1: his hat in the middle of the crossbar; stage 2: his crows have come to it; stage 3: his head rises out
+    of the crossbar under the hat, its eyes burning red, his crows round it (one on his hat), the straw smouldering, the
+    fill gone blood red."""
     cx = int(CENTRE_X)
     e, f = frame_with(WOOD, (FILL, FILL_SICK, FILL_RED)[stage - 1])
     d = Canvas()
@@ -377,7 +395,8 @@ def stage_bar(stage):
     if stage >= 2:
         flock(d, cx)
     if stage == 3:
-        revealed(d, cx)
+        revealed(d, cx, skull)
+        sprite(d, CROW_BIG, cx - 4, -31, CROW_COLOURS)            # a crow on his hat's crown
     else:
         hat(d, cx)
         if stage == 2:
@@ -387,7 +406,8 @@ def stage_bar(stage):
 
 
 DESIGNS = [("1", "Stage 1: his hat", lambda: stage_bar(1)), ("2", "Stage 2: his crows come", lambda: stage_bar(2)),
-           ("3", "Stage 3: his face, horned", lambda: stage_bar(3))]
+           ("3A", "Stage 3: his face, red-eyed", lambda: stage_bar(3)),
+           ("3B", "Stage 3: his skull, red-eyed", lambda: stage_bar(3, skull=True))]
 
 
 # ---------------------------------------------------------------- previews
