@@ -21,7 +21,7 @@ GROUP = "boss"
 BLURB = ("The Coat of Crows wearing a pale, bleached old sack like a mask. "
          "Painted on it, a leer far too wide, black-lipped and dark inside, one corner hooked up higher than the other, "
          "under narrow slanted eyes that glow poison green. Black streaks of rot weep down from its eyes to its painted "
-         "lips, the longest gathering in a glowing drop. One painted brow is raised as if it knows a joke you don't. "
+         "lips, the longest gathering in a black drop. One painted brow is raised as if it knows a joke you don't. "
          "About 6.5 blocks tall.")
 
 # Meant to pass through: the ribbon tied round the sack's neck (and into the dark inside of the coat behind it).
@@ -139,6 +139,6 @@ def materials():
         "kohl": T.painted(T.COAL, seed=6711, idx=1.5),
         "eye": T.glowing(T.TOXIC, seed=6713, base_pal=T.MOUTH),
         "tear": T.painted(ROT_BLACK, seed=6715, idx=2.0),
-        "drop": T.glowing(T.OOZE, seed=6717, base_pal=T.MOUTH),
+        "drop": T.painted(ROT_BLACK, seed=6717, idx=1.0),    # no green on his lips (the user, November 29, 2026)
     })
     return mats
