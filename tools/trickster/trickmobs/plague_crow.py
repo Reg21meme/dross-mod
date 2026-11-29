@@ -16,11 +16,10 @@ the steadied head lagging a hair behind the body); pose_from() turns the channel
   fly      (loop 0.45) flapping: a hard downstroke with the primaries fingered wide, an upstroke folding the hand at the
                        wrist, the body bobbing, the head held steady
   glide    (loop 1.2)  wings out and fingered, small corrections of the body, tail and head, one quick flap
-  dive     (loop 0.6)  wings tucked back, head forward, plummeting nose down, the feathers buffeting
   peck     (once 0.45) rears back, stabs with its beak (`hit` 0.25), a flick of the wings and talons forward: on the
                        ground or in the air
   land     (once 0.4)  flares: nose up, wings forward and wide, tail fanned down, feet reaching; touches down, folds
-  death    (once 0.8)  a jolt, it tumbles onto its back and lies there, a wing out, its feet curled (the last pose stays)
+  (no dive or death: it dives in its glide, and dies the vanilla way, tipping over and flashing red)
 
 The flight animations hold the crow FLY_LIFT units over its root (the entity's feet), so it sits in its hitbox; takeoff
 ends and land starts there.
@@ -668,4 +667,6 @@ def death():
 
 
 def specs():
-    return [idle(), hop(), takeoff(), fly(), glide(), dive(), peck(), land(), death()]
+    # (dive and death were removed, the user, November 28, 2026: "remove the dive and death animation, it's just a
+    # regular crow, make it have a regular Minecraft death": it dives in its glide and dies the vanilla way)
+    return [idle(), hop(), takeoff(), fly(), glide(), peck(), land()]

@@ -116,10 +116,10 @@ Moments are seconds from the start; the game acts on the generated values.
 | `takeoff` | once | 0.5 | | a crouch, a spring and the first big wingbeats |
 | `fly` | loop | 0.45 | | flapping flight |
 | `glide` | loop | 1.2 | | wings out, small corrections, a flap now and then |
-| `dive` | loop | 0.6 | | wings tucked back, head forward, plummeting |
 | `peck` | once | 0.45 | `hit` 0.25 | in the air or on the ground: rears back, stabs with its beak |
 | `land` | once | 0.4 | | flare, feet forward, settles its wings |
-| `death` | once (last pose stays) | 0.8 | | a jolt, it tumbles and lies on its back, a wing out |
+
+No dive or death animation (the user, November 28, 2026: "it's just a regular crow, make it have a regular Minecraft death"): it dives in its `glide` and dies the vanilla way (tips over, flashes red).
 
 Wild ones (its spawn egg): hop about and fly off when a player comes close; hurt, they peck back. The boss's crows
 attack his target, and crumble into a puff of feathers when he dies or is gone.
@@ -172,7 +172,7 @@ public final class TricksterAnims {
             SEND_CROWS = ..., LOB = ..., LAUGH = ..., SINK = ..., RISE = ..., REST = ..., HURT = ..., POP = ..., DEATH = ...;
     public static final String CROW_MODEL = "plague_crow";
     public static final Anim CROW_IDLE = ..., CROW_HOP = ..., CROW_TAKEOFF = ..., CROW_FLY = ..., CROW_GLIDE = ...,
-            CROW_DIVE = ..., CROW_PECK = ..., CROW_LAND = ..., CROW_DEATH = ...;
+            CROW_PECK = ..., CROW_LAND = ...;
 }
 ```
 

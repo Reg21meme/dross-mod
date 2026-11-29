@@ -38,12 +38,6 @@
    "holdLast": false,
    "cues": {}
   },
-  "dive": {
-   "seconds": 0.6,
-   "loop": true,
-   "holdLast": false,
-   "cues": {}
-  },
   "peck": {
    "seconds": 0.45,
    "loop": false,
@@ -56,12 +50,6 @@
    "seconds": 0.46,
    "loop": false,
    "holdLast": false,
-   "cues": {}
-  },
-  "death": {
-   "seconds": 0.8,
-   "loop": false,
-   "holdLast": true,
    "cues": {}
   }
  }
