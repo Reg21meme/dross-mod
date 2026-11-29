@@ -46,7 +46,7 @@ from rimekit.shapes import rotate_point
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRICK = os.path.dirname(HERE)
 
-DEFAULT_FACE = "5G1"
+DEFAULT_FACE = "5G7"       # the user, November 29, 2026: "5G3's face colour and 5G7's face is the match"
 NECK = np.array([0.0, 79.0, -0.5])
 WAIST_Y = 58.0
 HAT_PIVOT = np.array([0.0, 96.0, 0.5])

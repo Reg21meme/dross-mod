@@ -7,8 +7,8 @@ files. Change it only by asking the lead (the main session).
 
 - Code id **`trickster`** (entity `dross:trickster`, package `boss/trickster/`); in-game name **Lord of the Flock**.
 - Its look: round 3's **Coat of Crows** (round 2's 5G) with an evil scarecrow face in its collar. Seven faces are being
-  made (5G1-5G7, `tools/trickster/trickdesigns/t05_g<N>_*.py`); the user picks one. Until then the fight wears **5G1**
-  (stitched grin). The face sits on the `head` bone only, so no animation depends on which face.
+  made (5G1-5G7, `tools/trickster/trickdesigns/t05_g<N>_*.py`); the fight wears **5G7** in 5G3's bleached sack colour (the
+  user, November 29, 2026: "5G3's face colour and 5G7's face is the match"; `trickmobs/rig.py` `DEFAULT_FACE`). The face sits on the `head` bone only, so no animation depends on which face.
 - Its crows: the **Plague Crow** (`dross:plague_crow`), a mob the size of a Plague Rat (about 0.65 blocks from beak tip to
   tail tip, hitbox about 0.5 x 0.45), never the Plague Ravager's size. **The crows perched on the boss are the same crow,
   the same size and look**: when he sends them, each one leaves from exactly where it sat on him.
