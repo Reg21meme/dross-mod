@@ -169,7 +169,7 @@ its feet. Its eyes follow where it spawns (Blightwood's oily green, else purple)
 **Its eyes** (the user, November 28, 2026, like the moose's coat): a crow that comes into the world in Blightwood (or the
 sewers under it) has **oily green** eyes, one anywhere else **glowing purple**, each eye **one flat colour** from every side (no shading or glint: the user, November 29; black in the texture, the colour in its `_glow` drawn unlit, `RenderType.eyes`); only the eyes differ (textures
 `plague_crow.png` and `plague_crow_blight.png`, each with its `_glow`; `crowkit.materials(eyes="purple"|"oily")`). The same
-spawn egg makes either, by where it's used; the boss's crows by where they leave him. No mould on it (the user: its
+spawn egg makes either, by where it's used; the boss's crows always Blightwood's (green), like the crows drawn on his coat. No mould on it (the user: its
 "weird green spots"). (The boss's own perched crows are drawn in his texture: when his model is next built they should
 get the eyes of where he lives.)
 

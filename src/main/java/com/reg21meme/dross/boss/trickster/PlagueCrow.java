@@ -80,7 +80,8 @@ import java.util.UUID;
  * <b>Its eyes</b> (the user, November 28, 2026, like the moose's coat): a crow that comes into the world in Blightwood
  * (or the sewers under it) has oily green eyes, one anywhere else glowing purple; only the eyes differ, and the same
  * spawn egg makes either, by where it's used ({@link #isBlight}, synced, saved as {@code Blight}; worked out once, where
- * it comes: a wild one in {@link #finalizeSpawn}, one of the Lord of the Flock's where it leaves him).
+ * it comes: a wild one in {@link #finalizeSpawn}; the Lord of the Flock's are always Blightwood's, like the crows
+ * drawn on his coat).
  */
 public class PlagueCrow extends Monster implements GeoEntity, TricksterController.Animated, TricksterKin
 {
@@ -282,7 +283,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             crow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TricksterTuning.CROW_HEALTH);
             crow.setHealth(crow.getMaxHealth());
         }
-        crow.setBlight(inBlightwood(level, BlockPos.containing(from)));
+        crow.setBlight(true);       // his crows are Blightwood's (oily green eyes), as drawn on his coat
         crow.setNoGravity(true);
         crow.setPersistenceRequired();
         crow.moveTo(from.x, from.y, from.z, yaw, 0.0F);
