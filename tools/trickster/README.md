@@ -43,6 +43,11 @@ see `BOSS_GUIDE.md`. The Plague colours (poison green, decaying reds, bone beige
 - `trickkit/tmats.py`: the materials: the Blightwood kit's palettes and painters, plus `hay` (rotting bales with twine
   bands), `stalks` (bundled dead stalks), `motley` (a jester's diamonds), `stripes`, `porcelain` (a cracked mask),
   `woven` (a corn dolly), `mirror` (old silvered glass), and `mold_over` (Blightwood's mould instead of frost).
+- `trickkit/tailor.py`: the Coat of Crows' tailoring (November 29, 2026): `sewn` (seams, stitched patches and gold braid
+  painted by where they sit on the coat), `weathered` (grime, mould up from the hem, mildew, rot stains, threadbare
+  edges, a lining or the dark inside under a hem), `stitched` (stitches round a face's edge), `trimmed` (a sash's
+  braided edges) and `tagged` (a box painted by its tag: the boss's rig routes boxes by material, so a patch on a sleeve
+  is a "coat" box tagged "patch", a straw in the hat's brim a "hatband" box tagged "straw"; `crowcoat_base.tailoring`).
 - `trickkit/tparts.py`: `crow`, `icicles`, `straw_burst`, `grin` (a wide grin along an arc, wrapping round a head,
   with stitches or teeth), `glow_eye`, `brim_hat`, `top_hat`, `cone`, `scythe`, `ribbon`, `tatters`.
 

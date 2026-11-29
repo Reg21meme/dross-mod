@@ -20,6 +20,7 @@ import numpy as np
 from firekit import fmats as F
 from trickkit import tmats as T
 from trickkit import tparts as P
+from trickkit import tailor as TL
 
 NECK_Y = 74.0
 HAT_Y = 96.0
@@ -142,6 +143,7 @@ def build(s, face=None, collar_eyes=False, collar_crow=False, wisps=False):
         s.plate(lc + nv * 2.3 + np.array([0.0, 0.5, 0.0]), nv, (0, 1, 0), 3 if side else 4, 9 if side else 10, 1,
                 "glass")
     s.blob(lc + np.array([0.0, 0.0, 0.0]), (1.5, 2.5, 1.5), "flame", slices=2)
+    tailoring(s)
     crows(s, collar_crow)
 
 
@@ -179,26 +181,198 @@ def crows(s, collar_crow=False):
         P.crow(s, (-4.2, 76.0, 0.5), -30.0, k=0.85, legs=False)
 
 
+# The coat's tailoring, painted by where it sits (trickkit/tailor.py sewn(): (point, normal, along, facing, lo, hi)):
+# the waist seam round it, a seam down the middle of its back, one down each side, round each sleeve at the shoulder.
+_ARM = np.array([8.0, -5.0, -4.0]) / np.linalg.norm([8.0, -5.0, -4.0])
+COAT_SEAMS = [
+    ((0.0, 58.0, 0.0), (0, 1, 0), (1, 0, 1), None, -30.0, 30.0),
+    ((0.0, 50.0, 6.0), (1, 0, 0), (0, 1, 0), (0, 0, 1), -8.0, 11.0),
+    ((9.5, 58.0, 0.0), (0, 0, 1), (0, 1, 0), (1, 0, 0), -16.0, 18.0),
+    ((-9.5, 58.0, 0.0), (0, 0, 1), (0, 1, 0), (-1, 0, 0), -16.0, 18.0),
+    ((13.0, 69.8, -0.1), tuple(_ARM), (1, 0, 0), None, -0.5, 6.0),
+    ((-13.0, 69.8, -0.1), tuple(_ARM * np.array([-1.0, 1.0, 1.0])), (-1, 0, 0), None, -0.5, 6.0),
+]
+# Patches sewn over its worn places: (centre, normal, u, (half u, half v), palette, seed)
+COAT_PATCHES = [
+    ((9.6, 51.0, 0.0), (1, 0, 0), (0, 0, 1), (2.5, 3.5), T.BURLAP, 5701),
+    ((-11.1, 61.5, -0.5), (-1, 0, 0), (0, 0, 1), (2.5, 2.5), T.SOOT, 5703),
+    ((-3.6, 50.0, 6.2), (0, 0, 1), (1, 0, 0), (2.5, 3.0), T.BURLAP_DARK, 5705),
+    ((0.5, 51.5, -6.2), (0, 0, -1), (1, 0, 0), (2.5, 3.0), T.BURLAP_DARK, 5707),
+]
+# The mantle quilted in rows, a seam down its back, two patches.
+MANTLE_SEAMS = [((0.0, 68.0, 8.5), (1, 0, 0), (0, 1, 0), (0, 0, 1), -8.0, 8.0)]
+# ...and trimmed with tarnished braid round its foot and across its shoulders.
+MANTLE_BRAIDS = [((0.0, 62.0, 0.0), (0, 1, 0), (1, 0, 1), None, -30.0, 30.0),
+                 ((0.0, 74.5, 0.0), (0, 1, 0), (1, 0, 1), None, -30.0, 30.0)]
+# The hem's tails: a seam where they hang from the coat, and patches on the long ones.
+TAIL_SEAMS = [((0.0, 45.0, 0.0), (0, 1, 0), (1, 0, 1), None, -30.0, 30.0)]
+TAIL_PATCHES = [
+    ((-3.0, 34.0, 6.5), (0, 0, 1), (1, 0, 0), (2.0, 2.5), T.BURLAP_DARK, 5713),
+    ((4.5, 26.0, 6.5), (0, 0, 1), (1, 0, 0), (2.0, 2.5), T.SOOT, 5715),
+    ((2.0, 38.5, -5.5), (0, 0, -1), (1, 0, 0), (2.0, 2.5), T.BURLAP, 5717),
+    ((-10.0, 36.0, 0.5), (-1, 0, 0), (0, 0, 1), (2.0, 2.5), T.BURLAP_DARK, 5719),
+]
+MANTLE_PATCHES = [
+    ((2.6, 64.8, 8.55), (0, 0, 1), (1, 0, 0), (1.8, 1.8), T.COAT_GREEN, 5711),
+    ((11.0, 68.0, 6.7), (0, 0, 1), (1, 0, 0), (1.8, 2.5), T.BURLAP_DARK, 5709),
+]
+
+
+def _sleeve_frame(sg, t, upper):
+    """A point on a sleeve's middle line (t of the way along its upper arm or forearm) and the sleeve's own directions
+    there: along it (to the cuff), its front (level, forwards) and its top (up). sg +1 its left sleeve, -1 its right."""
+    k = np.array([sg, 1.0, 1.0])
+    sh, el, cuff = np.array([11.0, 71.0, 1.0]) * k, np.array([19.0, 66.0, -3.0]) * k, np.array([27.0, 63.0, -9.0]) * k
+    p0, p1 = (sh, el) if upper else (el, cuff)
+    along = (p1 - p0) / np.linalg.norm(p1 - p0)
+    front = np.cross([0.0, 1.0, 0.0], along)
+    front /= np.linalg.norm(front)
+    front = -front if front[2] > 0 else front
+    top = np.cross(along, front)
+    top = -top if top[1] < 0 else top
+    return p0 + (p1 - p0) * t, along, front, top / np.linalg.norm(top)
+
+
+def _strand(s, a, b, mat, tag):
+    """One straw (1 x 1) from a to b, tagged so it's painted as straw whatever material routes it."""
+    s.seg(np.asarray(a, dtype=float), np.asarray(b, dtype=float), 1, 1, mat, tag=tag)
+
+
+def tailoring(s):
+    """
+    The coat's tailoring (round 4 of its detail, the user, November 29, 2026: "make it the same level of detail
+    everywhere"): pleats, patches, pocket flaps, a half-belt and vent at the back, brass on the epaulettes and a medal on
+    the sash, straw poking out of its seams, a crow's feather and straws in the hat, feet under the lantern. Every box
+    keeps the material of what it sits on, so the boss's rig (trickmobs/rig.py) puts it on that part's bone, and gets
+    its own look from its tag (materials(): trickkit/tailor.py tagged()). Nothing here moves a part, and the crows'
+    perches stay clear.
+    """
+    # The mantle: two pleats down its back and a sackcloth patch sewn on between them (on the body).
+    zb = lambda y: 8.55 - (y - 66.0) * 0.0375 + 0.3          # (its back's face, tilting in as it rises, and 0.3 out)
+    for x in (-5.5, 5.5):
+        s.seg((x, 61.2, zb(61.2)), (x, 75.6, zb(75.6)), 2, 1, "mantle", side=(1, 0, 0), tag="pleat")
+    s.box((-2.5, 70.0, zb(70.0) - 0.05), (3, 3, 1), "mantle", tag="patch")
+    # The epaulettes: a raised brass rim along each one's front edge and two studs on its face.
+    for sg in (1.0, -1.0):
+        s.box((sg * 11.5, 75.9, -2.95), (9, 1, 1), "epaulette")   # (clear of its face, which the flicker fix swells)
+        for x in (9.5, 13.5):
+            s.box((sg * x, 74.5, -3.2), (1, 1, 1), "epaulette")
+    # The collar's tall back: a buttoned tab across it (on the body, like the collar).
+    s.box((0.0, 84.0, 6.8), (8, 2, 1), "collar", tag="flap")
+    for sg in (1.0, -1.0):
+        s.box((sg * 3.0, 84.0, 7.45), (1, 1, 1), "collar", tag="brass")
+    # The chest: a pocket flap with a brass button on its right breast; a brass medal with a poison-green stone on the
+    # sash where it crosses its left breast.
+    s.box((-5.2, 66.0, -6.35), (4, 2, 1), "coat", tag="flap")
+    s.box((-5.2, 65.6, -6.95), (1, 1, 1), "coat", tag="brass")
+    s.box((4.3, 66.0, -7.65), (3, 3, 1), "button")
+    s.box((4.3, 66.0, -8.3), (1, 1, 1), "innerglow")
+    # The skirt: a pocket flap over each hip, straw spilling out of its left pocket.
+    for sg in (1.0, -1.0):
+        s.box((sg * 7.8, 53.0, -3.8), (3, 2, 1), "coat", tag="flap")
+    for a, b in (((7.2, 52.2, -3.3), (6.6, 48.6, -5.6)), ((7.9, 52.2, -3.3), (8.4, 48.2, -5.2)),
+                 ((8.4, 52.3, -3.3), (9.2, 49.4, -5.0))):   # (|x| <= 9: on the skirt, not the sleeve)
+        _strand(s, a, b, "coat", "straw")
+    # Its back: a half-belt across the waist with a brass button at each end, a vent below it, straw bursting out of a
+    # split seam beside the vent.
+    s.box((0.0, 56.0, 6.5), (12, 3, 1), "coat", tag="flap")
+    for sg in (1.0, -1.0):
+        s.box((sg * 4.8, 56.0, 7.2), (2, 2, 1), "button")
+    s.box((1.0, 50.5, 6.5), (3, 7, 1), "coat", tag="flap")
+    o = np.array([5.5, 52.5, 5.9])
+    for d, L in (((0.3, -0.5, 1.0), 4.6), ((0.6, -0.25, 1.0), 4.0), ((0.05, -0.85, 1.0), 4.4), ((0.35, -0.1, 1.0), 3.4)):
+        d = np.array(d) / np.linalg.norm(d)
+        _strand(s, o, o + d * L, "coat", "straw")
+    # Its sides: straw out of the side seams (on "button": the rig routes that by height alone, so it swings with the
+    # skirt).
+    for sg in (1.0, -1.0):
+        for y, d, L in ((50.0, (1.0, -0.7, 0.25), 4.2), (54.5, (1.0, -0.35, -0.3), 3.4)):
+            o = np.array([sg * 9.1, y, 0.3])
+            d = np.array([sg * d[0], d[1], d[2]]) / np.linalg.norm(d)
+            _strand(s, o, o + d * L, "button", "straw")
+    # The sleeves: a patch on each upper arm's front, another on each forearm's back near the elbow; straw out of the
+    # seam under its left forearm (its right hand is left clear for the scythe).
+    for sg in (1.0, -1.0):
+        a, along, front, top = _sleeve_frame(sg, 0.5, True)
+        c = a + front * 4.3
+        s.seg(c - along * 2.5, c + along * 2.5, 4, 1, "coat", side=top, tag="patch")
+        a, along, front, top = _sleeve_frame(sg, 0.4, False)
+        c = a - front * 4.4
+        s.seg(c - along * 2.5, c + along * 2.5, 4, 1, "coat", side=top, tag="patch2")
+    a, along, front, top = _sleeve_frame(1.0, 0.45, False)
+    o = a - top * 3.7
+    for d, L in (((0.25, -1.0, 0.15), 4.5), ((-0.1, -1.0, -0.25), 4.0), ((0.5, -1.0, -0.1), 3.5)):
+        d = np.array(d) / np.linalg.norm(d)
+        _strand(s, o, o + d * L, "coat", "straw")
+    # The hat: a crow's feather tucked in its band, a sackcloth patch on its crown, a tarnished buckle, straws poking out
+    # of its brim (all "hatband": the rig puts that on the hat whatever its size).
+    s.seg((8.2, 97.6, 0.8), (10.8, 101.5, 2.0), 2, 1, "hatband", side=(0, 0, 1), tag="feather")
+    s.seg((10.6, 101.2, 1.9), (12.6, 105.5, 3.4), 2, 1, "hatband", side=(0, 0, 1), tag="feather")
+    s.seg((8.0, 97.0, 0.7), (9.2, 99.4, 1.3), 1, 1, "hatband", tag="quill")
+    s.box((-7.75, 100.6, 1.0), (1, 2, 3), "hatband", tag="patch")
+    s.box((3.0, 97.5, -7.85), (3, 3, 1), "hatband", tag="brass")
+    for a, b in (((16.0, 96.1, -1.5), (19.0, 95.55, -0.9)), ((16.0, 96.1, 4.0), (18.6, 95.6, 4.9)),
+                 ((-16.0, 96.1, -2.0), (-19.0, 95.6, -2.5)), ((-16.0, 96.1, 3.0), (-18.4, 95.55, 3.8)),
+                 ((-4.0, 96.1, 15.0), (-3.4, 95.55, 18.0)), ((2.5, 96.1, 15.0), (2.0, 95.6, 17.6)),
+                 ((-4.5, 96.05, -14.0), (-4.0, 95.6, -17.0)), ((6.0, 96.05, -14.0), (6.6, 95.55, -16.6)),
+                 ((14.0, 95.7, -4.0), (14.4, 92.6, -4.5)), ((-14.0, 95.7, 5.0), (-14.5, 92.9, 5.4))):
+        _strand(s, a, b, "hatband", "straw")
+    # The lantern: four little feet under it.
+    for sx in (1.0, -1.0):
+        for sz in (1.0, -1.0):
+            s.box((27.0 + sx * 2.6, 36.6, -9.0 + sz * 2.6), (1, 1, 1), "lantern")
+
+
 def materials():
     """The coat's materials (a version adds its head's: `mats = base.materials(); mats.update({...})`)."""
+    coat = TL.weathered(TL.sewn(T.cloth(T.COAT_GREEN, seed=5601, holes=0.04), COAT_SEAMS, under_seams=True,
+                                patches=COAT_PATCHES, seed=5651),
+                        mould=0.55, mould_low=43.0, mould_high=53.0, inside_below=46.0, seed=5653)
     return {
-        "coat": T.cloth(T.COAT_GREEN, seed=5601, holes=0.04),
-        "tail": T.cloth(T.COAT_GREEN, seed=5603, ragged=1.0, holes=0.15),
-        "button": T.metal(F.BRASS, seed=5605, rust=0.3),
-        "sash": T.cloth(T.BLOOD, seed=5607, folds=0.5),
-        "sash_rag": T.cloth(T.BLOOD, seed=5609, ragged=1.0),
-        "mantle": T.cloth(T.SOOT, seed=5611, holes=0.05),
-        "mantle_rag": T.cloth(T.SOOT, seed=5613, ragged=1.0, holes=0.1),
+        "coat": TL.tagged(coat, {
+            "patch": TL.stitched(TL.weathered(T.cloth(T.BURLAP, seed=5655, folds=0.6), seed=5656)),
+            "patch2": TL.stitched(TL.weathered(T.cloth(T.SOOT, seed=5657, folds=0.6), seed=5658)),
+            "flap": TL.stitched(TL.weathered(T.cloth(T.COAT_GREEN, seed=5659, folds=0.3), fade=0.2, seed=5660),
+                                min_face=2.0),
+            "straw": T.shag(T.STRAW_DEAD, seed=5661),
+            "brass": T.metal(F.BRASS, seed=5662, rust=0.35),
+        }),
+        "tail": TL.weathered(TL.sewn(T.cloth(T.COAT_GREEN, seed=5603, ragged=1.0, holes=0.15), TAIL_SEAMS,
+                                     patches=TAIL_PATCHES, seed=5689),
+                             mould=0.6, mould_low=18.0, mould_high=40.0, seed=5663),
+        "button": TL.tagged(T.metal(F.BRASS, seed=5605, rust=0.3), {"straw": T.shag(T.STRAW_DEAD, seed=5685)}),
+        "sash": TL.weathered(TL.trimmed(T.cloth(T.BLOOD, seed=5607, folds=0.5), seed=5664), grime=0.25,
+                             mildew=0.0, seed=5665),
+        "sash_rag": TL.weathered(T.cloth(T.BLOOD, seed=5609, ragged=1.0), grime=0.25, mildew=0.0, seed=5666),
+        "mantle": TL.tagged(
+            TL.weathered(TL.sewn(T.cloth(T.SOOT, seed=5611, holes=0.05), MANTLE_SEAMS, patches=MANTLE_PATCHES,
+                                 braids=MANTLE_BRAIDS, seed=5667), under_pal=TL.LINING, seed=5668),
+            {"patch": TL.stitched(TL.weathered(T.cloth(T.BURLAP_DARK, seed=5669, folds=0.6), seed=5670)),
+             "pleat": TL.weathered(T.cloth(T.SOOT, seed=5671, folds=0.2), under_pal=TL.LINING, seed=5672)}),
+        "mantle_rag": TL.weathered(T.cloth(T.SOOT, seed=5613, ragged=1.0, holes=0.1), seed=5673),
         "epaulette": T.metal(F.BRASS, seed=5615, rust=0.5),
         "fringe": T.shag(T.MOLD_PALE, seed=5617),
-        "collar": T.cloth(T.COAT_GREEN, seed=5619, folds=0.4),
+        "collar": TL.tagged(
+            TL.stitched(TL.weathered(T.cloth(T.COAT_GREEN, seed=5619, folds=0.4), mildew=0.03, seed=5674), min_face=4.0),
+            {"flap": TL.stitched(TL.weathered(T.cloth(T.COAT_GREEN, seed=5686, folds=0.3), fade=0.2, seed=5687),
+                                 min_face=2.0),
+             "brass": T.metal(F.BRASS, seed=5688, rust=0.4)}),
         "void": T.mouth(seed=5621),
         "innerglow": T.glowing(T.TOXIC, seed=5623, base_pal=T.MOUTH),
         "eye": T.eye(T.EYE_TOXIC, seed=5625),
         "mist": T.glowing(T.OOZE, seed=5627),
-        "hat": T.cloth(T.STRAW_DEAD, seed=5629, folds=0.5, holes=0.08),
-        "hatband": T.cloth(T.BLOOD, seed=5631),
-        "cuff": T.cloth(T.BONE_DARK, seed=5633),
+        "hat": TL.weathered(T.woven(T.STRAW_DEAD, seed=5629, strand=2.0, mold=0.3), grime=0.2, stains=0.1,
+                            mildew=0.03, seed=5675),
+        "hatband": TL.tagged(TL.stitched(TL.weathered(T.cloth(T.BLOOD, seed=5631), mildew=0.0, seed=5676),
+                                         thread=TL.TARNISH, min_face=3.0), {
+            "straw": T.shag(T.STRAW_DEAD, seed=5677),
+            "patch": TL.stitched(TL.weathered(T.cloth(T.BURLAP_DARK, seed=5678, folds=0.6), seed=5679)),
+            "feather": T.feathers(T.FEATHER_BLACK, seed=5680),
+            "quill": T.solid(T.BONE, seed=5681, idx=3.0),
+            "brass": T.metal(F.BRASS, seed=5682, rust=0.4),
+        }),
+        "cuff": TL.tagged(TL.stitched(TL.weathered(T.cloth(T.BONE_DARK, seed=5633), seed=5683)),
+                          {"brass": T.metal(F.BRASS, seed=5684, rust=0.35)}),
         "chain": T.metal(T.IRON, seed=5635, rust=0.8),
         "lantern": T.metal(T.RUST, seed=5637, rust=0.9),
         "glass": T.glass(seed=5639),
@@ -207,5 +381,5 @@ def materials():
         "crow": T.feathers(T.FEATHER_BLACK, seed=5645),
         "beak": T.solid(T.BEAK, seed=5647),
         "crow_eye": T.eye(T.EYE_RED, seed=5649),
-        **crowkit.materials(),
+        **crowkit.materials(eyes="oily"),      # his crows are Blightwood's: oily green eyes (he lives there)
     }
