@@ -47,6 +47,12 @@ public class PoisonCloud extends Entity
     private static final double PARTICLE_RISE = 0.01D;
 
     private int age;
+    /** How wide it starts, how long it lasts and its poison's level (0: Poison I): the Rat King's by default; the Lord
+     *  of the Flock's rotten pumpkin makes a wider, longer one of Poison II ({@link #at(Level, Vec3, LivingEntity, float,
+     *  int, int)}). */
+    private float startRadius = RatKingTuning.CLOUD_RADIUS;
+    private int lifeTicks = RatKingTuning.CLOUD_TICKS;
+    private int amplifier;
     /** The Rat King whose ball made it (for whose poison it is). */
     @Nullable
     private UUID owner;
@@ -67,6 +73,26 @@ public class PoisonCloud extends Entity
         return cloud;
     }
 
+    /**
+     * A new cloud of another size, length and poison (the Lord of the Flock's rotten pumpkin: boss/trickster/RotGourd),
+     * its middle on the ground at {@code at} (add it to the world).
+     */
+    public static PoisonCloud at(Level level, Vec3 at, @Nullable LivingEntity owner, float radius, int ticks, int amplifier)
+    {
+        PoisonCloud cloud = at(level, at, owner);
+        cloud.startRadius = radius;
+        cloud.lifeTicks = Math.max(1, ticks);
+        cloud.amplifier = Math.max(0, amplifier);
+        cloud.setRadius(radius);
+        return cloud;
+    }
+
+    /** Its poison's level (0: Poison I). */
+    public int amplifier()
+    {
+        return this.amplifier;
+    }
+
     @Override
     protected void defineSynchedData()
     {
@@ -85,11 +111,11 @@ public class PoisonCloud extends Entity
     }
 
     /** Its radius this far through its life: full at first, shrinking (eased) to its end share. */
-    static float radiusAt(int age)
+    float radiusAt(int age)
     {
-        float k = Mth.clamp(age / (float) RatKingTuning.CLOUD_TICKS, 0.0F, 1.0F);
+        float k = Mth.clamp(age / (float) this.lifeTicks, 0.0F, 1.0F);
         float eased = k * k * (3.0F - 2.0F * k);
-        return RatKingTuning.CLOUD_RADIUS * Mth.lerp(eased, 1.0F, RatKingTuning.CLOUD_END_SHARE);
+        return this.startRadius * Mth.lerp(eased, 1.0F, RatKingTuning.CLOUD_END_SHARE);
     }
 
     @Override
@@ -107,7 +133,7 @@ public class PoisonCloud extends Entity
             this.poison();
         }
         this.age++;
-        if (this.age >= RatKingTuning.CLOUD_TICKS)
+        if (this.age >= this.lifeTicks)
         {
             this.discard();
         }
@@ -132,7 +158,7 @@ public class PoisonCloud extends Entity
             double dz = living.getZ() - this.getZ();
             if (dx * dx + dz * dz <= r * r && needsPoison(living))
             {
-                living.addEffect(new MobEffectInstance(MobEffects.POISON, RatKingTuning.POISON_TICKS, 0), source);
+                living.addEffect(new MobEffectInstance(MobEffects.POISON, RatKingTuning.POISON_TICKS, this.amplifier), source);
             }
         }
     }
@@ -152,7 +178,8 @@ public class PoisonCloud extends Entity
     /** Living things the cloud poisons: not the Rat King, not rats, not spectators. */
     static boolean canPoison(LivingEntity living)
     {
-        return living.isAlive() && !(living instanceof RatKing) && !(living instanceof Rat) && !living.isSpectator();
+        return living.isAlive() && !(living instanceof RatKing) && !(living instanceof Rat) && !living.isSpectator()
+                && !(living instanceof com.reg21meme.dross.boss.trickster.TricksterKin); // (nor the Lord of the Flock's)
     }
 
     /** Client: brownish-green dust drifting about inside it. */
@@ -201,6 +228,12 @@ public class PoisonCloud extends Entity
     {
         this.age = tag.getInt(TAG_AGE);
         this.owner = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
+        if (tag.contains("Radius"))
+        {
+            this.startRadius = tag.getFloat("Radius");
+            this.lifeTicks = Math.max(1, tag.getInt("Life"));
+            this.amplifier = tag.getInt("Amplifier");
+        }
         this.setRadius(radiusAt(this.age));
     }
 
@@ -208,6 +241,9 @@ public class PoisonCloud extends Entity
     protected void addAdditionalSaveData(CompoundTag tag)
     {
         tag.putInt(TAG_AGE, this.age);
+        tag.putFloat("Radius", this.startRadius);
+        tag.putInt("Life", this.lifeTicks);
+        tag.putInt("Amplifier", this.amplifier);
         if (this.owner != null)
         {
             tag.putUUID(TAG_OWNER, this.owner);

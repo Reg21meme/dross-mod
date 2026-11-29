@@ -104,6 +104,9 @@ import net.minecraftforge.fml.common.Mod;
  *       button for each version ({@link HuntsmanSoundShowcase}; the boss area's {@code HuntsmanSounds}).</li>
  *   <li>{@code /dross showcase boss_sounds knights}: every sound of the ten elemental knights, knight by knight,
  *       a button for each ({@link KnightSoundShowcase}; the boss area's {@code KnightSounds}, all original).</li>
+ *   <li>{@code /dross showcase boss_sounds trickster}: every sound of the Lord of the Flock and his Plague Crows (his
+ *       laugh in four versions to pick from), a button for each version ({@link TricksterSoundShowcase}; the boss
+ *       area's {@code TricksterSounds}, all original).</li>
  *   <li>{@code /dross showcase rimefall_mobs}: Rimefall's animals in a row in front of you (Rimehorns, moose, a Pond
  *       Skater), frozen, with signs; {@code /dross showcase rimefall_mobs idle|walk|run|charge|eat|attack} plays their
  *       animations ({@link RimefallMobShowcase}). {@code /dross showcase mob_sounds rimefall} lists their sounds with
@@ -267,6 +270,9 @@ public final class DrossCommand
                         .then(cinderMobShowcase())
                         // Boss area's Silverwood Giant, its three looks, with their animations (SilverwoodGiantShowcase).
                         .then(silverwoodGiantShowcase())
+                        // Boss area's Lord of the Flock: his animations, frozen, and his Plague Crows (TricksterAnimShowcase).
+                        .then(Commands.literal("boss_animations").then(TricksterAnimShowcase.bossCommand()))
+                        .then(TricksterAnimShowcase.crowCommand())
                         // Boss area's Rimefall animals (Rimehorns, moose, a Pond Skater), with their controls
                         // (RimefallMobShowcase), and their sounds (RimefallMobSoundShowcase).
                         .then(rimefallMobShowcase())
@@ -280,7 +286,9 @@ public final class DrossCommand
                                 .then(Commands.literal("huntsman").executes(HuntsmanSoundShowcase::list))
                                 .then(Commands.literal("emberdactyl").executes(FireSoundShowcase::emberdactyl))
                                 // the ten elemental knights' sounds (boss area's KnightSounds)
-                                .then(Commands.literal("knights").executes(KnightSoundShowcase::list)))
+                                .then(Commands.literal("knights").executes(KnightSoundShowcase::list))
+                                // the Lord of the Flock's and his Plague Crows' sounds (boss area's TricksterSounds)
+                                .then(Commands.literal("trickster").executes(TricksterSoundShowcase::list)))
                         // Boss area's trophies, one literal per boss.
                         .then(Commands.literal("trophies")
                                 .then(Commands.literal("colossus").executes(TrophyShowcase::placeColossusTrophies))
@@ -335,6 +343,9 @@ public final class DrossCommand
                                         .executes(context -> BossCommands.summonHuntsman(context.getSource())))
                                 .then(Commands.literal("emberdactyl")
                                         .executes(context -> EmberCommands.summonAdult(context.getSource())))
+                                // the Lord of the Flock (boss area's BossCommands.summonTrickster)
+                                .then(Commands.literal("trickster")
+                                        .executes(context -> BossCommands.summonTrickster(context.getSource())))
                                 .then(Commands.literal("emberyoung")
                                         .executes(context -> EmberCommands.summonYoung(context.getSource()))))
                         .then(Commands.literal("arena")

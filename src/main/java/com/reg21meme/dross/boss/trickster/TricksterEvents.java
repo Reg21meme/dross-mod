@@ -6,7 +6,7 @@ import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Gives the trickster candidates their attributes (mod bus). */
+/** Gives the trickster's mobs their attributes (mod bus): the candidates, the Lord of the Flock, his clones, his crows. */
 @Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class TricksterEvents
 {
@@ -16,5 +16,8 @@ public final class TricksterEvents
     public static void onAttributes(EntityAttributeCreationEvent event)
     {
         event.put(ModEntities.TRICKSTER_CANDIDATE.get(), TricksterCandidate.createAttributes().build());
+        event.put(ModEntities.TRICKSTER.get(), Trickster.createAttributes().build());
+        event.put(ModEntities.TRICKSTER_CLONE.get(), TricksterClone.createAttributes().build());
+        event.put(ModEntities.PLAGUE_CROW.get(), PlagueCrow.createAttributes().build());
     }
 }

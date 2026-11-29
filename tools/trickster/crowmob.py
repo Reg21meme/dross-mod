@@ -11,6 +11,8 @@ and animation", "the crows on him the same size"; and of every animation: "prist
 It writes:
   src/main/resources/assets/dross/geo/entity/trickmob/plague_crow.geo.json           the model (per-face UVs)
   src/main/resources/assets/dross/textures/entity/trickmob/plague_crow.png           its texture (+ _glow: its eyes)
+  src/main/resources/assets/dross/textures/entity/trickmob/plague_crow_blight.png    Blightwood's crow: the same but its
+                                                                                      oily green eyes (+ _glow)
   src/main/resources/assets/dross/animations/entity/trickmob/plague_crow.animation.json   animation.plague_crow.<name>
   tools/trickster/trickmobs/plague_crow.json      each animation's seconds, loop, holdLast and cues (the boss's
                                                   generator, mobs.py, writes them into TricksterAnims.java)
@@ -281,7 +283,12 @@ def write_json(path, data, compact=False):
             f.write("\n")
 
 
-def write_game(m, tex, anims, specs):
+def blight_texture(m):
+    """Blightwood's crow's texture: the very same, but its oily green eyes (the same UVs: only the eye's texels differ)."""
+    return texture.bake(m, C.materials(eyes="oily"))
+
+
+def write_game(m, tex, anims, specs, tex_blight=None):
     pts = V.corners(m) / 16.0
     span = float(max(np.abs(pts[:, 0]).max(), np.abs(pts[:, 2]).max()) * 2.0 + 1.5)
     write_json(os.path.join(GEO, f"{MODEL}.geo.json"), uvpack.to_json(m, (span, 1.5, 0.4)), compact=True)
@@ -293,6 +300,9 @@ def write_game(m, tex, anims, specs):
             Image.fromarray(tex[key], "RGBA").save(path)
         elif os.path.exists(path):
             os.remove(path)
+    if tex_blight is not None:
+        Image.fromarray(tex_blight["base"], "RGBA").save(os.path.join(TEX, f"{MODEL}_blight.png"))
+        Image.fromarray(tex_blight["glow"], "RGBA").save(os.path.join(TEX, f"{MODEL}_blight_glow.png"))
     write_json(os.path.join(ANIM, f"{MODEL}.animation.json"), to_json(anims, prefix=f"animation.{MODEL}."))
     table = dict(model=MODEL, texture=f"{MODEL}.png", glow=texture.has(tex, "glow"), hitbox=list(HITBOX),
                  fly_lift=PC.FLY_LIFT / 16.0,
@@ -317,11 +327,23 @@ def _views(m, tex, pose, scale):
     return out
 
 
-def board(m, tex, anims):
+def _eyes(m, tex, title):
+    out = []
+    for name, yaw, el, bg, wl in (("Its left", 90.0, 4.0, BG, 1.0), ("Three-quarter", 35.0, 10.0, BG, 1.0),
+                                  ("At night", 35.0, 10.0, (10, 12, 9), V.NIGHT_LIGHT)):
+        im = V.draw(m, tex, yaw=yaw, elevation=el, scale=44.0, background=bg, world_light=wl, figure=False)
+        out.append(V.label(im, f"{title}: {name.lower()}", 15))
+    return out
+
+
+def board(m, tex, anims, tex_blight=None):
     os.makedirs(PREVIEWS, exist_ok=True)
     rows = [("Perched (the crow on the Lord of the Flock's coat, and the mob at rest)", V.grid(_views(m, tex, None, 22.0), 6))]
     spread = anims["glide"].sample(0.0)
     rows.append(("Wings spread (gliding)", V.grid(_views(m, tex, spread, 14.0), 6)))
+    if tex_blight is not None:
+        rows.append(("Its eyes: anywhere but Blightwood (glowing dark red) and Blightwood's own (oily green); only the "
+                     "eyes differ", V.grid(_eyes(m, tex, "Red") + _eyes(m, tex_blight, "Blightwood"), 3)))
     V.page("The Plague Crow", "dross:plague_crow, about 0.65 blocks from beak tip to tail tip (a Plague Rat's size); "
            "the same crow perches on the Lord of the Flock. Made by tools/trickster/crowmob.py.", rows,
            os.path.join(PREVIEWS, "plague_crow_board.png"), accent=(176, 222, 92))
@@ -361,9 +383,9 @@ def strip(m, tex, spec, a, n=8, scale=8.0):
     return V.grid(ims, n)
 
 
-def previews(m, tex, specs, anims, gifs=True):
+def previews(m, tex, specs, anims, gifs=True, tex_blight=None):
     os.makedirs(PREVIEWS, exist_ok=True)
-    board(m, tex, anims)
+    board(m, tex, anims, tex_blight)
     rows = []
     for s in specs:
         a = anims[s.name]
@@ -383,8 +405,8 @@ def previews(m, tex, specs, anims, gifs=True):
              "<h1>The Plague Crow</h1>",
              "<p>dross:plague_crow: the Lord of the Flock's crow, the same crow (look and size) as the ones perched on "
              "his coat; about 0.65 blocks from beak tip to tail tip. Glossy black with an oily green-purple sheen, a "
-             "glowing red eye, a ragged primary, a tatty tail feather and a patch of mould on its rump. Made by "
-             "tools/trickster/crowmob.py (look: trickkit/crowkit.py; animations: trickmobs/plague_crow.py).</p>",
+             "glowing dark red eye (oily green in Blightwood's crows: only the eyes differ), a ragged primary and a "
+             "tatty tail feather. Made by tools/trickster/crowmob.py (look: trickkit/crowkit.py; animations: trickmobs/plague_crow.py).</p>",
              f"<p><a href='{MODEL}_board.png'><img src='{MODEL}_board.png'></a></p>",
              "<h2>Animations</h2><div class='g'>"]
     for s in specs:
@@ -420,10 +442,11 @@ def main(argv):
     if only_check:
         print("Checked." if ok else "Checked: problems above.")
         return 0 if ok else 1
+    tex_blight = blight_texture(m)
     if not wanted:
-        write_game(m, tex, anims, specs)
+        write_game(m, tex, anims, specs, tex_blight)
     os.makedirs(PREVIEWS, exist_ok=True)
-    previews(m, tex, specs, anims, gifs) if not wanted else [gif(m, tex, s, anims[s.name], os.path.join(
+    previews(m, tex, specs, anims, gifs, tex_blight) if not wanted else [gif(m, tex, s, anims[s.name], os.path.join(
         PREVIEWS, f"{MODEL}_{s.name}.gif")) for s in specs if gifs]
     print("Done." if ok else "Done, with problems to look at.")
     return 0 if ok else 1

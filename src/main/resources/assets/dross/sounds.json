@@ -3304,5 +3304,534 @@
     "sounds": [
       {"name": "dross:knight/rockfall/rockfall"}
     ]
+  },
+  "entity.trickster.laugh": {
+    "subtitle": "subtitles.dross.trickster.laugh",
+    "sounds": [
+      {"name": "dross:trickster/laugh_1", "attenuation_distance": 48},
+      {"name": "dross:trickster/laugh_2", "attenuation_distance": 48},
+      {"name": "dross:trickster/laugh_3", "attenuation_distance": 48},
+      {"name": "dross:trickster/laugh_4", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.laugh.v1": {
+    "subtitle": "subtitles.dross.trickster.laugh",
+    "sounds": [
+      {"name": "dross:trickster/laugh_1", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.laugh.v2": {
+    "subtitle": "subtitles.dross.trickster.laugh",
+    "sounds": [
+      {"name": "dross:trickster/laugh_2", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.laugh.v3": {
+    "subtitle": "subtitles.dross.trickster.laugh",
+    "sounds": [
+      {"name": "dross:trickster/laugh_3", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.laugh.v4": {
+    "subtitle": "subtitles.dross.trickster.laugh",
+    "sounds": [
+      {"name": "dross:trickster/laugh_4", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.ambient": {
+    "subtitle": "subtitles.dross.trickster.ambient",
+    "sounds": [
+      {"name": "dross:trickster/ambient_1"},
+      {"name": "dross:trickster/ambient_2"},
+      {"name": "dross:trickster/ambient_3"}
+    ]
+  },
+  "entity.trickster.ambient.v1": {
+    "subtitle": "subtitles.dross.trickster.ambient",
+    "sounds": [
+      {"name": "dross:trickster/ambient_1"}
+    ]
+  },
+  "entity.trickster.ambient.v2": {
+    "subtitle": "subtitles.dross.trickster.ambient",
+    "sounds": [
+      {"name": "dross:trickster/ambient_2"}
+    ]
+  },
+  "entity.trickster.ambient.v3": {
+    "subtitle": "subtitles.dross.trickster.ambient",
+    "sounds": [
+      {"name": "dross:trickster/ambient_3"}
+    ]
+  },
+  "entity.trickster.wake": {
+    "subtitle": "subtitles.dross.trickster.wake",
+    "sounds": [
+      {"name": "dross:trickster/wake_1", "attenuation_distance": 48},
+      {"name": "dross:trickster/wake_2", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.wake.v1": {
+    "subtitle": "subtitles.dross.trickster.wake",
+    "sounds": [
+      {"name": "dross:trickster/wake_1", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.wake.v2": {
+    "subtitle": "subtitles.dross.trickster.wake",
+    "sounds": [
+      {"name": "dross:trickster/wake_2", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.hurt": {
+    "subtitle": "subtitles.dross.trickster.hurt",
+    "sounds": [
+      {"name": "dross:trickster/hurt_1"},
+      {"name": "dross:trickster/hurt_2"},
+      {"name": "dross:trickster/hurt_3"}
+    ]
+  },
+  "entity.trickster.hurt.v1": {
+    "subtitle": "subtitles.dross.trickster.hurt",
+    "sounds": [
+      {"name": "dross:trickster/hurt_1"}
+    ]
+  },
+  "entity.trickster.hurt.v2": {
+    "subtitle": "subtitles.dross.trickster.hurt",
+    "sounds": [
+      {"name": "dross:trickster/hurt_2"}
+    ]
+  },
+  "entity.trickster.hurt.v3": {
+    "subtitle": "subtitles.dross.trickster.hurt",
+    "sounds": [
+      {"name": "dross:trickster/hurt_3"}
+    ]
+  },
+  "entity.trickster.shriek": {
+    "subtitle": "subtitles.dross.trickster.shriek",
+    "sounds": [
+      {"name": "dross:trickster/shriek_1", "attenuation_distance": 48},
+      {"name": "dross:trickster/shriek_2", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.shriek.v1": {
+    "subtitle": "subtitles.dross.trickster.shriek",
+    "sounds": [
+      {"name": "dross:trickster/shriek_1", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.shriek.v2": {
+    "subtitle": "subtitles.dross.trickster.shriek",
+    "sounds": [
+      {"name": "dross:trickster/shriek_2", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.death": {
+    "subtitle": "subtitles.dross.trickster.death",
+    "sounds": [
+      {"name": "dross:trickster/death_1", "attenuation_distance": 48},
+      {"name": "dross:trickster/death_2", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.death.v1": {
+    "subtitle": "subtitles.dross.trickster.death",
+    "sounds": [
+      {"name": "dross:trickster/death_1", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.death.v2": {
+    "subtitle": "subtitles.dross.trickster.death",
+    "sounds": [
+      {"name": "dross:trickster/death_2", "attenuation_distance": 48}
+    ]
+  },
+  "entity.trickster.swipe": {
+    "subtitle": "subtitles.dross.trickster.swipe",
+    "sounds": [
+      {"name": "dross:trickster/swipe_1"},
+      {"name": "dross:trickster/swipe_2"}
+    ]
+  },
+  "entity.trickster.swipe.v1": {
+    "subtitle": "subtitles.dross.trickster.swipe",
+    "sounds": [
+      {"name": "dross:trickster/swipe_1"}
+    ]
+  },
+  "entity.trickster.swipe.v2": {
+    "subtitle": "subtitles.dross.trickster.swipe",
+    "sounds": [
+      {"name": "dross:trickster/swipe_2"}
+    ]
+  },
+  "entity.trickster.glide": {
+    "subtitle": "subtitles.dross.trickster.glide",
+    "sounds": [
+      {"name": "dross:trickster/glide_1", "volume": 0.6},
+      {"name": "dross:trickster/glide_2", "volume": 0.6}
+    ]
+  },
+  "entity.trickster.glide.v1": {
+    "subtitle": "subtitles.dross.trickster.glide",
+    "sounds": [
+      {"name": "dross:trickster/glide_1", "volume": 0.6}
+    ]
+  },
+  "entity.trickster.glide.v2": {
+    "subtitle": "subtitles.dross.trickster.glide",
+    "sounds": [
+      {"name": "dross:trickster/glide_2", "volume": 0.6}
+    ]
+  },
+  "entity.trickster.dash": {
+    "subtitle": "subtitles.dross.trickster.dash",
+    "sounds": [
+      {"name": "dross:trickster/dash_1"},
+      {"name": "dross:trickster/dash_2"}
+    ]
+  },
+  "entity.trickster.dash.v1": {
+    "subtitle": "subtitles.dross.trickster.dash",
+    "sounds": [
+      {"name": "dross:trickster/dash_1"}
+    ]
+  },
+  "entity.trickster.dash.v2": {
+    "subtitle": "subtitles.dross.trickster.dash",
+    "sounds": [
+      {"name": "dross:trickster/dash_2"}
+    ]
+  },
+  "entity.trickster.send_crows": {
+    "subtitle": "subtitles.dross.trickster.send_crows",
+    "sounds": [
+      {"name": "dross:trickster/send_crows_1"},
+      {"name": "dross:trickster/send_crows_2"}
+    ]
+  },
+  "entity.trickster.send_crows.v1": {
+    "subtitle": "subtitles.dross.trickster.send_crows",
+    "sounds": [
+      {"name": "dross:trickster/send_crows_1"}
+    ]
+  },
+  "entity.trickster.send_crows.v2": {
+    "subtitle": "subtitles.dross.trickster.send_crows",
+    "sounds": [
+      {"name": "dross:trickster/send_crows_2"}
+    ]
+  },
+  "entity.trickster.lob_pull": {
+    "subtitle": "subtitles.dross.trickster.lob_pull",
+    "sounds": [
+      {"name": "dross:trickster/lob_pull_1"},
+      {"name": "dross:trickster/lob_pull_2"}
+    ]
+  },
+  "entity.trickster.lob_pull.v1": {
+    "subtitle": "subtitles.dross.trickster.lob_pull",
+    "sounds": [
+      {"name": "dross:trickster/lob_pull_1"}
+    ]
+  },
+  "entity.trickster.lob_pull.v2": {
+    "subtitle": "subtitles.dross.trickster.lob_pull",
+    "sounds": [
+      {"name": "dross:trickster/lob_pull_2"}
+    ]
+  },
+  "entity.trickster.lob_throw": {
+    "subtitle": "subtitles.dross.trickster.lob_throw",
+    "sounds": [
+      {"name": "dross:trickster/lob_throw_1"},
+      {"name": "dross:trickster/lob_throw_2"}
+    ]
+  },
+  "entity.trickster.lob_throw.v1": {
+    "subtitle": "subtitles.dross.trickster.lob_throw",
+    "sounds": [
+      {"name": "dross:trickster/lob_throw_1"}
+    ]
+  },
+  "entity.trickster.lob_throw.v2": {
+    "subtitle": "subtitles.dross.trickster.lob_throw",
+    "sounds": [
+      {"name": "dross:trickster/lob_throw_2"}
+    ]
+  },
+  "entity.trickster.gourd_burst": {
+    "subtitle": "subtitles.dross.trickster.gourd_burst",
+    "sounds": [
+      {"name": "dross:trickster/gourd_burst_1"},
+      {"name": "dross:trickster/gourd_burst_2"}
+    ]
+  },
+  "entity.trickster.gourd_burst.v1": {
+    "subtitle": "subtitles.dross.trickster.gourd_burst",
+    "sounds": [
+      {"name": "dross:trickster/gourd_burst_1"}
+    ]
+  },
+  "entity.trickster.gourd_burst.v2": {
+    "subtitle": "subtitles.dross.trickster.gourd_burst",
+    "sounds": [
+      {"name": "dross:trickster/gourd_burst_2"}
+    ]
+  },
+  "entity.trickster.sink": {
+    "subtitle": "subtitles.dross.trickster.sink",
+    "sounds": [
+      {"name": "dross:trickster/sink_1"},
+      {"name": "dross:trickster/sink_2"}
+    ]
+  },
+  "entity.trickster.sink.v1": {
+    "subtitle": "subtitles.dross.trickster.sink",
+    "sounds": [
+      {"name": "dross:trickster/sink_1"}
+    ]
+  },
+  "entity.trickster.sink.v2": {
+    "subtitle": "subtitles.dross.trickster.sink",
+    "sounds": [
+      {"name": "dross:trickster/sink_2"}
+    ]
+  },
+  "entity.trickster.rise": {
+    "subtitle": "subtitles.dross.trickster.rise",
+    "sounds": [
+      {"name": "dross:trickster/rise_1"},
+      {"name": "dross:trickster/rise_2"}
+    ]
+  },
+  "entity.trickster.rise.v1": {
+    "subtitle": "subtitles.dross.trickster.rise",
+    "sounds": [
+      {"name": "dross:trickster/rise_1"}
+    ]
+  },
+  "entity.trickster.rise.v2": {
+    "subtitle": "subtitles.dross.trickster.rise",
+    "sounds": [
+      {"name": "dross:trickster/rise_2"}
+    ]
+  },
+  "entity.trickster.rest": {
+    "subtitle": "subtitles.dross.trickster.rest",
+    "sounds": [
+      {"name": "dross:trickster/rest_1", "volume": 0.6},
+      {"name": "dross:trickster/rest_2", "volume": 0.6}
+    ]
+  },
+  "entity.trickster.rest.v1": {
+    "subtitle": "subtitles.dross.trickster.rest",
+    "sounds": [
+      {"name": "dross:trickster/rest_1", "volume": 0.6}
+    ]
+  },
+  "entity.trickster.rest.v2": {
+    "subtitle": "subtitles.dross.trickster.rest",
+    "sounds": [
+      {"name": "dross:trickster/rest_2", "volume": 0.6}
+    ]
+  },
+  "entity.trickster.heal": {
+    "subtitle": "subtitles.dross.trickster.heal",
+    "sounds": [
+      {"name": "dross:trickster/heal_1", "volume": 0.7},
+      {"name": "dross:trickster/heal_2", "volume": 0.7}
+    ]
+  },
+  "entity.trickster.heal.v1": {
+    "subtitle": "subtitles.dross.trickster.heal",
+    "sounds": [
+      {"name": "dross:trickster/heal_1", "volume": 0.7}
+    ]
+  },
+  "entity.trickster.heal.v2": {
+    "subtitle": "subtitles.dross.trickster.heal",
+    "sounds": [
+      {"name": "dross:trickster/heal_2", "volume": 0.7}
+    ]
+  },
+  "entity.trickster.clone_pop": {
+    "subtitle": "subtitles.dross.trickster.clone_pop",
+    "sounds": [
+      {"name": "dross:trickster/clone_pop_1"},
+      {"name": "dross:trickster/clone_pop_2"}
+    ]
+  },
+  "entity.trickster.clone_pop.v1": {
+    "subtitle": "subtitles.dross.trickster.clone_pop",
+    "sounds": [
+      {"name": "dross:trickster/clone_pop_1"}
+    ]
+  },
+  "entity.trickster.clone_pop.v2": {
+    "subtitle": "subtitles.dross.trickster.clone_pop",
+    "sounds": [
+      {"name": "dross:trickster/clone_pop_2"}
+    ]
+  },
+  "entity.trickster.thud": {
+    "subtitle": "subtitles.dross.trickster.thud",
+    "sounds": [
+      {"name": "dross:trickster/thud_1"},
+      {"name": "dross:trickster/thud_2"}
+    ]
+  },
+  "entity.trickster.thud.v1": {
+    "subtitle": "subtitles.dross.trickster.thud",
+    "sounds": [
+      {"name": "dross:trickster/thud_1"}
+    ]
+  },
+  "entity.trickster.thud.v2": {
+    "subtitle": "subtitles.dross.trickster.thud",
+    "sounds": [
+      {"name": "dross:trickster/thud_2"}
+    ]
+  },
+  "entity.plague_crow.ambient": {
+    "subtitle": "subtitles.dross.plague_crow.ambient",
+    "sounds": [
+      {"name": "dross:plague_crow/ambient_1"},
+      {"name": "dross:plague_crow/ambient_2"},
+      {"name": "dross:plague_crow/ambient_3"}
+    ]
+  },
+  "entity.plague_crow.ambient.v1": {
+    "subtitle": "subtitles.dross.plague_crow.ambient",
+    "sounds": [
+      {"name": "dross:plague_crow/ambient_1"}
+    ]
+  },
+  "entity.plague_crow.ambient.v2": {
+    "subtitle": "subtitles.dross.plague_crow.ambient",
+    "sounds": [
+      {"name": "dross:plague_crow/ambient_2"}
+    ]
+  },
+  "entity.plague_crow.ambient.v3": {
+    "subtitle": "subtitles.dross.plague_crow.ambient",
+    "sounds": [
+      {"name": "dross:plague_crow/ambient_3"}
+    ]
+  },
+  "entity.plague_crow.hurt": {
+    "subtitle": "subtitles.dross.plague_crow.hurt",
+    "sounds": [
+      {"name": "dross:plague_crow/hurt_1"},
+      {"name": "dross:plague_crow/hurt_2"}
+    ]
+  },
+  "entity.plague_crow.hurt.v1": {
+    "subtitle": "subtitles.dross.plague_crow.hurt",
+    "sounds": [
+      {"name": "dross:plague_crow/hurt_1"}
+    ]
+  },
+  "entity.plague_crow.hurt.v2": {
+    "subtitle": "subtitles.dross.plague_crow.hurt",
+    "sounds": [
+      {"name": "dross:plague_crow/hurt_2"}
+    ]
+  },
+  "entity.plague_crow.death": {
+    "subtitle": "subtitles.dross.plague_crow.death",
+    "sounds": [
+      {"name": "dross:plague_crow/death_1"},
+      {"name": "dross:plague_crow/death_2"}
+    ]
+  },
+  "entity.plague_crow.death.v1": {
+    "subtitle": "subtitles.dross.plague_crow.death",
+    "sounds": [
+      {"name": "dross:plague_crow/death_1"}
+    ]
+  },
+  "entity.plague_crow.death.v2": {
+    "subtitle": "subtitles.dross.plague_crow.death",
+    "sounds": [
+      {"name": "dross:plague_crow/death_2"}
+    ]
+  },
+  "entity.plague_crow.flap": {
+    "subtitle": "subtitles.dross.plague_crow.flap",
+    "sounds": [
+      {"name": "dross:plague_crow/flap_1", "volume": 0.7},
+      {"name": "dross:plague_crow/flap_2", "volume": 0.7}
+    ]
+  },
+  "entity.plague_crow.flap.v1": {
+    "subtitle": "subtitles.dross.plague_crow.flap",
+    "sounds": [
+      {"name": "dross:plague_crow/flap_1", "volume": 0.7}
+    ]
+  },
+  "entity.plague_crow.flap.v2": {
+    "subtitle": "subtitles.dross.plague_crow.flap",
+    "sounds": [
+      {"name": "dross:plague_crow/flap_2", "volume": 0.7}
+    ]
+  },
+  "entity.plague_crow.takeoff": {
+    "subtitle": "subtitles.dross.plague_crow.takeoff",
+    "sounds": [
+      {"name": "dross:plague_crow/takeoff_1"},
+      {"name": "dross:plague_crow/takeoff_2"}
+    ]
+  },
+  "entity.plague_crow.takeoff.v1": {
+    "subtitle": "subtitles.dross.plague_crow.takeoff",
+    "sounds": [
+      {"name": "dross:plague_crow/takeoff_1"}
+    ]
+  },
+  "entity.plague_crow.takeoff.v2": {
+    "subtitle": "subtitles.dross.plague_crow.takeoff",
+    "sounds": [
+      {"name": "dross:plague_crow/takeoff_2"}
+    ]
+  },
+  "entity.plague_crow.dive": {
+    "subtitle": "subtitles.dross.plague_crow.dive",
+    "sounds": [
+      {"name": "dross:plague_crow/dive_1"},
+      {"name": "dross:plague_crow/dive_2"}
+    ]
+  },
+  "entity.plague_crow.dive.v1": {
+    "subtitle": "subtitles.dross.plague_crow.dive",
+    "sounds": [
+      {"name": "dross:plague_crow/dive_1"}
+    ]
+  },
+  "entity.plague_crow.dive.v2": {
+    "subtitle": "subtitles.dross.plague_crow.dive",
+    "sounds": [
+      {"name": "dross:plague_crow/dive_2"}
+    ]
+  },
+  "entity.plague_crow.peck": {
+    "subtitle": "subtitles.dross.plague_crow.peck",
+    "sounds": [
+      {"name": "dross:plague_crow/peck_1"},
+      {"name": "dross:plague_crow/peck_2"}
+    ]
+  },
+  "entity.plague_crow.peck.v1": {
+    "subtitle": "subtitles.dross.plague_crow.peck",
+    "sounds": [
+      {"name": "dross:plague_crow/peck_1"}
+    ]
+  },
+  "entity.plague_crow.peck.v2": {
+    "subtitle": "subtitles.dross.plague_crow.peck",
+    "sounds": [
+      {"name": "dross:plague_crow/peck_2"}
+    ]
   }
 }

@@ -714,6 +714,25 @@ public final class DrossColors {
     public static final int KNIGHT_FROST = 0xDCF2FF;
     public static final int KNIGHT_STONE_DUST = 0x8A8478;
 
+    /**
+     * The Lord of the Flock (boss/trickster, Blightwood's trickster; the Plague Necromancer's colours, never the Dross
+     * blue): his spawn egg (his mouldering green coat, poison-green spots: the light in his collar) and the Plague Crow's
+     * (soot-black feathers, spots of the oily green sheen on them; its eyes are dark, a real crow's). Used in registry/ModItems.
+     */
+    public static final int TRICKSTER_EGG_BASE = 0x3D4A2A;
+    public static final int TRICKSTER_EGG_SPOTS = 0x9BE04A;
+    public static final int PLAGUE_CROW_EGG_BASE = 0x1A1A1E;
+    public static final int PLAGUE_CROW_EGG_SPOTS = 0x3A7356;
+    /** His straw (a clone popping, him sinking into the ground, his body's last puff), a crow's feathers as it crumbles,
+     *  and his rotten pumpkin's trail and splat (poison green, rotten orange-brown). Used in boss/trickster. */
+    public static final int TRICKSTER_STRAW = 0xC9B26A;
+    public static final int PLAGUE_CROW_FEATHER = 0x23222A;
+    public static final int TRICKSTER_GOURD_TRAIL = 0x8FD14F;
+    public static final int TRICKSTER_GOURD_SPLAT = 0x7A5A26;
+    /** His [Summon the Lord of the Flock] button in /dross boss arena bedrock (a sickly yellow-green). Used in
+     *  boss/BossCommands. */
+    public static final int TRICKSTER_COMMAND_BUTTON = 0xB8DE5C;
+
     // ---------------------------------------------------------------- Helpers
 
     /** Red part of an 0xRRGGBB color, from 0 to 1. */

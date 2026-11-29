@@ -203,6 +203,23 @@ public final class ModSounds
     public static final RegistryObject<SoundEvent> LAND_WARD_FALL_SHATTER = register("block.land_ward.fall_shatter");
     public static final RegistryObject<SoundEvent> LAND_WARD_FALL_RUMBLE = register("block.land_ward.fall_rumble");
 
+    // Boss area: the Lord of the Flock (the Blightwood trickster) and his Plague Crows (all original, made by
+    // tools/trickster/sounds.py): every event in the generated TricksterSounds.ALL, by its id (entity.trickster.<name>,
+    // entity.plague_crow.<name>); the fight looks them up by name. (Each version's own event, <event>.v<n>, is only for
+    // the showcase's /playsound buttons and needs no registering.)
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> TRICKSTER_SOUNDS = registerTricksterSounds();
+
+    private static java.util.Map<String, RegistryObject<SoundEvent>> registerTricksterSounds()
+    {
+        java.util.Map<String, RegistryObject<SoundEvent>> out = new java.util.LinkedHashMap<>();
+        for (com.reg21meme.dross.boss.trickster.TricksterSounds.Sound sound
+                : com.reg21meme.dross.boss.trickster.TricksterSounds.ALL)
+        {
+            out.put(sound.event(), register(sound.event()));
+        }
+        return java.util.Collections.unmodifiableMap(out);
+    }
+
     private static RegistryObject<SoundEvent> register(String name)
     {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Dross.MODID, name)));

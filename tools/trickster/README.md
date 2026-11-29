@@ -82,3 +82,41 @@ Edit its module in `trickdesigns/` (Bedrock units, 16 a block, y up from the fee
 +x), then run `build.py --board <scratch dir> <number>` to look, and `build.py` to write it. A sign line holds 15
 characters (`NAME`, `MOOD`): the build stops if one is longer. Ids are lower case without underscores; numbers run in
 gallery order, group by group.
+
+## Sounds (`sounds.py`)
+
+The Lord of the Flock's and his Plague Crows' sounds (BOSS_PLAN.md, "Sound events"), every one synthesized from
+scratch with the Rat King's synthesizer (`tools/ratking/ratkit/synth.py`) and the Huntsman's voice synthesizer
+(`tools/huntsman/voicekit.py`): nothing recorded, nothing from Minecraft.
+
+- **His voice** (`scare`): voicekit's vocal folds pressed and rough (period doubling, heavy jitter and shimmer, breath in
+  every puff), thin (no chest: the coat is empty), rung hollow (a comb filter, the empty coat), dry straw crackling
+  inside it as he speaks; `ha` is one laugh syllable (an "h" breathed through the vowel, the voice, a glottal stop),
+  `trill` a cackle so fast it runs into one pulsing sound, `scream` his voice overdriven with a rougher one an octave
+  under it, `wheeze` a laugh's breath dragged in. `field` throws it all back off a dark field at night (a far
+  treeline's echoes and a long dark tail).
+- **His laugh** (the signature, 4 versions for the user to pick): 1 the rising cackle, 2 the mocking heh, 3 the manic
+  stutter, 4 the whisper-scream (`laugh_rising` ... `laugh_whisper_scream`).
+- **The Plague Crow** (`crow_caw`; the user, November 28, 2026: "just a regular crow ... with a 'cuh' noise"): a plain,
+  real crow's "CAW": a hard "k" burst (`crow_k`), then a loud, rough, nasal "aah" (`crow_voice`: a buzzy pulse train at
+  about 500-700 Hz with period doubling, jitter and shimmer, through formants near 900, 1700 and 2700 Hz), dry;
+  `crow_croak` its soft throaty rattle. Every crow sound uses it, the flocks bursting off the boss too (`flock`).
+  (`caw`, the older pressed-syrinx caw, is left only in the boss's own crow-shaped cries as he dies.) `wingbeat`,
+  `flaps`.
+- **Timed sounds** (the death, the wake, send_crows, sink, the lob's pull) read their moments from the generated
+  `boss/trickster/TricksterAnims.java` (by field: `DEATH`, `WAKE`...; else BOSS_PLAN.md's numbers): they're made to be
+  played at their animation's start. Run `sounds.py` again after the animator changes a moment.
+
+```
+python tools/trickster/sounds.py              # everything
+python tools/trickster/sounds.py laugh,caw    # only the sounds whose name holds one of these (the rest read back)
+```
+
+It writes the `.ogg` files (`assets/dross/sounds/trickster/`, `plague_crow/`), its own entries in `sounds.json` (each
+event plays all its versions until the user picks: `picks` in its `Event`; each version also its own event,
+`<event>.v<n>`, for the showcase's buttons; a key twice is refused), its subtitles in `en_us.json` (read just before
+writing, only its own keys touched), the generated `boss/trickster/TricksterSounds.java` (registered by
+`ModSounds.TRICKSTER_SOUNDS`), the page `boss-previews/blightwood/trickster/sounds/index.html` and
+`sound_hashes.json` (an unchanged sound isn't written again). It prints its listen-proxy checks: each sound's length,
+peak, loudness, crest factor, loudest 50 ms and clipped samples, and each laugh's syllables and pitch over time. In
+the game: `/dross showcase boss_sounds trickster`.

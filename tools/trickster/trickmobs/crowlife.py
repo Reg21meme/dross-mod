@@ -1,0 +1,481 @@
+"""
+The perched crows' own lives (tkit.record applies a Life to every animation): each crow, on its own clock, turns its
+head in quick bird-like jerks and holds it there, cocks it, preens under a wing, ruffles its feathers, shuffles its
+wings, flicks its tail and now and then hops round on its perch, never two of them together; and when its perch lurches
+(the coat snapping round, the hat bouncing) it grips, crouches and flaps to keep its footing, its head held steady while
+its body is thrown about. Everything repeats every loop, so loops join.
+
+A crow's bones come from rig.Crow: its root (its feet) and, with crowkit's crows, "head", "wing_l", "wing_r", "tail"
+(found by name). A crow that's one bone only gets the root's part of it (hops, turns, grips).
+
+  Life(mood="alert")                       its everyday life: "calm" (slow, preening: dormant), "alert" (idle),
+                                           "hunker" (into the wind: glide, dash), "still" (no life: a rest pose)
+  Life(..., events=[...])                  what the animation makes them do:
+      ("burst", t0, t1)                    every crow bursts up off its perch at about t0, flaps over it, lands back at
+                                           about t1 (staggered)
+      ("flap", t0, t1, strength)           every crow flaps where it stands (an alarm), 0..1
+      ("launch", i, t)                     crow i crouches and springs off at t (the game takes it from there and hides
+                                           its perch: send_crows)
+      ("hide", t)                          every crow is gone from t (scaled to nothing: death, after its scatter)
+  Life(..., wind=Wind)                     the wind ruffling them (hunker)
+"""
+import math
+
+import numpy as np
+
+from . import crowroom, tkit
+from .crowroom import soft_clip
+
+PERSONALITY = 0.25        # how much one crow's sizes of motion differ from another's (+-)
+FLAP_HZ = 6.0              # (no faster: the game reads 40 keys a second, and a quicker flap would alias)
+
+
+def _ease_snap(u):
+    """A bird's head move: fast, a hair of overshoot, then dead still."""
+    return tkit.overshoot(u, 0.08)
+
+
+class Life:
+    def __init__(self, mood="alert", events=(), wind=None, react=1.0, seed=0):
+        self.mood = mood
+        self.events = list(events)
+        self.wind = wind
+        self.react = react
+        self.seed = seed
+
+    # ---------------------------------------------------------------- applying it to an animation's frames
+
+    def apply(self, rig, frames, length, loop):
+        if not rig.crows or not frames:
+            return
+        lurch = self._lurch(rig, frames, length, loop)
+        rooms = crowroom.room(rig)
+        for c in rig.crows:
+            sched = self._schedule(c, length, loop)
+            sched["room"] = rooms.of(c)
+            if sched["room"]:
+                # (a preen under a wing it has no room for is done under the other, or not at all)
+                pr = sched["room"]["preen"]
+                keep = []
+                for e in sched["events"]:
+                    if e[0] == "preen":
+                        side = 1.0 if e[3] > 0 else -1.0
+                        if not pr.get(side):
+                            if pr.get(-side):
+                                e[3] = -e[3]
+                            else:
+                                continue
+                    keep.append(e)
+                sched["events"] = keep
+            for fi, (t, p) in enumerate(frames):
+                self._pose(rig, c, sched, t, p, length, loop, lurch[c.i][fi])
+
+    # ---------------------------------------------------------------- the perch's lurches
+
+    def _lurch(self, rig, frames, length, loop):
+        """{crow: [(strength 0..1, accel direction in its frame (3), perch turn from its mean (3 degrees))] per frame}"""
+        m = rig.m
+        out = {}
+        n = len(frames)
+        dt = tkit.STEP
+        for c in rig.crows:
+            pts = []
+            rots = []
+            for _t, p in frames:
+                M = tkit.world(m, p, c.sits_on)
+                q = M @ np.append(tkit._g(c.feet) / 16.0, 1.0)
+                pts.append(q[:3] * 16.0)
+                rots.append(M[:3, :3])
+            pts = np.array(pts)
+            acc = np.zeros_like(pts)
+            for i in range(n):
+                if loop:
+                    a, b, cc = pts[(i - 1) % (n - 1)], pts[i % (n - 1)], pts[(i + 1) % (n - 1)]
+                else:
+                    a, b, cc = pts[max(i - 1, 0)], pts[i], pts[min(i + 1, n - 1)]
+                acc[i] = (a - 2 * b + cc) / (dt * dt)
+            spin = np.zeros(n)
+            for i in range(n):
+                j = (i + 1) % (n - 1) if loop else min(i + 1, n - 1)
+                R = rots[j] @ rots[i].T
+                spin[i] = math.degrees(math.acos(float(np.clip((np.trace(R) - 1.0) / 2.0, -1, 1)))) / dt
+            # strength: past a calm sway (units/s^2, degrees/s)
+            raw = np.clip((np.linalg.norm(acc, axis=1) - 60.0) / 260.0 + (spin - 40.0) / 220.0, 0.0, 1.0)
+            env = self._envelope(raw, loop)
+            acc = _lowpass(acc, loop, 0.12)
+            mean = rots[0] if not loop else _mean_rot(rots[:-1])
+            eul = np.array([_small_euler(mean.T @ R) for R in rots])
+            eul = np.clip(_lowpass(eul, loop, 0.05), -25.0, 25.0)
+            res = []
+            for i in range(n):
+                local_acc = rots[i].T @ acc[i]
+                res.append((float(env[i]) * self.react, local_acc, eul[i]))
+            out[c.i] = res
+        return out
+
+    @staticmethod
+    def _envelope(raw, loop, attack=0.09, release=0.45):
+        dt = tkit.STEP
+        ka = 1.0 - math.exp(-dt / attack)
+        kr = 1.0 - math.exp(-dt / release)
+        env = np.zeros_like(raw)
+        # (a loop's last frame is its first again: filtered once, round until it repeats itself)
+        n = len(raw) - 1 if loop else len(raw)
+        v = 0.0
+        for _ in range(8 if loop else 1):
+            for i in range(n):
+                x = raw[i]
+                v += (x - v) * (ka if x > v else kr)
+                env[i] = v
+        if loop:
+            env[-1] = env[0]
+        return env
+
+    # ---------------------------------------------------------------- each crow's own clock
+
+    def _schedule(self, c, length, loop):
+        """The crow's everyday events over the animation: [(kind, start, duration, values...)], and its head's targets
+        [(time, yaw, pitch, cock)]. Loops wrap round."""
+        rng = np.random.default_rng(9173 + 131 * c.i + 7 * self.seed + {"calm": 1, "alert": 2, "hunker": 3,
+                                                                        "still": 4}.get(self.mood, 0))
+        k = 1.0 + PERSONALITY * (rng.random() * 2.0 - 1.0)
+        mood = self.mood
+        gap = {"calm": (1.4, 2.8), "alert": (0.55, 1.35), "hunker": (0.9, 1.8), "still": (99.0, 99.0)}[mood]
+        yaw_span = {"calm": 40.0, "alert": 70.0, "hunker": 25.0, "still": 0.0}[mood] * k
+        heads = []
+        t = rng.random() * gap[0]
+        while t < length - 0.2:
+            heads.append([t, (rng.random() * 2 - 1) * yaw_span, (rng.random() * 2 - 1) * 10.0 * k,
+                          (rng.random() * 2 - 1) * 16.0 * k if rng.random() < 0.5 else 0.0])
+            t += gap[0] + rng.random() * (gap[1] - gap[0])
+        if loop and heads:
+            # (the head is where its last move left it when the loop comes round again)
+            pass
+        evs = []
+        if mood != "still":
+            chances = {"calm": dict(preen=0.55, ruffle=0.35, shuffle=0.4, hop=0.0, tail=0.8),
+                       "alert": dict(preen=0.22, ruffle=0.3, shuffle=0.45, hop=0.35, tail=1.0),
+                       "hunker": dict(preen=0.0, ruffle=0.5, shuffle=0.6, hop=0.0, tail=1.4)}[mood]
+            per = length / 3.2
+            for kind, dur in (("preen", 0.9), ("ruffle", 0.42), ("shuffle", 0.34), ("hop", 0.36), ("tail", 0.22)):
+                count = chances[kind] * per
+                nn = int(count) + (1 if rng.random() < count - int(count) else 0)
+                for _ in range(nn):
+                    room = length - (0.0 if (loop and kind != "hop") else dur + 0.1)
+                    st = rng.random() * max(room, 0.05)
+                    evs.append([kind, st, dur, rng.random() * 2 - 1, rng.random()])
+            # (hops come in pairs a loop, one each way, so the crow ends facing as it began)
+            hops = [e for e in evs if e[0] == "hop"]
+            for j, e in enumerate(hops):
+                e[3] = 1.0 if j % 2 == 0 else -1.0
+            if len(hops) % 2 == 1:
+                hops[-1][3] = 0.0
+        # (no two events of a crow overlapping a preen: preening is all it does then)
+        evs.sort(key=lambda e: e[1])
+        clean = []
+        busy_until = -1.0
+        for e in evs:
+            if e[0] in ("preen", "hop") and e[1] < busy_until:
+                continue
+            clean.append(e)
+            if e[0] in ("preen", "hop"):
+                busy_until = e[1] + e[2] + 0.1
+        return dict(k=k, heads=heads, events=clean, phase=rng.random(), stagger=rng.random())
+
+    # ---------------------------------------------------------------- one crow's pose
+
+    def _pose(self, rig, c, sched, t, p, length, loop, lur):
+        k = sched["k"]
+        parts = c.parts
+        head = _find(parts, "head")
+        wl = _find(parts, "wing_l")
+        wr = _find(parts, "wing_r")
+        tail = _find(parts, "tail")
+        root = c.root
+        strength, local_acc, perch_rot = lur
+        # the head's targets (yaw, pitch, cock), with loop wrap-round
+        hy, hp, hc = _head_at(sched["heads"], t, length, loop)
+        rm = sched.get("room")
+        if rm:
+            hy = soft_clip(hy, 0.9 * rm["yaw"][0], 0.9 * rm["yaw"][1], 6.0)
+        ry = rx = rz = 0.0
+        py = px = pz = 0.0
+        wing = [0.0, 0.0]          # each wing's lift out (degrees)
+        tail_x = 0.0
+        scale = 1.0
+        for kind, st, dur, a, b in sched["events"]:
+            for shift in ((-length, 0.0, length) if loop else (0.0,)):
+                u = (t - st - shift) / dur
+                if not 0.0 <= u <= 1.0:
+                    continue
+                env = math.sin(math.pi * u) ** 2
+                if kind == "preen":
+                    side = 1.0 if a > 0 else -1.0
+                    e2 = tkit.smooth(min(u / 0.25, 1.0)) * tkit.smooth(min((1.0 - u) / 0.25, 1.0))
+                    hy = hy * (1.0 - e2) + side * 95.0 * e2
+                    hp += 35.0 * e2 + 6.0 * e2 * math.sin(2 * math.pi * 5.0 * u * dur)
+                    hc += side * 10.0 * e2
+                    wing[0 if side > 0 else 1] += 14.0 * e2
+                elif kind == "ruffle":
+                    scale += 0.07 * env
+                    rz += 6.0 * math.sin(2 * math.pi * 6.0 * u * dur) * env
+                    wing[0] += 8.0 * env
+                    wing[1] += 8.0 * env
+                    tail_x += 12.0 * env
+                elif kind == "shuffle":
+                    lift = 18.0 * k * tkit.overshoot(min(u / 0.45, 1.0), 0.15) * (1.0 - tkit.smooth((u - 0.5) / 0.5))
+                    wing[0] += lift
+                    wing[1] += lift
+                elif kind == "hop":
+                    # a crouch, a hop up and round, a landing squash
+                    up = math.sin(math.pi * min(max((u - 0.18) / 0.62, 0.0), 1.0))
+                    crouch = tkit.bump(u, 0.0, 0.15, 0.15, 0.28) + 0.8 * tkit.bump(u, 0.78, 0.86, 0.86, 1.0)
+                    py += 2.2 * k * up - 0.6 * crouch
+                    wing[0] += 22.0 * up
+                    wing[1] += 22.0 * up
+                elif kind == "tail":
+                    tail_x += (16.0 * k) * math.sin(math.pi * u) * (1.0 if b > 0.5 else -0.6)
+        # turns from hops carried on after them (pairs a loop: one each way)
+        ry += _hop_turn(sched["events"], t, length, loop) * 28.0
+        # the wind (hunker): crouched, leaning into it, its feathers fluttering
+        if self.mood == "hunker":
+            py -= 0.6
+            rx += 7.0
+            flutter = math.sin(2 * math.pi * (_hz(6.0, length, loop) * t + sched["phase"]))
+            wing[0] += 5.0 + 3.0 * flutter
+            wing[1] += 5.0 - 3.0 * flutter
+            tail_x += 6.0 * math.sin(2 * math.pi * (_hz(5.0, length, loop) * t + sched["phase"] * 0.7))
+        # its perch lurching: it grips and crouches, leans against the shove, flaps for balance, its head kept steady
+        if strength > 1e-3:
+            s = min(strength, 1.0)
+            py -= 0.8 * s
+            ax = local_acc / max(np.linalg.norm(local_acc), 1.0)
+            rx += -6.0 * s * float(np.clip(ax[2], -1, 1))
+            rz += 6.0 * s * float(np.clip(ax[0], -1, 1))
+            beat = math.sin(2 * math.pi * (_hz(FLAP_HZ, length, loop) * t + sched["phase"]))
+            wing[0] += s * (38.0 + 26.0 * beat)
+            wing[1] += s * (38.0 + 26.0 * beat)
+            tail_x += 14.0 * s
+        # the animation's own events
+        for ev in self.events:
+            ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp = self._event(ev, c, sched, t, ry, rx, rz, px, py, pz,
+                                                                            wing, tail_x, scale, hy, hp)
+        # kept inside the room it has on its perch (crowroom.py)
+        if rm:
+            rx = soft_clip(rx, 0.75 * rm["lean_x"][0], 0.75 * rm["lean_x"][1], 3.0)
+            rz = soft_clip(rz, 0.75 * rm["lean_z"][0], 0.75 * rm["lean_z"][1], 3.0)
+            up = min(max(py / crowroom.RISEN, 0.0), 1.0)
+            for j, wn in ((0, "wing_l"), (1, "wing_r")):
+                if f"{wn}_rest" in rm:
+                    cap = rm[f"{wn}_rest"] + (rm[f"{wn}_up"] - rm[f"{wn}_rest"]) * up
+                    wing[j] = soft_clip(wing[j], -10.0, max(cap, 2.0), 8.0)
+            if "tail" in rm:
+                tail_x = soft_clip(tail_x, -20.0, max(rm["tail"], 2.0), 4.0)
+        # head steady against its perch's sway (birds hold their heads still)
+        # (a crow crouches with its body, its feet kept on the perch: its root only ever goes up, to hop or fly; a
+        # one-bone crow can't crouch)
+        crouch = max(0.0, -py)
+        py = max(0.0, py)
+        if root:
+            p.rot(root, rx, ry, rz)
+            p.pos(root, px, py, pz)
+            if abs(scale - 1.0) > 1e-6:
+                p.scale(root, scale)
+        if c.kit:
+            kit = c.kit
+            body = parts.get("body")
+            legs = parts.get("legs")
+            if body and crouch > 1e-6:
+                p.pos(body, 0.0, -crouch, 0.0)
+                if legs:
+                    p.pos(legs, 0.0, crouch, 0.0)
+            if head:
+                e = kit.crow_euler("head", (-hp, -hy, -hc), c.yaw, c.pose)
+                p.rot(head, e[0] - 0.55 * perch_rot[0], e[1] - 0.55 * perch_rot[1], e[2] - 0.55 * perch_rot[2])
+            for wb, amount, sg, name in ((wl, wing[0], 1.0, "wing_l"), (wr, wing[1], -1.0, "wing_r")):
+                if not wb or abs(amount) < 1e-6:
+                    continue
+                phi = min(amount, 100.0)
+                p.rot(wb, *kit.crow_euler(name, (0.0, 0.0, sg * phi), c.yaw, c.pose))
+            if tail and abs(tail_x) > 1e-6:
+                p.rot(tail, *kit.crow_euler("tail", (-tail_x, 0.0, 0.0), c.yaw, c.pose))
+        else:
+            if head:
+                e = _crow_euler(c.yaw, hp, hy, hc)
+                p.rot(head, e[0] - 0.55 * perch_rot[0], e[1] - 0.55 * perch_rot[1], e[2] - 0.55 * perch_rot[2])
+            elif root:
+                # (a one-bone crow turns its whole self a little with its head's turns)
+                p.rot(root, 0.0, -0.25 * hy, 0.0)
+        del crouch
+
+    def _event(self, ev, c, sched, t, ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp):
+        kind = ev[0]
+        if kind == "burst":
+            t0, t1 = ev[1], ev[2]
+            st = t0 + 0.12 * sched["stagger"]
+            land = t1 + 0.35 * ((sched["stagger"] + 0.37 * c.i) % 1.0)
+            if st - 0.08 <= t <= land + 0.35:
+                rise = tkit.smooth((t - st) / 0.22)
+                fall = tkit.smooth((t - land) / 0.24)
+                hover = rise * (1.0 - fall)
+                crouch = tkit.bump(t, st - 0.08, st - 0.02, st - 0.02, st + 0.05)
+                squash = tkit.bump(t, land + 0.2, land + 0.25, land + 0.25, land + 0.35)
+                h = 5.0 + 3.5 * ((c.i * 0.618) % 1.0)
+                py += h * hover + 0.6 * math.sin(2 * math.pi * 1.6 * (t - st)) * hover - 0.7 * crouch - 0.5 * squash
+                # (each drifts out away from the coat as it rises, never in over it)
+                out = np.array([c.feet[0], 0.0, c.feet[2] - 1.0])
+                out = out / max(np.linalg.norm(out), 1e-6)
+                drift = 2.5 * hover
+                px += drift * out[0]
+                pz += drift * out[2]
+                beat = math.sin(2 * math.pi * (FLAP_HZ * (t - st) + sched["phase"]))
+                flare = tkit.bump(t, land - 0.05, land + 0.12, land + 0.12, land + 0.32)
+                w = hover * (40.0 + 34.0 * beat) + 55.0 * flare
+                wing[0] += w
+                wing[1] += w
+                tail_x += 18.0 * hover + 20.0 * flare
+                rx += -10.0 * hover
+                hp += -10.0 * hover
+        elif kind == "flap":
+            t0, t1, strength = ev[1], ev[2], ev[3]
+            env = tkit.bump(t, t0, t0 + 0.08, t1 - 0.12, t1) * strength
+            if env > 0:
+                beat = math.sin(2 * math.pi * (FLAP_HZ * (t - t0) + sched["phase"]))
+                wing[0] += env * (32.0 + 24.0 * beat)
+                wing[1] += env * (32.0 + 24.0 * beat)
+                py += 0.6 * env
+        elif kind == "launch":
+            i, tl = ev[1], ev[2]
+            if i == c.i:
+                crouch = tkit.bump(t, tl - 0.22, tl - 0.08, tl - 0.08, tl)
+                spring = tkit.smooth((t - tl) / 0.12)
+                py += -1.0 * crouch + 3.0 * spring
+                beat = math.sin(2 * math.pi * (FLAP_HZ * (t - tl)))
+                wing[0] += 25.0 * crouch + spring * (45.0 + 30.0 * beat)
+                wing[1] += 25.0 * crouch + spring * (45.0 + 30.0 * beat)
+                tail_x += 15.0 * crouch
+        elif kind == "hide":
+            if t >= ev[1]:
+                scale = 0.0
+        return ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp
+
+
+def _find(parts, key):
+    if key in parts:
+        return parts[key]
+    for k, v in parts.items():
+        kk = k.replace("_", "")
+        if kk == key.replace("_", "") or (key == "head" and kk.endswith("head")):
+            return v
+    return None
+
+
+def _head_at(heads, t, length, loop):
+    """The head's (yaw, pitch, cock) at time t: each target reached in a quick snap (0.13 s) and held."""
+    if not heads:
+        return 0.0, 0.0, 0.0
+    seq = heads
+    if loop:
+        prev = heads[-1]
+        seq = [[prev[0] - length] + prev[1:]] + heads + [[h[0] + length] + h[1:] for h in heads[:1]]
+    else:
+        seq = [[-1.0, 0.0, 0.0, 0.0]] + heads
+    cur = seq[0][1:]
+    for i in range(1, len(seq)):
+        st = seq[i][0]
+        if t < st:
+            break
+        u = (t - st) / 0.13
+        e = _ease_snap(u) if u < 1.0 else 1.0
+        prev = cur
+        cur = [prev[j] + (seq[i][1 + j] - prev[j]) * e for j in range(3)]
+    return tuple(cur)
+
+
+def _hop_turn(events, t, length, loop):
+    """How far its hops so far have turned it (each hop's turn eased in over the hop)."""
+    total = 0.0
+    hops = [e for e in events if e[0] == "hop"]
+    for kind, st, dur, a, b in hops:
+        u = tkit.smooth((t - st) / dur)
+        total += a * u
+    if loop and hops:
+        # (in a loop the turns cancel by the end; before the first hop the crow is where the last left it)
+        pass
+    return total
+
+
+def _mean_rot(rots):
+    M = sum(rots) / len(rots)
+    U, _S, Vt = np.linalg.svd(M)
+    R = U @ Vt
+    if np.linalg.det(R) < 0:
+        U[:, -1] *= -1
+        R = U @ Vt
+    return R
+
+
+def _small_euler(R):
+    """Bedrock-ish angles (x, y, z degrees) of a small turn (GeckoLib space), for steadying a head against it."""
+    from kit.geo import euler_bedrock
+    e = euler_bedrock(R)
+    return np.array([(v + 180.0) % 360.0 - 180.0 for v in e])
+
+
+def _rot3(e):
+    from kit.geo import gecko_rotation
+    return gecko_rotation(*e)[:3, :3]
+
+
+def _turn(yaw, a, b, c):
+    """The 3x3 turn (GeckoLib space) of a crow facing `yaw` (degrees to its own left of the model's front)."""
+    return _rot3((0.0, -yaw, 0.0))
+
+
+def _euler_of(R):
+    from kit.geo import euler_bedrock
+    return euler_bedrock(R)
+
+
+def _crow_euler(yaw, pitch, turn_left, roll_left):
+    """
+    Bedrock angles (in the bone's frame, which is the model's) of a turn given in a crow's own frame: `pitch` tips its
+    top towards its own front (a head nodding down, a tail flicking up when it points back), `turn_left` turns its front
+    to its own left, `roll_left` rolls its top to its own left. (Its bones have no rest turn: their axes are the model's,
+    so a crow facing sideways needs its pitch and roll turned round with it.)
+    """
+    Y = _turn(yaw, 0, 0, 0)
+    L = _rot3((pitch, -turn_left, roll_left))
+    return _euler_of(Y @ L @ Y.T)
+
+
+def _lowpass(x, loop, tau):
+    """Each column of x smoothed (a first-order filter run forwards, then back over that, so it doesn't lag). A loop's
+    last frame is its first again: it's filtered once, round and round until it repeats itself."""
+    dt = tkit.STEP
+    k = 1.0 - math.exp(-dt / tau)
+    src = np.array(x, dtype=float)
+    n = len(src) - 1 if loop else len(src)
+    passes = 6 if loop else 1
+
+    def run(arr, order):
+        out = arr.copy()
+        v = arr[order[-1]].copy() if loop else arr[order[0]].copy()
+        for _ in range(passes):
+            for i in order:
+                v += (arr[i] - v) * k
+                out[i] = v
+        return out
+
+    fwd = run(src, list(range(n)))
+    out = run(fwd, list(range(n - 1, -1, -1)))
+    if loop:
+        out[-1] = out[0]
+    return out
+
+
+def _hz(f, length, loop):
+    """A frequency nudged so a loop holds a whole number of its cycles (its end then meets its start)."""
+    if not loop or length <= 0:
+        return f
+    return max(1, round(f * length)) / length

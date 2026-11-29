@@ -1,0 +1,651 @@
+package com.reg21meme.dross.boss.trickster;
+
+import com.reg21meme.dross.Dross;
+import com.reg21meme.dross.boss.golem.ColossusGameTest;
+import com.reg21meme.dross.boss.ratking.PoisonCloud;
+import com.reg21meme.dross.registry.ModEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.gametest.ForgeGameTestHooks;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * Headless tests (GameTest) for the Lord of the Flock's fight ({@link Trickster}; tools/trickster/BOSS_PLAN.md), each in
+ * its own batch (a boss sees players 48 blocks off: side by side the tests would wake each other's), on a flat stone
+ * field under a barrier roof, with stand-in players:
+ * <ul>
+ *   <li>he hangs dormant until a survival player comes near (not a creative one, not one far off), then wakes and shows
+ *       his bar; a hit wakes a dormant one without hurting him; one from a spawn egg wakes at once;</li>
+ *   <li>his stage lines stop a hit, he laughs (unhurtable), and the Field of Scarecrows rises: 3 clones in stage 2, 5 in
+ *       stage 3, the crows only on the clones, none on him;</li>
+ *   <li>resting in it he heals; hitting him pops every clone and stops the heal; a clone pops to one hit;</li>
+ *   <li>a swipe hurts a player within reach (not one beyond it);</li>
+ *   <li>his crows leave their perches, peck his target and come back (their perches show them again);</li>
+ *   <li>his rotten pumpkin's burst hurts and leaves a cloud of Poison II; a lob throws one;</li>
+ *   <li>his death pops his clones and his crows crumble, and his body lies there.</li>
+ * </ul>
+ * Waits count ticks of the field's own entities (they tick only once its land has loaded, {@link
+ * ColossusGameTest#waitForArena}); a wait that runs out keeps its failure and a watchdog fails the test with it
+ * (BOSS_GUIDE.md, Tests).
+ */
+@GameTestHolder(TricksterFightGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@Mod.EventBusSubscriber(modid = Dross.MODID)
+public final class TricksterFightGameTest
+{
+    /** The tests' namespace: set it to one of their own (say "dross_trickster") to run them alone ({@code .\gradlew.bat
+     *  runGameTestServer -PgameTestNamespaces=dross_trickster -PgameTestWorld=<a new folder>}); the field is made under
+     *  it too. */
+    static final String NAMESPACE = Dross.MODID;
+    static final String FIELD = "trickster_test_field";
+    private static final int FIELD_SIZE = 41;
+    private static final BlockPos MIDDLE = new BlockPos(FIELD_SIZE / 2, ColossusGameTest.FLOOR_Y + 1, FIELD_SIZE / 2);
+    private static final int TIMEOUT = ColossusGameTest.ARENA_WAIT_TICKS + 6000;
+    private static final float YAW_SOUTH = 0.0F;
+    private static final float YAW_NORTH = 180.0F;
+    /** Stand-in players this tough take his blows without dying. */
+    private static final float TOUGH = 1000.0F;
+
+    private TricksterFightGameTest() {}
+
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event)
+    {
+        if (!ForgeGameTestHooks.isGametestEnabled())
+        {
+            return;
+        }
+        StructureTemplate template = event.getServer().getStructureManager().getOrCreate(new ResourceLocation(NAMESPACE, FIELD));
+        template.load(event.getServer().registryAccess().lookupOrThrow(Registries.BLOCK),
+                ColossusGameTest.floorTemplate(FIELD_SIZE, FIELD_SIZE));
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /** One test's run: its players, its failure (kept for the watchdog), its waits. */
+    private static final class Run
+    {
+        final GameTestHelper helper;
+        final List<ServerPlayer> players = new ArrayList<>();
+        RuntimeException failure;
+        int waited;
+
+        Run(GameTestHelper helper)
+        {
+            this.helper = helper;
+            helper.startSequence()
+                    .thenWaitUntil(() -> {
+                        if (this.failure == null)
+                        {
+                            throw new GameTestAssertException("still running");
+                        }
+                    })
+                    .thenExecute(() -> {
+                        ColossusGameTest.leaveAll(this.players);
+                        throw this.failure;
+                    });
+        }
+
+        ServerLevel level()
+        {
+            return this.helper.getLevel();
+        }
+
+        Vec3 at(BlockPos rel)
+        {
+            return this.helper.absoluteVec(Vec3.atBottomCenterOf(rel));
+        }
+
+        ServerPlayer join(String name, BlockPos at, GameType mode, boolean tough)
+        {
+            ServerPlayer player = ColossusGameTest.joinPlayer(this.helper, name, at, YAW_NORTH);
+            player.setGameMode(mode);
+            if (tough)
+            {
+                player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
+                player.setHealth(TOUGH);
+            }
+            else
+            {
+                player.getAbilities().invulnerable = true;
+            }
+            this.players.add(player);
+            return player;
+        }
+
+        /** A step that runs only while nothing has failed (a failure in it is kept). */
+        Runnable step(Runnable body)
+        {
+            return () -> {
+                if (this.failure != null)
+                {
+                    return;
+                }
+                try
+                {
+                    body.run();
+                }
+                catch (RuntimeException e)
+                {
+                    this.failure = e instanceof GameTestAssertException ? e : wrap(e);
+                }
+            };
+        }
+
+        /** A wait for {@code done}, giving up after {@code ticks} with a failure saying what it saw. */
+        Runnable waitFor(String what, int ticks, BooleanSupplier done, Supplier<String> saw)
+        {
+            return () -> {
+                if (this.failure != null)
+                {
+                    return;
+                }
+                try
+                {
+                    if (done.getAsBoolean())
+                    {
+                        this.waited = 0;
+                        return;
+                    }
+                }
+                catch (RuntimeException e)
+                {
+                    this.failure = wrap(e);
+                    return;
+                }
+                if (++this.waited > ticks)
+                {
+                    this.waited = 0;
+                    this.failure = new GameTestAssertException("waited " + ticks + " ticks for " + what + ": " + saw.get());
+                    return;
+                }
+                throw new GameTestAssertException("waiting for " + what);
+            };
+        }
+
+        Runnable finish()
+        {
+            return () -> {
+                if (this.failure == null)
+                {
+                    ColossusGameTest.leaveAll(this.players);
+                    this.helper.succeed();
+                }
+            };
+        }
+    }
+
+    private static GameTestAssertException wrap(RuntimeException e)
+    {
+        GameTestAssertException failure = new GameTestAssertException("the test threw " + e);
+        failure.initCause(e);
+        return failure;
+    }
+
+    private static void expect(boolean condition, String message)
+    {
+        if (!condition)
+        {
+            throw new GameTestAssertException(message);
+        }
+    }
+
+    /** Runs a test once its field has loaded. */
+    private static void run(GameTestHelper helper, Consumer<GameTestHelper> self, Consumer<Run> body)
+    {
+        if (ColossusGameTest.waitForArena(helper, self, FIELD_SIZE, FIELD_SIZE))
+        {
+            return;
+        }
+        body.accept(new Run(helper));
+    }
+
+    /** A Lord of the Flock on the field at {@code at}, facing {@code yaw}, dormant or awake at once. */
+    private static Trickster boss(Run run, BlockPos at, float yaw, boolean dormant)
+    {
+        Trickster boss = Trickster.spawnBoss(run.level(), run.at(at), yaw, dormant);
+        if (boss == null)
+        {
+            throw new GameTestAssertException("couldn't make a Lord of the Flock");
+        }
+        boss.holdOffField(1_000_000);
+        return boss;
+    }
+
+    /** A hit from a player (the same every time: within his hit cap). */
+    private static boolean hit(Trickster boss, ServerPlayer by, float amount)
+    {
+        boss.invulnerableTime = 0;
+        return boss.hurt(by.damageSources().playerAttack(by), amount);
+    }
+
+    private static int clonesWithCrows(Trickster boss)
+    {
+        int n = 0;
+        for (TricksterClone clone : boss.clones())
+        {
+            n += clone.crowCount() > 0 ? 1 : 0;
+        }
+        return n;
+    }
+
+    // ------------------------------------------------------------------ waking
+
+    @GameTest(template = FIELD, batch = "dross_trickster_wake", timeoutTicks = TIMEOUT)
+    public static void wakesForAPlayerNear(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::wakesForAPlayerNear, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, true);
+            run.join("trickster_creative", MIDDLE.offset(4, 0, 4), GameType.CREATIVE, false);
+            ServerPlayer walker = run.join("trickster_walker", MIDDLE.offset(0, 0, 19), GameType.SURVIVAL, false);
+            helper.startSequence()
+                    .thenIdle(40)
+                    .thenExecute(run.step(() -> {
+                        expect(boss.isDormant(), "a creative player near and a survival one 19 blocks off shouldn't wake him ("
+                                + boss.phase() + ")");
+                        expect(boss.crowCount() == TricksterAnims.CROWS, "every perch should hold a crow, not " + boss.crowCount());
+                        Vec3 near = run.at(MIDDLE.offset(0, 0, 10));
+                        walker.teleportTo(near.x, near.y, near.z);
+                    }))
+                    .thenWaitUntil(run.waitFor("him to wake", 60, () -> !boss.isDormant(), () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.phase() == Trickster.Phase.WAKING, "he should be waking, not " + boss.phase());
+                        float before = boss.getHealth();
+                        hit(boss, walker, 10.0F);
+                        expect(boss.getHealth() == before, "he can't be hurt while he wakes");
+                    }))
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.getTarget() == walker, "he should fight the survival player, not " + boss.getTarget());
+                        expect(boss.bossBar() != null && boss.bossBar().getPlayers().contains(walker),
+                                "his boss bar should show to the player near");
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_hitwake", timeoutTicks = TIMEOUT)
+    public static void aHitWakesHimWithoutDamage(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::aHitWakesHimWithoutDamage, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, true);
+            ServerPlayer archer = run.join("trickster_archer", MIDDLE.offset(0, 0, 19), GameType.SURVIVAL, false);
+            helper.startSequence()
+                    .thenIdle(10)
+                    .thenExecute(run.step(() -> {
+                        expect(boss.isDormant(), "no one near: he should hang dormant");
+                        float before = boss.getHealth();
+                        boolean hurt = hit(boss, archer, 10.0F);
+                        expect(!hurt && boss.getHealth() == before, "the hit should only wake him (no damage)");
+                        expect(boss.phase() == Trickster.Phase.WAKING, "the hit should wake him, not " + boss.phase());
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_egg", timeoutTicks = TIMEOUT)
+    public static void spawnEggOneFightsAtOnce(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::spawnEggOneFightsAtOnce, run -> {
+            Trickster boss = ModEntities.TRICKSTER.get().spawn(run.level(), helper.absolutePos(MIDDLE), MobSpawnType.SPAWN_EGG);
+            ServerPlayer player = run.join("trickster_egg_player", MIDDLE.offset(0, 0, 18), GameType.SURVIVAL, false);
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to wake", 20, () -> boss != null && !boss.isDormant(),
+                            () -> boss == null ? "none spawned" : "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> expect(boss.getTarget() == player,
+                            "an egg's Lord of the Flock should go for the player, not " + boss.getTarget())))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    // ------------------------------------------------------------------ stages and the Field of Scarecrows
+
+    @GameTest(template = FIELD, batch = "dross_trickster_stages", timeoutTicks = TIMEOUT)
+    public static void stageLinesBringTheField(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::stageLinesBringTheField, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_stager", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            float[] line = {0.0F};
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        line[0] = boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE;
+                        boss.setHealth(line[0] + 2.0F);
+                        hit(boss, player, 15.0F);
+                        expect(Math.abs(boss.getHealth() - line[0]) < 0.01F, "a hit past the stage line should stop at "
+                                + line[0] + ", not " + boss.getHealth());
+                        expect(boss.stage() == 2, "he should be in stage 2, not " + boss.stage());
+                        expect(boss.phase() == Trickster.Phase.LAUGH, "he should laugh, not " + boss.phase());
+                        hit(boss, player, 15.0F);
+                        expect(Math.abs(boss.getHealth() - line[0]) < 0.01F, "he can't be hurt while he laughs");
+                    }))
+                    .thenWaitUntil(run.waitFor("the field", 300, boss::inField, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1], "stage 2's field should have "
+                                + TricksterTuning.FIELD_CLONES[1] + " clones, not " + boss.clones().size());
+                        expect(boss.crowCount() == 0, "the real one should have no crows, not " + boss.crowCount());
+                    }))
+                    .thenWaitUntil(run.waitFor("the crows to land on every clone", 300,
+                            () -> clonesWithCrows(boss) == boss.clones().size() && boss.crowCount() == 0,
+                            () -> clonesWithCrows(boss) + " of " + boss.clones().size() + " clones have crows, he has "
+                                    + boss.crowCount()))
+                    .thenExecute(run.step(() -> {
+                        for (TricksterClone clone : boss.clones())
+                        {
+                            expect(clone.crowCount() <= TricksterTuning.FIELD_CROWS_MAX[1], "a clone has " + clone.crowCount()
+                                    + " crows");
+                        }
+                        boss.endField(false);
+                    }))
+                    .thenWaitUntil(run.waitFor("the clones to go", 40, () -> boss.clones().isEmpty() && !boss.inField(),
+                            () -> boss.clones().size() + " clones, " + boss.phase()))
+                    .thenWaitUntil(run.waitFor("him to fight again", 60, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        line[0] = boss.getMaxHealth() * TricksterTuning.STAGE3_SHARE;
+                        boss.setHealth(line[0] + 2.0F);
+                        hit(boss, player, 15.0F);
+                        expect(Math.abs(boss.getHealth() - line[0]) < 0.01F, "a hit past stage 3's line should stop at "
+                                + line[0] + ", not " + boss.getHealth());
+                        expect(boss.stage() == 3 && boss.phase() == Trickster.Phase.LAUGH, "stage 3 and a laugh, not stage "
+                                + boss.stage() + " " + boss.phase());
+                    }))
+                    .thenWaitUntil(run.waitFor("stage 3's field", 300, boss::inField, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[2], "stage 3's field should have "
+                                + TricksterTuning.FIELD_CLONES[2] + " clones, not " + boss.clones().size());
+                        expect(boss.crowCount() == 0, "the real one should have no crows in stage 3's field either");
+                    }))
+                    .thenWaitUntil(run.waitFor("the crows on stage 3's clones", 300,
+                            () -> clonesWithCrows(boss) == boss.clones().size() && boss.crowCount() == 0,
+                            () -> clonesWithCrows(boss) + " of " + boss.clones().size() + " clones have crows, he has "
+                                    + boss.crowCount()))
+                    .thenExecute(run.step(() -> {
+                        boss.endField(false);
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_found", timeoutTicks = TIMEOUT)
+    public static void healsInTheFieldUntilFound(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::healsInTheFieldUntilFound, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_seeker", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            float[] health = {0.0F};
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);
+                        hit(boss, player, 10.0F); // into stage 2 and its field
+                        boss.setHealth(boss.getMaxHealth() * 0.6F);
+                    }))
+                    .thenWaitUntil(run.waitFor("the field", 300, boss::inField, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> health[0] = boss.getHealth()))
+                    .thenIdle(40)
+                    .thenExecute(run.step(() -> {
+                        float gained = boss.getHealth() - health[0];
+                        expect(gained >= 40 * TricksterTuning.HEAL_PER_TICK - 1.0F, "resting 40 ticks he should heal about "
+                                + 40 * TricksterTuning.HEAL_PER_TICK + ", not " + gained);
+                        expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1], "his clones should stand");
+                        hit(boss, player, 5.0F); // found
+                        expect(!boss.inField(), "hitting the real one should end the field (" + boss.phase() + ")");
+                        for (TricksterClone clone : boss.level().getEntitiesOfClass(TricksterClone.class,
+                                boss.getBoundingBox().inflate(32.0D), c -> c.belongsTo(boss)))
+                        {
+                            expect(clone.isPopping(), "every clone should pop when he's hit");
+                        }
+                        health[0] = boss.getHealth();
+                        boss.setNoAi(true); // (holds him still: no more field, no moves)
+                    }))
+                    .thenIdle(40)
+                    .thenExecute(run.step(() -> {
+                        expect(boss.getHealth() <= health[0] + 0.01F, "the heal should stop once he's found ("
+                                + health[0] + " -> " + boss.getHealth() + ")");
+                        expect(boss.level().getEntitiesOfClass(TricksterClone.class, boss.getBoundingBox().inflate(32.0D),
+                                c -> c.belongsTo(boss)).isEmpty(), "the popped clones should be gone");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_clonehit", timeoutTicks = TIMEOUT)
+    public static void aCloneDiesToOneHit(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::aCloneDiesToOneHit, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_swatter", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            TricksterClone[] hitOne = new TricksterClone[1];
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);
+                        hit(boss, player, 10.0F);
+                    }))
+                    .thenWaitUntil(run.waitFor("the field", 300, boss::inField, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        hitOne[0] = boss.clones().get(0);
+                        hitOne[0].invulnerableTime = 0;
+                        expect(hitOne[0].hurt(player.damageSources().playerAttack(player), 1.0F), "a clone should take the hit");
+                        expect(hitOne[0].isPopping(), "one hit should pop a clone");
+                        expect(boss.inField(), "a clone popping shouldn't end the field");
+                    }))
+                    .thenWaitUntil(run.waitFor("the clone to burst", 30, () -> hitOne[0].isRemoved(), () -> "still there"))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1] - 1, "the other clones should stand ("
+                                + boss.clones().size() + ")");
+                        expect(boss.inField(), "the field should go on");
+                        boss.endField(false);
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    // ------------------------------------------------------------------ his moves
+
+    @GameTest(template = FIELD, batch = "dross_trickster_swipe", timeoutTicks = TIMEOUT)
+    public static void swipesHitWithinReach(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::swipesHitWithinReach, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer near = run.join("trickster_near", MIDDLE.offset(0, 0, 2), GameType.SURVIVAL, true);
+            ServerPlayer far = run.join("trickster_far", MIDDLE.offset(-9, 0, -6), GameType.SURVIVAL, true);
+            float[] before = {0.0F, 0.0F};
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("him to be free", 80, () -> boss.phase() == Trickster.Phase.FIGHT,
+                            () -> boss.phase() + " " + boss.currentMove()))
+                    .thenExecute(run.step(() -> {
+                        boss.setTarget(near);
+                        before[0] = near.getHealth();
+                        before[1] = far.getHealth();
+                        expect(boss.forceMove(TricksterMove.SWIPE), "he should start a swipe");
+                    }))
+                    .thenWaitUntil(run.waitFor("the swipe to end", 80, () -> boss.currentMove() != TricksterMove.SWIPE,
+                            () -> "" + boss.currentMove()))
+                    .thenExecute(run.step(() -> {
+                        float lost = before[0] - near.getHealth();
+                        // (at least the first rake as Easy scales it: the test world plays on Easy)
+                        expect(lost >= TricksterTuning.SWIPE_DAMAGE_1 / 2.0F, "the player within reach should be raked, "
+                                + "lost " + lost);
+                        expect(far.getHealth() == before[1], "the player beyond his reach shouldn't be hit (lost "
+                                + (before[1] - far.getHealth()) + ")");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_crows", timeoutTicks = TIMEOUT)
+    public static void crowsLaunchPeckAndReturn(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::crowsLaunchPeckAndReturn, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_pecked", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, true);
+            int[] sent = {0};
+            int[] pecks = {0};
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("him to be free", 80, () -> boss.phase() == Trickster.Phase.FIGHT,
+                            () -> boss.phase() + " " + boss.currentMove()))
+                    .thenExecute(run.step(() -> {
+                        boss.setTarget(player);
+                        expect(boss.forceMove(TricksterMove.SEND_CROWS), "he should send his crows");
+                        boss.setNoAi(true); // (nothing else from him: his animation and his crows go on)
+                    }))
+                    .thenWaitUntil(run.waitFor("the crows to leave", 60,
+                            () -> boss.crowCount() == TricksterAnims.CROWS - TricksterTuning.CROWS_SENT[0],
+                            () -> boss.crowCount() + " perched, " + boss.crowsOut().size() + " out"))
+                    .thenExecute(run.step(() -> {
+                        sent[0] = boss.crowsOut().size();
+                        expect(sent[0] == TricksterTuning.CROWS_SENT[0], sent[0] + " crows out, not "
+                                + TricksterTuning.CROWS_SENT[0]);
+                        for (PlagueCrow crow : boss.crowsOut())
+                        {
+                            expect(crow.mode() == PlagueCrow.Mode.ATTACK, "a sent crow should attack, not " + crow.mode());
+                        }
+                    }))
+                    .thenWaitUntil(run.waitFor("a peck", 400, () -> {
+                        for (PlagueCrow crow : boss.crowsOut())
+                        {
+                            pecks[0] = Math.max(pecks[0], crow.pecks());
+                        }
+                        return pecks[0] > 0 && player.getHealth() < TOUGH;
+                    }, () -> "most pecks " + pecks[0] + ", the player at " + player.getHealth()))
+                    .thenWaitUntil(run.waitFor("the crows home on their perches", 900,
+                            () -> boss.crowsOut().isEmpty() && boss.crowCount() == TricksterAnims.CROWS,
+                            () -> boss.crowsOut().size() + " out, " + boss.crowCount() + " perched"))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_gourd", timeoutTicks = TIMEOUT)
+    public static void gourdCloudPoisons(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::gourdCloudPoisons, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_gourded", MIDDLE.offset(6, 0, 0), GameType.SURVIVAL, true);
+            ServerPlayer target = run.join("trickster_lobbed", MIDDLE.offset(0, 0, 11), GameType.SURVIVAL, true);
+            boolean[] thrown = {false};
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> boss.setNoAi(true))) // (nothing of his meanwhile)
+                    .thenIdle(65) // (a player that's just joined can't be hurt for 60 ticks)
+                    .thenExecute(run.step(() -> {
+                        float before = player.getHealth();
+                        RotGourd gourd = RotGourd.thrown(run.level(), boss, player.position().add(0.0D, 2.0D, 0.0D));
+                        run.level().addFreshEntity(gourd);
+                        gourd.burst(player.position());
+                        // (at least half of it: the test world plays on Easy)
+                        expect(before - player.getHealth() >= TricksterTuning.GOURD_DAMAGE / 2.0F, "its burst should hurt the "
+                                + "player beside it (" + before + " -> " + player.getHealth() + ")");
+                        List<PoisonCloud> clouds = run.level().getEntitiesOfClass(PoisonCloud.class,
+                                player.getBoundingBox().inflate(2.0D));
+                        expect(clouds.size() == 1, "its burst should leave one poison cloud, not " + clouds.size());
+                        expect(Math.abs(clouds.get(0).getRadius() - TricksterTuning.GOURD_CLOUD_RADIUS) < 0.01F
+                                && clouds.get(0).amplifier() == TricksterTuning.GOURD_CLOUD_AMPLIFIER,
+                                "the cloud should be " + TricksterTuning.GOURD_CLOUD_RADIUS + " wide, Poison "
+                                        + (TricksterTuning.GOURD_CLOUD_AMPLIFIER + 1));
+                    }))
+                    .thenWaitUntil(run.waitFor("the poison", 20, () -> {
+                        MobEffectInstance poison = player.getEffect(MobEffects.POISON);
+                        return poison != null && poison.getAmplifier() == TricksterTuning.GOURD_CLOUD_AMPLIFIER;
+                    }, () -> "" + player.getEffect(MobEffects.POISON)))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.getEffect(MobEffects.POISON) == null, "his own cloud never poisons him");
+                        boss.setNoAi(false);
+                        boss.setTarget(target);
+                        boss.readyNow(TricksterMove.LOB);
+                    }))
+                    .thenWaitUntil(run.waitFor("him to be free", 120, () -> boss.phase() == Trickster.Phase.FIGHT,
+                            () -> boss.phase() + " " + boss.currentMove()))
+                    .thenExecute(run.step(() -> {
+                        boss.setTarget(target);
+                        expect(boss.forceMove(TricksterMove.LOB), "he should lob");
+                    }))
+                    .thenWaitUntil(run.waitFor("a gourd in flight", 80, () -> {
+                        thrown[0] |= !run.level().getEntitiesOfClass(RotGourd.class,
+                                boss.getBoundingBox().inflate(24.0D)).isEmpty();
+                        return thrown[0];
+                    }, () -> "none (" + boss.currentMove() + ")"))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    // ------------------------------------------------------------------ death
+
+    @GameTest(template = FIELD, batch = "dross_trickster_death", timeoutTicks = TIMEOUT)
+    public static void deathTakesHisClonesAndCrows(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::deathTakesHisClonesAndCrows, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_slayer", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);
+                        hit(boss, player, 10.0F);
+                    }))
+                    .thenWaitUntil(run.waitFor("the field", 300, boss::inField, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(!boss.clones().isEmpty() && !boss.crowsOut().isEmpty(), "the field should have clones and "
+                                + "crows out");
+                        boss.kill();
+                        expect(boss.isDeadOrDying(), "he should be dead");
+                    }))
+                    .thenIdle(30)
+                    .thenExecute(run.step(() -> {
+                        AABB around = boss.getBoundingBox().inflate(64.0D);
+                        expect(run.level().getEntitiesOfClass(TricksterClone.class, around, c -> c.belongsTo(boss)).isEmpty(),
+                                "his clones should be gone");
+                        expect(run.level().getEntitiesOfClass(PlagueCrow.class, around, c -> c.belongsTo(boss)).isEmpty(),
+                                "his crows should have crumbled");
+                        expect(!boss.isRemoved(), "his body should lie there");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+}

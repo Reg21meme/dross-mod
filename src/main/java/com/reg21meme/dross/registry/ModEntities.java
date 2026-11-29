@@ -4,6 +4,11 @@ import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.fire.FireCandidate;
 import com.reg21meme.dross.boss.blight.BlightCandidate;
 import com.reg21meme.dross.boss.trickster.TricksterCandidate;
+import com.reg21meme.dross.boss.trickster.Trickster;
+import com.reg21meme.dross.boss.trickster.TricksterClone;
+import com.reg21meme.dross.boss.trickster.TricksterTuning;
+import com.reg21meme.dross.boss.trickster.PlagueCrow;
+import com.reg21meme.dross.boss.trickster.RotGourd;
 import com.reg21meme.dross.boss.knight.KnightCandidate;
 import com.reg21meme.dross.boss.knight.ElementalKnight;
 import com.reg21meme.dross.boss.knight.KnightAnchor;
@@ -197,6 +202,38 @@ public final class ModEntities
                     .fireImmune()
                     .clientTrackingRange(12)
                     .build("trickster_candidate"));
+
+    /**
+     * Boss area: the Lord of the Flock (boss/trickster/Trickster; tools/trickster/BOSS_PLAN.md), Blightwood's trickster,
+     * and his clones in the Field of Scarecrows (the same model): the hitbox is the coat, from its hem a block over the
+     * ground to its hat. Positions every tick (he's fast: the Huntsman's lesson).
+     */
+    public static final RegistryObject<EntityType<Trickster>> TRICKSTER = ENTITY_TYPES.register("trickster",
+            () -> EntityType.Builder.<Trickster>of(Trickster::new, MobCategory.MONSTER)
+                    .sized(TricksterTuning.WIDTH, TricksterTuning.HEIGHT)
+                    .clientTrackingRange(12)
+                    .updateInterval(1)
+                    .build("trickster"));
+    public static final RegistryObject<EntityType<TricksterClone>> TRICKSTER_CLONE = ENTITY_TYPES.register("trickster_clone",
+            () -> EntityType.Builder.<TricksterClone>of(TricksterClone::new, MobCategory.MISC)
+                    .sized(TricksterTuning.WIDTH, TricksterTuning.HEIGHT)
+                    .clientTrackingRange(12)
+                    .updateInterval(1)
+                    .build("trickster_clone"));
+    // Boss area: the Plague Crow (his crows, and wild ones from its spawn egg), the size of a Plague Rat
+    public static final RegistryObject<EntityType<PlagueCrow>> PLAGUE_CROW = ENTITY_TYPES.register("plague_crow",
+            () -> EntityType.Builder.<PlagueCrow>of(PlagueCrow::new, MobCategory.MONSTER)
+                    .sized(TricksterTuning.CROW_WIDTH, TricksterTuning.CROW_HEIGHT)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("plague_crow"));
+    // Boss area: the Lord of the Flock's rotten pumpkin (boss/trickster/RotGourd)
+    public static final RegistryObject<EntityType<RotGourd>> ROT_GOURD = ENTITY_TYPES.register("rot_gourd",
+            () -> EntityType.Builder.<RotGourd>of(RotGourd::new, MobCategory.MISC)
+                    .sized(0.6F, 0.6F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build("rot_gourd"));
 
     /**
      * Boss area: the elemental knights on show (/dross showcase knights; November 7, 2026): frozen models, any design

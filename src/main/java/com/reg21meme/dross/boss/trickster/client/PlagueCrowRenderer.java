@@ -1,0 +1,84 @@
+package com.reg21meme.dross.boss.trickster.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.reg21meme.dross.Dross;
+import com.reg21meme.dross.boss.client.PartLayer;
+import com.reg21meme.dross.boss.trickster.PlagueCrow;
+import com.reg21meme.dross.boss.trickster.TricksterAnims;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
+
+import javax.annotation.Nullable;
+
+/**
+ * Draws a Plague Crow ({@code geo|animations|textures/entity/trickmob/plague_crow}, made by {@code tools/trickster/
+ * crowmob.py}): cut out, its eyes glowing (a full-bright pass of the {@code _glow} texture, drawn only for the eyes:
+ * {@link PartLayer}). A crow from anywhere but Blightwood has its glowing dark red eyes ({@code plague_crow.png}),
+ * Blightwood's own its oily green ones ({@code plague_crow_blight.png}, {@link PlagueCrow#isBlight}); only the eyes
+ * differ. It dies the vanilla way (tipping over, flashing red).
+ */
+public class PlagueCrowRenderer extends GeoEntityRenderer<PlagueCrow>
+{
+    static final ResourceLocation GEO = file("geo/entity/trickmob/", ".geo.json");
+    static final ResourceLocation ANIMATIONS = file("animations/entity/trickmob/", ".animation.json");
+    static final ResourceLocation TEXTURE = file("textures/entity/trickmob/", ".png");
+    static final ResourceLocation GLOW = file("textures/entity/trickmob/", "_glow.png");
+    static final ResourceLocation BLIGHT_TEXTURE = file("textures/entity/trickmob/", "_blight.png");
+    static final ResourceLocation BLIGHT_GLOW = file("textures/entity/trickmob/", "_blight_glow.png");
+
+    private static ResourceLocation file(String folder, String end)
+    {
+        return new ResourceLocation(Dross.MODID, folder + TricksterAnims.CROW_MODEL + end);
+    }
+
+    public PlagueCrowRenderer(EntityRendererProvider.Context context)
+    {
+        super(context, new Model());
+        this.shadowRadius = 0.25F;
+        this.addRenderLayer(new PartLayer<>(this, crow -> crow.isBlight() ? BLIGHT_GLOW : GLOW,
+                RenderType::entityTranslucentEmissive, true));
+    }
+
+    @Override
+    public void render(PlagueCrow crow, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource bufferSource, int packedLight)
+    {
+        if (TricksterModel.ready(GEO, ANIMATIONS))
+        {
+            super.render(crow, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        }
+    }
+
+    @Override
+    public RenderType getRenderType(PlagueCrow crow, ResourceLocation texture, @Nullable MultiBufferSource bufferSource,
+                                    float partialTick)
+    {
+        return RenderType.entityCutoutNoCull(texture);
+    }
+
+    /** Its files. */
+    private static class Model extends GeoModel<PlagueCrow>
+    {
+        @Override
+        public ResourceLocation getModelResource(PlagueCrow crow)
+        {
+            return GEO;
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(PlagueCrow crow)
+        {
+            return crow.isBlight() ? BLIGHT_TEXTURE : TEXTURE;
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(PlagueCrow crow)
+        {
+            return ANIMATIONS;
+        }
+    }
+}

@@ -1,0 +1,261 @@
+package com.reg21meme.dross.boss.trickster;
+
+/**
+ * Every number of the Lord of the Flock's fight ({@link Trickster}, his clones {@link TricksterClone}, his crows
+ * {@link PlagueCrow}, his rotten pumpkin {@link RotGourd}; tools/trickster/BOSS_PLAN.md, "The fight"). Distances in
+ * blocks, speeds in blocks a tick (20 ticks a second), damage in half-hearts (Minecraft's points), times in ticks.
+ * Each stage's numbers are {stage 1, stage 2, stage 3}.
+ */
+public final class TricksterTuning
+{
+    // ---------------------------------------------------------------- him
+
+    /** His health (300: the user's plan). */
+    public static final double HEALTH = 300.0D;
+    public static final double ARMOR = 8.0D;
+    public static final double ARMOR_TOUGHNESS = 2.0D;
+    /** A coat on the wind, but it never gets knocked about. */
+    public static final double KNOCKBACK_RESISTANCE = 1.0D;
+    public static final double FOLLOW_RANGE = 48.0D;
+    public static final int XP = 50;
+    /** His hitbox (the coat, from its hem to the top of its hat), and how far over the model's ground his position is:
+     *  the model hovers a block over its own ground, so the hitbox starts there and low things pass under the hem. */
+    public static final float WIDTH = 1.6F;
+    public static final float HEIGHT = 5.5F;
+    public static final double HOVER = 1.0D;
+    /** The stage lines: a share of his full health (100-80%, 80-37.5%, 37.5-0%). A hit never takes him past one. */
+    public static final float STAGE2_SHARE = 0.8F;
+    public static final float STAGE3_SHARE = 0.375F;
+    /** His moves' damage, times this by stage (BOSS_PLAN: stage 2 x1.15, stage 3 x1.3). */
+    public static final float[] DAMAGE_SCALE = {1.0F, 1.15F, 1.3F};
+
+    // ---------------------------------------------------------------- waking
+
+    /** A player (not creative or spectator) this near wakes him (or a hit). */
+    public static final double WAKE_RANGE = 16.0D;
+    /** He looks for someone to wake for every this many ticks. */
+    public static final int WAKE_CHECK_EVERY = 5;
+    /** His boss bar is shown to players this near once he's awake. */
+    public static final double BOSS_BAR_RANGE = 48.0D;
+    public static final String BAR_KEY = "boss.dross.trickster";
+
+    // ---------------------------------------------------------------- moving (he floats, never walks)
+
+    /** Gliding after his target: about 7 blocks a second (a sprinting player is 5.6), stage 3 about 8.5. */
+    public static final double[] CHASE_SPEED = {0.35D, 0.375D, 0.425D};
+    /** How fast his speed eases towards what he wants (share of the gap a tick): no jerks. */
+    public static final double ACCEL = 0.22D;
+    /** Chasing, he stops this far (horizontally) from his target. */
+    public static final double CHASE_STOP = 2.6D;
+    /** He turns at most this many degrees a tick, easing in ({@link #TURN_EASE} of the gap a tick). */
+    public static final float TURN_MAX = 20.0F;
+    public static final float TURN_EASE = 0.4F;
+    /** His height: eased towards the ground under him (and a little ahead) plus {@link #HOVER}, this share of the gap a
+     *  tick, at most {@link #RISE_MAX} up or {@link #FALL_MAX} down a tick. */
+    public static final double HEIGHT_EASE = 0.3D;
+    public static final double RISE_MAX = 0.45D;
+    public static final double FALL_MAX = 0.35D;
+    /** He looks this many ticks of his flight ahead for higher ground. */
+    public static final double LOOK_AHEAD_TICKS = 6.0D;
+    /** Blocked by a wall, he rises at least this fast. */
+    public static final double CLIMB_ON_BUMP = 0.3D;
+    /** Over this speed his glide loop shows, under {@link #GLIDE_STILL} for {@link #GAIT_HOLD} ticks it stops. */
+    public static final double GLIDE_MOVING = 0.07D;
+    public static final double GLIDE_STILL = 0.035D;
+    public static final int GAIT_HOLD = 5;
+    /** His glide loop plays as made at this speed, faster or slower at others (kept to {@link #PACE_MIN}-{@link #PACE_MAX}). */
+    public static final double GLIDE_PACE_SPEED = 0.35D;
+    public static final double DASH_PACE_SPEED = 0.7D;
+    public static final float PACE_MIN = 0.6F;
+    public static final float PACE_MAX = 1.6F;
+    /** A pace change smaller than this isn't sent. */
+    public static final float PACE_STEP = 0.05F;
+    /** With nobody to fight he drifts back to where he started once he's this far from it. */
+    public static final double HOME_DRIFT = 16.0D;
+    public static final double HOME_SPEED = 0.15D;
+
+    // ---------------------------------------------------------------- picking a move (TricksterMove)
+
+    /** Ticks between moves (stage 3: 5). */
+    public static final int[] PAUSE = {8, 8, 5};
+    /** His moves come back this much sooner by stage (their cooldowns times this). */
+    public static final float[] COOLDOWN_SCALE = {1.0F, 0.85F, 0.7F};
+    /** The distance bands his move table reads (close up to the first, mid, far, very far past the last). */
+    public static final double BAND_CLOSE = 6.5D;
+    public static final double BAND_MID = 14.0D;
+    public static final double BAND_FAR = 24.0D;
+    /** Each move's chance by stage ({stage 1, 2, 3}) and band ({close, mid, far, very far}); a move that can't be made
+     *  now drops out and the rest share its chance. */
+    public static final int[][] SWIPE_WEIGHTS = {{80, 0, 0, 0}, {70, 0, 0, 0}, {75, 0, 0, 0}};
+    public static final int[][] DASH_WEIGHTS = {{0, 50, 40, 0}, {0, 45, 40, 0}, {0, 50, 45, 0}};
+    public static final int[][] SEND_CROWS_WEIGHTS = {{15, 30, 30, 45}, {15, 25, 25, 40}, {10, 25, 25, 40}};
+    public static final int[][] LOB_WEIGHTS = {{5, 20, 30, 45}, {15, 30, 35, 50}, {15, 25, 30, 50}};
+
+    // ---------------------------------------------------------------- the swipe
+
+    /** He starts a swipe from this near and lunges in during its wind-up until he's within {@link #SWIPE_LUNGE_TO}. */
+    public static final double SWIPE_START_RANGE = 6.5D;
+    public static final double SWIPE_LUNGE_TO = 2.8D;
+    public static final double SWIPE_LUNGE_SPEED = 0.32D;
+    /** He keeps turning to his target until this many ticks before a rake lands. */
+    public static final int SWIPE_COMMIT = 3;
+    /** Each rake hits everything within this reach (from his middle to their box) in this arc (degrees, in front). */
+    public static final double SWIPE_REACH = 4.5D;
+    public static final float SWIPE_ARC = 150.0F;
+    /** The rakes' damage: left 3.5 hearts, right 4, the third (stage 3) 4.5. */
+    public static final float SWIPE_DAMAGE_1 = 7.0F;
+    public static final float SWIPE_DAMAGE_2 = 8.0F;
+    public static final float SWIPE_DAMAGE_3 = 9.0F;
+    /** Knocked back this hard (and up this much). */
+    public static final double SWIPE_KNOCKBACK = 0.9D;
+    public static final double SWIPE_LIFT = 0.25D;
+    public static final int SWIPE_COOLDOWN = 24;
+
+    // ---------------------------------------------------------------- the dash
+
+    /** A fast lunge in from this far (with a clear line to them), about 14 blocks a second. */
+    public static final double DASH_MIN = 8.0D;
+    public static final double DASH_MAX = 20.0D;
+    public static final double DASH_SPEED = 0.7D;
+    /** In a dash his speed eases in this much quicker (share of the gap a tick): a lunge, not a glide. */
+    public static final double DASH_ACCEL = 0.45D;
+    /** At most this long; it aims this far past where they'll be (blocks of their movement, at most {@link #DASH_LEAD_MAX}). */
+    public static final int DASH_MAX_TICKS = 40;
+    public static final double DASH_LEAD_MAX = 4.0D;
+    /** Within this of his target at the end of a dash, he goes straight into a swipe. */
+    public static final double DASH_INTO_SWIPE = 4.2D;
+    /** The dash's loop blends in this fast (ticks). */
+    public static final int DASH_BLEND = 2;
+    public static final int DASH_COOLDOWN = 80;
+
+    // ---------------------------------------------------------------- sending the crows
+
+    /** How many crows he sends (the ones still on him), by stage. */
+    public static final int[] CROWS_SENT = {4, 6, 8};
+    /** He sends them only with at least this many on him, at someone within {@link #SEND_CROWS_RANGE}. */
+    public static final int SEND_CROWS_MIN = 2;
+    public static final double SEND_CROWS_RANGE = 32.0D;
+    public static final int SEND_CROWS_COOLDOWN = 220;
+    /** Without a crow of its own moment in the animation, the crows leave one after another over this many ticks. */
+    public static final int CROW_LAUNCH_SPREAD = 8;
+    /** A perch whose crow is gone (swatted) gets a new crow flying in from afar every this many ticks. */
+    public static final int CROW_REGROW_EVERY = 300;
+    public static final double CROW_REGROW_FROM = 18.0D;
+
+    // ---------------------------------------------------------------- the rotten pumpkin
+
+    public static final double LOB_MIN = 5.0D;
+    public static final double LOB_MAX = 28.0D;
+    /** Its flight: this many ticks plus this many a block, kept to these. */
+    public static final int LOB_FLIGHT_BASE = 14;
+    public static final double LOB_FLIGHT_PER_BLOCK = 1.1D;
+    public static final int LOB_FLIGHT_MIN = 18;
+    public static final int LOB_FLIGHT_MAX = 44;
+    /** It leads a moving target by at most this many blocks. */
+    public static final double LOB_LEAD_MAX = 6.0D;
+    /** Stage 3: a fan of three, this many degrees apart. */
+    public static final float LOB_FAN = 22.0F;
+    public static final int LOB_COOLDOWN = 100;
+    /** The gourd's fall (blocks a tick, a tick). */
+    public static final double GOURD_GRAVITY = 0.05D;
+    /** Its burst: this much within this reach, then a poison cloud this wide for this long, Poison II. */
+    public static final float GOURD_DAMAGE = 8.0F;
+    public static final double GOURD_BURST_RADIUS = 1.5D;
+    public static final float GOURD_CLOUD_RADIUS = 3.0F;
+    public static final int GOURD_CLOUD_TICKS = 100;
+    public static final int GOURD_CLOUD_AMPLIFIER = 1;
+
+    // ---------------------------------------------------------------- the Field of Scarecrows
+
+    /** About every 25 s (stages 2-3), and at each stage line. */
+    public static final int FIELD_COOLDOWN = 500;
+    /** He starts one only with his target this near. */
+    public static final double FIELD_RANGE = 32.0D;
+    /** His clones by stage (none in stage 1), how many of them attack, and how many crows land on each. */
+    public static final int[] FIELD_CLONES = {0, 3, 5};
+    public static final int[] FIELD_ATTACKERS = {0, 1, 2};
+    public static final int[] FIELD_CROWS_MIN = {0, 3, 2};
+    public static final int[] FIELD_CROWS_MAX = {0, 3, 2};
+    /** They rise in a ring this far round his target. */
+    public static final double FIELD_RING = 7.0D;
+    /** Ticks he stays under the ground between sinking and rising (he moves to his spot at the first). */
+    public static final int UNDER_TICKS = 8;
+    /** The field lasts at most this long (then the clones pop by themselves). */
+    public static final int FIELD_TICKS = 400;
+    /** Resting in it he heals this much a tick (3 a second), at most {@link #HEAL_MAX} in one field. */
+    public static final float HEAL_PER_TICK = 0.15F;
+    public static final float HEAL_MAX = 30.0F;
+    /** His heal and rest sounds every this many ticks while he rests. */
+    public static final int HEAL_SOUND_EVERY = 40;
+    /** The flock circles this high over the field, this wide. */
+    public static final double FLOCK_HEIGHT = 7.0D;
+    public static final double FLOCK_RADIUS = 5.0D;
+
+    // ---------------------------------------------------------------- his clones
+
+    public static final double CLONE_HEALTH = 20.0D;
+    public static final double CLONE_SPEED = 0.3D;
+    /** An attacking clone swipes from this near, every this many ticks at most, 2.5 hearts a rake. */
+    public static final double CLONE_SWIPE_RANGE = 4.0D;
+    public static final int CLONE_SWIPE_COOLDOWN = 36;
+    public static final float CLONE_DAMAGE = 5.0F;
+
+    // ---------------------------------------------------------------- the hurt flinch, the death
+
+    /** He flinches (only from idle, glide and rest) at most this often. */
+    public static final int HURT_ANIM_COOLDOWN = 30;
+    /** Dead, he lies there this long after his death animation, then goes in a puff of straw. */
+    public static final int CORPSE_TICKS = 200;
+
+    // ---------------------------------------------------------------- the Plague Crow
+    // His crows (the CROW_* numbers) and the wild ones of its spawn egg (WILD_CROW_*) have numbers of their own, so his
+    // can be made stronger without touching the wild ones (the user, November 28, 2026: his crows get a buff later).
+
+    /** His crows' health (one hit swats one of his whatever its health: see {@link PlagueCrow#hurt}). */
+    public static final double CROW_HEALTH = 4.0D;
+    public static final float CROW_WIDTH = 0.5F;
+    public static final float CROW_HEIGHT = 0.45F;
+    /** Flying, gliding (circling), diving and coming in to land. */
+    public static final double CROW_FLY_SPEED = 0.45D;
+    public static final double CROW_GLIDE_SPEED = 0.32D;
+    public static final double CROW_DIVE_SPEED = 0.62D;
+    public static final double CROW_LAND_SPEED = 0.22D;
+    public static final double CROW_ACCEL = 0.25D;
+    public static final float CROW_TURN_MAX = 30.0F;
+    /** Sent at someone: it circles once (this long, this wide), then dives, pecking (1.5 hearts) from this near. */
+    public static final int CROW_CIRCLE_TICKS = 30;
+    public static final double CROW_CIRCLE_RADIUS = 3.0D;
+    public static final double CROW_PECK_REACH = 1.3D;
+    public static final double CROW_PECK_HIT_REACH = 2.0D;
+    public static final float CROW_PECK_DAMAGE = 3.0F;
+    /** After a peck it pulls up and away this long before diving again. */
+    public static final int CROW_RETREAT_TICKS = 18;
+    /** It flies home after this many pecks or this long. */
+    public static final int CROW_PECKS = 3;
+    public static final int CROW_ATTACK_TICKS = 200;
+    /** Coming home: it lands within this of its perch, and gives up flying after this long (it pops onto its perch). */
+    public static final double CROW_LAND_REACH = 0.3D;
+    public static final double CROW_LAND_START = 1.3D;
+    public static final int CROW_RETURN_TICKS = 200;
+    /** Fleeing (its master dead), it's gone after this long. */
+    public static final int CROW_FLEE_TICKS = 70;
+    /** A master-bound crow crumbles when its master is dead, gone or further than this; it checks every this many ticks. */
+    public static final double CROW_MASTER_RANGE = 96.0D;
+    public static final int CROW_MASTER_CHECK = 10;
+    /** A wild one: neutral (it never attacks first); its health, its pecks back when hurt (this much, at most this many),
+     *  and its flight (gliding off, flying, swooping at whoever hurt it). */
+    public static final double WILD_CROW_HEALTH = 4.0D;
+    public static final float WILD_CROW_PECK_DAMAGE = 2.0F;
+    public static final int WILD_CROW_PECKS = 2;
+    public static final double WILD_CROW_GLIDE_SPEED = 0.3D;
+    public static final double WILD_CROW_FLY_SPEED = 0.42D;
+    public static final double WILD_CROW_DIVE_SPEED = 0.55D;
+    /** A wild one flies off when a player comes this near, this far away, and pecks back at whoever hurts it this long. */
+    public static final double WILD_SCARE_RANGE = 6.0D;
+    public static final double WILD_FLEE_DISTANCE = 14.0D;
+    public static final int WILD_ANGER_TICKS = 160;
+    /** A wild one on the ground hops somewhere near about every this many ticks. */
+    public static final int WILD_HOP_EVERY = 90;
+
+    private TricksterTuning() {}
+}

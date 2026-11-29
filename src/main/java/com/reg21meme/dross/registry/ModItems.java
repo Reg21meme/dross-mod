@@ -137,6 +137,13 @@ public final class ModItems
         }
         return Collections.unmodifiableMap(eggs);
     }
+    // Boss area: the Lord of the Flock (a fighting one, awake at once) and his Plague Crow (a wild one)
+    public static final RegistryObject<Item> TRICKSTER_SPAWN_EGG = ITEMS.register("trickster_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.TRICKSTER, DrossColors.TRICKSTER_EGG_BASE, DrossColors.TRICKSTER_EGG_SPOTS,
+                    new Item.Properties()));
+    public static final RegistryObject<Item> PLAGUE_CROW_SPAWN_EGG = ITEMS.register("plague_crow_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.PLAGUE_CROW, DrossColors.PLAGUE_CROW_EGG_BASE,
+                    DrossColors.PLAGUE_CROW_EGG_SPOTS, new Item.Properties()));
     // Boss area: the Huntsman's bola (how it looks flying; not in the creative tab)
     public static final RegistryObject<Item> BOLA = ITEMS.register("bola", () -> new Item(new Item.Properties()));
 

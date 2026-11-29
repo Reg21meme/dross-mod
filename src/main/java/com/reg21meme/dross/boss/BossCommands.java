@@ -55,6 +55,10 @@ public final class BossCommands
     public static final String SUMMON_RAT_KING_COMMAND = "/dross boss summon ratking";
     /** The command the Huntsman's arena's button runs (it must match {@code /dross boss summon huntsman}). */
     public static final String SUMMON_HUNTSMAN_COMMAND = "/dross boss summon huntsman";
+    /** The command the bedrock arena's Lord of the Flock button runs (it must match {@code /dross boss summon trickster}). */
+    public static final String SUMMON_TRICKSTER_COMMAND = "/dross boss summon trickster";
+    /** The Lord of the Flock rises this far ahead (closer if there's no room). */
+    private static final int TRICKSTER_SUMMON_AHEAD = 12;
     /** The Huntsman rides in this far ahead (or as close to it as there's room). */
     private static final int HUNTSMAN_SUMMON_AHEAD = 16;
     /** The Colossus is summoned this many blocks in front of you (closer if there's no room there)... */
@@ -193,6 +197,50 @@ public final class BossCommands
         LOGGER.info("Summoned a Rat King for {} at {} in {}", source.getTextName(), BlockPos.containing(feet).toShortString(),
                 level.dimension().location());
         source.sendSuccess(() -> Component.translatable("commands.dross.boss.summon_ratking.success", ahead), true);
+        return 1;
+    }
+
+    /**
+     * {@code /dross boss summon trickster}: a fighting Lord of the Flock (boss/trickster/Trickster) rises
+     * {@link #TRICKSTER_SUMMON_AHEAD} blocks in front of you (or as close to that as there's room), facing you, already
+     * awake. Not on Peaceful.
+     *
+     * @return 1 if he was summoned, 0 if not (the reason is sent as a failure message)
+     */
+    public static int summonTrickster(CommandSourceStack source)
+    {
+        ServerLevel level = source.getLevel();
+        if (level.getDifficulty() == Difficulty.PEACEFUL)
+        {
+            source.sendFailure(Component.translatable("commands.dross.boss.summon_trickster.peaceful"));
+            return 0;
+        }
+        Vec3 from = source.getPosition();
+        float lookYaw = source.getRotation().y;
+        Vec3 look = new Vec3(-Mth.sin(lookYaw * Mth.DEG_TO_RAD), 0.0D, Mth.cos(lookYaw * Mth.DEG_TO_RAD));
+        Vec3 feet = null;
+        int distance = 0;
+        for (int d = TRICKSTER_SUMMON_AHEAD; d >= SUMMON_NEAREST && feet == null; d--)
+        {
+            feet = standingSpot(level, ModEntities.TRICKSTER.get(), from.add(look.scale(d)));
+            distance = d;
+        }
+        if (feet == null)
+        {
+            feet = from;
+            distance = 0;
+        }
+        com.reg21meme.dross.boss.trickster.Trickster boss = com.reg21meme.dross.boss.trickster.Trickster.spawnBoss(level,
+                feet, lookYaw + 180.0F, false);
+        if (boss == null)
+        {
+            source.sendFailure(Component.translatable("commands.dross.boss.summon_trickster.failed"));
+            return 0;
+        }
+        int ahead = distance;
+        LOGGER.info("Summoned the Lord of the Flock for {} at {} in {}", source.getTextName(),
+                BlockPos.containing(feet).toShortString(), level.dimension().location());
+        source.sendSuccess(() -> Component.translatable("commands.dross.boss.summon_trickster.success", ahead), true);
         return 1;
     }
 
@@ -360,6 +408,8 @@ public final class BossCommands
                 DrossColors.HUNTSMAN_COMMAND_BUTTON, SUMMON_HUNTSMAN_COMMAND));
         message.append(" ").append(summonButton("commands.dross.boss.arena_emberdactyl.summon_button",
                 DrossColors.EMBERDACTYL_COMMAND_BUTTON, com.reg21meme.dross.boss.emberdactyl.EmberCommands.SUMMON_COMMAND));
+        message.append(" ").append(summonButton("commands.dross.boss.arena_trickster.summon_button",
+                DrossColors.TRICKSTER_COMMAND_BUTTON, SUMMON_TRICKSTER_COMMAND));
         source.sendSuccess(() -> message, true);
         return Math.max(1, result.changed());
     }

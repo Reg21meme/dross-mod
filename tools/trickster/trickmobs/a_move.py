@@ -1,0 +1,366 @@
+"""
+The Lord of the Flock's movement animations (animation.trickster.*):
+
+  dormant  (loop 4.0)  an ordinary scarecrow hanging on an unseen pole: arms out straight along its crossbar, its
+                       sleeves sagging, its hands and fingers limp, its head bowed and lolled to one side under its hat,
+                       its face dark; only the breeze stirs its rags, the pole creaks round a little, its crows preen
+  wake     (once 2.4)  a twitch, then its head snaps up (eyes: its face lights, 0.5 s), a cackle shakes its head, a
+                       shudder rolls down the coat, its crows burst up (crows, 0.8 s) and resettle, its sleeves swing
+                       down into guard, it sinks a little and lifts off into its hover (free, 1.9 s) and settles into
+                       idle
+  idle     (loop 3.2)  hovering: a slow bob and a slow sway, the body leading, the skirt, tails, rags, sleeves, hat and
+                       lantern following on their springs; its head looks slowly round; its fingers of mist flex; every
+                       crow on its own
+  glide    (loop 1.6)  leaning into its glide, sleeves trailing back, the skirt and tails streaming behind in the rush
+                       of air, an undulation running down it, its crows hunkered against the wind
+  dash     (loop 0.8)  the lunge: leaning hard, sleeves swept straight back, head thrust forward, the coat whipping
+  hurt     (once 0.5)  a sharp flinch back and away, sleeves flung, the hat jolted, the tails whipping, its crows
+                       gripping and flapping, then back to its hover
+
+Every once-animation starts and ends at idle's first pose. The poses used by the other modules: idle_pose(rig, t),
+dormant_pose, glide_pose (the primary bones only; the springs and crows are added by tkit.record).
+"""
+import math
+
+import numpy as np
+
+from . import crowlife, tkit
+from .tkit import Pose, Wind, curve, lean, loop_curve, ring, wave
+
+IDLE_T = 3.2
+GLIDE_T = 1.6
+DASH_T = 0.8
+DORMANT_T = 4.0
+WAKE_T = 2.4
+HURT_T = 0.5
+WAKE_CUES = dict(eyes=0.5, crows=0.8, free=1.9)
+
+SLEEVE_UPPER = tkit.unit(np.array([8.0, -5.0, -4.0]))     # each sleeve's upper and fore parts at rest (the left's)
+SLEEVE_FORE = tkit.unit(np.array([8.0, -3.0, -6.0]))
+
+
+# ---------------------------------------------------------------- shared posing helpers
+
+
+def sleeve(rig, p, side, upper_dir, fore_dir, twist=0.0, fore_twist=0.0):
+    """Points a sleeve: its upper part along `upper_dir`, its fore part along `fore_dir` (the left's Bedrock directions
+    in the model's frame; the right's are mirrored), each by the shortest turn from the pose so far."""
+    sg = 1.0 if side == "l" else -1.0
+    k = np.array([sg, 1.0, 1.0])
+    tkit.aim(rig.m, p, f"arm_{side}", SLEEVE_UPPER * k, np.asarray(upper_dir) * k, twist * sg)
+    tkit.aim(rig.m, p, f"fore_{side}", SLEEVE_FORE * k, np.asarray(fore_dir) * k, fore_twist * sg)
+
+
+def curl(rig, p, bone, deg):
+    """Curls a finger of mist (or anything with a spring axis) `deg` degrees down (towards the palm), about the line
+    square to it and the vertical."""
+    s = rig.spring_of.get(bone)
+    if s is None or abs(deg) < 1e-9:
+        return
+    a = np.cross(s.axis, [0.0, 1.0, 0.0])
+    if np.linalg.norm(a) < 1e-6:
+        return
+    R = tkit.axis_angle(a, math.radians(-deg))          # (Bedrock space, right-handed)
+    F = np.diag([-1.0, 1.0, 1.0])
+    e = tkit.euler_bedrock(F @ R @ F)
+    p.rot(bone, *e)
+
+
+def fingers(rig, p, side, t, amp=6.0, base=0.0, period=IDLE_T, spread=0.0, cycles=1):
+    """The four fingers of a sleeve flexing in a slow ripple (each a beat after the last), the tips more than the
+    roots."""
+    for k in range(4):
+        ph = k * 0.11 + (0.0 if side == "l" else 0.37)
+        w = wave(t, period / cycles, ph)
+        curl(rig, p, f"mist_{side}{k}_a", base * 0.6 + amp * 0.5 * w)
+        curl(rig, p, f"mist_{side}{k}_b", base + amp * wave(t, period / cycles, ph - 0.08))
+        if spread:
+            p.rot(f"mist_{side}{k}_a", 0.0, (k - 1.5) * spread * (1.0 if side == "l" else -1.0), 0.0)
+
+
+def blend(pa, pb, w, bones=None):
+    """Pose pa turned towards pose pb by w (0 pa, 1 pb, past 1 overshoots): rotations by the shortest way, positions
+    and scales straight."""
+    out = Pose()
+    names = set(pa) | set(pb) if bones is None else bones
+    zero = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]
+    for b in names:
+        a = pa.get(b, zero)
+        c = pb.get(b, zero)
+        Ra = tkit.rot3(a[0])
+        Rc = tkit.rot3(c[0])
+        D = Ra.T @ Rc
+        ang = math.acos(float(np.clip((np.trace(D) - 1.0) / 2.0, -1.0, 1.0)))
+        if ang < 1e-9:
+            R = Ra
+        else:
+            ax = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]) / (2.0 * math.sin(ang))
+            R = Ra @ tkit.axis_angle(ax, ang * w)
+        e = tkit.euler_bedrock(R, a[0])
+        pos = [a[1][i] + (c[1][i] - a[1][i]) * w for i in range(3)]
+        scl = [a[2][i] + (c[2][i] - a[2][i]) * w for i in range(3)]
+        out[b] = [list(e), pos, scl]
+    if bones is None:
+        for b in set(pa) - set(out):
+            out[b] = [list(v) for v in pa[b]]
+    return out
+
+
+def copy(p):
+    q = Pose()
+    for k, v in p.items():
+        q[k] = [list(v[0]), list(v[1]), list(v[2])]
+    return q
+
+
+# ---------------------------------------------------------------- idle
+
+
+IDLE_LOOK = [(0.0, -9.0), (0.5, -9.5), (1.3, 12.0), (1.95, 11.0), (2.75, -9.0)]
+
+
+def idle_pose(rig, t, look=True):
+    L = IDLE_T
+    w = 2.0 * math.pi * t / L
+    p = Pose()
+    # the hover: a slow bob that lingers at its top, a slow sway round, the body a beat ahead of its weight
+    p.pos("float", 0.0, 1.3 * math.sin(w) + 0.25 * math.sin(2 * w + 0.6), 0.0)
+    lean(p, "float", fwd=1.1 * math.sin(w + 1.9), left=1.8 * math.sin(w + 0.5), turn_left=2.2 * math.sin(w + 2.7))
+    lean(p, "body", fwd=-0.7 * math.sin(w + 0.9), left=-0.8 * math.sin(w + 1.3))
+    # its head looks slowly round (holding on each side), bowed a little, cocking as it turns, steadied against the bob
+    look_v = loop_curve(t, IDLE_LOOK, L) if look else 0.0
+    lean(p, "head", fwd=3.0 + 0.9 * math.sin(w + 0.2), left=-0.22 * look_v + 1.0 * math.sin(w + 2.0),
+         turn_left=look_v)
+    # the sleeves drift, each on its own beat; the fingers flex
+    lean(p, "arm_l", fwd=2.4 * math.sin(w + 0.4), left=1.8 * math.sin(w + 1.3))
+    lean(p, "arm_r", fwd=2.4 * math.sin(w + 2.1), left=-1.8 * math.sin(w + 2.9))
+    lean(p, "hand_l", fwd=3.0 * math.sin(w + 1.0))
+    lean(p, "hand_r", fwd=3.0 * math.sin(w + 2.6))
+    fingers(rig, p, "l", t, amp=7.0, base=4.0)
+    fingers(rig, p, "r", t, amp=7.0, base=4.0)
+    return p
+
+
+IDLE_WIND = Wind(gust=0.08, cycles=1, period=IDLE_T, seed=1)
+
+
+def idle(rig):
+    return tkit.record(rig, "idle", IDLE_T, lambda t: idle_pose(rig, t), loop=True, wind=IDLE_WIND,
+                       crows=crowlife.Life("alert"))
+
+
+# ---------------------------------------------------------------- glide and dash
+
+
+def glide_pose(rig, t, L=GLIDE_T, strength=1.0):
+    w = 2.0 * math.pi * t / L
+    k = strength
+    p = Pose()
+    # leaning into it, banking a little side to side, an undulation running down from the shoulders
+    p.pos("float", 0.0, 0.9 * math.sin(2 * w + 0.4), 0.0)
+    lean(p, "float", fwd=15.0 * k + 1.2 * math.sin(2 * w), left=3.2 * math.sin(w), turn_left=2.2 * math.sin(w + 0.6))
+    lean(p, "body", fwd=4.0 * k + 1.6 * math.sin(2 * w - 0.9), left=-1.4 * math.sin(w - 0.5))
+    # the head held up to look ahead, scanning
+    lean(p, "head", fwd=-15.0 * k - 1.4 * math.sin(2 * w - 1.3), left=-1.6 * math.sin(w),
+         turn_left=4.0 * math.sin(w + 1.0))
+    # the sleeves trail back and down along its sides, fluttering
+    for side, sg in (("l", 1.0), ("r", -1.0)):
+        fl = 2.5 * math.sin(2 * w + (0.0 if side == "l" else 1.6))
+        up = tkit.unit(np.array([0.62, -0.62, 0.48 + 0.04 * fl]))
+        fo = tkit.unit(np.array([0.42, -0.58, 0.70 + 0.05 * fl]))
+        sleeve(rig, p, side, up, fo)
+        lean(p, f"hand_{side}", fwd=-8.0 + fl)
+    fingers(rig, p, "l", t, amp=5.0, base=-6.0, period=L, cycles=2)
+    fingers(rig, p, "r", t, amp=5.0, base=-6.0, period=L, cycles=2)
+    lean(p, "hat", fwd=-5.0 * k)
+    return p
+
+
+def glide_wind(L, k=1.0):
+    return Wind(base=(0.0, 0.12 * k, 1.25 * k), gust=0.32 * k, cycles=3, period=L, seed=3, up=0.3)
+
+
+def glide(rig):
+    return tkit.record(rig, "glide", GLIDE_T, lambda t: glide_pose(rig, t), loop=True, wind=glide_wind(GLIDE_T),
+                       crows=crowlife.Life("hunker", wind=glide_wind(GLIDE_T)))
+
+
+def dash_pose(rig, t):
+    L = DASH_T
+    w = 2.0 * math.pi * t / L
+    p = Pose()
+    p.pos("float", 0.0, 0.5 * math.sin(2 * w + 0.3), 0.0)
+    lean(p, "float", fwd=29.0 + 2.0 * math.sin(2 * w), left=2.0 * math.sin(w))
+    lean(p, "body", fwd=6.0 + 2.5 * math.sin(2 * w - 1.1), left=-1.2 * math.sin(w - 0.6))
+    # head thrust forward at its prey
+    lean(p, "head", fwd=-27.0 - 1.5 * math.sin(2 * w - 1.6), turn_left=1.5 * math.sin(w + 0.8))
+    p.pos("head", 0.0, 0.0, -0.8)
+    for side in ("l", "r"):
+        fl = 2.0 * math.sin(2 * w + (0.0 if side == "l" else 1.8))
+        sleeve(rig, p, side, tkit.unit(np.array([0.42, -0.42, 0.80 + 0.04 * fl])),
+               tkit.unit(np.array([0.30, -0.36, 0.88 + 0.04 * fl])))
+        lean(p, f"hand_{side}", fwd=-12.0 + fl)
+    fingers(rig, p, "l", t, amp=4.0, base=-12.0, period=L, cycles=2)
+    fingers(rig, p, "r", t, amp=4.0, base=-12.0, period=L, cycles=2)
+    lean(p, "hat", fwd=-9.0)
+    p.pos("hat", 0.0, -0.2, 0.0)
+    return p
+
+
+DASH_WIND = Wind(base=(0.0, 0.22, 2.3), gust=0.5, cycles=2, period=DASH_T, seed=5, up=0.35)
+
+
+def dash(rig):
+    return tkit.record(rig, "dash", DASH_T, lambda t: dash_pose(rig, t), loop=True, wind=DASH_WIND,
+                       crows=crowlife.Life("hunker", wind=DASH_WIND))
+
+
+# ---------------------------------------------------------------- dormant
+
+
+ARM_OUT = tkit.unit(np.array([1.0, -0.10, 0.06]))     # along its crossbar, a little drooped
+FORE_OUT = tkit.unit(np.array([1.0, -0.20, 0.07]))    # the sleeve sagging towards its cuff
+DORMANT_DROP = -2.2                                    # units lower than its hover: hung on its pole
+
+
+def dormant_pose(rig, t, creak=True):
+    L = DORMANT_T
+    w = 2.0 * math.pi * t / L
+    p = Pose()
+    p.pos("float", 0.0, DORMANT_DROP, 0.0)
+    # the pole creaking round in the breeze, the coat slumped forward on it
+    lean(p, "float", fwd=0.6 * math.sin(w + 1.1) if creak else 0.0, left=0.7 * math.sin(w + 1.4) if creak else 0.0,
+         turn_left=2.2 * math.sin(w + 0.3) if creak else 0.0)
+    lean(p, "body", fwd=5.0)
+    p.pos("body", 0.0, -0.6, 0.0)
+    # head bowed and lolled to its own left, the hat tipped down over the face, the face dark
+    lean(p, "head", fwd=13.0, left=13.0 + (0.8 * math.sin(w + 2.2) if creak else 0.0), turn_left=6.0)
+    lean(p, "hat", left=2.0)
+    p.get3("face_glow")[2] = [0.0, 0.0, 0.0]
+    # arms out along the crossbar, the sleeves sagging, the hands hanging limp, the fingers dangling
+    for side in ("l", "r"):
+        sleeve(rig, p, side, ARM_OUT, FORE_OUT)
+        lean(p, f"hand_{side}", fwd=0.0, left=(-26.0 if side == "l" else 26.0))
+    fingers(rig, p, "l", t, amp=2.0, base=34.0, period=L)
+    fingers(rig, p, "r", t, amp=2.0, base=34.0, period=L)
+    return p
+
+
+DORMANT_WIND = Wind(base=(0.10, 0.0, 0.08), gust=0.2, cycles=1, period=DORMANT_T, seed=7, up=0.2)
+DORMANT_SPRINGS = {"mist": dict(g=0.5, freq=2.2), "fore": dict(g=0.0), "hand": dict(g=0.25)}
+
+
+def dormant(rig):
+    return tkit.record(rig, "dormant", DORMANT_T, lambda t: dormant_pose(rig, t), loop=True, wind=DORMANT_WIND,
+                       overrides=DORMANT_SPRINGS, crows=crowlife.Life("calm"))
+
+
+# ---------------------------------------------------------------- wake
+
+
+def wake(rig):
+    T = WAKE_T
+    idle0 = lambda t: idle_pose(rig, t % IDLE_T)    # noqa: E731
+
+    def frame(t):
+        D = dormant_pose(rig, min(t, 0.9))            # (the creak dies away as it wakes)
+        I = idle_pose(rig, (t - T) % IDLE_T)         # idle running so that it's at its start when the wake ends
+        # how far each part has woken (0 dormant, 1 idle; past 1 overshoots)
+        wh = tkit.overshoot((t - 0.36) / 0.17, 0.2) if t > 0.36 else 0.0
+        wh_settle = tkit.smooth((t - 0.9) / 0.6)
+        wa = tkit.overshoot((t - 0.85) / 0.55, 0.16) if t > 0.85 else 0.0
+        wb = tkit.smooth((t - 0.55) / 0.45)
+        wf = tkit.smooth((t - 1.1) / 0.9)
+        p = Pose()
+        # the head: a twitch, then snaps up past looking at you, the cackle, then into idle's look
+        look_up = copy(I)
+        for b in ("head",):
+            look_up[b][0] = [-11.0, I[b][0][1] * 0.3, -4.0]
+        head = blend(blend(D, look_up, wh, ["head"]), I, wh_settle, ["head"])
+        p["head"] = head["head"]
+        twitch = 2.5 * tkit.bump(t, 0.16, 0.2, 0.2, 0.3)
+        cackle = ring(t, 0.62, 4.5, 4.0, 1.8)
+        lean(p, "head", fwd=twitch + cackle, left=-0.5 * cackle)
+        # the face lights at `eyes`
+        s = curve(t, [(0.0, 0.0), (WAKE_CUES["eyes"] - 0.02, 0.0), (WAKE_CUES["eyes"] + 0.06, 1.14),
+                      (WAKE_CUES["eyes"] + 0.13, 0.96), (WAKE_CUES["eyes"] + 0.22, 1.0)])
+        p.get3("face_glow")[2] = [s, s, s]
+        # the body straightens as the shudder runs through it; the hover lifts off with a dip first
+        body = blend(D, I, wb, ["body"])
+        p["body"] = body["body"]
+        fl = blend(D, I, wf, ["float"])
+        p["float"] = fl["float"]
+        dip = curve(t, [(0.0, 0.0), (1.0, 0.0), (1.28, -1.1), (1.72, 1.15), (2.05, 0.0)])
+        p.pos("float", 0.0, dip * (1.0 - tkit.smooth((t - 2.0) / 0.4)), 0.0)
+        shudder = ring(t, 0.55, 4.5, 3.6, 3.6)
+        lean(p, "float", left=shudder, fwd=ring(t, 0.6, 3.8, 4.0, 2.0))
+        lean(p, "body", left=-0.6 * ring(t, 0.64, 4.5, 3.6, 3.6))
+        # the sleeves swing down from the crossbar into guard, the hands and fingers following
+        for b in ("arm_l", "arm_r", "fore_l", "fore_r", "hand_l", "hand_r") + tuple(
+                f"mist_{s_}{k}_{j}" for s_ in "lr" for k in range(4) for j in "ab"):
+            q = blend(D, I, wa, [b])
+            p[b] = q[b]
+        twitch_f = 9.0 * tkit.bump(t, 0.18, 0.22, 0.22, 0.34)
+        curl(rig, p, "mist_l2_b", -twitch_f)
+        curl(rig, p, "mist_r1_b", -0.7 * twitch_f)
+        # the hat: tipped over the face, knocked up as the head snaps, settling on its spring
+        hat = blend(D, I, tkit.smooth((t - 0.38) / 0.12), ["hat"])
+        p["hat"] = hat["hat"]
+        p.pos("hat", 0.0, 0.9 * tkit.bump(t, 0.42, 0.5, 0.52, 0.66), 0.0)
+        # the last moments: idle itself, so the game's blend into it is seamless
+        wi = tkit.smooth((t - 2.05) / 0.3)
+        if wi > 0:
+            p = blend(p, I, wi)
+        return p
+
+    del idle0
+    return tkit.record(rig, "wake", T, frame, loop=False, start="dormant", end="idle", settle=0.4,
+                       wind=Wind(base=(0.06, 0.0, 0.05), gust=0.14, cycles=1, period=T, seed=9),
+                       crows=crowlife.Life("alert", events=[("burst", WAKE_CUES["crows"], 1.22)]),
+                       meta=dict(WAKE_CUES))
+
+
+# ---------------------------------------------------------------- hurt
+
+
+def hurt(rig):
+    T = HURT_T
+    base = idle_pose(rig, 0.0)
+
+    def frame(t):
+        p = copy(base)
+        f = curve(t, [(0.0, 0.0), (0.06, 1.0, "hit"), (0.13, 0.82), (0.3, 0.12), (0.41, -0.06), (0.5, 0.0)])
+        f2 = curve(t, [(0.0, 0.0), (0.085, 1.0, "hit"), (0.16, 0.8), (0.33, 0.1), (0.44, -0.05), (0.5, 0.0)])
+        f3 = curve(t, [(0.0, 0.0), (0.075, 1.0, "hit"), (0.15, 0.7), (0.31, 0.05), (0.42, -0.08), (0.5, 0.0)])
+        lean(p, "float", fwd=-9.0 * f, left=2.5 * f)
+        p.pos("float", 0.0, 0.7 * f, 1.0 * f)
+        lean(p, "body", fwd=-4.0 * f2, turn_left=7.0 * f2, left=-3.0 * f2)
+        lean(p, "head", fwd=-14.0 * f3, turn_left=-9.0 * f3, left=6.0 * f3)
+        lean(p, "arm_l", fwd=-7.0 * f2, left=11.0 * f2)
+        lean(p, "arm_r", fwd=-7.0 * f2, left=-11.0 * f2)
+        for side in ("l", "r"):
+            for k in range(4):
+                curl(rig, p, f"mist_{side}{k}_b", -18.0 * f3)
+        lean(p, "hat", fwd=-4.0 * f)
+        return p
+
+    return tkit.record(rig, "hurt", T, frame, loop=False, start="idle", end="idle", settle=0.18, wind=IDLE_WIND,
+                       crows=crowlife.Life("alert", events=[("flap", 0.04, 0.46, 0.7)]), meta=dict(hits=[0.06]))
+
+
+# ---------------------------------------------------------------- all of them
+
+
+NAMES = ("dormant", "idle", "glide", "dash", "wake", "hurt")
+
+
+def animations(rig):
+    """{name: Animation}, the loops first (the once-animations start from their states)."""
+    out = {}
+    out["dormant"] = dormant(rig)
+    out["idle"] = idle(rig)
+    out["glide"] = glide(rig)
+    out["dash"] = dash(rig)
+    out["wake"] = wake(rig)
+    out["hurt"] = hurt(rig)
+    return out

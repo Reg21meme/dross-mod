@@ -11,8 +11,8 @@ A corvid's profile, made to read at this size: a heavy bill (upper and lower man
 a round head with a flat crown and a glowing dark red eye, shaggy hackles at the
 throat, layered folded wings (coverts over secondaries, the primaries crossing over the tail) that open into a real
 wing (a row of separate secondaries, five fingered primaries), a tail of five separate feathers that fans, scaly black
-legs and toes that grip. Glossy black with an oily green-purple sheen; a ragged primary and a tail feather gone tatty,
-and a patch of grey-green mould on its back: a plague crow.
+legs and toes that grip. Glossy black with an oily green-purple sheen; a ragged primary and a tail feather gone tatty:
+a plague crow. (Blightwood's crows have oily green eyes: `materials(eyes="oily")`.)
 
 The crow is a little skeleton (BONES: part, pivot, parent, design turn), built by forward kinematics from a pose:
   crow(s, at, yaw, pose="perched", prefix=None, rig="simple")
@@ -592,19 +592,54 @@ def eye(seed=641):
     return paint
 
 
-def materials():
-    """The crow's materials (add them to a design's: `mats.update(crowkit.materials())`)."""
+# Blightwood's crows (the user, November 28, 2026: "a crow that spawns in the Blightwood gets green, oily green eyes ...
+# only the colour of the eyes changes"): an oily, sickly green, glowing, with the rainbow film of oil over it (a violet
+# and teal sheen sliding across its lower back) and a pale yellow-green glint at its upper front.
+EYE_OILY = palette("#041207", "#082010", "#0f3318", "#184a22", "#24632c", "#368038", "#56a046", "#8cc65a")
+OIL_VIOLET = palette("#1a0f26", "#2c1a40", "#43295e")
+OIL_TEAL = palette("#062420", "#0c3a33", "#16574b")
+
+
+@_factory(True)
+def oily_eye(seed=643):
+    """An oily green glowing eye: deep green at its lower back with an oil film's violet and teal sheen, a pale
+    yellow-green glint at its upper front."""
+
+    def paint(tx):
+        cen = _centres(tx)
+        d = tx.P - cen
+        k = 3.4 - d[:, 1] * 1.5 + d[:, 2] * 1.3
+        glint = (d[:, 1] > 0.0) & (d[:, 2] < 0.0) & (np.abs(tx.N[:, 0]) > 0.5)
+        col = pick(EYE_OILY, k - 1.2)
+        # the oil's film: violet into teal, swirling over its darker half
+        film = 0.5 + 0.5 * np.sin(d[:, 2] * 4.0 - d[:, 1] * 3.0 + (noise.fbm(tx.P * 2.0, 1.0, 2, seed) - 0.5) * 5.0)
+        dark = np.clip(-(d[:, 1] * 1.2 - d[:, 2]) + 0.1, 0.0, 1.0)[:, None] * 0.55
+        sheen = pick(OIL_VIOLET, 1.0 + film) * (1.0 - film[:, None]) + pick(OIL_TEAL, 1.0 + film) * film[:, None]
+        col = col * (1.0 - dark) + sheen * dark
+        g = pick(EYE_OILY, k)
+        g = g * (1.0 - dark * 0.6) + sheen * 1.6 * dark * 0.6
+        g = np.where(glint[:, None], np.tile(EYE_OILY[7], (tx.n, 1)), g)
+        return _out(tx, col, None, rgba(np.clip(g, 0.0, 255.0), 255.0))
+
+    return paint
+
+
+def materials(eyes="red"):
+    """The crow's materials (add them to a design's: `mats.update(crowkit.materials())`). `eyes`: "red" (the glowing
+    dark red, a crow from anywhere but Blightwood) or "oily" (the oily green, Blightwood's own crows). No mould on it
+    any more (the user, November 28, 2026: its "weird green spots"); `pc_feather_mould` keeps its name (the models use
+    it) but is the plain contour feather now."""
     return {
         "pc_feather": plumage(seed=601, kind="contour"),
-        "pc_feather_mould": plumage(seed=603, kind="contour", mould=0.8),
+        "pc_feather_mould": plumage(seed=603, kind="contour"),
         "pc_covert": plumage(seed=605, kind="contour", sheen=0.7),
         "pc_wing": plumage(seed=607, kind="flight", sheen=0.5),
         "pc_tail": plumage(seed=609, kind="flight", sheen=0.5),
         "pc_hackle": plumage(seed=611, kind="hackle", sheen=0.45, ragged=0.35),
         "pc_bristle": plumage(seed=613, kind="hackle", sheen=0.1, light=0.6),
-        "pc_ragged": plumage(seed=615, kind="flight", sheen=0.3, ragged=0.5, mould=0.3),
+        "pc_ragged": plumage(seed=615, kind="flight", sheen=0.3, ragged=0.5),
         "pc_bill": bill(),
         "pc_leg": scales(),
         "pc_toe": scales(seed=633, claws=True),
-        "pc_eye": eye(),
+        "pc_eye": oily_eye() if eyes == "oily" else eye(),
     }

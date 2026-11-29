@@ -49,6 +49,8 @@ public final class PartLayer<T extends GeoAnimatable> extends GeoRenderLayer<T>
     private final Function<T, ResourceLocation> texture;
     private final Function<ResourceLocation, RenderType> type;
     private final boolean fullBright;
+    /** How strongly it's drawn for one being drawn (1: fully; 0: not at all), e.g. a glow fading out. */
+    private final java.util.function.ToDoubleFunction<T> alpha;
 
     /**
      * @param texture    the pass's texture for one being drawn (null: no pass for it)
@@ -58,10 +60,19 @@ public final class PartLayer<T extends GeoAnimatable> extends GeoRenderLayer<T>
     public PartLayer(GeoRenderer<T> renderer, Function<T, ResourceLocation> texture,
                      Function<ResourceLocation, RenderType> type, boolean fullBright)
     {
+        this(renderer, texture, type, fullBright, animatable -> 1.0D);
+    }
+
+    /** The same, drawn as strongly as {@code alpha} says for one being drawn (a glow lighting up or fading out). */
+    public PartLayer(GeoRenderer<T> renderer, Function<T, ResourceLocation> texture,
+                     Function<ResourceLocation, RenderType> type, boolean fullBright,
+                     java.util.function.ToDoubleFunction<T> alpha)
+    {
         super(renderer);
         this.texture = texture;
         this.type = type;
         this.fullBright = fullBright;
+        this.alpha = alpha;
     }
 
     @Override
@@ -74,7 +85,8 @@ public final class PartLayer<T extends GeoAnimatable> extends GeoRenderLayer<T>
             return;
         }
         ResourceLocation tex = this.texture.apply(animatable);
-        if (tex == null)
+        float a = (float) this.alpha.applyAsDouble(animatable);
+        if (tex == null || a <= 0.004F)
         {
             return;
         }
@@ -94,7 +106,7 @@ public final class PartLayer<T extends GeoAnimatable> extends GeoRenderLayer<T>
             }
             // (what GeckoLib's renderCubesOfBone does, box by box)
             poseStack.pushPose();
-            this.getRenderer().renderCube(poseStack, cube, pass, light, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+            this.getRenderer().renderCube(poseStack, cube, pass, light, packedOverlay, 1.0F, 1.0F, 1.0F, Math.min(1.0F, a));
             poseStack.popPose();
         }
         if (pass != null)

@@ -154,6 +154,9 @@ public final class ModCreativeTabs
                         output.accept(ModItems.SILVERWOOD_GIANT_SPAWN_EGG.get());
                         // Boss area: the elemental knights, two of each element (ice, poison, fire, thunder, earth)
                         ModItems.KNIGHT_SPAWN_EGGS.values().forEach(egg -> output.accept(egg.get()));
+                        // Boss area: the Lord of the Flock, then his Plague Crow
+                        output.accept(ModItems.TRICKSTER_SPAWN_EGG.get());
+                        output.accept(ModItems.PLAGUE_CROW_SPAWN_EGG.get());
 
                         // 5. Weapons and tools
                         // Villager area: the test-only Admin Sword

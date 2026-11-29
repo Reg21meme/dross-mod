@@ -95,9 +95,11 @@ public final class DrossCommandGameTest
             "dross showcase silverwood_giants", "dross showcase silverwood_giants smash",
             "dross showcase silverwood_giants throw",
             "dross showcase boss_sounds emberdactyl", "dross showcase mob_sounds cinder_wastes",
-            "dross showcase boss_sounds knights",
+            "dross showcase boss_sounds knights", "dross showcase boss_sounds trickster",
             "dross boss summon ratking", "dross boss arena ratking", "dross boss summon huntsman", "dross boss arena huntsman",
             "dross boss summon colossus", "dross boss arena colossus",
+            "dross boss summon trickster", "dross showcase boss_animations trickster",
+            "dross showcase boss_animations trickster laugh", "dross showcase crows", "dross showcase crows peck",
     };
     /** Unfinished or unknown commands, which must not run (the Nether Scar biome was removed on October 17, 2026; the
      * Emberdactyl's boss bar pages went with its unpicked designs on October 29). */
@@ -160,6 +162,15 @@ public final class DrossCommandGameTest
         }
         expected.add(BossCommands.SUMMON_COMMAND.substring(1));
         expected.add(BossCommands.SUMMON_RAT_KING_COMMAND.substring(1));
+        expected.add(BossCommands.SUMMON_TRICKSTER_COMMAND.substring(1));
+        for (com.reg21meme.dross.boss.trickster.TricksterAnims.Anim a : com.reg21meme.dross.boss.trickster.TricksterBody.ANIMS)
+        {
+            expected.add(TricksterAnimShowcase.BOSS_COMMAND.substring(1) + " " + a.name());
+        }
+        for (com.reg21meme.dross.boss.trickster.TricksterAnims.Anim a : com.reg21meme.dross.boss.trickster.PlagueCrow.ANIMS)
+        {
+            expected.add(TricksterAnimShowcase.CROW_COMMAND.substring(1) + " " + a.name());
+        }
         for (String biome : DrossBiomes.names()) // every Dross biome has its goto biome literal, a future one too
         {
             expected.add("dross goto biome " + biome);

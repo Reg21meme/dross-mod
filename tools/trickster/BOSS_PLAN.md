@@ -124,6 +124,13 @@ No dive or death animation (the user, November 28, 2026: "it's just a regular cr
 **The regular crow is neutral** (the user, November 28, 2026): wild ones (its spawn egg) never attack first; they hop about and fly off when a player comes close; hurt, they peck back. **The boss's crows will get a buff later** (the user): keep their numbers (health, peck damage, speed) separate from the wild crow's in `TricksterTuning`, so they can be raised on their own. The boss's crows
 attack his target, and crumble into a puff of feathers when he dies or is gone.
 
+**Its eyes** (the user, November 28, 2026, like the moose's coat): a crow that comes into the world in Blightwood (or the
+sewers under it) has **oily green** eyes, one anywhere else **glowing dark red**; only the eyes differ (textures
+`plague_crow.png` and `plague_crow_blight.png`, each with its `_glow`; `crowkit.materials(eyes="red"|"oily")`). The same
+spawn egg makes either, by where it's used; the boss's crows by where they leave him. No mould on it (the user: its
+"weird green spots"). (The boss's own perched crows are drawn in his texture: when his model is next built they should
+get the eyes of where he lives.)
+
 ## Sound events
 
 All original (the Rat King's `tools/ratking/ratkit/synth.py`, the Huntsman's `tools/huntsman/voicekit.py` for voices), in
