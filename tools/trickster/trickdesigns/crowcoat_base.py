@@ -91,8 +91,10 @@ def build(s, face=None, collar_eyes=False, collar_crow=False, wisps=False):
             mid = (base + top) / 2.0 + np.array([sway, 0.0, sway * 0.4])
             s.curve([base, mid, top], 4, [1.0, 1.0], "mist")
     if face is not None:
-        face(s)
-        P.settle_faces(s)          # (no face piece may share a plane with anything: it would flicker, then swell)
+        # (on the `head` bone when the boss is rigged, tools/trickster/mobs.py; a statue's part() is the statue itself)
+        hs = s.part("head")
+        face(hs)
+        P.settle_faces(hs)         # (no face piece may share a plane with anything: it would flicker, then swell)
     # The wide hat floating over the empty collar.
     hat_c = np.array([0.0, HAT_Y, 0.5])
     P.brim_hat(s, hat_c, 34, 31, crown=(8.0, 4.0, 7.5), mat="hat", band="hatband", droop=2.0)
@@ -119,7 +121,8 @@ def build(s, face=None, collar_eyes=False, collar_crow=False, wisps=False):
             p1 = start + d * 5.0 + side * a * 0.8 + np.array([0.0, 0.5, 0.0])
             p2 = p1 + d * 4.0 + side * a * 0.6 + np.array([0.0, -3.0 - k % 2, 0.0])
             p3 = p2 + d * 1.5 + np.array([0.0, -2.5, 0.0])
-            s.curve([start, p1, p2, p3], 4, [1.5, 1.0], "mist")
+            # (each finger on its own bones when rigged: mist_l0 ... mist_r3)
+            s.part(f"mist_{'l' if sg > 0 else 'r'}{k}").curve([start, p1, p2, p3], 4, [1.5, 1.0], "mist")
     # A rusty lantern hanging on a chain from its left cuff, poison light inside.
     top = np.array([27.0, 59.5, -9.0])
     links = [top + np.array([0.0, -2.0 * k, 0.0]) for k in range(6)]
@@ -142,23 +145,37 @@ def build(s, face=None, collar_eyes=False, collar_crow=False, wisps=False):
     crows(s, collar_crow)
 
 
+from trickkit import crowkit  # noqa: E402  (the Plague Crow: the flock below and the mob are one crow)
+
+# The flock: where each crow perches, (feet (Bedrock units), facing (degrees, tparts.facing: positive turns its beak to
+# the coat's own left), crowkit pose, the part of the coat it sits on: "body", "hat", "arm_l", "arm_r", "fore_l",
+# "fore_r", "lantern"). Each crow's feet stand ON its surface (measured from the coat's own boxes: the mantle over the
+# epaulettes at 75.9, the hat's brim at 96.45 and its crown at 104.55, the sleeves' tops, the lantern's lid at 50.45).
+# The boss's animator makes crow_<i>'s bones from crowkit.crow_bones and the game launches crow i from its root.
+PERCHES = [
+    ((12.5, 75.95, 1.5), 50.0, "perched", "body"),         # 0: its left shoulder, looking out over the field
+    ((-12.5, 75.94, 1.0), -30.0, "alert", "body"),         # 1: its right shoulder
+    ((12.5, 96.45, -7.5), 25.0, "perched", "hat"),         # 2: the brim, front left
+    ((-12.0, 96.45, -7.0), -70.0, "lookback", "hat"),      # 3: the brim, front right, looking back over its shoulder
+    ((0.5, 96.45, -13.0), 0.0, "hunched", "hat"),          # 4: the brim's front edge, hunched, glaring down
+    ((10.0, 96.45, 10.0), 150.0, "perched", "hat"),        # 5: the brim, back left, watching behind
+    ((-11.0, 96.45, 9.0), -120.0, "alert", "hat"),         # 6: the brim, back right
+    ((0.0, 104.55, 0.0), 15.0, "alert", "hat"),            # 7: on top of the hat's crown
+    ((22.5, 69.24, -5.6), 75.0, "perched", "fore_l"),      # 8: its left forearm, facing out towards the cuff
+    ((-22.5, 69.39, -5.6), -100.0, "wings_ajar", "fore_r"),  # 9: its right forearm, wings ajar, about to go
+    ((27.0, 50.45, -11.8), 90.0, "hunched", "lantern"),    # 10: on the lantern's lid, beside its chain
+]
+
+
 def crows(s, collar_crow=False):
-    """Its crows: on its shoulders, its hat's brim and its outstretched sleeves (their feet on it), one in its collar."""
-    hat_c = np.array([0.0, HAT_Y, 0.5])
-    for sg in (1.0, -1.0):
-        # On the epaulettes (their top at y 75.5), looking out over the field.
-        P.crow(s, (sg * 12.5, 75.5, 1.0), sg * 40.0, k=1.0)
-        # On the hat's brim (its top at HAT_Y + 0.5), one each side at the front.
-        P.crow(s, hat_c + np.array([sg * 11.0, 0.5, -6.5]), sg * 25.0, k=0.95)
-        # One on each sleeve's top, out towards the cuff: the one on its right taking off.
-        sh = np.array([sg * 11.0, 71.0, 1.0])
-        cuff = np.array([sg * 27.0, 63.0, -9.0])
-        p = sh + (cuff - sh) * 0.72 + np.array([0.0, 3.4, 0.0])
-        P.crow(s, p, sg * 20.0, k=0.9, wings_open=0.0 if sg > 0 else 0.6)
-    # One on the back of the brim, looking behind it.
-    P.crow(s, hat_c + np.array([-7.0, 0.5, 9.5]), 200.0, k=0.9)
+    """
+    Its crows: the Plague Crow (trickkit/crowkit.py) at every perch in PERCHES, each drawn on s.part(f"crow_{i}_...")
+    (a statue's part() is the statue itself; the boss's rig puts each part on that crow's own bone). `collar_crow`:
+    round 2's crow peering out of the empty collar (no face: the old small crow).
+    """
+    for i, (at, yaw, pose, _sits) in enumerate(PERCHES):
+        crowkit.crow(s, at, yaw, pose=pose, prefix=f"crow_{i}", rig="simple")
     if collar_crow:
-        # One crow peering out of the empty collar, at the side of its lapel.
         P.crow(s, (-4.2, 76.0, 0.5), -30.0, k=0.85, legs=False)
 
 
@@ -190,4 +207,5 @@ def materials():
         "crow": T.feathers(T.FEATHER_BLACK, seed=5645),
         "beak": T.solid(T.BEAK, seed=5647),
         "crow_eye": T.eye(T.EYE_RED, seed=5649),
+        **crowkit.materials(),
     }
