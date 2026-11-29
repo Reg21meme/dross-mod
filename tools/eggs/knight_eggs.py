@@ -136,8 +136,9 @@ WARD = pal([(24, 30, 20), (40, 50, 30), (58, 72, 40), (80, 98, 54)], d=(34, 40, 
            m=(86, 128, 44), M=(46, 78, 30), o=(170, 220, 90))
 WARD_V1 = D({
     0: r(7, "dD"), 1: r(7, "dD"), 2: r(7, "dD"), 3: r(5, "dDddDd"), 4: r(4, "dddddddd"), 5: r(4, "dDddddDd"),
-    6: r(4, "dGGGGGGd"), 7: r(5, "G", 8, "g", 10, "G"), 8: r(5, "g", 10, "g"), 9: r(3, "mm", 10, "G"), 10: r(2, "mMm", 11, "mm"),
-    11: r(4, "M", 8, "g", 9, "mm"), 12: r(5, "mm", 10, "M"), 14: r(3, "cyc", 10, "cyc"), 15: r(4, "s", 11, "s")})
+    6: r(1, "c", 4, "dGGGGGGd"), 7: r(0, "cyc", 5, "G", 8, "g", 10, "G"), 8: r(1, "s", 5, "g", 10, "g", 14, "c"),
+    9: r(3, "mm", 10, "G", 13, "cyc"), 10: r(2, "mMm", 11, "mm", 14, "s"),
+    11: r(4, "M", 8, "g", 9, "mm"), 12: r(5, "mm", 10, "M")})    # his Blightcaps growing out of his sides (the user)
 
 # Sporebound: the red, beige-spotted Blightcap on top like a hat, his dark split helm and glowing green eyes below
 # it, glowing green goo dripping and spattered round the egg
