@@ -4,7 +4,7 @@ drawn with the Huntsman's boss bar pixel tools (tools/huntsman/barkit.py) the wa
 design is three canvases: the empty bar, the full bar (the same frame, its inside filled) and the decorations drawn over
 both. Plague colours (blight green, rot, straw, his coat's green, his crows' black); never the Dross's blue.
 
-    python tools/trickster/bossbars.py      boss-previews/blightwood/trickster/bossbars/options.png
+    python tools/trickster/bossbars.py      boss-previews/blightwood/trickster/bossbars/stage_bars.png
 """
 import os
 import random
@@ -27,7 +27,7 @@ NAME_COLOUR = (206, 240, 150)
 FILL = hexes("#c4f27a", "#94dc48", "#64b42e", "#468a22", "#2e5e18")        # blight green, top row to bottom row
 EMPTY = hexes("#20261a", "#161b12", "#0e110b")
 CROW = hexes("#0c0b0f", "#18161d", "#2a2632", "#3e384a")                   # a crow: black to its sheen
-BEAK, EYE, CLAW = (96, 92, 86), (63, 138, 46), (70, 64, 54)
+BEAK, EYE, CLAW = (170, 34, 26), (63, 138, 46), (70, 64, 54)      # red beaks (the user)
 WOOD = hexes("#7a5a36", "#5c4226", "#3e2c18", "#261a0e")
 STRAW = hexes("#e8d48a", "#c8b062", "#9c8442")
 SACK = hexes("#c4bc9c", "#b8b293", "#8c8668", "#5f5944")
@@ -370,44 +370,40 @@ SKULL3 = [
 SKULL3_COLOURS = {"s": BONE[1], "S": BONE[0], "g": RED_EYE, "k": OUTLINE, "f": BONE[0]}
 
 
-def revealed(d, cx, skull=False):
-    """Stage 3: his head rising out of the crossbar under his hat, its eyes burning red (the user, November 29, 2026:
-    "make the head thing regular, but at the end the eyes are red, with crows"): his bleached sack face with its leer,
-    or (`skull`) his face gone to a bare skull, red light in its sockets; embers drifting."""
+def revealed(d, cx, red=False, skull=False):
+    """His head risen out of the crossbar under his hat: his bleached sack face with its leer, its eyes poison green, or
+    burning red in stage 3 with embers drifting (`skull`: his face gone to a bare skull, kept for the record)."""
     if skull:
         sprite(d, SKULL3, cx - 8, -9, SKULL3_COLOURS)
     else:
-        sprite(d, FACE3, cx - 8, -9, FACE3_RED)
+        sprite(d, FACE3, cx - 8, -9, FACE3_RED if red else FACE3_COLOURS)
     hat(d, cx, base=-10)
-    for (x, y, c) in ((cx - 20, -14, (255, 140, 40)), (cx + 21, -18, (255, 214, 96)), (cx - 13, -24, RED_EYE),
-                      (cx + 14, -25, (255, 140, 40))):
-        d.px(x, y, c)
+    if red:
+        for (x, y, c) in ((cx - 20, -14, (255, 140, 40)), (cx + 21, -18, (255, 214, 96)), (cx - 13, -24, RED_EYE),
+                          (cx + 14, -25, (255, 140, 40))):
+            d.px(x, y, c)
 
 
-def stage_bar(stage, skull=False):
-    """Stage 1: his hat in the middle of the crossbar; stage 2: his crows have come to it; stage 3: his head rises out
-    of the crossbar under the hat, its eyes burning red, his crows round it (one on his hat), the straw smouldering, the
-    fill gone blood red."""
+def stage_bar(stage):
+    """The user's stages (November 29, 2026): his head risen under his hat in the middle of the crossbar, its eyes
+    green (stage 1); his crows come to it, one on his hat (stage 2); the eyes burn red, the straw smoulders, the fill goes
+    blood red (stage 3)."""
     cx = int(CENTRE_X)
     e, f = frame_with(WOOD, (FILL, FILL_SICK, FILL_RED)[stage - 1])
     d = Canvas()
     crossbar(d, burning=stage == 3)
     if stage >= 2:
         flock(d, cx)
-    if stage == 3:
-        revealed(d, cx, skull)
+    revealed(d, cx, red=stage == 3)
+    if stage >= 2:
         sprite(d, CROW_BIG, cx - 4, -31, CROW_COLOURS)            # a crow on his hat's crown
-    else:
-        hat(d, cx)
-        if stage == 2:
-            sprite(d, CROW_BIG, cx - 4, -23, CROW_COLOURS)        # a crow perched on his hat's crown
     d.outline(OUTLINE)
     return e, f, d
 
 
-DESIGNS = [("1", "Stage 1: his hat", lambda: stage_bar(1)), ("2", "Stage 2: his crows come", lambda: stage_bar(2)),
-           ("3A", "Stage 3: his face, red-eyed", lambda: stage_bar(3)),
-           ("3B", "Stage 3: his skull, red-eyed", lambda: stage_bar(3, skull=True))]
+DESIGNS = [("1", "Stage 1: his head under his hat", lambda: stage_bar(1)),
+           ("2", "Stage 2: his crows come", lambda: stage_bar(2)),
+           ("3", "Stage 3: his eyes burn red", lambda: stage_bar(3))]
 
 
 # ---------------------------------------------------------------- previews
@@ -474,8 +470,8 @@ def main():
             out.paste(im, (x, y + 26))
             x += im.width + 20
         y += max(im.height for im in ims) + 40
-    out.save(os.path.join(OUT_DIR, "options.png"))
-    print("wrote", os.path.join(OUT_DIR, "options.png"))
+    out.save(os.path.join(OUT_DIR, "stage_bars.png"))
+    print("wrote", os.path.join(OUT_DIR, "stage_bars.png"))
 
 
 if __name__ == "__main__":
