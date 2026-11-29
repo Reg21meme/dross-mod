@@ -608,7 +608,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         if (!this.diving)
         {
             this.diving = true;
-            TricksterNoise.crow(this, "dive", 0.8F, 1.0F);
+            TricksterNoise.crow(this, "flap", 0.8F, 1.0F);      // (no dive sound: the user, November 29, 2026)
         }
         this.flyTo(aim, wild ? TricksterTuning.WILD_CROW_DIVE_SPEED : TricksterTuning.CROW_DIVE_SPEED);
         if (this.position().distanceTo(aim) <= TricksterTuning.CROW_PECK_REACH

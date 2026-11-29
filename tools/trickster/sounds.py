@@ -1137,19 +1137,16 @@ def crow_near(x, rng):
 
 
 def cr_ambient(rng, kind):
-    """A plain crow's "CAW": each caw a hard "k" and a loud, rough "aah", a little different every time."""
-    if kind == 1:        # "caw, caw, caw": three even caws, each a little lower
-        parts = [(at, pk(crow_caw(rng, d, [(0.0, f), (0.05, f * 1.04), (d, f * 0.84)], rough=0.55)) * lv)
-                 for at, d, f, lv in ((0.0, 0.32, 620.0, 1.0), (0.58, 0.30, 600.0, 0.93), (1.14, 0.34, 570.0, 0.88))]
-        x = S.place(1.55, *parts)
-    elif kind == 2:      # "kah-kah, CAAAW": two quick caws, then a longer one
-        x = S.place(1.2, (0.0, pk(crow_caw(rng, 0.2, [(0.0, 680.0), (0.04, 700.0), (0.2, 580.0)], rough=0.6))),
-                    (0.38, pk(crow_caw(rng, 0.21, [(0.0, 660.0), (0.04, 690.0), (0.21, 560.0)], rough=0.6)) * 0.95),
-                    (0.8, pk(crow_caw(rng, 0.44, [(0.0, 610.0), (0.07, 660.0), (0.2, 640.0), (0.44, 470.0)],
-                                      rough=0.6, doubling=0.35)) * 1.0))
-    else:                # one caw, then a soft throaty rattle in its throat
-        x = S.place(1.3, (0.0, pk(crow_caw(rng, 0.4, [(0.0, 600.0), (0.06, 620.0), (0.4, 480.0)], rough=0.55))),
-                    (0.62, pk(crow_croak(rng, 0.42, 125.0, 24.0)) * 0.42))
+    """A plain crow's call, one at a time (the user, November 29, 2026: "regular caw noises, don't make him repeat it
+    multiple times: 1 caw from 1, then the kah-kah, just that, no longer caw for 2, then the throaty rattle as its own
+    3")."""
+    if kind == 1:        # one "caw"
+        x = S.place(0.5, (0.0, pk(crow_caw(rng, 0.32, [(0.0, 620.0), (0.05, 645.0), (0.32, 520.0)], rough=0.55))))
+    elif kind == 2:      # "kah-kah": two quick caws
+        x = S.place(0.7, (0.0, pk(crow_caw(rng, 0.2, [(0.0, 680.0), (0.04, 700.0), (0.2, 580.0)], rough=0.6))),
+                    (0.38, pk(crow_caw(rng, 0.21, [(0.0, 660.0), (0.04, 690.0), (0.21, 560.0)], rough=0.6)) * 0.95))
+    else:                # its soft throaty rattle on its own
+        x = S.place(0.6, (0.0, pk(crow_croak(rng, 0.45, 125.0, 24.0))))
     return crow_near(x, rng)
 
 
@@ -1189,21 +1186,18 @@ def cr_death(rng, kind):
 
 
 def cr_flap(rng, kind):
-    beats = (0.0, 0.13) if kind == 1 else (0.0, 0.1, 0.19)
-    return near(S.place(0.45, *[(at, pk(wingbeat(rng, 0.95 if kind == 2 else 1.0)) * (1.0 - 0.1 * i))
-                                for i, at in enumerate(beats)]), rng, 0.08)
+    """One wingbeat (the user: "for flapping just 1 wing beat")."""
+    return near(S.place(0.3, (0.0, pk(wingbeat(rng, 1.0)))), rng, 0.08)
 
 
 def cr_takeoff(rng, kind):
-    """A crouch and a spring (its claws scraping), then its first big wingbeats, quickening."""
+    """A crouch and a spring (its claws scraping), then three big wingbeats (the user: "just have 3 wing beats")."""
     parts = [(0.0, pk(S.grains(rng, 0.08, 300.0, grain=(0.002, 0.008), lo=800.0, hi=4000.0)) * 0.3)]
     at = 0.06
-    for i in range(5):
+    for i in range(3):
         parts.append((at, pk(wingbeat(rng, 1.05)) * (1.0 - 0.08 * i)))
-        at += 0.14 - 0.012 * i
-    if kind == 2:        # and a "kak!" as it goes
-        parts.append((0.05, pk(crow_caw(rng, 0.15, [(0.0, 700.0), (0.03, 740.0), (0.15, 600.0)], rough=0.6)) * 0.7))
-    return near(S.place(0.9, *parts), rng, 0.1)
+        at += 0.14
+    return near(S.place(0.6, *parts), rng, 0.1)
 
 
 def cr_dive(rng, kind):
@@ -1298,7 +1292,7 @@ EVENTS = [
     Event(BOSS, "death", tr_death, ("a long shriek dissolving into a storm of cawing crows, the empty coat's thud, the hat",
                                     "a shriek breaking into a last strangled laugh, the crows scattering, the thud, the hat"),
           "Lord of the Flock dies", VOICE, "Death (timed with his death: play it at its start; the thud is in it)",
-          reach=FAR, timed="death"),
+          reach=FAR, timed="death", picks=(1,)),
     Event(BOSS, "swipe", tr_swipe, ("the sleeve swishing, misty fingers raking the air, a dry rasp of breath",
                                     "a sharp whip of cloth, a misty hiss trailing it, a snort of a giggle"),
           "Lord of the Flock rakes", MOVES, "Swipe: one rake (play it at each blow)"),
@@ -1339,22 +1333,18 @@ EVENTS = [
     Event(BOSS, "thud", tr_thud, ("a soft, heavy thump of cloth, straw crunching",
                                   "the same, the lantern on its chain clinking"),
           "Empty coat drops", FIELD, "The empty coat dropping (already in the death; for any other drop)"),
-    Event(CROW, "ambient", cr_ambient, ("caw, caw, caw", "kah-kah, then a longer CAAW",
-                                        "one caw, then a soft throaty rattle"),
+    Event(CROW, "ambient", cr_ambient, ("one caw", "kah-kah", "its soft throaty rattle"),
           "Plague Crow caws", CROWS, "Idle (caws)", peak=0.85),
     Event(CROW, "hurt", cr_hurt, ("one short, higher kah!", "a choked kkah!, the caw catching in its throat"),
           "Plague Crow squawks", CROWS, "Hurt", peak=0.85),
     Event(CROW, "death", cr_death, ("a caw that breaks, trailing off into a croak, a flutter, the thump",
                                     "a weak kaah... kah, a croak, a flop"),
-          "Plague Crow dies", CROWS, "Death", peak=0.85),
-    Event(CROW, "flap", cr_flap, ("two wingbeats", "three quicker ones"), "Wings flap", CROWS, "Flapping", volume=0.7),
-    Event(CROW, "takeoff", cr_takeoff, ("a spring and its first big wingbeats", "the same, with a kak!"),
+          "Plague Crow dies", CROWS, "Death", peak=0.85, picks=(1,)),
+    Event(CROW, "flap", cr_flap, ("one wingbeat",), "Wings flap", CROWS, "Flapping", volume=0.7),
+    Event(CROW, "takeoff", cr_takeoff, ("a spring and three big wingbeats",),
           "Plague Crow takes off", CROWS, "Taking off"),
-    Event(CROW, "dive", cr_dive, ("one long, harsh, rising caw, the wind rising",
-                                  "kah, then a longer, higher, rising KAAAW, the wind rising"),
-          "Plague Crow screeches", CROWS, "Diving at its prey", peak=0.85),
     Event(CROW, "peck", cr_peck, ("a hard beak tap and its thwack", "two quick stabs and a little grunt"),
-          "Plague Crow pecks", CROWS, "A peck"),
+          "Plague Crow pecks", CROWS, "A peck", picks=(1,)),
 ]
 
 

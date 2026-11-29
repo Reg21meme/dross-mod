@@ -64,7 +64,6 @@ public final class TricksterSounds
     public static final String CROW_DEATH = "entity.plague_crow.death";
     public static final String CROW_FLAP = "entity.plague_crow.flap";
     public static final String CROW_TAKEOFF = "entity.plague_crow.takeoff";
-    public static final String CROW_DIVE = "entity.plague_crow.dive";
     public static final String CROW_PECK = "entity.plague_crow.peck";
 
     public static final List<Sound> ALL = List.of(
@@ -97,7 +96,7 @@ public final class TricksterSounds
                     List.of("entity.trickster.death.v1", "entity.trickster.death.v2"),
                     List.of("a long shriek dissolving into a storm of cawing crows, the empty coat's thud, the hat", "a shriek breaking into a last strangled laugh, the crows scattering, the thud, the hat"),
                     List.of("sounds/trickster/death_1.ogg", "sounds/trickster/death_2.ogg"),
-                    List.of()),
+                    List.of(1)),
             new Sound("Lord of the Flock: his moves", "entity.trickster.swipe", "Swipe: one rake (play it at each blow)",
                     List.of("entity.trickster.swipe.v1", "entity.trickster.swipe.v2"),
                     List.of("the sleeve swishing, misty fingers raking the air, a dry rasp of breath", "a sharp whip of cloth, a misty hiss trailing it, a snort of a giggle"),
@@ -165,7 +164,7 @@ public final class TricksterSounds
                     List.of()),
             new Sound("The Plague Crow", "entity.plague_crow.ambient", "Idle (caws)",
                     List.of("entity.plague_crow.ambient.v1", "entity.plague_crow.ambient.v2", "entity.plague_crow.ambient.v3"),
-                    List.of("caw, caw, caw", "kah-kah, then a longer CAAW", "one caw, then a soft throaty rattle"),
+                    List.of("one caw", "kah-kah", "its soft throaty rattle"),
                     List.of("sounds/plague_crow/ambient_1.ogg", "sounds/plague_crow/ambient_2.ogg", "sounds/plague_crow/ambient_3.ogg"),
                     List.of()),
             new Sound("The Plague Crow", "entity.plague_crow.hurt", "Hurt",
@@ -177,27 +176,22 @@ public final class TricksterSounds
                     List.of("entity.plague_crow.death.v1", "entity.plague_crow.death.v2"),
                     List.of("a caw that breaks, trailing off into a croak, a flutter, the thump", "a weak kaah... kah, a croak, a flop"),
                     List.of("sounds/plague_crow/death_1.ogg", "sounds/plague_crow/death_2.ogg"),
-                    List.of()),
+                    List.of(1)),
             new Sound("The Plague Crow", "entity.plague_crow.flap", "Flapping",
-                    List.of("entity.plague_crow.flap.v1", "entity.plague_crow.flap.v2"),
-                    List.of("two wingbeats", "three quicker ones"),
-                    List.of("sounds/plague_crow/flap_1.ogg", "sounds/plague_crow/flap_2.ogg"),
+                    List.of("entity.plague_crow.flap.v1"),
+                    List.of("one wingbeat"),
+                    List.of("sounds/plague_crow/flap.ogg"),
                     List.of()),
             new Sound("The Plague Crow", "entity.plague_crow.takeoff", "Taking off",
-                    List.of("entity.plague_crow.takeoff.v1", "entity.plague_crow.takeoff.v2"),
-                    List.of("a spring and its first big wingbeats", "the same, with a kak!"),
-                    List.of("sounds/plague_crow/takeoff_1.ogg", "sounds/plague_crow/takeoff_2.ogg"),
-                    List.of()),
-            new Sound("The Plague Crow", "entity.plague_crow.dive", "Diving at its prey",
-                    List.of("entity.plague_crow.dive.v1", "entity.plague_crow.dive.v2"),
-                    List.of("one long, harsh, rising caw, the wind rising", "kah, then a longer, higher, rising KAAAW, the wind rising"),
-                    List.of("sounds/plague_crow/dive_1.ogg", "sounds/plague_crow/dive_2.ogg"),
+                    List.of("entity.plague_crow.takeoff.v1"),
+                    List.of("a spring and three big wingbeats"),
+                    List.of("sounds/plague_crow/takeoff.ogg"),
                     List.of()),
             new Sound("The Plague Crow", "entity.plague_crow.peck", "A peck",
                     List.of("entity.plague_crow.peck.v1", "entity.plague_crow.peck.v2"),
                     List.of("a hard beak tap and its thwack", "two quick stabs and a little grunt"),
                     List.of("sounds/plague_crow/peck_1.ogg", "sounds/plague_crow/peck_2.ogg"),
-                    List.of()));
+                    List.of(1)));
 
     /** One of the boss's sound events ({@code entity.trickster.<name>}). */
     public static String boss(String name)
