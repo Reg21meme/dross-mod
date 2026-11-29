@@ -22,9 +22,8 @@ drawn now.
 
 A picked egg's item model is item/generated on its texture, and its two tints in DrossColors are white.
 
-The ten elemental knights' eggs (November 29, 2026) are drawn in knight_eggs.py, which this tool runs at its end: each
-egg is the knight's head in its helm on vanilla's egg shape; the user picked Flamehand A, Rockfall Knight A and Geode
-Knight A, the other seven have V1-V5 to pick from; the sheet is boss-previews/knights/spawn_eggs/options.png.
+The ten elemental knights' eggs (November 29, 2026) are drawn in knight_eggs.py, which this tool runs at its end; all
+ten are picked; the sheet is boss-previews/knights/spawn_eggs/options.png.
 """
 import os
 import sys
