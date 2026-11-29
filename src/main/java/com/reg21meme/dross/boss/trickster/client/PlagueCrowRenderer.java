@@ -16,8 +16,10 @@ import javax.annotation.Nullable;
 
 /**
  * Draws a Plague Crow ({@code geo|animations|textures/entity/trickmob/plague_crow}, made by {@code tools/trickster/
- * crowmob.py}): cut out, its eyes glowing (a full-bright pass of the {@code _glow} texture, drawn only for the eyes:
- * {@link PartLayer}). A crow from anywhere but Blightwood has its glowing dark red eyes ({@code plague_crow.png}),
+ * crowmob.py}): cut out, its eyes glowing: black in its texture, their colour in the {@code _glow} texture drawn over
+ * them unlit and added on (Minecraft's spider eyes' way, {@link RenderType#eyes}, only for the eyes: {@link PartLayer}),
+ * so each eye is exactly one colour from every side, day or night (the user, November 29, 2026: "his eye is not one red
+ * ... I don't want that"). A crow from anywhere but Blightwood has its glowing dark red eyes ({@code plague_crow.png}),
  * Blightwood's own its oily green ones ({@code plague_crow_blight.png}, {@link PlagueCrow#isBlight}); only the eyes
  * differ. It dies the vanilla way (tipping over, flashing red).
  */
@@ -40,7 +42,7 @@ public class PlagueCrowRenderer extends GeoEntityRenderer<PlagueCrow>
         super(context, new Model());
         this.shadowRadius = 0.25F;
         this.addRenderLayer(new PartLayer<>(this, crow -> crow.isBlight() ? BLIGHT_GLOW : GLOW,
-                RenderType::entityTranslucentEmissive, true));
+                RenderType::eyes, true));
     }
 
     @Override

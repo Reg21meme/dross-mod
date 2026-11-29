@@ -469,7 +469,6 @@ BILL = palette("#0c0c0c", "#151515", "#202020", "#2c2c2b", "#3a3a38", "#4a4a47")
 LEG = palette("#0e0e0d", "#171615", "#21201e", "#2c2a27", "#383532", "#46423e")
 MOULD = palette("#2a3322", "#3b4730", "#4f5d40", "#667652", "#7f8f68", "#9aa982")         # grey-green mould
 CLAW = palette("#25231f", "#36332d", "#4a463e")
-EYE_RED = palette("#4a0604", "#7a0e08", "#a8180e", "#d62a18", "#ff5a34", "#ffb08a")       # tmats' EYE_RED
 
 
 def _long_axis(tx):
@@ -570,58 +569,33 @@ def scales(seed=631, claws=False):
     return paint
 
 
-# The eye: a glowing DARK red (the user, November 28, 2026: "make the eyes red please, that glowing darker red"; they
-# tried a plain dark crow's eye first). Deep blood red, a brighter glint at its upper front; the whole eye glows.
-EYE_RED_DARK = palette("#1c0302", "#300605", "#470908", "#5f0e0b", "#7a1410", "#9a1d16", "#b8291e")
-
-
-@_factory(True)
-def eye(seed=641):
-    """A deep, dark red glowing eye: darker at its lower back, a brighter glint at its upper front."""
-
-    def paint(tx):
-        cen = _centres(tx)
-        d = tx.P - cen
-        k = 3.0 - d[:, 1] * 1.4 + d[:, 2] * 1.2
-        glint = (d[:, 1] > 0.0) & (d[:, 2] < 0.0) & (np.abs(tx.N[:, 0]) > 0.5)
-        col = pick(EYE_RED_DARK, k - 1.0)
-        g = rgba(pick(EYE_RED_DARK, k), 255.0)
-        g = np.where(glint[:, None], rgba(np.tile(EYE_RED_DARK[6], (tx.n, 1)), 255.0), g)
-        return _out(tx, col, None, g)
-
-    return paint
-
-
+# The eye: one flat, glowing dark red (the user, November 28, 2026: "make the eyes red please, that glowing darker red";
+# then, November 29, 2026: "his eye is not one red ... slight different variations, I don't want that"): every texel
+# of it, and its glow, the very same colour; no shading, no glint.
+EYE_RED = "#9a1d16"
 # Blightwood's crows (the user, November 28, 2026: "a crow that spawns in the Blightwood gets green, oily green eyes ...
-# only the colour of the eyes changes"): an oily, sickly green, glowing, with the rainbow film of oil over it (a violet
-# and teal sheen sliding across its lower back) and a pale yellow-green glint at its upper front.
-EYE_OILY = palette("#041207", "#082010", "#0f3318", "#184a22", "#24632c", "#368038", "#56a046", "#8cc65a")
-OIL_VIOLET = palette("#1a0f26", "#2c1a40", "#43295e")
-OIL_TEAL = palette("#062420", "#0c3a33", "#16574b")
+# only the colour of the eyes changes"): one flat, glowing oily green, likewise.
+EYE_OILY = "#3f8a2e"
 
 
-@_factory(True)
-def oily_eye(seed=643):
-    """An oily green glowing eye: deep green at its lower back with an oil film's violet and teal sheen, a pale
-    yellow-green glint at its upper front."""
+def _flat_eye(colour):
+    rgb = np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)], dtype=float)
 
-    def paint(tx):
-        cen = _centres(tx)
-        d = tx.P - cen
-        k = 3.4 - d[:, 1] * 1.5 + d[:, 2] * 1.3
-        glint = (d[:, 1] > 0.0) & (d[:, 2] < 0.0) & (np.abs(tx.N[:, 0]) > 0.5)
-        col = pick(EYE_OILY, k - 1.2)
-        # the oil's film: violet into teal, swirling over its darker half
-        film = 0.5 + 0.5 * np.sin(d[:, 2] * 4.0 - d[:, 1] * 3.0 + (noise.fbm(tx.P * 2.0, 1.0, 2, seed) - 0.5) * 5.0)
-        dark = np.clip(-(d[:, 1] * 1.2 - d[:, 2]) + 0.1, 0.0, 1.0)[:, None] * 0.55
-        sheen = pick(OIL_VIOLET, 1.0 + film) * (1.0 - film[:, None]) + pick(OIL_TEAL, 1.0 + film) * film[:, None]
-        col = col * (1.0 - dark) + sheen * dark
-        g = pick(EYE_OILY, k)
-        g = g * (1.0 - dark * 0.6) + sheen * 1.6 * dark * 0.6
-        g = np.where(glint[:, None], np.tile(EYE_OILY[7], (tx.n, 1)), g)
-        return _out(tx, col, None, rgba(np.clip(g, 0.0, 255.0), 255.0))
+    @_factory(True)
+    def eye():
+        def paint(tx):
+            # black under, the colour in its glow: the game draws the glow unlit and added on top (Minecraft's spider
+            # eyes' way, RenderType.eyes), so every side of the eye is exactly this colour, day or night
+            col = np.tile(rgb, (tx.n, 1))
+            return _out(tx, np.zeros_like(col), None, rgba(col, 255.0))
 
-    return paint
+        return paint
+
+    return eye
+
+
+eye = _flat_eye(EYE_RED)
+oily_eye = _flat_eye(EYE_OILY)
 
 
 def materials(eyes="red"):
