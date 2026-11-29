@@ -2,6 +2,9 @@ package com.reg21meme.dross.boss.trickster;
 
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.golem.ColossusGameTest;
+import com.reg21meme.dross.dimension.DrossBiomes;
+import com.reg21meme.dross.dimension.DrossMonsterLimit;
+import com.reg21meme.dross.dimension.ModDimensions;
 import com.reg21meme.dross.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -12,7 +15,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -102,10 +108,23 @@ public final class PlagueCrowGameTest
         int waited;
         /** The origin of a field built high in the sky (null: the test's own field). */
         BlockPos sky;
+        /** Things to undo when the test ends (forced chunks, entities made). */
+        final List<Runnable> onEnd = new ArrayList<>();
 
-        /** Takes the sky field down again. */
+        /** Takes the sky field down again and undoes what {@link #onEnd} holds. */
         void cleanup()
         {
+            for (Runnable undo : new ArrayList<>(this.onEnd))
+            {
+                try
+                {
+                    undo.run();
+                }
+                catch (RuntimeException ignored)
+                {
+                }
+            }
+            this.onEnd.clear();
             if (this.sky != null)
             {
                 for (int x = 0; x < FIELD_SIZE; x++)
@@ -651,6 +670,299 @@ public final class PlagueCrowGameTest
                         crows[0].discard();
                         crows[1].discard();
                         boss[0].discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    // ------------------------------------------------------------------ circling over a hurt player
+
+    /** A survival player standing at {@code at} (in the sky field) on {@code health} of 20. */
+    private static ServerPlayer lowPlayer(Run run, String name, BlockPos at, float health)
+    {
+        ServerPlayer player = ColossusGameTest.joinPlayer(run.helper, name, MIDDLE, 0.0F);
+        player.setGameMode(GameType.SURVIVAL);
+        Vec3 v = run.at(at);
+        player.teleportTo(v.x, v.y, v.z);
+        player.setHealth(health);
+        run.players.add(player);
+        return player;
+    }
+
+    @GameTest(template = FIELD, batch = "dross_crow_circle", timeoutTicks = TIMEOUT)
+    public static void circlesOverALowPlayerAndLeavesWhenHealed(GameTestHelper helper)
+    {
+        run(helper, PlagueCrowGameTest::circlesOverALowPlayerAndLeavesWhenHealed, run -> {
+            skyField(run);
+            ServerPlayer player = lowPlayer(run, "crow_low", MIDDLE, 5.0F);
+            PlagueCrow crow = wildCrow(run, MIDDLE.offset(6, 0, 0));
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("the crow to circle the low player", 150, () -> crow.circling(player),
+                            () -> "crow at " + run.relVec(crow.position()) + " mode " + crow.mode()))
+                    .thenIdle(70)
+                    .thenExecute(run.step(() -> {
+                        expect(crow.circling(player), "it should still be circling them");
+                        Vec3 at = run.relVec(crow.position());
+                        Vec3 me = run.relVec(player.position());
+                        double side = Math.hypot(at.x - me.x, at.z - me.z);
+                        expect(side <= TricksterTuning.WILD_CROW_CIRCLE_RADIUS + 2.5D,
+                                "it should be over them, but is " + side + " blocks off sideways (" + at + ")");
+                        expect(at.y >= me.y + 2.0D, "it should glide above them, but is at " + at + " (they're at " + me + ")");
+                        expect(player.getHealth() == 5.0F && crow.getTarget() == null, "it should never attack them: health "
+                                + player.getHealth() + ", target " + crow.getTarget());
+                        player.setHealth(player.getMaxHealth());
+                    }))
+                    .thenIdle(20)
+                    .thenExecute(run.step(() -> {
+                        expect(!crow.circling(player), "healed, the player should be left alone within a second");
+                        expect(player.getHealth() == player.getMaxHealth(), "the player should be unhurt");
+                        crow.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_crow_circle_cap", timeoutTicks = TIMEOUT)
+    public static void onlyTwoCrowsCircleOnePlayer(GameTestHelper helper)
+    {
+        run(helper, PlagueCrowGameTest::onlyTwoCrowsCircleOnePlayer, run -> {
+            skyField(run);
+            ServerPlayer player = lowPlayer(run, "crow_low_cap", MIDDLE, 5.0F);
+            List<PlagueCrow> crows = new ArrayList<>();
+            BlockPos[] offsets = {new BlockPos(6, 0, 0), new BlockPos(-6, 0, 0), new BlockPos(0, 0, 6), new BlockPos(0, 0, -6)};
+            for (BlockPos off : offsets)
+            {
+                crows.add(wildCrow(run, MIDDLE.offset(off)));
+            }
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("two crows to circle", 200,
+                            () -> crows.stream().filter(c -> c.circling(player)).count() >= 2, () -> "none"))
+                    .thenIdle(80)
+                    .thenExecute(run.step(() -> {
+                        long n = crows.stream().filter(c -> c.circling(player)).count();
+                        expect(n == TricksterTuning.WILD_CROW_CIRCLE_CAP, "exactly " + TricksterTuning.WILD_CROW_CIRCLE_CAP
+                                + " of the 4 crows should circle one player, not " + n);
+                        expect(player.getHealth() == 5.0F, "none should attack them");
+                        crows.forEach(PlagueCrow::discard);
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    // ------------------------------------------------------------------ its natural spawns (real Dross land)
+
+    private static ServerLevel dross(Run run)
+    {
+        ServerLevel dross = run.level().getServer().getLevel(ModDimensions.DROSS_LEVEL);
+        if (dross == null)
+        {
+            throw new GameTestAssertException("there's no Dross level");
+        }
+        return dross;
+    }
+
+    /** Forces the chunks round {@code at} loaded (generating them) until the test ends. */
+    private static void load(Run run, ServerLevel dross, BlockPos at)
+    {
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                int cx = (at.getX() >> 4) + dx;
+                int cz = (at.getZ() >> 4) + dz;
+                dross.setChunkForced(cx, cz, true);
+                dross.getChunk(cx, cz);
+                run.onEnd.add(() -> dross.setChunkForced(cx, cz, false));
+            }
+        }
+    }
+
+    /** True once the land at {@code at} and 8 blocks off it ticks entities and has its entities loaded (spawning earlier is lost). */
+    private static boolean ready(ServerLevel dross, BlockPos at)
+    {
+        for (BlockPos p : new BlockPos[] {at, at.offset(8, 0, 8), at.offset(4, 0, 3)})
+        {
+            if (!dross.isPositionEntityTicking(p) || !dross.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(p)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Takes out the wild crows chunk generation may have made near {@code at}. */
+    private static void clearCrows(ServerLevel dross, BlockPos at)
+    {
+        for (PlagueCrow c : dross.getEntitiesOfClass(PlagueCrow.class, new AABB(at).inflate(100.0D)))
+        {
+            c.discard();
+        }
+    }
+
+    /**
+     * A spot (feet, on the ground) a crow may spawn at in {@code biome}, found in the real land round the nearest place of
+     * it to {@code from}; the chunks stay loaded until the test ends.
+     */
+    private static BlockPos spawnSpot(Run run, ServerLevel dross, ResourceKey<Biome> biome, BlockPos from)
+    {
+        BlockPos found = DrossBiomes.findNearest(dross, from, biome).orElseThrow(
+                () -> new GameTestAssertException("no " + DrossBiomes.name(biome) + " in the Dross"));
+        load(run, dross, found);
+        clearCrows(dross, found);
+        java.util.Map<String, Integer> why = new java.util.TreeMap<>();
+        int cx = found.getX() >> 4;
+        int cz = found.getZ() >> 4;
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                for (int x = 0; x < 16; x++)
+                {
+                    for (int z = 0; z < 16; z++)
+                    {
+                        int bx = ((cx + dx) << 4) + x;
+                        int bz = ((cz + dz) << 4) + z;
+                        BlockPos pos = new BlockPos(bx, dross.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz);
+                        String refusal = PlagueCrowSpawns.refusal(dross, pos);
+                        if (refusal == null)
+                        {
+                            return pos;
+                        }
+                        why.merge(refusal, 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        throw new GameTestAssertException("no column near " + found + " in " + DrossBiomes.name(biome) + " lets a crow spawn: " + why);
+    }
+
+    @GameTest(template = FIELD, batch = "dross_crow_spawn_rule", timeoutTicks = TIMEOUT)
+    public static void naturalSpawnRule(GameTestHelper helper)
+    {
+        run(helper, PlagueCrowGameTest::naturalSpawnRule, run -> {
+            helper.startSequence()
+                    .thenIdle(2)
+                    .thenExecute(run.step(() -> {
+                        ServerLevel dross = dross(run);
+                        // the three homes: a spot on the ground, and one on leaves, both allowed
+                        BlockPos silver = null;
+                        List<ResourceKey<Biome>> homes = List.of(DrossBiomes.BLIGHTWOOD, DrossBiomes.SILVERWOOD_FOREST, DrossBiomes.CINDER_WASTES);
+                        for (ResourceKey<Biome> biome : homes)
+                        {
+                            BlockPos from = biome.equals(DrossBiomes.SILVERWOOD_FOREST) ? new BlockPos(400, 64, 400) : new BlockPos(0, 64, 0);
+                            BlockPos spot = spawnSpot(run, dross, biome, from);
+                            expect(PlagueCrowSpawns.refusal(dross, spot) == null, DrossBiomes.name(biome) + ": the ground spot should be allowed");
+                            BlockPos high = spot.above(30);
+                            BlockPos leaf = high.below();
+                            BlockState before = dross.getBlockState(leaf);
+                            dross.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState(), 2);
+                            String onLeaves = PlagueCrowSpawns.refusal(dross, high);
+                            dross.setBlock(leaf, before, 2);
+                            expect(onLeaves == null, DrossBiomes.name(biome) + ": a crow may spawn on leaves, but: " + onLeaves);
+                            if (biome.equals(DrossBiomes.SILVERWOOD_FOREST))
+                            {
+                                silver = spot;
+                            }
+                        }
+                        // the other lands refuse
+                        for (ResourceKey<Biome> biome : List.of(DrossBiomes.RIMEFALL, DrossBiomes.GRAVECRAGS))
+                        {
+                            BlockPos at = DrossBiomes.findNearest(dross, BlockPos.ZERO, biome).orElseThrow(
+                                    () -> new GameTestAssertException("no " + DrossBiomes.name(biome)));
+                            String refusal = PlagueCrowSpawns.refusal(dross, at.atY(120));
+                            expect(refusal != null && refusal.startsWith("not in"), DrossBiomes.name(biome)
+                                    + " should refuse a crow's spawn (not its land), but: " + refusal);
+                        }
+                        // the hub's square
+                        String hub = PlagueCrowSpawns.refusal(dross, new BlockPos(10, 80, 10));
+                        expect(hub != null && hub.contains("hub"), "the hub's safe zone should refuse, but: " + hub);
+                        // room overhead, under the land, and the crowd, on a Silverwood spot
+                        BlockPos spot = silver;
+                        BlockPos roof = spot.above();
+                        BlockState roofBefore = dross.getBlockState(roof);
+                        dross.setBlock(roof, Blocks.STONE.defaultBlockState(), 2);
+                        String noRoom = PlagueCrowSpawns.refusal(dross, spot);
+                        dross.setBlock(roof, roofBefore, 2);
+                        expect(noRoom != null && noRoom.contains("room"), "no room over it should refuse, but: " + noRoom);
+                        BlockPos deep = spot.below(12);
+                        BlockState[] saved = {dross.getBlockState(deep.below()), dross.getBlockState(deep), dross.getBlockState(deep.above())};
+                        dross.setBlock(deep.below(), Blocks.STONE.defaultBlockState(), 2);
+                        dross.setBlock(deep, Blocks.AIR.defaultBlockState(), 2);
+                        dross.setBlock(deep.above(), Blocks.AIR.defaultBlockState(), 2);
+                        String under = PlagueCrowSpawns.refusal(dross, deep);
+                        dross.setBlock(deep.below(), saved[0], 2);
+                        dross.setBlock(deep, saved[1], 2);
+                        dross.setBlock(deep.above(), saved[2], 2);
+                        expect(under != null && under.contains("under the land"), "a cave under the land should refuse, but: " + under);
+                        for (int i = 0; i < TricksterTuning.WILD_CROW_SPAWN_CAP; i++)
+                        {
+                            PlagueCrow c = ModEntities.PLAGUE_CROW.get().spawn(dross, spot.offset(i * 2, 3, 0), MobSpawnType.SPAWN_EGG);
+                            expect(c != null, "couldn't make a crow");
+                            run.onEnd.add(c::discard);
+                            String r = PlagueCrowSpawns.refusal(dross, spot);
+                            if (i < TricksterTuning.WILD_CROW_SPAWN_CAP - 1)
+                            {
+                                expect(r == null, "with " + (i + 1) + " wild crows about a spawn should still be allowed, but: " + r);
+                            }
+                            else
+                            {
+                                expect(r != null && r.contains("wild crows"),
+                                        "with " + (i + 1) + " wild crows within 64 blocks a spawn should be refused, but: " + r);
+                            }
+                        }
+                        // spawn eggs and commands skip the rule (only natural spawns ask it)
+                        expect(PlagueCrowSpawns.checkSpawn(ModEntities.PLAGUE_CROW.get(), dross, MobSpawnType.SPAWN_EGG, spot,
+                                dross.getRandom()) || dross.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL,
+                                "a spawn egg's crow shouldn't be refused");
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_crow_limit", timeoutTicks = TIMEOUT)
+    public static void crowsDontCountForTheMonsterLimit(GameTestHelper helper)
+    {
+        run(helper, PlagueCrowGameTest::crowsDontCountForTheMonsterLimit, run -> {
+            int[] before = {0};
+            BlockPos[] spot = {null};
+            net.minecraft.world.entity.monster.Creeper[] controlRef = {null};
+            helper.startSequence()
+                    .thenIdle(2)
+                    .thenExecute(run.step(() -> {
+                        ServerLevel dross = dross(run);
+                        spot[0] = spawnSpot(run, dross, DrossBiomes.SILVERWOOD_FOREST, new BlockPos(400, 64, 400));
+                    }))
+                    .thenWaitUntil(run.waitFor("the land to be ready for entities", 6000, () -> ready(dross(run), spot[0]),
+                            () -> "chunks round " + spot[0] + " not entity-ticking or their entities not loaded"))
+                    .thenExecute(run.step(() -> {
+                        ServerLevel dross = dross(run);
+                        before[0] = DrossMonsterLimit.nearby(dross, spot[0].getX() + 0.5D, spot[0].getZ() + 0.5D);
+                        for (int i = 0; i < 20; i++)
+                        {
+                            PlagueCrow c = ModEntities.PLAGUE_CROW.get().spawn(dross, spot[0].offset(i % 5, 0, i / 5), MobSpawnType.SPAWN_EGG);
+                            expect(c != null, "couldn't make a crow");
+                            run.onEnd.add(c::discard);
+                            expect(dross.getEntity(c.getUUID()) != null, "the crow should be in the level");
+                        }
+                    }))
+                    .thenIdle(3)
+                    .thenExecute(run.step(() -> {
+                        ServerLevel dross = dross(run);
+                        int n = DrossMonsterLimit.nearby(dross, spot[0].getX() + 0.5D, spot[0].getZ() + 0.5D);
+                        expect(n == before[0], "20 crows should add nothing to the monster count (" + before[0] + " before, " + n + " after)");
+                        net.minecraft.world.entity.monster.Creeper z = EntityType.CREEPER.spawn(dross, spot[0].offset(8, 0, 8), MobSpawnType.COMMAND);
+                        expect(z != null, "couldn't make a control creeper");
+                        run.onEnd.add(z::discard);
+                        controlRef[0] = z;
+                    }))
+                    .thenIdle(3)
+                    .thenExecute(run.step(() -> {
+                        ServerLevel dross = dross(run);
+                        int n = DrossMonsterLimit.nearby(dross, spot[0].getX() + 0.5D, spot[0].getZ() + 0.5D);
+                        expect(n == before[0] + 1, "the control creeper should count (" + before[0] + " before, " + n + " after; creeper alive "
+                                + controlRef[0].isAlive() + ", persistent " + controlRef[0].isPersistenceRequired() + ", in level "
+                                + (dross.getEntity(controlRef[0].getUUID()) != null) + " at " + controlRef[0].position() + ", spot " + spot[0]
+                                + ", game time " + dross.getGameTime() + ")");
                     }))
                     .thenExecute(run.finish());
         });

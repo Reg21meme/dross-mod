@@ -4,7 +4,7 @@ drawn with the Huntsman's boss bar pixel tools (tools/huntsman/barkit.py) the wa
 design is three canvases: the empty bar, the full bar (the same frame, its inside filled) and the decorations drawn over
 both. Plague colours (blight green, rot, straw, his coat's green, his crows' black); never the Dross's blue.
 
-    python tools/trickster/bossbars.py      boss-previews/blightwood/trickster/bossbars/stage_bars.png
+    python tools/trickster/bossbars.py      boss-previews/blightwood/trickster/bossbars/boss_bar.png
 """
 import os
 import random
@@ -27,7 +27,8 @@ NAME_COLOUR = (206, 240, 150)
 FILL = hexes("#c4f27a", "#94dc48", "#64b42e", "#468a22", "#2e5e18")        # blight green, top row to bottom row
 EMPTY = hexes("#20261a", "#161b12", "#0e110b")
 CROW = hexes("#0c0b0f", "#18161d", "#2a2632", "#3e384a")                   # a crow: black to its sheen
-BEAK, EYE, CLAW = (170, 34, 26), (63, 138, 46), (70, 64, 54)      # red beaks (the user)
+BEAK, EYE, CLAW = (96, 92, 86), (63, 138, 46), (70, 64, 54)
+RED_BEAK = (170, 34, 26)        # stage 3's crows' beaks (the user: "only the red beak for stage 3")
 WOOD = hexes("#7a5a36", "#5c4226", "#3e2c18", "#261a0e")
 STRAW = hexes("#e8d48a", "#c8b062", "#9c8442")
 SACK = hexes("#c4bc9c", "#b8b293", "#8c8668", "#5f5944")
@@ -301,12 +302,13 @@ CROW_FLYING = [
 ]
 
 
-def flock(d, cx):
-    """His crows come: perched along the crossbar (their claws on its top rail), two flying over it, one on his hat."""
+def flock(d, cx, colours=None):
+    """His crows come: perched along the crossbar (their claws on its top rail), two flying over it."""
+    colours = colours or CROW_COLOURS
     for x, flip in ((14, False), (44, False), (128, True), (160, True)):
-        sprite(d, CROW_BIG, x, -10, CROW_COLOURS, flip=flip)
-    sprite(d, CROW_FLYING, 66, -17, CROW_COLOURS)
-    sprite(d, CROW_FLYING, 104, -19, CROW_COLOURS)
+        sprite(d, CROW_BIG, x, -10, colours, flip=flip)
+    sprite(d, CROW_FLYING, 66, -17, colours)
+    sprite(d, CROW_FLYING, 104, -19, colours)
 
 
 DEVIL = [
@@ -392,11 +394,12 @@ def stage_bar(stage):
     e, f = frame_with(WOOD, (FILL, FILL_SICK, FILL_RED)[stage - 1])
     d = Canvas()
     crossbar(d, burning=stage == 3)
+    crows = dict(CROW_COLOURS, W=RED_BEAK) if stage == 3 else CROW_COLOURS
     if stage >= 2:
-        flock(d, cx)
+        flock(d, cx, crows)
     revealed(d, cx, red=stage == 3)
     if stage >= 2:
-        sprite(d, CROW_BIG, cx - 4, -31, CROW_COLOURS)            # a crow on his hat's crown
+        sprite(d, CROW_BIG, cx - 4, -31, crows)                   # a crow on his hat's crown
     d.outline(OUTLINE)
     return e, f, d
 
@@ -470,8 +473,8 @@ def main():
             out.paste(im, (x, y + 26))
             x += im.width + 20
         y += max(im.height for im in ims) + 40
-    out.save(os.path.join(OUT_DIR, "stage_bars.png"))
-    print("wrote", os.path.join(OUT_DIR, "stage_bars.png"))
+    out.save(os.path.join(OUT_DIR, "boss_bar.png"))
+    print("wrote", os.path.join(OUT_DIR, "boss_bar.png"))
 
 
 if __name__ == "__main__":
