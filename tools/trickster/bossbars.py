@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "huntsman"))
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
-from barkit import BAR_H, BAR_W, CENTRE_X, FONT, NAME_ABOVE, Canvas, blit, hexes, look_parts  # noqa: E402
+from barkit import BAR_H, BAR_W, CENTRE_X, FONT, NAME_ABOVE, Canvas, blit, ellipse, hexes, look_parts  # noqa: E402
 
 OUT_DIR = os.path.join(ROOT, "boss-previews", "blightwood", "trickster", "bossbars")
 NAME = "Lord of the Flock"
@@ -205,8 +205,139 @@ def d5_hat():
     return e, f, d
 
 
-DESIGNS = [("1", "Scarecrow's crossbar", d1_pole), ("2", "Crow's wings", d2_wings), ("3", "His leer", d3_grin),
-           ("4", "The scythe", d4_scythe), ("5", "His hat", d5_hat)]
+ROUND1 = [("1", "Scarecrow's crossbar", d1_pole), ("2", "Crow's wings", d2_wings), ("3", "His leer", d3_grin),
+          ("4", "The scythe", d4_scythe), ("5", "His hat", d5_hat)]     # (round 1: "something cooler", the user)
+
+
+# ---------------------------------------------------------------- round 2: the bar changes with his stages
+# (the user, November 29, 2026: "we have a hat in the middle for the first stage, then after, birds come for his
+# second stage, then a devil head on top for the third stage")
+
+HAT_LIT, HAT_MID, HAT_DARK = (162, 134, 88), (124, 100, 64), (84, 66, 40)
+BAND, BAND_DARK = (134, 30, 26), (92, 20, 18)
+PATCH, STITCH = (112, 128, 70), (52, 40, 24)
+FILL_RED = hexes("#ff7a5a", "#e0402c", "#b0241c", "#7c1612", "#4e0c0a")    # stage 3: blood red
+FILL_SICK = hexes("#d8f070", "#acd83e", "#7cb026", "#56861a", "#365a12")   # stage 2: a sicker green
+
+
+def frame_with(rails, fill):
+    e, f = frame(rails)
+    for y in range(BAR_H):
+        f.rect(0, y, BAR_W - 1, y, fill[y])
+    return e, f
+
+
+def crossbar(d, burning=False):
+    """The bar a scarecrow's crossbar: knots in its wood, straw bursting out of both ends (smouldering in stage 3)."""
+    for x in range(3, BAR_W, 11):
+        d.px(x, -1, WOOD[0])
+        d.px(x + 5, BAR_H, WOOD[3])
+    straw(d, -2, 2, -1, 1)
+    straw(d, BAR_W + 1, 2, 1, 2)
+    if burning:
+        for (x, y) in ((-6, 0), (-8, 3), (-5, 5), (BAR_W + 5, 0), (BAR_W + 7, 4), (BAR_W + 4, 5)):
+            d.px(x, y, (255, 140, 40))
+        for (x, y) in ((-7, -2), (BAR_W + 6, -2)):
+            d.px(x, y, (255, 214, 96))
+
+
+def hat(d, cx, base=-2):
+    """His wide-brimmed straw hat sitting on the middle of the bar: a dented crown with a patch and stitches, the red
+    band, the brim, straw poking out under it."""
+    brim = [(x, y) for (x, y) in ellipse(cx, base - 1.2, 14.5, 2.4) if y <= base]
+    for (x, y) in brim:
+        d.px(x, y, HAT_LIT if x < cx - 6 else (HAT_MID if x < cx + 7 else HAT_DARK))
+    for y in range(base - 12, base - 2):
+        half = 6 if y > base - 11 else 5
+        for x in range(cx - half, cx + half + 1):
+            d.px(x, y, HAT_LIT if x < cx - 2 else (HAT_MID if x < cx + 4 else HAT_DARK))
+    d.px(cx, base - 12, HAT_DARK)                     # the dent in its crown
+    d.px(cx - 1, base - 11, HAT_DARK)
+    for x in range(cx - 6, cx + 7):                   # the band
+        d.px(x, base - 4, BAND)
+        d.px(x, base - 3, BAND_DARK)
+    for (x, y) in ((cx - 4, base - 9), (cx - 3, base - 9), (cx - 4, base - 8), (cx - 3, base - 8)):
+        d.px(x, y, PATCH)                             # a green patch...
+    for (x, y) in ((cx - 5, base - 9), (cx - 2, base - 8), (cx + 3, base - 7), (cx + 4, base - 6)):
+        d.px(x, y, STITCH)                            # ...stitched on, and a stitched tear
+    for (x, y) in ((cx - 15, base), (cx - 16, base + 1), (cx + 15, base), (cx + 16, base + 1)):
+        d.px(x, y, STRAW[1])
+
+
+CROW_BIG = [
+    "....kkk...",
+    "...kKKkeW.",
+    "..kkKKkWW.",
+    ".kkkKKkk..",
+    "kkkKKKKkk.",
+    "kkkKKKKkk.",
+    ".kkkKKkkk.",
+    "..kk..kkkk",
+    "...c..c...",
+]
+CROW_FLYING = [
+    "k.........k",
+    "kk.......kk",
+    ".kkk.k.kkk.",
+    "...kkKkk...",
+    ".....kW....",
+]
+
+
+def flock(d, cx):
+    """His crows come: perched along the crossbar (their claws on its top rail), two flying over it, one on his hat."""
+    for x, flip in ((14, False), (44, False), (128, True), (160, True)):
+        sprite(d, CROW_BIG, x, -10, CROW_COLOURS, flip=flip)
+    sprite(d, CROW_FLYING, 66, -17, CROW_COLOURS)
+    sprite(d, CROW_FLYING, 104, -19, CROW_COLOURS)
+
+
+DEVIL = [
+    "H......................H",
+    "HH....................HH",
+    ".HH..................HH.",
+    ".HHh................hHH.",
+    "..HHh.....rrrr.....hHH..",
+    "...HHhh.rrRRRRrr.hhHH...",
+    ".....hrrRRRRRRRRrrh.....",
+    "......rRRRRRRRRRRr......",
+    ".....rRgEERRRRREEgRr....",
+    ".....rRRgERRRRRRgERRr...",
+    ".....rRRRRRRrrRRRRRr....",
+    "......rRkRRRRRRRRkRr....",
+    "......rRkfkkkkkkfkRr....",
+    ".......rRkkkkkkkkRr.....",
+    "........rrRRRRRRrr......",
+    "..........rrRRrr........",
+    "...........rrrr.........",
+    "............rr..........",
+]
+DEVIL_COLOURS = {"H": (54, 48, 56), "h": (96, 88, 98), "r": (96, 18, 16), "R": (164, 38, 30),
+                 "g": (90, 160, 40), "E": (190, 255, 110), "k": OUTLINE, "f": BONE[0]}
+
+
+def stage_bar(stage):
+    """Stage 1: his hat in the middle of the crossbar; stage 2: his crows have come to it; stage 3: a devil's head on
+    top in the middle, horned, its eyes glowing poison green, the crows still there, the straw smouldering, the fill
+    gone blood red."""
+    cx = int(CENTRE_X)
+    e, f = frame_with(WOOD, (FILL, FILL_SICK, FILL_RED)[stage - 1])
+    d = Canvas()
+    crossbar(d, burning=stage == 3)
+    if stage >= 2:
+        flock(d, cx)
+    if stage == 3:
+        sprite(d, DEVIL, cx - 12, -17, DEVIL_COLOURS)
+    else:
+        hat(d, cx)
+        if stage == 2:
+            sprite(d, CROW_BIG, cx - 4, -23, CROW_COLOURS)        # a crow perched on his hat's crown
+    d.outline(OUTLINE)
+    return e, f, d
+
+
+DESIGNS = [("1", "Stage 1: his hat", lambda: stage_bar(1)), ("2", "Stage 2: his crows come", lambda: stage_bar(2)),
+           ("3", "Stage 3: the devil's head", lambda: stage_bar(3))]
 
 
 # ---------------------------------------------------------------- previews
@@ -263,7 +394,7 @@ def main():
     H = 60 + sum(max(im.height for im in ims) + 40 for _t, ims in rows)
     out = Image.new("RGB", (W, H), (22, 24, 20))
     dr = ImageDraw.Draw(out)
-    dr.text((16, 12), "The Lord of the Flock's boss bar: five designs (full and nearly half), 3x as the game draws them",
+    dr.text((16, 12), "The Lord of the Flock's boss bar: the bar through his three stages (full and nearly half), 3x as the game draws them",
             font=_font(22), fill=(240, 244, 230))
     y = 56
     for title, ims in rows:
