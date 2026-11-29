@@ -178,6 +178,14 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     private int offGround;
     /** Wild, on the ground: how long it stays down before it looks for somewhere high (-1: not picked yet). */
     private int groundRest = -1;
+    /** Wild, circling: the hurt player it glides over, how long it stays, where it is round its circle and which way it
+     *  goes round (1 or -1); it circles again from this game time. */
+    @Nullable
+    private UUID circleTarget;
+    private int circleTicks;
+    private double circleAngle;
+    private int circleSpin = 1;
+    private long circleReadyAt;
 
     /** What a wild one is doing. */
     private enum Wild
@@ -193,7 +201,9 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         /** Flying to a dead player's item. */
         STEAL,
         /** On the ground beside it, pecking it up. */
-        GRAB
+        GRAB,
+        /** Gliding in circles over a hurt player. */
+        CIRCLE
     }
 
     /** Where a wild one's flight ends. */
@@ -755,6 +765,11 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     private void wildTick()
     {
         this.wildTicks++;
+        if ((this.wild == Wild.GROUND || this.wild == Wild.PERCHED || this.wild == Wild.FLYING) && !this.carrying()
+                && this.tickCount % TricksterTuning.WILD_CROW_LOW_CHECK == 0 && this.tryCircle())
+        {
+            return; // (a hurt player doesn't scare it: it comes to glide over them)
+        }
         if (this.wild == Wild.GROUND || this.wild == Wild.PERCHED || this.wild == Wild.GRAB)
         {
             double range = this.carrying() || this.wild == Wild.GRAB ? TricksterTuning.WILD_CROW_LOOT_SCARE_RANGE
@@ -780,6 +795,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             case PERCHED -> this.perchedTick();
             case STEAL -> this.stealTick();
             case GRAB -> this.grabTick();
+            case CIRCLE -> this.circleTick();
             default -> this.groundTick();
         }
     }
@@ -1221,7 +1237,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** Its look round is over: off to the best perch it can get to that no other crow has; else what it does then. */
     private void searchDone(CrowPerchSearch done)
     {
-        if (this.wild == Wild.STEAL || this.wild == Wild.GRAB || this.wild == Wild.LANDING)
+        if (this.wild == Wild.STEAL || this.wild == Wild.GRAB || this.wild == Wild.LANDING || this.wild == Wild.CIRCLE)
         {
             return; // (busy with something else now)
         }
@@ -1369,6 +1385,104 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
                 == HitResult.Type.MISS;
     }
 
+    // ---------------------------------------------------------------- wild: circling over a hurt player
+    // The user, November 29, 2026: "crows will fly near, in a 10 block radius, to a low player and glide above him for a
+    // bit; don't make it so you can get 100 crows on you, just a small feature". It never attacks for this.
+
+    /** A survival or adventure player, alive, at or under {@link TricksterTuning#WILD_CROW_LOW_HEALTH} of their health. */
+    private static boolean low(Player player)
+    {
+        return player.isAlive() && !player.isCreative() && !player.isSpectator()
+                && player.getHealth() <= player.getMaxHealth() * TricksterTuning.WILD_CROW_LOW_HEALTH;
+    }
+
+    /** True if it's gliding over {@code player} now. */
+    public boolean circling(Player player)
+    {
+        return this.mode == Mode.WILD && this.wild == Wild.CIRCLE && player.getUUID().equals(this.circleTarget);
+    }
+
+    /**
+     * A low player within {@link TricksterTuning#WILD_CROW_LOW_RANGE} blocks, with fewer than {@link
+     * TricksterTuning#WILD_CROW_CIRCLE_CAP} crows over them already, and its own wait over: it flies over to circle them;
+     * true if it went.
+     */
+    private boolean tryCircle()
+    {
+        if (this.level().getGameTime() < this.circleReadyAt)
+        {
+            return false;
+        }
+        Player player = this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), TricksterTuning.WILD_CROW_LOW_RANGE,
+                e -> e instanceof Player p && low(p));
+        if (player == null || this.level().getEntitiesOfClass(PlagueCrow.class,
+                player.getBoundingBox().inflate(TricksterTuning.WILD_CROW_CIRCLE_LEAVE),
+                c -> c != this && c.circling(player)).size() >= TricksterTuning.WILD_CROW_CIRCLE_CAP)
+        {
+            return false;
+        }
+        this.circleTarget = player.getUUID();
+        this.circleTicks = TricksterTuning.WILD_CROW_CIRCLE_MIN
+                + this.random.nextInt(TricksterTuning.WILD_CROW_CIRCLE_MAX - TricksterTuning.WILD_CROW_CIRCLE_MIN + 1);
+        this.circleAngle = Math.atan2(this.getZ() - player.getZ(), this.getX() - player.getX()); // (it joins on its own side)
+        this.circleSpin = this.random.nextBoolean() ? 1 : -1;
+        this.search = null;
+        this.route.clear();
+        this.perchTarget = null;
+        this.perchOpen = null;
+        this.takeOff();
+        this.wild = Wild.CIRCLE;
+        this.wildTicks = 0;
+        return true;
+    }
+
+    /**
+     * Gliding in slow circles a few blocks over its player (over the treetops there), facing along its circle; it leaves
+     * when its time is up, or the player heals, goes far or dies (then it goes for their things), and goes back to its
+     * perching.
+     */
+    private void circleTick()
+    {
+        if (!this.isNoGravity())
+        {
+            this.setNoGravity(true);
+        }
+        Player player = this.circleTarget == null ? null : this.level().getPlayerByUUID(this.circleTarget);
+        boolean died = player != null && player.isDeadOrDying();
+        if (player == null || died || --this.circleTicks <= 0 || !low(player)
+                || player.distanceToSqr(this) > TricksterTuning.WILD_CROW_CIRCLE_LEAVE * TricksterTuning.WILD_CROW_CIRCLE_LEAVE)
+        {
+            this.circleTarget = null;
+            this.circleReadyAt = this.level().getGameTime() + TricksterTuning.WILD_CROW_CIRCLE_COOLDOWN;
+            if (died && this.tryLoot(true))
+            {
+                return; // (its things: the stealing takes over)
+            }
+            this.setFlight(Dest.HOVER); // back to its perching: it hovers while it looks round for one, else comes down
+            this.startSearch(CrowPerchSearch.Purpose.HANGOUT, null, null);
+            return;
+        }
+        double top = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(player.getX()), Mth.floor(player.getZ()));
+        double y = player.getY() + TricksterTuning.WILD_CROW_CIRCLE_HEIGHT;
+        if (top + TricksterTuning.WILD_CROW_CIRCLE_CLEAR > y)
+        {
+            y = Math.min(top + TricksterTuning.WILD_CROW_CIRCLE_CLEAR, player.getY() + TricksterTuning.WILD_CROW_CIRCLE_MAX_UP);
+        }
+        y += TricksterTuning.WILD_CROW_CIRCLE_BOB * Math.sin(this.phaseOffset + this.wildTicks * 0.05D);
+        double r = TricksterTuning.WILD_CROW_CIRCLE_RADIUS;
+        Vec3 point = new Vec3(player.getX() + Math.cos(this.circleAngle) * r, y, player.getZ() + Math.sin(this.circleAngle) * r);
+        double dist = point.distanceTo(this.position());
+        if (dist < TricksterTuning.WILD_CROW_CIRCLE_JOIN)
+        {
+            this.circleAngle += this.circleSpin * TricksterTuning.WILD_CROW_CIRCLE_SPEED / r; // (on its circle: round it goes)
+            this.flyTo(point, TricksterTuning.WILD_CROW_CIRCLE_SPEED);
+        }
+        else
+        {
+            this.flyTo(point, TricksterTuning.WILD_CROW_FLY_SPEED); // (on its way over to it)
+        }
+    }
+
     // ---------------------------------------------------------------- wild: stealing a dead player's things
 
     /** What it carries in its bill (a wild one's loot; empty: nothing). Works on both sides (the renderer draws it). */
@@ -1393,7 +1507,13 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
      */
     private boolean tryLoot()
     {
-        if (this.carrying() || this.tickCount % TricksterTuning.WILD_CROW_LOOT_CHECK != 0
+        return this.tryLoot(false);
+    }
+
+    /** The same, {@code now}: not waiting for its next look (the player it circled over has just died). */
+    private boolean tryLoot(boolean now)
+    {
+        if (this.carrying() || !now && this.tickCount % TricksterTuning.WILD_CROW_LOOT_CHECK != 0
                 || this.level().getGameTime() < this.stealReadyAt || !(this.level() instanceof ServerLevel level))
         {
             return false;
@@ -1613,6 +1733,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         this.perchTarget = null;
         this.perchOpen = null;
         this.landAnim = false;
+        this.circleTarget = null;
         this.wild = Wild.GROUND;
         this.wildTicks = 0;
     }
@@ -1692,11 +1813,21 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         return hurt;
     }
 
+    /** Light doesn't matter to it: a monster normally only spawns where it's dark, but the Dross's crows come in any light
+     *  (natural spawning asks this through {@code checkSpawnRules}; PlagueCrowSpawns has its rules). */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level)
+    {
+        return 0.0F;
+    }
+
+    /** (A magma block never burns its feet: it lives in the Cinder Wastes too.) */
     @Override
     public boolean isInvulnerableTo(DamageSource source)
     {
         if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && (source.is(DamageTypes.IN_WALL)
-                || source.is(DamageTypes.CRAMMING) || source.is(DamageTypes.FALL) || source.is(DamageTypes.FLY_INTO_WALL)))
+                || source.is(DamageTypes.CRAMMING) || source.is(DamageTypes.FALL) || source.is(DamageTypes.FLY_INTO_WALL)
+                || source.is(DamageTypes.HOT_FLOOR)))
         {
             return true;
         }

@@ -873,6 +873,31 @@ SPAWN_OVERRIDES["silverwood_forest"] = {
     "creature_spawn_probability": SILVERWOOD_MOOSE_CHANCE,
 }
 
+# --- Mob spawns: the Plague Crow (boss area, dross:plague_crow, a monster by category; the user, November 29, 2026) ----
+# The Lord of the Flock's crow lives wild in three biomes, only those: Blightwood, the Silverwood Forest and the Cinder
+# Wastes. It's neutral (it never attacks first): it sits on treetops and mushroom caps, steals from a dead player's
+# things and circles over a hurt player (boss/trickster/PlagueCrow). "A few crows about, never flocks everywhere": small
+# groups of 1-3, and its own spawn rule (boss/trickster/PlagueCrowSpawns) keeps it few: never while 4 wild crows are
+# within 64 blocks (TricksterTuning.WILD_CROW_SPAWN_CAP, _AREA), never in the hub's safe zone, in any light, on the
+# ground or on leaves with room over it. That cap, not its weight, sets how many there are; the weights only say how
+# often a monster try picks a crow instead of the biome's own mobs, so they're low (each biome's own shares above are
+# counted without the crow). It has no spawn cost in the Cinder Wastes (it doesn't push the golems, hermits and
+# Pallbearers back, nor they it), and the Silverwood Forest's lower monster limit doesn't count it
+# (dimension/DrossMonsterLimit), nor do the giants' own caps (they count only giants).
+PLAGUE_CROW_GROUP = (1, 3)
+PLAGUE_CROW_SILVERWOOD_WEIGHT = 8    # (the giant's 40: about 1 monster try in 6 picks a crow)
+PLAGUE_CROW_CINDER_WEIGHT = 8        # (the wastes' own four, 94: about 1 in 13)
+PLAGUE_CROW_BLIGHTWOOD_WEIGHT = 16   # (the rats and witches, about 240: about 1 in 16; added in sewer_spawns)
+
+
+def plague_crow_entry(weight):
+    """The Plague Crow's spawn list entry (entity, weight, fewest, most)."""
+    return ("dross:plague_crow", weight, PLAGUE_CROW_GROUP[0], PLAGUE_CROW_GROUP[1])
+
+
+SPAWN_OVERRIDES["silverwood_forest"]["monster"].append(plague_crow_entry(PLAGUE_CROW_SILVERWOOD_WEIGHT))
+SPAWN_OVERRIDES["cinder_wastes"]["monster"].append(plague_crow_entry(PLAGUE_CROW_CINDER_WEIGHT))
+
 MOOD_SOUND = "minecraft:ambient.cave"   # the occasional cave sound in the dark, in every biome (like the Overworld)
 MOOD_DELAY = 6000
 ADDITIONS_CHANCE = 0.0111               # vanilla's chance per tick of an "additions" sound in the Nether biomes
@@ -2027,7 +2052,8 @@ def sewer_spawns():
     (SPAWN_OVERRIDES). Returns the rat cave's (regular, enraged) weights and a summary line."""
     b_regular, b_enraged, b_witch = blightwood_weights()
     SPAWN_REPLACEMENTS["blightwood"] = {"monster": rat_entries(b_regular, b_enraged)
-                                        + [("minecraft:witch", b_witch, WITCH_GROUP[0], WITCH_GROUP[1])]}
+                                        + [("minecraft:witch", b_witch, WITCH_GROUP[0], WITCH_GROUP[1]),
+                                           plague_crow_entry(PLAGUE_CROW_BLIGHTWOOD_WEIGHT)]}   # (the crow: see "the Plague Crow")
     s_regular, s_enraged = rats_only_weights(SEWER_ENRAGED_SHARE, SEWER_RAT_WEIGHTS, "the sewers")
     SPAWN_OVERRIDES[SEWER_BIOME] = {"monster": rat_entries(s_regular, s_enraged)}
     c_regular, c_enraged = rats_only_weights(RAT_CAVE_ENRAGED_SHARE, RAT_CAVE_RAT_WEIGHTS, "the rat cave")

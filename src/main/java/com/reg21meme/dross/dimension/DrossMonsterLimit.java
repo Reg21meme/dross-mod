@@ -3,6 +3,7 @@ package com.reg21meme.dross.dimension;
 import com.reg21meme.dross.Dross;
 import java.util.ArrayList;
 import java.util.List;
+import com.reg21meme.dross.boss.trickster.PlagueCrow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -78,8 +79,10 @@ public final class DrossMonsterLimit
             MONSTERS.clear();
             for (Entity e : level.getAllEntities())
             {
+                // (the Plague Crows aren't counted: a few small neutral crows mustn't take the giants' room; the user,
+                // November 29, 2026, they spawn in the Silverwood Forest too, kept few by their own rule)
                 if (e instanceof Mob mob && mob.isAlive() && mob.getType().getCategory() == MobCategory.MONSTER
-                        && !mob.isPersistenceRequired())
+                        && !mob.isPersistenceRequired() && !(mob instanceof PlagueCrow))
                 {
                     MONSTERS.add(new double[] {mob.getX(), mob.getZ()});
                 }

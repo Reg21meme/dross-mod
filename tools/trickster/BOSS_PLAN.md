@@ -149,6 +149,23 @@ sits there like on any perch. With no treetop it can get to after 3 tries it put
 of its loot; dying, it drops it (both never despawn); carrying, it never despawns. It steals again only a minute after
 putting its loot down.
 
+**It circles over a hurt player** (the user, November 29, 2026: "crows will fly near, in a 10 block radius, to a low
+player and glide above him for a bit; don't make it so you can get 100 crows on you, just a small feature"): a wild crow
+carrying nothing, on the ground, perched or flying about, notices a survival or adventure player within 10 blocks at or
+under 30% of their health (`WILD_CROW_LOW_*`; such a player doesn't scare it), and if fewer than 2 crows are over that
+player already (`WILD_CROW_CIRCLE_CAP`) it flies over and glides in slow circles 3.5 blocks wide, 4 over them (over the
+treetops there, at most 12 up), facing along its circle, for 8-15 s. It leaves when its time is up or the player heals
+over 30%, goes 24 blocks off or dies (then it goes straight for their things), and goes back to its perching; it won't
+circle again for a minute. It never attacks for this.
+
+**It spawns by itself** (the user, November 29, 2026) in **Blightwood, the Silverwood Forest and the Cinder Wastes**, only
+those: in their monster lists (`tools/terrain/worldgen.py`, "the Plague Crow": weights 16, 8 and 8, groups of 1-3, on top
+of each biome's own mobs' shares, no spawn cost in the Cinder Wastes), with its own rule (`PlagueCrowSpawns`): in any
+light, on solid ground or leaves with room over it, on the land (not in caves, lairs or the sewers), never in the hub's
+safe zone, never while 4 wild crows are within 64 blocks (`WILD_CROW_SPAWN_CAP`, `_AREA`). The Silverwood Forest's lower
+monster limit (`dimension/DrossMonsterLimit`) doesn't count crows, so they never take the giants' room. Magma never burns
+its feet. Its eyes follow where it spawns (Blightwood's oily green, else purple).
+
 **Its eyes** (the user, November 28, 2026, like the moose's coat): a crow that comes into the world in Blightwood (or the
 sewers under it) has **oily green** eyes, one anywhere else **glowing purple**, each eye **one flat colour** from every side (no shading or glint: the user, November 29; black in the texture, the colour in its `_glow` drawn unlit, `RenderType.eyes`); only the eyes differ (textures
 `plague_crow.png` and `plague_crow_blight.png`, each with its `_glow`; `crowkit.materials(eyes="purple"|"oily")`). The same

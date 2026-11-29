@@ -368,5 +368,36 @@ public final class TricksterTuning
     public static final double WILD_CROW_DOWN_MIN = 4.0D;
     public static final double WILD_CROW_DOWN_MAX = 12.0D;
 
+    // Wild crows circle over a hurt player (the user, November 29, 2026: "crows will fly near, in a 10 block radius, to a
+    // low player and glide above him for a bit; don't make it so you can get 100 crows on you, just a small feature").
+
+    /** A player is "low" at or under this share of their health; a crow notices one within this far, looking this often. */
+    public static final double WILD_CROW_LOW_HEALTH = 0.3D;
+    public static final double WILD_CROW_LOW_RANGE = 10.0D;
+    public static final int WILD_CROW_LOW_CHECK = 20;
+    /** At most this many crows over one player at a time; each circles this long (8-15 s), then not again for this long. */
+    public static final int WILD_CROW_CIRCLE_CAP = 2;
+    public static final int WILD_CROW_CIRCLE_MIN = 160;
+    public static final int WILD_CROW_CIRCLE_MAX = 300;
+    public static final int WILD_CROW_CIRCLE_COOLDOWN = 1200;
+    /** Its circle: this high over the player (over the treetops there, this far over them, but at most this high over
+     *  the player), this wide, at this speed (a slow glide), bobbing this much; it joins the circle from within this. */
+    public static final double WILD_CROW_CIRCLE_HEIGHT = 4.0D;
+    public static final double WILD_CROW_CIRCLE_CLEAR = 1.5D;
+    public static final double WILD_CROW_CIRCLE_MAX_UP = 12.0D;
+    public static final double WILD_CROW_CIRCLE_RADIUS = 3.5D;
+    public static final double WILD_CROW_CIRCLE_SPEED = 0.22D;
+    public static final double WILD_CROW_CIRCLE_BOB = 0.5D;
+    public static final double WILD_CROW_CIRCLE_JOIN = 2.5D;
+    /** It leaves when the player is this far from it (or heals, or dies: then it goes for their things). */
+    public static final double WILD_CROW_CIRCLE_LEAVE = 24.0D;
+
+    // Wild crows spawn by themselves in Blightwood, the Silverwood Forest and the Cinder Wastes (only those; the user,
+    // November 29, 2026): their weights are tools/terrain/worldgen.py's PLAGUE_CROW_*; their own rule, PlagueCrowSpawns.
+
+    /** A crow never spawns by itself while this many wild crows are within this far ("a few crows about"). */
+    public static final int WILD_CROW_SPAWN_CAP = 4;
+    public static final double WILD_CROW_SPAWN_AREA = 64.0D;
+
     private TricksterTuning() {}
 }

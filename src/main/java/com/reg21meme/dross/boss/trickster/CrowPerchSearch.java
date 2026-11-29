@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -200,20 +201,20 @@ final class CrowPerchSearch
     }
 
     /** Room for a crow over {@code block}: nothing solid and no water or lava in the block above it. */
-    static boolean roomOver(Level level, BlockPos block)
+    static boolean roomOver(BlockGetter level, BlockPos block)
     {
         return empty(level, block.above());
     }
 
     /** Nothing it would bump into there (air, a flower, snow's thin layer...) and no fluid. */
-    static boolean empty(Level level, BlockPos pos)
+    static boolean empty(BlockGetter level, BlockPos pos)
     {
         BlockState s = level.getBlockState(pos);
         return s.getCollisionShape(level, pos).isEmpty() && s.getFluidState().isEmpty();
     }
 
     /** The sides of {@code block} with open air beside it (an edge's, a branch's). */
-    static List<Direction> openSides(Level level, BlockPos block)
+    static List<Direction> openSides(BlockGetter level, BlockPos block)
     {
         List<Direction> open = new ArrayList<>(4);
         for (Direction d : Direction.Plane.HORIZONTAL)

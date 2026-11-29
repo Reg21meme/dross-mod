@@ -44,6 +44,12 @@
         "weight": 60,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "dross:plague_crow",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "creature": [

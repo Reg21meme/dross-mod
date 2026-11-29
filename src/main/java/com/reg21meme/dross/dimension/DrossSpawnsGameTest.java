@@ -66,7 +66,9 @@ import org.slf4j.Logger;
  *       biome under it and the rat cave list only rats (3 in 5 enraged); and the Cinder Wastes list only their own
  *       mobs (the user, October 31, 2026): the Cinder Colossus's stone and lava golems, the Cinder Hermit and the
  *       Pallbearer, all monsters, by count of mobs 45 / 13 / 30 / 12% (a weight times its group's average size), all
- *       sharing one crowding limit (spawn costs), and nothing in any other list (no animals, no bats).</li>
+ *       sharing one crowding limit (spawn costs), and nothing in any other list (no animals, no bats). And the Plague
+ *       Crow (the user, November 29, 2026) in the monster lists of Blightwood, the Silverwood Forest and the Cinder Wastes
+ *       too, in groups of 1-3, a small share of the picks, no spawn cost, on top of each biome's own shares.</li>
  *   <li>{@link #cinderWastesSpawnOnlyItsOwnMobs}: a natural-spawning pass on real Cinder Wastes ground (the sample site of
  *       {@link TerrainChunksGameTest}, generated for real) gives stone golems and nothing that isn't one of the Cinder
  *       Wastes' four: no zombies or skeletons; lava golems only near lava; a Pallbearer only with its 10 blocks of open
@@ -103,6 +105,13 @@ public final class DrossSpawnsGameTest
     private static final double SEWER_ENRAGED_SHARE = 3.0D / 5.0D;
     private static final double RAT_CAVE_ENRAGED_SHARE = 3.0D / 5.0D;
     private static final double SHARE_TOLERANCE = 0.02D;
+    /**
+     * The Plague Crow (the user, November 29, 2026): it spawns in Blightwood, the Silverwood Forest and the Cinder Wastes
+     * too, in small groups (at most this many), on top of each biome's own mobs (their shares are counted without it),
+     * a small share of the monster tries (under this; its own spawn rule keeps it few, PlagueCrowSpawns).
+     */
+    private static final int CROW_GROUP_MAX = 3;
+    private static final double CROW_MAX_PICK_SHARE = 0.25D;
 
     /** Spawn attempts in the natural-spawning pass, each at a random column of the site (on its ground). */
     private static final int ATTEMPTS = 3000;
@@ -272,8 +281,13 @@ public final class DrossSpawnsGameTest
         double enragedRats = 0.0D;
         double witches = 0.0D;
         double all = 0.0D;
+        checkCrow("Blightwood", mobs.getMobs(MobCategory.MONSTER), problems);
         for (MobSpawnSettings.SpawnerData data : mobs.getMobs(MobCategory.MONSTER).unwrap())
         {
+            if (data.type == ModEntities.PLAGUE_CROW.get())
+            {
+                continue; // (the crow is on top of its own mobs' shares: checkCrow)
+            }
             double count = data.getWeight().asInt() * (data.minCount + data.maxCount) / 2.0D;
             all += count;
             if (data.type == rat || data.type == enraged)
@@ -292,7 +306,7 @@ public final class DrossSpawnsGameTest
         }
         if (!others.isEmpty())
         {
-            problems.add("Blightwood's monsters should be only rats and witches, but it also has " + others);
+            problems.add("Blightwood's monsters should be only rats, witches and the Plague Crow, but it also has " + others);
         }
         if (all <= 0.0D || rats <= 0.0D || Math.abs(witches / all - BLIGHTWOOD_WITCH_SHARE) > SHARE_TOLERANCE
                 || Math.abs(enragedRats / rats - BLIGHTWOOD_ENRAGED_SHARE) > SHARE_TOLERANCE)
@@ -325,9 +339,11 @@ public final class DrossSpawnsGameTest
      */
     private static void checkSilverwoodLists(MobSpawnSettings mobs, List<String> problems)
     {
+        checkCrow("Silverwood Forest", mobs.getMobs(MobCategory.MONSTER), problems);
         for (MobCategory category : MobCategory.values())
         {
-            List<MobSpawnSettings.SpawnerData> list = mobs.getMobs(category).unwrap();
+            List<MobSpawnSettings.SpawnerData> list = mobs.getMobs(category).unwrap().stream()
+                    .filter(d -> d.type != ModEntities.PLAGUE_CROW.get()).toList(); // (the crow: checkCrow)
             EntityType<?> only = category == MobCategory.MONSTER ? ModEntities.SILVERWOOD_GIANT.get()
                     : category == MobCategory.CREATURE ? ModEntities.MOOSE.get() : null;
             boolean right = only == null ? list.isEmpty()
@@ -335,7 +351,8 @@ public final class DrossSpawnsGameTest
             if (!right)
             {
                 problems.add("Silverwood Forest's " + category.getName() + " list should be "
-                        + (only == null ? "empty" : "only " + EntityType.getKey(only) + ", alone") + ", but it's "
+                        + (only == null ? "empty" : "only " + EntityType.getKey(only) + ", alone"
+                        + (category == MobCategory.MONSTER ? " (and the Plague Crow)" : "")) + ", but it's "
                         + describe(mobs.getMobs(category)));
             }
         }
@@ -397,17 +414,20 @@ public final class DrossSpawnsGameTest
         shares.put(ModEntities.CINDER_HERMIT.get(), CINDER_HERMIT_SHARE);
         shares.put(ModEntities.PALLBEARER.get(), CINDER_PALLBEARER_SHARE);
         WeightedRandomList<MobSpawnSettings.SpawnerData> monsters = mobs.getMobs(MobCategory.MONSTER);
+        checkCrow("the Cinder Wastes", monsters, problems);
         Set<EntityType<?>> listed = types(monsters);
-        if (!listed.equals(shares.keySet()) || monsters.unwrap().size() != shares.size())
+        listed.remove(ModEntities.PLAGUE_CROW.get());
+        List<MobSpawnSettings.SpawnerData> own = monsters.unwrap().stream().filter(d -> d.type != ModEntities.PLAGUE_CROW.get()).toList();
+        if (!listed.equals(shares.keySet()) || own.size() != shares.size())
         {
             problems.add("the Cinder Wastes' monsters should be just the stone golem, the lava golem, the Cinder Hermit and the"
-                    + " Pallbearer, but they're " + describe(monsters));
+                    + " Pallbearer (and the Plague Crow), but they're " + describe(monsters));
         }
         else
         {
             double total = 0.0D;
             Map<EntityType<?>, Double> counts = new LinkedHashMap<>();
-            for (MobSpawnSettings.SpawnerData data : monsters.unwrap())
+            for (MobSpawnSettings.SpawnerData data : own)
             {
                 double count = data.getWeight().asInt() * (data.minCount + data.maxCount) / 2.0D;
                 counts.put(data.type, count);
@@ -443,6 +463,33 @@ public final class DrossSpawnsGameTest
                 problems.add("the Cinder Wastes' " + category.getName() + " list should be empty (only their own mobs there), but it's "
                         + describe(mobs.getMobs(category)));
             }
+        }
+    }
+
+    /**
+     * The Plague Crow in {@code biome}'s monster list: once, a monster, in groups of 1 to {@value #CROW_GROUP_MAX}, a small
+     * share of the picks (under {@value #CROW_MAX_PICK_SHARE}), with no spawn cost (it doesn't crowd the biome's own mobs).
+     */
+    private static void checkCrow(String biome, WeightedRandomList<MobSpawnSettings.SpawnerData> monsters, List<String> problems)
+    {
+        EntityType<?> crow = ModEntities.PLAGUE_CROW.get();
+        List<MobSpawnSettings.SpawnerData> crows = monsters.unwrap().stream().filter(d -> d.type == crow).toList();
+        if (crows.size() != 1)
+        {
+            problems.add(biome + "'s monsters should list the Plague Crow once, but they're " + describe(monsters));
+            return;
+        }
+        MobSpawnSettings.SpawnerData data = crows.get(0);
+        int weights = monsters.unwrap().stream().mapToInt(d -> d.getWeight().asInt()).sum();
+        double share = data.getWeight().asInt() / (double) Math.max(1, weights);
+        if (data.minCount < 1 || data.maxCount > CROW_GROUP_MAX || data.minCount > data.maxCount || share >= CROW_MAX_PICK_SHARE)
+        {
+            problems.add(String.format(Locale.ROOT, "%s's Plague Crow should come in groups of 1-%d and be under %.0f%% of the monster picks, "
+                    + "but it's %d-%d and %.1f%%", biome, CROW_GROUP_MAX, CROW_MAX_PICK_SHARE * 100.0D, data.minCount, data.maxCount, share * 100.0D));
+        }
+        if (crow.getCategory() != MobCategory.MONSTER)
+        {
+            problems.add("the Plague Crow should be a monster (it's " + crow.getCategory() + ")");
         }
     }
 
@@ -569,6 +616,10 @@ public final class DrossSpawnsGameTest
         EntityType<?> hermit = ModEntities.CINDER_HERMIT.get();
         EntityType<?> pallbearer = ModEntities.PALLBEARER.get();
         List<EntityType<?>> own = List.of(stone, lava, hermit, pallbearer);
+        // (the Plague Crow is in their list too: it may be picked and spawn; the pass adds nothing to the world, so its own
+        // cap of wild crows near never stops it here, and the site's cap below counts only the wastes' own four)
+        List<EntityType<?>> listed = List.of(stone, lava, hermit, pallbearer, ModEntities.PLAGUE_CROW.get());
+        int ownSpawned = (int) pass.spawned().stream().filter(s -> own.contains(s.type())).count();
         int stoneSpawned = (int) pass.spawned().stream().filter(s -> s.type() == stone).count();
         int lavaSpawned = (int) pass.spawned().stream().filter(s -> s.type() == lava).count();
         int hermitsSpawned = (int) pass.spawned().stream().filter(s -> s.type() == hermit).count();
@@ -604,12 +655,12 @@ public final class DrossSpawnsGameTest
         }
         for (EntityType<?> type : pass.picks().keySet())
         {
-            if (!own.contains(type))
+            if (!listed.contains(type))
             {
-                problems.add(EntityType.getKey(type) + " was picked to spawn there (only the Cinder Wastes' own mobs should)");
+                problems.add(EntityType.getKey(type) + " was picked to spawn there (only the Cinder Wastes' own mobs and the Plague Crow should)");
             }
         }
-        for (EntityType<?> mob : own)
+        for (EntityType<?> mob : listed)
         {
             if (!pass.picks().containsKey(mob))
             {
@@ -618,7 +669,7 @@ public final class DrossSpawnsGameTest
         }
         for (Spawned s : pass.spawned())
         {
-            if (!own.contains(s.type()))
+            if (!listed.contains(s.type()))
             {
                 problems.add(EntityType.getKey(s.type()) + " would spawn at " + s.pos().toShortString());
             }
@@ -635,9 +686,9 @@ public final class DrossSpawnsGameTest
         {
             problems.add("no stone golem would spawn on the site's ground");
         }
-        if (pass.spawned().size() > MAX_GOLEMS_ON_SITE)
+        if (ownSpawned > MAX_GOLEMS_ON_SITE)
         {
-            problems.add(pass.spawned().size() + " mobs would spawn on the 80 x 80 site (at most " + MAX_GOLEMS_ON_SITE
+            problems.add(ownSpawned + " mobs would spawn on the 80 x 80 site (at most " + MAX_GOLEMS_ON_SITE
                     + ": the crowding limit should keep them few)");
         }
         if (!problems.isEmpty())
