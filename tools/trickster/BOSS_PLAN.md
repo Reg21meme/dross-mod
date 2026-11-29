@@ -121,7 +121,7 @@ Moments are seconds from the start; the game acts on the generated values.
 
 No dive or death animation (the user, November 28, 2026: "it's just a regular crow, make it have a regular Minecraft death"): it dives in its `glide` and dies the vanilla way (tips over, flashes red).
 
-Wild ones (its spawn egg): hop about and fly off when a player comes close; hurt, they peck back. The boss's crows
+**The regular crow is neutral** (the user, November 28, 2026): wild ones (its spawn egg) never attack first; they hop about and fly off when a player comes close; hurt, they peck back. **The boss's crows will get a buff later** (the user): keep their numbers (health, peck damage, speed) separate from the wild crow's in `TricksterTuning`, so they can be raised on their own. The boss's crows
 attack his target, and crumble into a puff of feathers when he dies or is gone.
 
 ## Sound events
