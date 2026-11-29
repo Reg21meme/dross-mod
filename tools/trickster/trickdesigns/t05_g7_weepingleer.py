@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+
 from kit import noise
 from kit.paint import bevel, palette, pick
 from rimekit.mats import _centres, _factory, _out, _outline, _shade
@@ -17,8 +18,8 @@ NAME = "Coat of Crows"
 TITLE = "Lord of the Watching Flock"
 MOOD = "weeping leer"
 GROUP = "boss"
-BLURB = ("The Coat of Crows wearing an old sack whitened with lime like a mask, the paint flaking off it in patches. "
-         "Painted on it, a leer far too wide, black-lipped and blood-red, one corner hooked up higher than the other, "
+BLURB = ("The Coat of Crows wearing a pale, bleached old sack like a mask. "
+         "Painted on it, a leer far too wide, black-lipped and dark inside, one corner hooked up higher than the other, "
          "under narrow slanted eyes that glow poison green. Black streaks of rot weep down from its eyes to its painted "
          "lips, the longest gathering in a glowing drop. One painted brow is raised as if it knows a joke you don't. "
          "About 6.5 blocks tall.")
@@ -68,11 +69,11 @@ def grin_y(x):
 def face(s):
     c = base.HEAD_C
     kw = dict(slices=SLICES, cross=CROSS)
-    # The sack, whitened; a dark red ribbon tied round its neck in a bow.
+    # The sack, bleached pale (5G3's colour, the user's pick); a dark twine ribbon tied round its neck in a bow.
     s.blob(c, HEAD_R, "lime", slices=SLICES, cross=CROSS)
     s.ring((0.0, 79.0, c[2] + 0.3), (0, 1, 0), 5.4, 2, 2, "ribbon", n=8)
 
-    # The leer: black lips, the blood-red mouth inside, painted teeth; every layer measured from one depth.
+    # The leer: black lips, the dark mouth inside, painted teeth; every layer measured from one depth.
     # (pieces long enough that none meets the one after next: they'd share a plane)
     line = [(x, grin_y(x)) for x in np.linspace(-GRIN_HALF, GRIN_HALF, 5)]
     inner = [(x, grin_y(x)) for x in np.linspace(-GRIN_HALF + 0.9, GRIN_HALF - 0.9, 4)]
@@ -122,13 +123,18 @@ def build(s):
     base.build(s, face=face)
 
 
+SACK = palette("#4a4535", "#5f5944", "#757055", "#8c8668", "#a29c7d", "#b8b293")   # 5G3's bleached old sack
+
+
 def materials():
     mats = base.materials()
     mats.update({
-        "lime": whitewash(seed=6701),
-        "ribbon": T.cloth(T.BLOOD, seed=6703, folds=0.4),
+        # (the user, November 28, 2026: "I don't like the blood, but 5G3's face colour and 5G7's face is the match":
+        # 5G3's bleached sack instead of the whitewash, and no blood red)
+        "lime": T.cloth(SACK, seed=6701, folds=0.7),
+        "ribbon": T.cloth(T.BURLAP_DARK, seed=6703, folds=0.4),
         "lips": T.painted(T.COAL, seed=6705, idx=2.0),
-        "redmouth": T.painted(T.BLOOD, seed=6707, idx=2.6),
+        "redmouth": T.mouth(seed=6707),
         "teeth": T.painted(WHITE, seed=6709, idx=5.0),
         "kohl": T.painted(T.COAL, seed=6711, idx=1.5),
         "eye": T.glowing(T.TOXIC, seed=6713, base_pal=T.MOUTH),

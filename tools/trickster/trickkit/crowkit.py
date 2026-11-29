@@ -8,8 +8,7 @@ About 10.5 units (0.65 blocks) from beak tip to tail tip, about 21 across its sp
 y up, the feet on y = 0 of the crow's own frame, its FRONT is -z, its own LEFT +x (kit/geo.py).
 
 A corvid's profile, made to read at this size: a heavy bill (upper and lower mandible, nasal bristles over its base),
-a round head with a flat crown and a glossy red eye (the boss's crows' red, T.EYE_RED: red reads as "plague crow" from
-afar against the coat's poison green, where a green eye would melt into the coat's own glow), shaggy hackles at the
+a round head with a flat crown and a crow's own dark eye with a small glint (the user's pick: red at first), shaggy hackles at the
 throat, layered folded wings (coverts over secondaries, the primaries crossing over the tail) that open into a real
 wing (a row of separate secondaries, five fingered primaries), a tail of five separate feathers that fans, scaly black
 legs and toes that grip. Glossy black with an oily green-purple sheen; a ragged primary and a tail feather gone tatty,
@@ -571,19 +570,23 @@ def scales(seed=631, claws=False):
     return paint
 
 
-@_factory(True)
+# A crow's own dark eye (the user, November 28, 2026: "make sure the crow's eye is the same dark colour"): near-black
+# with a hint of brown, and one small wet glint; it doesn't glow.
+EYE_DARK = palette("#040404", "#0b0a09", "#141110", "#1f1a17", "#2c2521", "#b9b2aa")
+
+
+@_factory(False)
 def eye(seed=641):
-    """The glossy red plague eye: glowing all over, a hot glint at its upper front, darker at its lower back."""
+    """A crow's dark eye: near-black, a little lighter low at the back, one small pale glint at its upper front."""
 
     def paint(tx):
         cen = _centres(tx)
         d = tx.P - cen
-        k = 3.0 - d[:, 1] * 1.4 + d[:, 2] * 1.2
+        k = 1.6 - d[:, 1] * 0.6 + d[:, 2] * 0.6
         glint = (d[:, 1] > 0.0) & (d[:, 2] < 0.0) & (np.abs(tx.N[:, 0]) > 0.5)
-        col = pick(EYE_RED, k - 1.0)
-        g = rgba(pick(EYE_RED, k), 255.0)
-        g = np.where(glint[:, None], rgba(np.tile(EYE_RED[4], (tx.n, 1)), 255.0), g)
-        return _out(tx, col, None, g)
+        col = pick(EYE_DARK[:5], k)
+        col = np.where(glint[:, None], np.tile(EYE_DARK[5], (tx.n, 1)), col)
+        return _out(tx, col)
 
     return paint
 
