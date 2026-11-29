@@ -1,0 +1,281 @@
+"""
+The Lord of the Flock's boss bar: candidate designs for the user to pick from (previews only until there's a pick),
+drawn with the Huntsman's boss bar pixel tools (tools/huntsman/barkit.py) the way the other bosses' bars were. Each
+design is three canvases: the empty bar, the full bar (the same frame, its inside filled) and the decorations drawn over
+both. Plague colours (blight green, rot, straw, his coat's green, his crows' black); never the Dross's blue.
+
+    python tools/trickster/bossbars.py      boss-previews/blightwood/trickster/bossbars/options.png
+"""
+import os
+import random
+import sys
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "huntsman"))
+
+import numpy as np  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+
+from barkit import BAR_H, BAR_W, CENTRE_X, FONT, NAME_ABOVE, Canvas, blit, hexes, look_parts  # noqa: E402
+
+OUT_DIR = os.path.join(ROOT, "boss-previews", "blightwood", "trickster", "bossbars")
+NAME = "Lord of the Flock"
+NAME_COLOUR = (206, 240, 150)
+
+FILL = hexes("#c4f27a", "#94dc48", "#64b42e", "#468a22", "#2e5e18")        # blight green, top row to bottom row
+EMPTY = hexes("#20261a", "#161b12", "#0e110b")
+CROW = hexes("#0c0b0f", "#18161d", "#2a2632", "#3e384a")                   # a crow: black to its sheen
+BEAK, EYE, CLAW = (96, 92, 86), (63, 138, 46), (70, 64, 54)
+WOOD = hexes("#7a5a36", "#5c4226", "#3e2c18", "#261a0e")
+STRAW = hexes("#e8d48a", "#c8b062", "#9c8442")
+SACK = hexes("#c4bc9c", "#b8b293", "#8c8668", "#5f5944")
+COAT = hexes("#3a5230", "#2c4026", "#1e2c1a", "#121c10")
+RED = hexes("#9a2a22", "#6e1a16")
+RUST = hexes("#a86a3e", "#7a4426", "#4e2a16")
+BONE = hexes("#d6ccb0", "#b0a68a")
+GLOW = (150, 235, 70)
+OUTLINE = (8, 9, 6)
+
+
+def frame(rails):
+    """The empty and the full bar: a 1-px rail round it in `rails` (lit top, dark bottom), its inside empty or filled."""
+    e, f = Canvas(), Canvas()
+    for c in (e, f):
+        c.rect(-1, -1, BAR_W, -1, rails[1])
+        c.rect(-1, BAR_H, BAR_W, BAR_H, rails[-1])
+        c.rect(-1, 0, -1, BAR_H - 1, rails[2])
+        c.rect(BAR_W, 0, BAR_W, BAR_H - 1, rails[2])
+    for y in range(BAR_H):
+        e.rect(0, y, BAR_W - 1, y, EMPTY[min(y, 2)])
+        f.rect(0, y, BAR_W - 1, y, FILL[y])
+    return e, f
+
+
+def sprite(d, rows, x, y, colours, flip=False):
+    """Pixel art from text rows at (x, y), flipped left-right if asked ('.' leaves the pixel)."""
+    w = max(len(r) for r in rows)
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                d.px(x + (w - 1 - i if flip else i), y + j, colours[ch])
+
+
+# a crow perched, facing right (its claws on the line under it)
+CROW_PERCHED = [
+    "..kk...",
+    ".kkKeW.",
+    "kkkKk..",
+    "kkKKk..",
+    ".kkkkk.",
+    "kk.kk..",
+    "...cc..",
+]
+CROW_COLOURS = {"k": CROW[1], "K": CROW[3], "e": EYE, "W": BEAK, "c": CLAW}
+
+
+def crows_on(d, xs, top=-7, flips=()):
+    for i, x in enumerate(xs):
+        sprite(d, CROW_PERCHED, x, top, CROW_COLOURS, flip=i in flips)
+
+
+def straw(d, x, y, dirn, seed):
+    rnd = random.Random(seed)
+    for k in range(7):
+        ang = rnd.uniform(-0.9, 0.9)
+        length = rnd.randint(3, 6)
+        for t in range(length):
+            d.px(x + dirn * t, int(round(y + ang * t)), STRAW[(k + t) % 3])
+
+
+# ---------------------------------------------------------------- the designs
+
+
+def d1_pole():
+    """1 Scarecrow's crossbar: the bar a weathered wooden crossbar, straw bursting out of both ends, three of his
+    crows perched along it."""
+    e, f = frame(WOOD)
+    d = Canvas()
+    for x in range(-1, BAR_W + 1, 9):
+        d.px(x, -1, WOOD[0])
+    straw(d, -2, 2, -1, 1)
+    straw(d, BAR_W + 1, 2, 1, 2)
+    crows_on(d, [14, 86, 160], flips=(2,))
+    d.outline(OUTLINE)
+    return e, f, d
+
+
+WING = [
+    "......kkk",
+    "....kkKKk",
+    "..kkKKkk.",
+    ".kKKkkk..",
+    "kKkkkk...",
+    "kkk.kk...",
+    "k...k....",
+]
+
+
+def d2_wings():
+    """2 Crow's wings: black feathered rails, a crow's spread wing out from each end, a crow's head on top in the
+    middle with its glowing eye."""
+    e, f = frame(CROW)
+    d = Canvas()
+    sprite(d, WING, -10, -4, CROW_COLOURS)
+    sprite(d, WING, BAR_W + 1, -4, CROW_COLOURS, flip=True)
+    head = ["..kkkk...", ".kkKKkk..", "kkKekKkWW", ".kkkkkk..", "...kk...."]
+    sprite(d, head, int(CENTRE_X) - 4, -6, CROW_COLOURS)
+    d.outline(OUTLINE)
+    return e, f, d
+
+
+FACE = [
+    "...ssssss...",
+    ".sSSSSSSSSs.",
+    "sSggSSSSggSs",
+    "sSSSSSSSSSSs",
+    "skSSSSSSSSks",
+    "sSkddddddkSs",
+    ".sSkkkkkkSs.",
+]
+FACE_COLOURS = {"s": SACK[2], "S": SACK[1], "g": GLOW, "k": OUTLINE, "d": (46, 30, 28)}
+
+
+def d3_grin():
+    """3 His leer: stitched sackcloth rails, his bleached sack face in the middle over the bar (slanted green eyes, the
+    wide black leer), a stitch every few pixels."""
+    e, f = frame(SACK)
+    d = Canvas()
+    for x in range(1, BAR_W, 6):
+        d.px(x, -1, SACK[3])
+        d.px(x, BAR_H, SACK[3])
+    sprite(d, FACE, int(CENTRE_X) - 6, -5, FACE_COLOURS)
+    d.outline(OUTLINE)
+    return e, f, d
+
+
+BLADE = [
+    "...........uuu",
+    "........uuSSSu",
+    "......uSSBBBu.",
+    "....uSSBB.....",
+    "..uSSB........",
+    ".uSB..........",
+    "uSG...........",
+    "GG............",
+]
+BLADE_COLOURS = {"u": RUST[1], "S": RUST[0], "B": BONE[0], "G": GLOW}
+
+
+def d4_scythe():
+    """4 The scythe: the bar his scythe's snath (wood bound with rag strips), its rusted blade curving up from the
+    right end, its edge glowing poison green; a crow perched on the snath."""
+    e, f = frame(WOOD)
+    d = Canvas()
+    for x in range(10, BAR_W, 24):
+        d.rect(x, -1, x + 2, -1, RED[1])
+        d.rect(x, BAR_H, x + 2, BAR_H, RED[1])
+    sprite(d, BLADE, BAR_W - 3, -8, BLADE_COLOURS)
+    crows_on(d, [30])
+    d.outline(OUTLINE)
+    return e, f, d
+
+
+HAT = [
+    "......hhhhhhhh......",
+    ".....hHHHHHHHHh.....",
+    ".....hHHHHHHHHh.....",
+    ".....bbbbbbbbbb.....",
+    "hhHHHHHHHHHHHHHHHHhh",
+]
+HAT_COLOURS = {"h": WOOD[1], "H": (150, 124, 82), "b": RED[0]}
+
+
+def d5_hat():
+    """5 His hat: his coat's green rails with gold studs, his wide-brimmed hat in the middle over the bar, a crow at
+    each end of its brim."""
+    e, f = frame(COAT)
+    d = Canvas()
+    for x in range(4, BAR_W, 14):
+        d.px(x, -1, (196, 160, 70))
+    sprite(d, HAT, int(CENTRE_X) - 10, -6, HAT_COLOURS)
+    crows_on(d, [int(CENTRE_X) - 16, int(CENTRE_X) + 9], top=-13, flips=(1,))
+    d.outline(OUTLINE)
+    return e, f, d
+
+
+DESIGNS = [("1", "Scarecrow's crossbar", d1_pole), ("2", "Crow's wings", d2_wings), ("3", "His leer", d3_grin),
+           ("4", "The scythe", d4_scythe), ("5", "His hat", d5_hat)]
+
+
+# ---------------------------------------------------------------- previews
+
+
+def night(w, h, seed):
+    img = np.zeros((h, w, 3))
+    top, bottom = np.array((20, 26, 18)), np.array((10, 14, 9))
+    for y in range(h):
+        img[y] = top + (bottom - top) * (y / max(1, h - 1))
+    rng = random.Random(seed)
+    for _ in range(w * h // 300):
+        x, y = rng.randrange(w), rng.randrange(h)
+        img[y, x] = rng.choice(((60, 80, 40), (90, 120, 50), (40, 50, 34)))
+    return img
+
+
+def render(parts, progress, seed):
+    e, f, d, fl, fr = parts
+    left = min(p.x for p in (e, f, d)) - 8
+    right = max(p.x + p.w for p in (e, f, d)) + 8
+    top = min(p.y for p in (e, f, d))
+    name_y = min(-NAME_ABOVE, top - NAME_ABOVE - 1)
+    w = right - left
+    h = (max(p.y + p.h for p in (e, f, d)) - name_y) + 12
+    img = night(w, h, seed)
+    ox, oy = -left, -name_y + 6
+    blit(img, e, ox + e.x, oy + e.y)
+    n = int(round(progress * (f.w - fl - fr)))
+    blit(img, f, ox + f.x, oy + f.y, cols=(fl, fl + n))
+    blit(img, d, ox + d.x, oy + d.y)
+    FONT.draw(img, NAME, ox + int(CENTRE_X) - FONT.width(NAME) // 2, oy + name_y, NAME_COLOUR)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
+
+
+def _font(size):
+    for name in ("segoeuib.ttf", "arialbd.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    k = 3
+    rows = []
+    for label, title, fn in DESIGNS:
+        parts = look_parts(*fn())
+        ims = [render(parts, p, 3 + i) for i, p in enumerate((1.0, 0.45))]
+        rows.append((f"{label}  {title}", [im.resize((im.width * k, im.height * k), Image.NEAREST) for im in ims]))
+    W = max(sum(im.width for im in ims) + 60 for _t, ims in rows)
+    H = 60 + sum(max(im.height for im in ims) + 40 for _t, ims in rows)
+    out = Image.new("RGB", (W, H), (22, 24, 20))
+    dr = ImageDraw.Draw(out)
+    dr.text((16, 12), "The Lord of the Flock's boss bar: five designs (full and nearly half), 3x as the game draws them",
+            font=_font(22), fill=(240, 244, 230))
+    y = 56
+    for title, ims in rows:
+        dr.text((16, y), title, font=_font(18), fill=(200, 236, 140))
+        x = 16
+        for im in ims:
+            out.paste(im, (x, y + 26))
+            x += im.width + 20
+        y += max(im.height for im in ims) + 40
+    out.save(os.path.join(OUT_DIR, "options.png"))
+    print("wrote", os.path.join(OUT_DIR, "options.png"))
+
+
+if __name__ == "__main__":
+    main()
