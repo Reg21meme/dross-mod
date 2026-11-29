@@ -108,7 +108,7 @@ HAND_FOLD = rot((0, 1, 0), -75.0) @ rot((0, 0, 1), -8.0)   # the hand folded bac
                                             # (primaries back, rising a little towards the tail, their tips drawn in
                                             # over the rump)
 PRIM_FOLD = (0.0, -3.0, -6.0, -9.0, -12.0)  # each primary's angle back in the folded hand (degrees, about its top)
-PRIM_SPREAD = (-6.0, 9.0, 24.0, 39.0, 54.0) # ...and fanned in the spread hand: fingered primaries
+PRIM_SPREAD = (-4.0, 6.0, 16.0, 27.0, 38.0)  # ...and fanned in the spread hand: fingered primaries
 PRIM_LEN = (5, 5, 5, 5, 4)                  # their lengths (the outer two longest: a crow's fingers)
 TAIL_FOLD = (-6.0, -3.0, 0.0, 3.0, 6.0)     # each tail feather's angle out from the middle, the fan closed (degrees)
 TAIL_SPREAD = (-26.0, -13.0, 0.0, 13.0, 26.0)

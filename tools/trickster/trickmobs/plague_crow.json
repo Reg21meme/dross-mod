@@ -1,0 +1,68 @@
+{
+ "model": "plague_crow",
+ "texture": "plague_crow.png",
+ "glow": true,
+ "hitbox": [
+  0.5,
+  0.45
+ ],
+ "fly_lift": 0.09375,
+ "anims": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true,
+   "holdLast": false,
+   "cues": {}
+  },
+  "hop": {
+   "seconds": 0.5,
+   "loop": true,
+   "holdLast": false,
+   "cues": {}
+  },
+  "takeoff": {
+   "seconds": 0.6,
+   "loop": false,
+   "holdLast": false,
+   "cues": {}
+  },
+  "fly": {
+   "seconds": 0.45,
+   "loop": true,
+   "holdLast": false,
+   "cues": {}
+  },
+  "glide": {
+   "seconds": 1.2,
+   "loop": true,
+   "holdLast": false,
+   "cues": {}
+  },
+  "dive": {
+   "seconds": 0.6,
+   "loop": true,
+   "holdLast": false,
+   "cues": {}
+  },
+  "peck": {
+   "seconds": 0.45,
+   "loop": false,
+   "holdLast": false,
+   "cues": {
+    "hit": 0.25
+   }
+  },
+  "land": {
+   "seconds": 0.46,
+   "loop": false,
+   "holdLast": false,
+   "cues": {}
+  },
+  "death": {
+   "seconds": 0.8,
+   "loop": false,
+   "holdLast": true,
+   "cues": {}
+  }
+ }
+}
