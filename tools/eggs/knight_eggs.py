@@ -195,15 +195,147 @@ STORM_F = D({
     11: r(5, "nnnnnn", 14, "E"), 12: r(15, "e")})
 
 
+# --- redrawn by hand (the user, November 29, 2026: "we need to change Sporebound, Wreck Knight looks goofy, make him
+# have more aura, Stormblade, Thawed Axeman and Thawed Spearman"; "there is no yellow in Stormblade"): each egg its
+# knight as the game draws him, in the picks' style (a full egg, his face on it, a few details past its edge)
+
+
+def with_aura(grid, ch, keep=()):
+    """`ch` in every empty cell outside the egg next to the egg or a detail (a soft glow round it)."""
+    def filled(x, y):
+        return 0 <= x < 16 and 0 <= y < 16 and (eggs.inside(x, y) or (grid[y][x] != "." and grid[y][x] not in keep))
+    rows = [list(row) for row in grid]
+    for y in range(16):
+        for x in range(16):
+            if grid[y][x] == "." and not eggs.inside(x, y) and any(
+                    filled(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                rows[y][x] = ch
+    return ["".join(r) for r in rows]
+
+
+# Thawed Axeman: the bear's head worn as a helm over the top (its ears, its snout and nose), his grey face with its
+# glowing ice-blue eyes under it, his beard of icicles hanging down the egg and off its foot
+AXE_H = pal([(46, 32, 22), (66, 46, 32), (90, 64, 44), (116, 86, 60)], b=(34, 22, 16), p=(150, 108, 78),
+            m=(128, 96, 68), n=(18, 12, 10), G=(70, 78, 90), g=(112, 120, 132), E=(170, 236, 255),
+            w=(236, 250, 255), I=(170, 226, 246), i=(110, 180, 224))
+AXE_H_GRID = [
+    "................",
+    "....bb....bb....",
+    "....bpb..bpb....",
+    "......n..n......",
+    "......mmmm......",
+    ".....mmnnmm.....",
+    "......mmmm......",
+    "....GGGGGGGG....",
+    "....gEEggEEg....",
+    "....gggggggg....",
+    "....wIwIIwIw....",
+    "....IiwIIwiI....",
+    ".....IwiiwI.....",
+    "......wIIw......",
+    "......IiiI......",
+    "......i..i......"]
+
+# Thawed Spearman: the Rimehorn's pale frosted head worn as a helm, its clear-ice horn rising off the top and its
+# tufted ears out at the sides, his grey face and glowing eyes under it, his icicle beard
+SPEAR_H = pal([(118, 124, 134), (150, 156, 166), (184, 190, 200), (214, 220, 230)], d=(84, 90, 102),
+              G=(74, 82, 94), g=(104, 112, 124), E=(170, 236, 255), w=(236, 250, 255), I=(150, 214, 246),
+              i=(90, 160, 220))
+SPEAR_H_GRID = [
+    "........w.......",
+    ".......Iw.......",
+    ".......iI.......",
+    ".......ii.......",
+    "...d........d...",
+    "..dd........dd..",
+    "...dddddddddd...",
+    "....GGGGGGGG....",
+    "....gEEggEEg....",
+    "....gggggggg....",
+    "....IwIwwIwI....",
+    "....wIiwwiIw....",
+    ".....wIiiIw.....",
+    "......IwwI......",
+    "......iIIi......",
+    ".......ii......."]
+
+# Sporebound: his great dark-red Blightcap with its beige spots sitting on the egg like a hat, wider than it, green goo
+# dripping off its rim, under it his dark helm with its glowing green T
+SPORE_H = pal([(30, 28, 26), (46, 42, 38), (62, 56, 50), (82, 74, 66)], r=(68, 16, 14), R=(112, 30, 24),
+              Y=(210, 190, 146), G=(150, 235, 70), g=(92, 172, 40), m=(70, 100, 36))
+SPORE_H_GRID = [
+    "................",
+    ".....rRRRRr.....",
+    "...rRYRRRRYRr...",
+    "..rRRRRRYRRRRr..",
+    ".rRYRRRRRRRRYRr.",
+    ".rrrrrrrrrrrrrr.",
+    "..G..G......G...",
+    "..g...GGGG..g...",
+    "..g....GG.......",
+    ".......GG.......",
+    ".......gg.......",
+    "....m......m....",
+    ".........m......",
+    "................",
+    "................",
+    "................"]
+
+# Wreck Knight: his steel diving helmet, its big porthole ringed with bolts and glowing blue, the valve on top, the
+# blue-lit collar at its foot, and the Dross's electric blue round him: a soft glow and sparks of lightning
+WRECK_H = pal([(68, 72, 80), (94, 98, 106), (122, 126, 134), (152, 156, 164)], K=(40, 44, 52), k=(172, 176, 182),
+              N=(14, 24, 64), B=(46, 120, 255), L=(150, 190, 255), W=(225, 238, 255), v=(84, 88, 96),
+              C=(22, 32, 62), c=(90, 150, 255), a=(46, 120, 255), A=(170, 210, 255), h=(26, 48, 116))
+WRECK_H_GRID = with_aura([
+    "...A.......a....",
+    ".......vv.......",
+    ".......KK.......",
+    "................",
+    "................",
+    "......KkKK......",
+    ".....KNBBNK.....",
+    ".a...kBWLBk.....",
+    "A....KBLBBK...a.",
+    ".a...kNBBNk..A..",
+    "......KKkK......",
+    "..............a.",
+    "...CCCCCCCCCC...",
+    "..a.cccccccc....",
+    "......CCCC...A..",
+    "....A..........."], "h", keep="aA")
+
+# Stormblade: his dark navy hood, the silver headband across it with its scarf streaming off to the side, his mask
+# with its one glowing slit, a bolt of lightning down the egg (no yellow: the user)
+STORM_H = pal([(8, 16, 50), (14, 30, 90), (24, 50, 140), (38, 78, 190)], s=(160, 170, 184), S=(214, 222, 232),
+              n=(6, 10, 30), L=(140, 190, 255), E=(46, 120, 255), e=(127, 168, 255), w=(205, 228, 255))
+STORM_H_GRID = [
+    "................",
+    "................",
+    "................",
+    "......e.........",
+    "................",
+    "....sSsssssssEe.",
+    "....nnnnnnnn.Ee.",
+    "....nLLLLLLn..Ee",
+    "....nnnnnnnn...e",
+    "..........w.....",
+    ".........w......",
+    "........www.....",
+    ".........w......",
+    "........w.......",
+    "................",
+    "................"]
+
+
 HEAD_OPTIONS = [("F", "Final", "")]
-HAND = {"thawed_axe": (AXE, [AXE_V1]), "thawed_spear": (SPEAR, [SPEAR_V1]), "blight_warden": (WARD, [WARD_V1]),
-        "sporebound": (SPORE, [SPORE_F]), "cinder": (CIND, [CIND_F]), "wreck": (WRECK_FINAL, [WRECK_F]),
-        "stormblade": (STORM, [STORM_F])}
+HAND = {"thawed_axe": (AXE_H, [AXE_H_GRID]), "thawed_spear": (SPEAR_H, [SPEAR_H_GRID]),
+        "blight_warden": (WARD, [WARD_V1]), "sporebound": (SPORE_H, [SPORE_H_GRID]), "cinder": (CIND, [CIND_F]),
+        "wreck": (WRECK_H, [WRECK_H_GRID]), "stormblade": (STORM_H, [STORM_H_GRID])}
 NAMES = {"thawed_axe": "Thawed Axeman", "thawed_spear": "Thawed Spearman", "blight_warden": "Blight Warden",
          "sporebound": "Sporebound", "cinder": "Cinder Knight", "wreck": "Wreck Knight", "stormblade": "Stormblade"}
 
 
-THIN = {"thawed_axe": "qQ", "thawed_spear": "g"}      # their fur and hide lines: only every third mark stays
+THIN = {}      # their fur and hide lines: only every third mark stays
 
 
 def thinned(knight, grid):
