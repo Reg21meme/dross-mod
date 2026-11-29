@@ -137,7 +137,7 @@ public final class TricksterAnimShowcase
         int removed = remove(level, position, false);
         floor(level, origin, look, right, CROW_AHEAD + FLOOR_BEHIND);
         int count = 0;
-        // two from anywhere but Blightwood (glowing dark red eyes) on the left, two of Blightwood's own (oily green) on
+        // two from anywhere but Blightwood (glowing purple eyes) on the left, two of Blightwood's own (oily green) on
         // the right: only their eyes differ
         for (int i : new int[] {-3, -1, 1, 3})
         {
@@ -152,7 +152,7 @@ public final class TricksterAnimShowcase
         BlockPos red = origin.relative(look, CROW_AHEAD - 2).relative(right, -2).above();
         level.setBlock(red, Blocks.HAY_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         Showcases.placeWallSign(level, red.relative(look.getOpposite()), look.getOpposite(), "Plague Crow", "from anywhere",
-                "else:", "dark red eyes");
+                "else:", "purple eyes");
         BlockPos blight = origin.relative(look, CROW_AHEAD - 2).relative(right, 2).above();
         level.setBlock(blight, Blocks.HAY_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         Showcases.placeWallSign(level, blight.relative(look.getOpposite()), look.getOpposite(), "Plague Crow", "of Blightwood:",

@@ -245,7 +245,7 @@ public final class TricksterTuning
     /** A wild one: neutral (it never attacks first); its health, its pecks back when hurt (this much, at most this many),
      *  and its flight (gliding off, flying, swooping at whoever hurt it). */
     public static final double WILD_CROW_HEALTH = 4.0D;
-    public static final float WILD_CROW_PECK_DAMAGE = 2.0F;
+    public static final float WILD_CROW_PECK_DAMAGE = 1.0F;
     public static final int WILD_CROW_PECKS = 2;
     public static final double WILD_CROW_GLIDE_SPEED = 0.3D;
     public static final double WILD_CROW_FLY_SPEED = 0.42D;
@@ -256,6 +256,117 @@ public final class TricksterTuning
     public static final int WILD_ANGER_TICKS = 160;
     /** A wild one on the ground hops somewhere near about every this many ticks. */
     public static final int WILD_HOP_EVERY = 90;
+
+    // A wild one steals from a dead player's things and sits up high (the user, November 29, 2026: "neutral mob, doesn't
+    // do too much damage; make it also steal items when you die, from your corpse, and hold it in its mouth and place it on
+    // top of trees; make it go on top of mushroom caps and tree branches, or at the edge of the top of those mushroom caps
+    // and trees, to hang out"). See PlagueCrowLoot and CrowPerchSearch.
+
+    /** A player's death drops count as a corpse's for crows this long (a dropped item's own lifetime, 5 minutes). */
+    public static final int WILD_CROW_LOOT_MEMORY = 6000;
+    /** A wild crow notices a corpse's things within this far (it needn't have seen the death), looking every this often. */
+    public static final double WILD_CROW_LOOT_RANGE = 48.0D;
+    public static final int WILD_CROW_LOOT_CHECK = 20;
+    /** A death's things lie within this of where it was (they scatter); drops this near each other count as one death. */
+    public static final double WILD_CROW_LOOT_SPREAD = 8.0D;
+    /** At most this many crows steal from one death, each one whole stack; the rest stays where it fell for the player. */
+    public static final int WILD_CROW_THIEVES = 3;
+    /** A crow that has put its loot down steals again only after this long. */
+    public static final int WILD_CROW_STEAL_COOLDOWN = 1200;
+    /** Going for a thing it gives up after this long; it lands beside it and pecks it up from this near. */
+    public static final int WILD_CROW_STEAL_TICKS = 400;
+    public static final double WILD_CROW_GRAB_REACH = 1.4D;
+    /** On the ground beside the thing, it waits this long after landing (its landing played out) before it pecks it up;
+     *  it gives up after this long. */
+    public static final int WILD_CROW_GRAB_WAIT = 8;
+    public static final int WILD_CROW_GRAB_TICKS = 60;
+    /** Its way in to the thing: high over it (this high) until it's within this, then down to land this far beside it. */
+    public static final double WILD_CROW_STEAL_OVER = 1.5D;
+    public static final double WILD_CROW_STEAL_DROP_IN = 3.0D;
+    public static final double WILD_CROW_GRAB_SIDE = 0.55D;
+    /** Stealing or carrying, a player only scares it from this near (it's bold with loot). */
+    public static final double WILD_CROW_LOOT_SCARE_RANGE = 3.0D;
+    /** With its loot it climbs this high while it looks for a treetop to put it on. */
+    public static final double WILD_CROW_STASH_CLIMB = 4.0D;
+    /** With no treetop found it flies on this far and looks again, this many times, then puts it down where it is. */
+    public static final double WILD_CROW_STASH_WANDER = 16.0D;
+    public static final int WILD_CROW_STASH_TRIES = 3;
+    /** The thing in its bill is drawn at its lying-on-the-ground size times this (a block's 3D look this much bigger
+     *  again), its flat side to the crow's sides, hanging from the bill. */
+    public static final float WILD_CROW_HELD_SCALE = 0.55F;
+    public static final float WILD_CROW_HELD_BLOCK_SCALE = 1.6F;
+
+    /** Perches: it looks at the columns this far round it, this many a tick, keeping the best this many; a perch at most
+     *  this far over its feet and this far under them. */
+    public static final int WILD_CROW_PERCH_RADIUS = 20;
+    public static final int WILD_CROW_PERCH_COLUMNS = 120;
+    public static final int WILD_CROW_PERCH_KEEP = 8;
+    public static final int WILD_CROW_PERCH_RISE = 28;
+    public static final int WILD_CROW_PERCH_DROP = 10;
+    /** A branch: a log at most this many blocks under its column's top, with air over it and on at least this many sides. */
+    public static final int WILD_CROW_BRANCH_DEPTH = 8;
+    public static final int WILD_CROW_BRANCH_OPEN = 2;
+    /** How it rates a perch: the edge of a top above all, a mushroom cap a little over leaves, a branch a little under,
+     *  higher better (up to the cap), nearer better, away from whoever scared it better, and a little chance. */
+    public static final double WILD_CROW_EDGE_BONUS = 4.0D;
+    public static final double WILD_CROW_CAP_BONUS = 1.0D;
+    public static final double WILD_CROW_BRANCH_BONUS = -0.5D;
+    public static final double WILD_CROW_HEIGHT_WEIGHT = 0.25D;
+    public static final double WILD_CROW_HEIGHT_CAP = 12.0D;
+    public static final double WILD_CROW_DISTANCE_WEIGHT = 0.08D;
+    public static final double WILD_CROW_AWAY_WEIGHT = 0.1D;
+    public static final double WILD_CROW_PERCH_JITTER = 1.5D;
+    /** Moving to another perch it goes at least this far; scared, to one at least this far from whoever scared it. */
+    public static final double WILD_CROW_PERCH_MOVE_MIN = 4.0D;
+    public static final double WILD_CROW_SCARED_CLEAR = 10.0D;
+    /** Its way in: from this far out and this high off an edge's open side, else from this high over it, through a point
+     *  over where it is when the straight way is blocked; it tries the best this many. */
+    public static final double WILD_CROW_APPROACH_OUT = 1.6D;
+    public static final double WILD_CROW_APPROACH_SIDE_UP = 1.2D;
+    public static final double WILD_CROW_APPROACH_UP = 2.0D;
+    public static final int WILD_CROW_ROUTE_TRIES = 6;
+    /** At an edge it stands this far from the block's middle towards the open side (its body still on it), facing out. */
+    public static final double WILD_CROW_EDGE_OFFSET = 0.2D;
+    /** It comes down onto a perch at this speed, plays its landing this near, and stops flying this near (or touching). */
+    public static final double WILD_CROW_LAND_SPEED = 0.14D;
+    public static final double WILD_CROW_LAND_ANIM_AT = 0.9D;
+    public static final double WILD_CROW_LAND_REACH = 0.15D;
+    public static final int WILD_CROW_LAND_TICKS = 40;
+    /** A waypoint counts as reached within this (a spot on the ground within this, then it drops onto it). */
+    public static final double WILD_CROW_WAYPOINT_REACH = 0.9D;
+    public static final double WILD_CROW_GROUND_REACH = 1.5D;
+    /** It gives up a flight after this long, or when it hasn't got this much nearer its waypoint in this long (stuck). */
+    public static final int WILD_CROW_FLIGHT_TICKS = 240;
+    public static final int WILD_CROW_STUCK_TICKS = 40;
+    public static final double WILD_CROW_STUCK_PROGRESS = 0.5D;
+    /** Hovering (waiting on its look round for a perch) at this speed, it gives up and comes down after this long. */
+    public static final double WILD_CROW_HOVER_SPEED = 0.08D;
+    public static final int WILD_CROW_HOVER_TICKS = 60;
+    /** Perched, it sits this long (20-60 s), looking about every so often (this far either way, at most this far a tick);
+     *  now and then it hops along the top (about every this many ticks). */
+    public static final int WILD_CROW_SIT_MIN = 400;
+    public static final int WILD_CROW_SIT_MAX = 1200;
+    public static final int WILD_CROW_LOOK_MIN = 50;
+    public static final int WILD_CROW_LOOK_MAX = 160;
+    public static final float WILD_CROW_LOOK_SWING = 75.0F;
+    public static final float WILD_CROW_LOOK_TURN = 8.0F;
+    public static final int WILD_CROW_PERCH_HOP_EVERY = 300;
+    /** A hop along the top: its push for each block it hops, up (and this much more up onto a block higher); off its
+     *  feet longer than this, it has fallen off its perch. */
+    public static final double WILD_CROW_HOP_PUSH = 0.2D;
+    public static final double WILD_CROW_HOP_UP = 0.3D;
+    public static final double WILD_CROW_HOP_UP_STEP = 0.15D;
+    public static final int WILD_CROW_HOP_AIR = 14;
+    /** When it has sat long enough: off to another perch this often, down to the ground this often, else it sits on. */
+    public static final double WILD_CROW_MOVE_CHANCE = 0.55D;
+    public static final double WILD_CROW_DOWN_CHANCE = 0.3D;
+    /** On the ground it looks for somewhere high after this long (10-30 s; the first time within this of coming); coming
+     *  down from a perch it lands this far off. */
+    public static final int WILD_CROW_GROUND_MIN = 200;
+    public static final int WILD_CROW_GROUND_MAX = 600;
+    public static final int WILD_CROW_GROUND_FIRST = 100;
+    public static final double WILD_CROW_DOWN_MIN = 4.0D;
+    public static final double WILD_CROW_DOWN_MAX = 12.0D;
 
     private TricksterTuning() {}
 }

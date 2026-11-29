@@ -8,7 +8,7 @@ About 10.5 units (0.65 blocks) from beak tip to tail tip, about 21 across its sp
 y up, the feet on y = 0 of the crow's own frame, its FRONT is -z, its own LEFT +x (kit/geo.py).
 
 A corvid's profile, made to read at this size: a heavy bill (upper and lower mandible, nasal bristles over its base),
-a round head with a flat crown and a glowing dark red eye, shaggy hackles at the
+a round head with a flat crown and a glowing purple eye, shaggy hackles at the
 throat, layered folded wings (coverts over secondaries, the primaries crossing over the tail) that open into a real
 wing (a row of separate secondaries, five fingered primaries), a tail of five separate feathers that fans, scaly black
 legs and toes that grip. Glossy black with an oily green-purple sheen; a ragged primary and a tail feather gone tatty:
@@ -569,10 +569,11 @@ def scales(seed=631, claws=False):
     return paint
 
 
-# The eye: one flat, glowing dark red (the user, November 28, 2026: "make the eyes red please, that glowing darker red";
-# then, November 29, 2026: "his eye is not one red ... slight different variations, I don't want that"): every texel
-# of it, and its glow, the very same colour; no shading, no glint.
-EYE_RED = "#9a1d16"
+# The eye: one flat, glowing purple (the user: a glowing purple first, November 28, 2026; then, November 29, 2026: "his
+# eye is not one red ... slight different variations, I don't want that", and "turn the crow's eyes into purple instead
+# of red ... make sure the eyes glow in the dark"): every texel of it, and its glow, the very same colour; no shading,
+# no glint.
+EYE_PURPLE = "#8f3fd6"
 # Blightwood's crows (the user, November 28, 2026: "a crow that spawns in the Blightwood gets green, oily green eyes ...
 # only the colour of the eyes changes"): one flat, glowing oily green, likewise.
 EYE_OILY = "#3f8a2e"
@@ -594,13 +595,13 @@ def _flat_eye(colour):
     return eye
 
 
-eye = _flat_eye(EYE_RED)
+eye = _flat_eye(EYE_PURPLE)
 oily_eye = _flat_eye(EYE_OILY)
 
 
-def materials(eyes="red"):
-    """The crow's materials (add them to a design's: `mats.update(crowkit.materials())`). `eyes`: "red" (the glowing
-    dark red, a crow from anywhere but Blightwood) or "oily" (the oily green, Blightwood's own crows). No mould on it
+def materials(eyes="purple"):
+    """The crow's materials (add them to a design's: `mats.update(crowkit.materials())`). `eyes`: "purple" (the
+    glowing purple, a crow from anywhere but Blightwood) or "oily" (the oily green, Blightwood's own crows). No mould on it
     any more (the user, November 28, 2026: its "weird green spots"); `pc_feather_mould` keeps its name (the models use
     it) but is the plain contour feather now."""
     return {

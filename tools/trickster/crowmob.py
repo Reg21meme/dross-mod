@@ -342,8 +342,8 @@ def board(m, tex, anims, tex_blight=None):
     spread = anims["glide"].sample(0.0)
     rows.append(("Wings spread (gliding)", V.grid(_views(m, tex, spread, 14.0), 6)))
     if tex_blight is not None:
-        rows.append(("Its eyes: anywhere but Blightwood (glowing dark red) and Blightwood's own (oily green); only the "
-                     "eyes differ", V.grid(_eyes(m, tex, "Red") + _eyes(m, tex_blight, "Blightwood"), 3)))
+        rows.append(("Its eyes: anywhere but Blightwood (glowing purple) and Blightwood's own (oily green); only the "
+                     "eyes differ", V.grid(_eyes(m, tex, "Purple") + _eyes(m, tex_blight, "Blightwood"), 3)))
     V.page("The Plague Crow", "dross:plague_crow, about 0.65 blocks from beak tip to tail tip (a Plague Rat's size); "
            "the same crow perches on the Lord of the Flock. Made by tools/trickster/crowmob.py.", rows,
            os.path.join(PREVIEWS, "plague_crow_board.png"), accent=(176, 222, 92))
@@ -405,7 +405,7 @@ def previews(m, tex, specs, anims, gifs=True, tex_blight=None):
              "<h1>The Plague Crow</h1>",
              "<p>dross:plague_crow: the Lord of the Flock's crow, the same crow (look and size) as the ones perched on "
              "his coat; about 0.65 blocks from beak tip to tail tip. Glossy black with an oily green-purple sheen, a "
-             "glowing dark red eye (oily green in Blightwood's crows: only the eyes differ), a ragged primary and a "
+             "glowing purple eye (oily green in Blightwood's crows: only the eyes differ), a ragged primary and a "
              "tatty tail feather. Made by tools/trickster/crowmob.py (look: trickkit/crowkit.py; animations: trickmobs/plague_crow.py).</p>",
              f"<p><a href='{MODEL}_board.png'><img src='{MODEL}_board.png'></a></p>",
              "<h2>Animations</h2><div class='g'>"]

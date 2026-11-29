@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
  * crowmob.py}): cut out, its eyes glowing: black in its texture, their colour in the {@code _glow} texture drawn over
  * them unlit and added on (Minecraft's spider eyes' way, {@link RenderType#eyes}, only for the eyes: {@link PartLayer}),
  * so each eye is exactly one colour from every side, day or night (the user, November 29, 2026: "his eye is not one red
- * ... I don't want that"). A crow from anywhere but Blightwood has its glowing dark red eyes ({@code plague_crow.png}),
+ * ... I don't want that"). A crow from anywhere but Blightwood has its glowing purple eyes ({@code plague_crow.png}),
  * Blightwood's own its oily green ones ({@code plague_crow_blight.png}, {@link PlagueCrow#isBlight}); only the eyes
  * differ. It dies the vanilla way (tipping over, flashing red).
  */
@@ -43,6 +43,8 @@ public class PlagueCrowRenderer extends GeoEntityRenderer<PlagueCrow>
         this.shadowRadius = 0.25F;
         this.addRenderLayer(new PartLayer<>(this, crow -> crow.isBlight() ? BLIGHT_GLOW : GLOW,
                 RenderType::eyes, true));
+        // what a wild one has stolen, in its bill (the user, November 29, 2026: "hold it in its mouth")
+        this.addRenderLayer(new PlagueCrowHeldItemLayer(this));
     }
 
     @Override

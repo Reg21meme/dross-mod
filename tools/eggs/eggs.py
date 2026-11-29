@@ -21,6 +21,10 @@ past the egg) in spawn_eggs/round2/; round 3 (A11-A13, Y11-Y13: A7's and Y8's wi
 drawn now.
 
 A picked egg's item model is item/generated on its texture, and its two tints in DrossColors are white.
+
+The ten elemental knights' eggs (November 29, 2026) are drawn in knight_eggs.py, which this tool runs at its end: each
+egg is the knight's head in its helm on vanilla's egg shape; the user picked Flamehand A, Rockfall Knight A and Geode
+Knight A, the other seven have V1-V5 to pick from; the sheet is boss-previews/knights/spawn_eggs/options.png.
 """
 import os
 import sys
@@ -1074,3 +1078,5 @@ def main(argv):
 
 if __name__ == "__main__":
     main(sys.argv[1:])
+    import knight_eggs
+    knight_eggs.main()

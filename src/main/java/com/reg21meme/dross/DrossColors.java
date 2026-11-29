@@ -677,27 +677,29 @@ public final class DrossColors {
     /**
      * The elemental knights' spawn eggs (boss/knight/KnightKind, November 2026): each knight's armour for the egg, its
      * element's glow for the spots. Used in boss/knight/KnightKind (registry/ModItems makes the eggs).
+     * Now white (November 29, 2026): the eggs are drawn whole (tools/eggs/knight_eggs.py, like the bosses'), so the
+     * two tints change nothing; the old pairs are in boss-previews/knights/spawn_eggs/round1_colours/.
      */
-    public static final int KNIGHT_THAWED_AXE_EGG_BASE = 0x6E5A44;
-    public static final int KNIGHT_THAWED_AXE_EGG_SPOTS = 0xBFE4F2;
-    public static final int KNIGHT_THAWED_SPEAR_EGG_BASE = 0x5C4A3A;
-    public static final int KNIGHT_THAWED_SPEAR_EGG_SPOTS = 0x8CC8E6;
-    public static final int KNIGHT_WARDEN_EGG_BASE = 0x3A3F2C;
-    public static final int KNIGHT_WARDEN_EGG_SPOTS = 0x96D648;
-    public static final int KNIGHT_SPOREBOUND_EGG_BASE = 0x6E2A24;
-    public static final int KNIGHT_SPOREBOUND_EGG_SPOTS = 0xB8E05A;
-    public static final int KNIGHT_CINDER_EGG_BASE = 0x1E1A1A;
-    public static final int KNIGHT_CINDER_EGG_SPOTS = 0xFF7A1E;
-    public static final int KNIGHT_FLAMEHAND_EGG_BASE = 0x2A2222;
-    public static final int KNIGHT_FLAMEHAND_EGG_SPOTS = 0xFFC23A;
-    public static final int KNIGHT_WRECK_EGG_BASE = 0x1A2238;
-    public static final int KNIGHT_WRECK_EGG_SPOTS = 0x7FA8FF;
-    public static final int KNIGHT_STORMBLADE_EGG_BASE = 0x0B2A9E;
-    public static final int KNIGHT_STORMBLADE_EGG_SPOTS = 0x2E6BFF;
-    public static final int KNIGHT_GEODE_EGG_BASE = 0x262228;
-    public static final int KNIGHT_GEODE_EGG_SPOTS = 0xB070E8;
-    public static final int KNIGHT_ROCKFALL_EGG_BASE = 0x5A5A52;
-    public static final int KNIGHT_ROCKFALL_EGG_SPOTS = 0x6E9A3A;
+    public static final int KNIGHT_THAWED_AXE_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_THAWED_AXE_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_THAWED_SPEAR_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_THAWED_SPEAR_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_WARDEN_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_WARDEN_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_SPOREBOUND_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_SPOREBOUND_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_CINDER_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_CINDER_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_FLAMEHAND_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_FLAMEHAND_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_WRECK_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_WRECK_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_STORMBLADE_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_STORMBLADE_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_GEODE_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_GEODE_EGG_SPOTS = 0xFFFFFF;
+    public static final int KNIGHT_ROCKFALL_EGG_BASE = 0xFFFFFF;
+    public static final int KNIGHT_ROCKFALL_EGG_SPOTS = 0xFFFFFF;
     /**
      * The elemental knights' attacks (boss/knight/KnightMoves): the Blight Warden's poison rain and the Sporebound's
      * spores (poison greens), the thunder knights' sparks and the Stormblade's lightning trail (the Dross's electric
@@ -721,8 +723,8 @@ public final class DrossColors {
      */
     public static final int TRICKSTER_EGG_BASE = 0x3D4A2A;
     public static final int TRICKSTER_EGG_SPOTS = 0x9BE04A;
-    public static final int PLAGUE_CROW_EGG_BASE = 0x1A1A1E;
-    public static final int PLAGUE_CROW_EGG_SPOTS = 0x3A7356;
+    public static final int PLAGUE_CROW_EGG_BASE = 0x15131A;
+    public static final int PLAGUE_CROW_EGG_SPOTS = 0x5D3F7F;
     /** His straw (a clone popping, him sinking into the ground, his body's last puff), a crow's feathers as it crumbles,
      *  and his rotten pumpkin's trail and splat (poison green, rotten orange-brown). Used in boss/trickster. */
     public static final int TRICKSTER_STRAW = 0xC9B26A;

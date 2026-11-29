@@ -124,9 +124,34 @@ No dive or death animation (the user, November 28, 2026: "it's just a regular cr
 **The regular crow is neutral** (the user, November 28, 2026): wild ones (its spawn egg) never attack first; they hop about and fly off when a player comes close; hurt, they peck back. **The boss's crows will get a buff later** (the user): keep their numbers (health, peck damage, speed) separate from the wild crow's in `TricksterTuning`, so they can be raised on their own. The boss's crows
 attack his target, and crumble into a puff of feathers when he dies or is gone.
 
+**The wild crow steals and sits up high** (the user, November 29, 2026: "neutral mob, doesn't do too much damage; make it
+also steal items when you die, from your corpse, and hold it in its mouth and place it on top of trees; make it go on top
+of mushroom caps and tree branches, or at the edge of the top of those mushroom caps and trees, to hang out"; only
+`Mode.WILD`, never the boss's crows; every number `WILD_CROW_*` in `TricksterTuning`). Still neutral: it never attacks
+first, and hurt it pecks back for half a heart. **Perching**: it mostly sits up high, on the top block of a tree
+(`#minecraft:leaves`, `#minecraft:logs`), a branch (a log under a tree's top with air over it and on two sides) or a
+giant mushroom's cap (vanilla's red and brown and Blightwood's Blightcaps), all in the block tag
+`#dross:plague_crow_perches`, and above all **at the edge of the top** (a top block with open air beside it: the rim of a
+cap, the edge of a canopy), standing a little out towards the edge and facing out. It looks round 20 blocks for one,
+120 columns a tick, never loading a chunk (`CrowPerchSearch`), checks it fits there and has a clear way in (from the
+open side, else from above; through a point straight over itself when the straight way is blocked), flies there
+(takeoff, fly/glide, a slow descent and its `land`), sits 20-60 s looking about, sometimes hops along the top, then
+moves to another perch (55%) or comes down to the ground (30%). On the ground it looks for a perch again after 10-30 s.
+A player within 6 blocks still scares it off (to a perch at least 10 blocks from them if it finds one). **Stealing**
+(`PlagueCrowLoot`): a dead player's dropped things are tagged `dross.corpse_loot` (not with keepInventory, nor if a
+gravestone mod took them first); a wild crow within 48 blocks of the death (it needn't have seen it), on the ground or
+perched, carrying nothing, claims the nearest item no other crow has, flies to it, lands beside it and pecks it up (the
+whole stack). At most 3 crows steal from one death; the rest stays for the player. It **carries it in its bill**
+(drawn on its `beak` bone in every animation: `client/PlagueCrowHeldItemLayer`; synced and saved as `Held`), only a
+player within 3 blocks scaring it then, flies to a treetop or a cap's edge (the same search) and **sets it down there**:
+an item lying on the leaves or the cap that never despawns and no crow takes again (tagged `dross.crow_stash`), then it
+sits there like on any perch. With no treetop it can get to after 3 tries it puts it down where it is. Hit, it lets go
+of its loot; dying, it drops it (both never despawn); carrying, it never despawns. It steals again only a minute after
+putting its loot down.
+
 **Its eyes** (the user, November 28, 2026, like the moose's coat): a crow that comes into the world in Blightwood (or the
-sewers under it) has **oily green** eyes, one anywhere else **glowing dark red**, each eye **one flat colour** from every side (no shading or glint: the user, November 29; black in the texture, the colour in its `_glow` drawn unlit, `RenderType.eyes`); only the eyes differ (textures
-`plague_crow.png` and `plague_crow_blight.png`, each with its `_glow`; `crowkit.materials(eyes="red"|"oily")`). The same
+sewers under it) has **oily green** eyes, one anywhere else **glowing purple**, each eye **one flat colour** from every side (no shading or glint: the user, November 29; black in the texture, the colour in its `_glow` drawn unlit, `RenderType.eyes`); only the eyes differ (textures
+`plague_crow.png` and `plague_crow_blight.png`, each with its `_glow`; `crowkit.materials(eyes="purple"|"oily")`). The same
 spawn egg makes either, by where it's used; the boss's crows by where they leave him. No mould on it (the user: its
 "weird green spots"). (The boss's own perched crows are drawn in his texture: when his model is next built they should
 get the eyes of where he lives.)

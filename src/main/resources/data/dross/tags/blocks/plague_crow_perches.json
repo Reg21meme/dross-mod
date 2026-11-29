@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:logs",
+    "minecraft:red_mushroom_block",
+    "minecraft:brown_mushroom_block",
+    "dross:blightcap_block",
+    "dross:rotting_blightcap"
+  ]
+}
