@@ -85,7 +85,7 @@ Moments are seconds from the start; the game acts on the generated values.
 | `glide` | loop | 1.6 | | leaning into the glide, sleeves trailing back, hem and tails streaming behind |
 | `dash` | loop | 0.8 | | the fast lunge: leaning hard, sleeves swept back, the coat whipping |
 | `swipe` | once | 1.3 | `hit1` 0.42, `hit2` 0.78 | the scythe drawn back, swept across his front, then back the other way, follow-through, back to guard |
-| `swipe3` | once | 1.7 | `hit1` 0.42, `hit2` 0.78, `hit3` 1.18 | as `swipe`, then a full spin with the scythe at arm's length and a twirl back into guard |
+| `swipe3` | once | 1.9 | `hit1` 0.42, `hit2` 0.78, `hit3` 1.18 | as `swipe`, then a full spin with the scythe at arm's length and a twirl back into guard |
 | `send_crows` | once | 1.6 | `crows` 0.6 (each crow's own moment from 0.6 to 1.0: `crow_<i>`) | the coat flares, arms flung up and out, the crows launch one after another |
 | `lob` | once | 1.8 | `reach` 0.35, `gourd` 0.7, `release` 1.25 | sleeve plunges into the coat's dark, pulls out the gourd (the `gourd` bone shows from 0.7), winds up, lobs, follows through |
 | `laugh` | once | 2.0 | `laugh` 0.2 | rears back, head thrown back, shoulders shaking, a sleeve clutching its middle, the hat bobbing |
