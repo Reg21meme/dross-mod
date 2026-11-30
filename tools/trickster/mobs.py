@@ -202,7 +202,10 @@ def write_java(m, rig, anims):
     lines += [f"            {{{_f(p[0])}, {_f(p[1])}, {_f(p[2])}}},\n" for p in perches]
     lines.append("    };\n")
     lines.append("    /** Where the gourd's middle is at the lob's release (blocks, the same frame). */\n")
-    lines.append(f"    public static final float[] GOURD_RELEASE = {{{_f(g[0])}, {_f(g[1])}, {_f(g[2])}}};\n\n")
+    lines.append(f"    public static final float[] GOURD_RELEASE = {{{_f(g[0])}, {_f(g[1])}, {_f(g[2])}}};\n")
+    pa = anims["arm"].meta.get("puff_at", (0.0, 0.0, 0.0)) if "arm" in anims else (0.0, 0.0, 0.0)
+    lines.append("    /** Where the scythe appears in its puff of green smoke in the opening's arm (blocks, the same frame). */\n")
+    lines.append(f"    public static final float[] PUFF_AT = {{{_f(pa[0])}, {_f(pa[1])}, {_f(pa[2])}}};\n\n")
     for name in ORDER:
         a = anims[name]
         lines.append(_anim_java(name.upper(), name, a.length, a.loop is True, name == "death", cues_of(a)))

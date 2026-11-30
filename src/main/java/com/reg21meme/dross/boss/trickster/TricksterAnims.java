@@ -54,6 +54,8 @@ public final class TricksterAnims
     };
     /** Where the gourd's middle is at the lob's release (blocks, the same frame). */
     public static final float[] GOURD_RELEASE = {-1.023F, 5.479F, -1.511F};
+    /** Where the scythe appears in its puff of green smoke in the opening's arm (blocks, the same frame). */
+    public static final float[] PUFF_AT = {-1.916F, 8.578F, -4.112F};
 
     public static final Anim DORMANT = new Anim("dormant", 4.000F, true, false, Map.of());
     public static final Anim WAKE = new Anim("wake", 2.400F, false, false, Map.of("eyes", 0.500F, "crows", 0.800F, "free", 1.900F));

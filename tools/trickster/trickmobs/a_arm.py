@@ -249,7 +249,14 @@ class Arming:
             u = t - FORM_GO
             G = f(FORM_GO) + np.array([0.0, 0.8 * (math.cos(w * u) - 1.0), 0.0])
             return G, np.array([0.0, -0.8 * w * math.sin(w * u), 0.0])
-        _G, _tan = f(t, True)
+        # (its last stretch eased so it comes to rest in his hand without a jolt: its speed and its slowing both die
+        # away as it arrives)
+        ta, te = 1.63, ARM_CUES["deliver"]
+        if ta < t < te:
+            u = (t - ta) / (te - ta)
+            tw = ta + (te - ta) * (u + 4.0 * u ** 3 - 7.0 * u ** 4 + 3.0 * u ** 5)
+            dw = 1.0 + 12.0 * u ** 2 - 28.0 * u ** 3 + 15.0 * u ** 4
+            return f(tw), f(tw, velocity=True) * dw
         return f(t), f(t, velocity=True)
 
     def carry_path(self, t):
@@ -261,7 +268,7 @@ class Arming:
         # they'll go; coming in, it turns onto the hand's own, which wins as they slow)
         wo = tkit.smooth((t - 1.48) / (ARM_CUES["deliver"] - 1.48))
         S_hang = -self._flights["formation_dir"]
-        S_move = -np.asarray(v) + 30.0 * Sd * wo
+        S_move = -np.asarray(v) * (1.0 - wo) + 30.0 * Sd * wo
         n = float(np.linalg.norm(S_move))
         wm = tkit.smooth((t - FORM_GO) / 0.2)
         S = tkit.unit(S_hang * (1.0 - wm) + (S_move / n if n > 1e-6 else S_hang) * wm)
@@ -333,6 +340,17 @@ class Arming:
         return at, face
 
     def formation_bank(self, t):
+        """The formation's bank into its turns (degrees), smoothed, levelling out as it slows into his hand."""
+        if "fbank" not in self._flights:
+            dt = 0.0125
+            ts = np.arange(0.9, ARM_CUES["catch"] + dt * 0.5, dt)
+            raw = np.array([30.0 * math.tanh(self._formation_bank_raw(float(x)) / 30.0) for x in ts])
+            raw *= np.array([1.0 - tkit.smooth((float(x) - 1.58) / 0.2) for x in ts])
+            self._flights["fbank"] = (ts, _smooth_series(raw, dt, 0.035))
+        ts, b = self._flights["fbank"]
+        return float(np.interp(t, ts, b))
+
+    def _formation_bank_raw(self, t):
         h = 0.04
         g = [self.carry_path(min(max(x, 0.0), ARM_CUES["catch"]))[0] for x in (t - h, t, t + h)]
         v = (g[2] - g[0]) / (2.0 * h)
@@ -341,7 +359,7 @@ class Arming:
         if np.linalg.norm(hz) < 1e-3:
             return 0.0
         left = tkit.unit(np.cross([0.0, 1.0, 0.0], -tkit.unit(hz)))
-        return float(np.clip(-0.035 * float(np.dot(a, left)), -30.0, 30.0))
+        return -0.035 * float(np.dot(a, left))
 
     def perch_at(self, c, t):
         cr = self.crow[c]
@@ -360,12 +378,21 @@ class Arming:
             slot, face = self.feet_on_snath(tg, k)
             h = 0.02
             v_end = (self.feet_on_snath(tg + h, k)[0] - self.feet_on_snath(tg - h, k)[0]) / (2.0 * h)
-            pre = slot - face * 10.0 + up * 6.0
+            # (it comes in over its place from above and from the side it flew up on, all of them side by side,
+            # never along the snath over its neighbour's place)
+            lat = tkit.unit(np.cross(up, face))
+            lat = lat if float(np.dot(np.array(WHEEL_AT[k]) - slot, lat)) >= 0.0 else -lat
+            pre = slot + up * 7.0 + lat * 8.0
             pf = self.perch_face[c]
             pf = tkit.unit(np.array([pf[0], 0.0, pf[2]]))
             self._flights[key] = _flight([t0, t0 + 0.16, t0 + 0.36, tg - 0.16, tg],
                                          [P + up * 0.5, P + up * 10.0 + pf * 4.0, np.array(WHEEL_AT[k]), pre, slot],
                                          v_end=v_end)
+        # (its last stretch into its place eased, so it settles onto the snath without a jolt)
+        ta = tg - 0.16
+        if ta < t < tg:
+            u = (t - ta) / (tg - ta)
+            t = ta + (tg - ta) * (u + 4.0 * u ** 3 - 7.0 * u ** 4 + 3.0 * u ** 5)
         return self._flights[key](t, tangent)
 
     def release(self, k, t, tangent=False):
@@ -388,6 +415,62 @@ class Arming:
             self._flights[key] = _flight([cat, cat + 0.18, cat + 0.36, tH, L - 0.45, L - 0.18, L],
                                          [R0, R1, R2, H, P + off, P + off * 0.25, P], v_start=v0)
         return self._flights[key](t, tangent)
+
+    def release_heading(self, k, t):
+        """
+        Carrier k's facing and bank after it lets go (at t): from its facing on the snath, onto the way it flies (its
+        heading trusted only as it flies across, not while it climbs straight up, and never flipped round to point back
+        the way it came), and round onto its perch's facing as it comes down onto it. Worked out once over the whole
+        flight on a fine grid, as a heading and a pitch, each smoothed (no blend of two opposite directions, no flip).
+        """
+        key = ("rhead", k)
+        if key not in self._flights:
+            c = CARRIERS[k]
+            L = LANDING[k]
+            cat = ARM_CUES["catch"] + RELEASE_DELAY[k]
+            pf = self.perch_face[c]
+            _at, f_carry = self.feet_on_snath(cat, k)
+            dt = 0.0125
+            ts = np.arange(cat, L + dt * 0.5, dt)
+            pos = np.array([self.release(k, float(x)) for x in ts])
+            vel = np.gradient(pos, dt, axis=0)
+            vh = np.hypot(vel[:, 0], vel[:, 2])
+            yc, pc = _yaw_pitch(f_carry)
+            yp, pp = _yaw_pitch(pf)
+            psi = np.zeros(len(ts))
+            pit = np.zeros(len(ts))
+            est, pest = yc, pc
+            perch = None
+            for i, x in enumerate(ts):
+                w = tkit.smooth((x - cat) / 0.3)
+                wl = tkit.smooth((x - (L - 0.5)) / 0.3)
+                yv = est + _wrap(math.atan2(vel[i, 0], -vel[i, 2]) - est)
+                pv = 0.5 * math.tanh(math.atan2(vel[i, 1], max(vh[i], 1e-6)) * 1.2)
+                conf = tkit.smooth((vh[i] - 15.0) / 45.0) * tkit.smooth((math.pi - abs(yv - est)) / (math.pi / 3.0))
+                if wl > 0.0 and perch is None:
+                    perch = est + _wrap(yp - est)
+                yq = perch if perch is not None else est + _wrap(yp - est)
+                ws = [(1.0 - w, est + _wrap(yc - est), pc), (w * (1.0 - wl) * conf, yv, pv), (wl, yq, pp)]
+                tot = sum(a for a, _y, _p in ws)
+                ws.append((max(0.0, 1.0 - tot), est, pest))
+                tot = sum(a for a, _y, _p in ws)
+                est = sum(a * y for a, y, _p in ws) / tot
+                pest = sum(a * q for a, _y, q in ws) / tot
+                psi[i], pit[i] = est, pest
+            psi = _smooth_series(psi, dt, 0.035)
+            pit = _smooth_series(pit, dt, 0.035)
+            om = np.gradient(psi, dt)
+            vs = _smooth_series(vh, dt, 0.035)
+            bank = np.array([24.0 * math.tanh(-0.02 * vs[i] * om[i] * min(1.0, vs[i] / 80.0) / 24.0) for i in
+                             range(len(ts))])
+            for i, x in enumerate(ts):
+                bank[i] *= tkit.smooth((x - cat) / 0.3) * (1.0 - tkit.smooth((x - (L - 0.5)) / 0.3))
+            bank = _smooth_series(bank, dt, 0.035)
+            self._flights[key] = (ts, psi, pit, bank)
+        ts, psi, pit, bank = self._flights[key]
+        y = float(np.interp(t, ts, psi))
+        q = float(np.interp(t, ts, pit))
+        return _from_yp(y, q), float(np.interp(t, ts, bank))
 
     def where(self, k):
         """crowlife's carry path for carrier k: off its perch and away, out of sight, back with the scythe, let go,
@@ -415,10 +498,14 @@ class Arming:
         def entry(t):
             if t < tg:
                 at, tan = self.gather(k, t, True)
-                face = _face(tan, out)
+                # (its heading along its path until it starts to turn into its place on the snath; from there it turns
+                # round onto the formation's heading (yaw and pitch eased, never a blend of two opposite directions:
+                # it overshoots its place and comes back into it, and its path's own heading flips round as it does)
+                tA = tg - 0.3
+                face = _face(self.gather(k, min(t, tA), True)[1], out)
                 _slot, f_form = self.feet_on_snath(tg, k)
-                wf = tkit.smooth((t - (tg - 0.3)) / 0.3)
-                face = tkit.unit(face + (f_form - face) * wf)
+                wf = tkit.smooth((t - tA) / 0.3)
+                face = _turn(face, f_form, wf)
                 bank = bank_of(self._flights[("gather", k)], t, t0, tg) * (1.0 - wf)
                 return dict(at=at, face=face, bank=bank, scale=1.0, flap=1.35, grip=0.0)
             if t < cat:
@@ -427,14 +514,8 @@ class Arming:
                 return dict(at=at, face=face, bank=self.formation_bank(min(t, ARM_CUES["catch"])), scale=1.0,
                             flap=1.2 + 0.5 * brake, glide=0.25 * tkit.bump(t, 1.3, 1.42, 1.48, 1.6),
                             grip=tkit.smooth((t - (tg - 0.1)) / 0.2))
-            at, tan = self.release(k, t, True)
-            face = _face(tan, pf)
-            _at, f_carry = self.feet_on_snath(cat, k)
-            w = tkit.smooth((t - cat) / 0.3)
-            face = tkit.unit(f_carry + (face - f_carry) * w)
-            wl = tkit.smooth((t - (L - 0.5)) / 0.3)
-            face = tkit.unit(face + (pf - face) * wl)
-            bank = bank_of(self._flights[("release", k)], t, cat, L) * w * (1.0 - wl)
+            at, _tan = self.release(k, t, True)
+            face, bank = self.release_heading(k, t)
             tH = cat + 0.62
             glide = 0.6 * tkit.bump(t, tH - 0.25, tH + 0.05, L - 0.62, L - 0.36)
             grip = 1.0 - tkit.smooth((t - cat) / 0.2)
@@ -488,6 +569,45 @@ def _on(pts, u, tangent):
     if np.linalg.norm(d) < 1e-9:
         d = tkit.path(min(u + 0.1, n), pts) - tkit.path(max(u - 0.1, 0.0), pts)
     return p, d
+
+
+def _wrap(a):
+    return (a + math.pi) % (2.0 * math.pi) - math.pi
+
+
+def _yaw_pitch(f):
+    """A facing's heading (radians: 0 ahead of him, -z; + towards his own left, +x) and pitch (+ nose up)."""
+    f = np.asarray(f, dtype=float)
+    n = max(float(np.linalg.norm(f)), 1e-9)
+    return math.atan2(f[0], -f[2]), math.asin(max(-1.0, min(1.0, f[1] / n)))
+
+
+def _from_yp(yaw, pitch):
+    return np.array([math.cos(pitch) * math.sin(yaw), math.sin(pitch), -math.cos(pitch) * math.cos(yaw)])
+
+
+def _turn(fa, fb, w):
+    """Facing fa turned towards fb by w (0..1): its heading round the shorter way, its pitch eased (never a blend of
+    the two directions, which flips when they're nearly opposite)."""
+    if w <= 0.0:
+        return tkit.unit(np.asarray(fa, dtype=float))
+    ya, pa = _yaw_pitch(fa)
+    yb, pb = _yaw_pitch(fb)
+    return _from_yp(ya + _wrap(yb - ya) * w, pa + (pb - pa) * w)
+
+
+def _smooth_series(x, dt, tau, passes=2):
+    """A series smoothed by a first-order filter run forwards and back (no lag), `passes` times (a gentle bell)."""
+    k = 1.0 - math.exp(-dt / tau)
+    out = np.array(x, dtype=float)
+    for _ in range(passes):
+        for order in (range(len(out)), range(len(out) - 1, -1, -1)):
+            order = list(order)
+            v = out[order[0]]
+            for i in order:
+                v += (out[i] - v) * k
+                out[i] = v
+    return out
 
 
 def _face(tan, fallback):
@@ -566,7 +686,10 @@ def arm(rig):
     meta["puff_at"] = [round(float(v) / 16.0, 3) for v in A.to_world(G, S, B, SC.snath_point(26.0))]
     a = tkit.record(rig, "arm", T, frame, loop=False, start="idle", end="idle", settle=0.3,
                     wind=Wind(base=(0.04, 0.0, 0.03), gust=0.12, cycles=1, period=T, seed=21),
-                    overrides={"scythe_rag": dict(wind=0.3, freq=3.5, zeta=0.5, g=0.2, inertia=0.25, limit=50.0)},
+                    overrides={"scythe_rag": dict(wind=0.3, freq=3.5, zeta=0.5, g=0.2, inertia=0.25, limit=50.0),
+                               # (room for the hat's rock as his head swings up after the catch, short of its cushion:
+                               # it bounced off it, and the crows on its brim with it)
+                               "hat": dict(limit=18.0)},
                     crows=crowlife.Life("alert", events=events, seed=3, react=0.5), meta=meta,
                     scythe=A.scale)
     ref = a_move.idle_pose(rig, 0.0).get3("scythe")[0]

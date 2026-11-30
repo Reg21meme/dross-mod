@@ -805,6 +805,26 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                 }
             }
         }
+        else if (name.equals("arm") && this.anim.at("puff"))
+        {
+            this.scythePuff();
+        }
+    }
+
+    /** The puff of green smoke his scythe appears in among his crows (the opening's arm, at its {@code puff}). */
+    private void scythePuff()
+    {
+        if (!(this.level() instanceof ServerLevel level))
+        {
+            return;
+        }
+        float[] p = TricksterAnims.PUFF_AT;
+        Vec3 at = this.modelPoint(p[0], p[1], p[2]);
+        level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_SCYTHE_PUFF), 2.2F),
+                at.x, at.y, at.z, 46, 0.7D, 0.9D, 0.7D, 0.02D);
+        level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_SCYTHE_PUFF_DARK), 1.8F),
+                at.x, at.y, at.z, 28, 0.9D, 1.1D, 0.9D, 0.02D);
+        level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 18, 0.5D, 0.7D, 0.5D, 0.03D);
     }
 
     /** The tick (after the blend) the crow on perch {@code perch}, the {@code k}th of {@code n} sent, leaves. */
@@ -1676,6 +1696,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         else if (playing.name().equals("death") && this.anim.at("scatter"))
         {
             this.setCrowBits(0);
+        }
+        else if (playing.name().equals("arm") && this.anim.at("puff"))
+        {
+            this.scythePuff();
         }
         if (!playing.loop() && !playing.holdLast() && this.anim.ended())
         {

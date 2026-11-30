@@ -731,6 +731,10 @@ public final class DrossColors {
     public static final int PLAGUE_CROW_FEATHER = 0x23222A;
     public static final int TRICKSTER_GOURD_TRAIL = 0x8FD14F;
     public static final int TRICKSTER_GOURD_SPLAT = 0x7A5A26;
+    /** The puff of green smoke his scythe appears in among his crows in the opening (arm): a bright poison green and
+     *  a darker one under it. Used in boss/trickster. */
+    public static final int TRICKSTER_SCYTHE_PUFF = 0x7FE04A;
+    public static final int TRICKSTER_SCYTHE_PUFF_DARK = 0x3E7A24;
     /** His [Summon the Lord of the Flock] button in /dross boss arena bedrock (a sickly yellow-green). Used in
      *  boss/BossCommands. */
     public static final int TRICKSTER_COMMAND_BUTTON = 0xB8DE5C;

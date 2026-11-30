@@ -14,11 +14,12 @@ A crow's bones come from rig.Crow: its root (its feet) and, with crowkit's crows
       ("burst", t0, t1[, crows])           every crow (or those listed) bursts up off its perch at about t0, flaps
                                            over it, lands back at about t1 (staggered)
       ("flap", t0, t1, strength[, crows])  every crow (or those listed) flaps where it stands (an alarm), 0..1
-      ("launch", i, t[, back[, crouch]])   crow i crouches (crouch: how deep, 1 default) and springs off at t (the game sends it from there, if it's
+      ("launch", i, t[, back[, crouch[, flare]]])   crow i crouches (crouch: how deep, 1 default) and springs off at t (the game sends it from there, if it's
                                            one he sends, and hides its perch: send_crows); a crow he kept flaps up over
-                                           its perch and lands back `back` s later (0.62)
-      ("leave", i, t[, gone])              crow i springs off at t and away, hidden `gone` s later (0.15: death's
-                                           scatter, where the game's crows take over)
+                                           its perch and lands back `back` s later (0.62), flaring its wings and
+                                           squashing as it lands (flare: how hard, 1 default)
+      ("leave", i, t[, gone[, crouch]])    crow i springs off at t and away, hidden `gone` s later (0.15: death's
+                                           scatter, where the game's crows take over); crouch as launch's
       ("hide", t[, crows])                 every crow (or those listed) is gone from t (scaled to nothing)
       ("neutral", t0, t1)                  every crow eases its head round to look ahead between about t0 and t1
                                            (staggered) and keeps it there (a once-animation's end, so the game's blend
@@ -26,6 +27,7 @@ A crow's bones come from rig.Crow: its root (its feet) and, with crowkit's crows
   Life(..., wind=Wind)                     the wind ruffling them (hunker)
   Life(..., steady=deg)                    each head held steady against its perch's turn up to about deg, eased
                                            (default: cut off at 25)
+  Life(..., react_by={crow: share})        some crows react less (or more) to their perch's lurches
 """
 import math
 
@@ -44,8 +46,11 @@ def _ease_snap(u):
 
 
 class Life:
-    def __init__(self, mood="alert", events=(), wind=None, react=1.0, seed=0, steady=None):
+    def __init__(self, mood="alert", events=(), wind=None, react=1.0, seed=0, steady=None, react_by=None):
         self.mood = mood
+        # (react_by: {crow: share} of the reaction to its perch's lurches for some crows: one with no room to crouch
+        # on its perch, like the one on the hat's crown)
+        self.react_by = dict(react_by or {})
         # (steady: the most each crow's head is held steady against its perch's turn, eased into (no kink) rather than
         # cut off at 25 degrees: for a perch that turns far, like the hat when he throws his head back laughing)
         self.steady = steady
@@ -123,7 +128,7 @@ class Life:
             res = []
             for i in range(n):
                 local_acc = rots[i].T @ acc[i]
-                res.append((float(env[i]) * self.react, local_acc, eul[i]))
+                res.append((float(env[i]) * self.react * self.react_by.get(c.i, 1.0), local_acc, eul[i]))
             out[c.i] = res
         return out
 
@@ -260,6 +265,7 @@ class Life:
             wing[1] += 5.0 - 3.0 * flutter
             tail_x += 6.0 * math.sin(2 * math.pi * (_hz(5.0, length, loop) * t + sched["phase"] * 0.7))
         # its perch lurching: it grips and crouches, leans against the shove, flaps for balance, its head kept steady
+        lurch_wing = 0.0
         if strength > 1e-3:
             s = min(strength, 1.0)
             py -= 0.8 * s
@@ -267,13 +273,17 @@ class Life:
             rx += -6.0 * s * float(np.clip(ax[2], -1, 1))
             rz += 6.0 * s * float(np.clip(ax[0], -1, 1))
             beat = math.sin(2 * math.pi * (_hz(FLAP_HZ, length, loop) * t + sched["phase"]))
-            wing[0] += s * (38.0 + 26.0 * beat)
-            wing[1] += s * (38.0 + 26.0 * beat)
+            lurch_wing = s * (38.0 + 26.0 * beat)
             tail_x += 14.0 * s
         # the animation's own events
+        sched["air"] = 0.0
         for ev in self.events:
             ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp = self._event(ev, c, sched, t, ry, rx, rz, px, py, pz,
                                                                             wing, tail_x, scale, hy, hp)
+        # (its balancing flap only while it's on its perch: sprung off it (launch, leave) it beats its wings for its own
+        # flight, and the two beats added up past its wings' room and were cut off)
+        wing[0] += lurch_wing * (1.0 - sched["air"])
+        wing[1] += lurch_wing * (1.0 - sched["air"])
         # kept inside the room it has on its perch (crowroom.py)
         if rm:
             rx = soft_clip(rx, 0.75 * rm["lean_x"][0], 0.75 * rm["lean_x"][1], 3.0)
@@ -309,7 +319,9 @@ class Life:
             for wb, amount, sg, name in ((wl, wing[0], 1.0, "wing_l"), (wr, wing[1], -1.0, "wing_r")):
                 if not wb or abs(amount) < 1e-6:
                     continue
-                phi = min(amount, 100.0)
+                # (at most about 100 degrees, eased into it: a flap on top of a launch's beat that went past it was cut
+                # off flat and dropped back, a kink in its wingbeat)
+                phi = soft_clip(amount, -1.0e6, 100.0, 12.0)
                 p.rot(wb, *kit.crow_euler(name, (0.0, 0.0, sg * phi), c.yaw, c.pose))
             if tail and abs(tail_x) > 1e-6:
                 p.rot(tail, *kit.crow_euler("tail", (-tail_x, 0.0, 0.0), c.yaw, c.pose))
@@ -374,16 +386,20 @@ class Life:
             if i == c.i:
                 back = ev[3] if (kind == "launch" and len(ev) > 3) else (0.62 if kind == "launch" else None)
                 crouch = tkit.bump(t, tl - 0.22, tl - 0.08, tl - 0.08, tl)
-                if kind == "launch" and len(ev) > 4 and ev[4] is not None:
+                if len(ev) > 4 and ev[4] is not None:
                     crouch *= ev[4]
                 spring = tkit.smooth((t - tl) / 0.12)
                 if back is not None:
                     land = tl + back
                     fall = tkit.smooth((t - (land - 0.24)) / 0.24)
                     up = spring * (1.0 - fall)
+                    sched["air"] = max(sched.get("air", 0.0), up)
                     rise = 3.0 + 2.2 * tkit.smooth((t - tl - 0.1) / 0.2)
-                    squash = tkit.bump(t, land, land + 0.05, land + 0.05, land + 0.15)
-                    flare = tkit.bump(t, land - 0.22, land - 0.06, land - 0.06, land + 0.06)
+                    # (a 6th value: how hard it flares its wings and squashes as it lands, 1 default: less where
+                    # its perch has little room round it)
+                    fl = ev[5] if (kind == "launch" and len(ev) > 5 and ev[5] is not None) else 1.0
+                    squash = fl * tkit.bump(t, land, land + 0.05, land + 0.05, land + 0.15)
+                    flare = fl * tkit.bump(t, land - 0.22, land - 0.06, land - 0.06, land + 0.06)
                     py += -1.0 * crouch + rise * up - 0.5 * squash
                     beat = math.sin(2 * math.pi * (FLAP_HZ * (t - tl)))
                     w = 25.0 * crouch + up * (45.0 + 30.0 * beat) + 50.0 * flare
@@ -396,6 +412,7 @@ class Life:
                 else:
                     gone = ev[3] if len(ev) > 3 else 0.15
                     away = tkit.smooth((t - tl) / 0.3)
+                    sched["air"] = max(sched.get("air", 0.0), spring)
                     py += -1.0 * crouch + 3.0 * spring + 6.0 * away
                     out = np.array([c.feet[0], 0.0, c.feet[2] - 1.0])
                     out = out / max(np.linalg.norm(out), 1e-6)
@@ -558,11 +575,18 @@ class Life:
                             y=6.0 * math.sin(2.0 * math.pi * (0.9 * t + ph * 1.7)))
             hfly = np.array(kit.crow_euler("head", Qh @ look, c.yaw, c.pose))
             hlife = np.array(p.get3(head)[0])
-            # (of the two ways of writing the same turn, the one nearest its life's, so the blend doesn't spin it)
-            cands = [hfly, np.array([hfly[0] - 180.0, -180.0 - hfly[1], hfly[2] + 180.0])]
-            cands = [x + 360.0 * np.round((hlife - x) / 360.0) for x in cands]
-            hfly = min(cands, key=lambda x: float(np.sum((x - hlife) ** 2)))
-            p.get3(head)[0] = list(hlife + (hfly - hlife) * flying)
+            # (turned from its life's head to its flying one by a share of the turn between them, not by blending
+            # angles: two ways of writing the same turn blend into different turns, and a switch between them jumps)
+            from kit.geo import euler_bedrock
+            Rl, Rf = tkit.rot3(list(hlife)), tkit.rot3(list(hfly))
+            D = Rl.T @ Rf
+            ang = math.acos(float(np.clip((np.trace(D) - 1.0) / 2.0, -1.0, 1.0)))
+            if ang > 1e-9:
+                ax = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]) / (2.0 * math.sin(ang))
+                Rh = Rl @ tkit.axis_angle(ax, ang * flying)
+            else:
+                Rh = Rl
+            p.get3(head)[0] = list(euler_bedrock(Rh, list(hlife)))
         # its legs: down holding on while it carries, else tucked back in flight
         if legs and flying > 1e-6:
             grip = float(e.get("grip", 0.0)) if e is not None else 0.0

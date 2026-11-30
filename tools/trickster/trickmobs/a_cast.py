@@ -12,7 +12,8 @@ it to attack: a_move.hover, float_scythe):
                           (reach 0.35), closes round it, tugs it off (gourd 0.7: the bomb's gone from the rope), winds
                           up over his shoulder, the bomb swelling into the full rotten gourd, and lobs it overhand,
                           forward and high (release 1.25), follows through (a new bomb swells back onto the rope) and
-                          settles back into his hover
+                          settles back into his hover; the crows on his right shoulder and forearm hop off out of the
+                          throwing arm's way as it winds up, and come back down onto their perches after the throw
   laugh       (once 2.0)  a snicker (hunched, shoulders up), then the laugh bursts out of him (laugh 0.2): he rears back,
                           head thrown back, the left sleeve clutching his middle (the lantern swinging from its wrist),
                           the right flung up and out, everything shaking with the cackle, the hat bobbing, the crows
@@ -35,6 +36,7 @@ LOB_T = 1.8
 LAUGH_T = 2.0
 LAUGH_SEED = 0          # (the perched crows' own clocks in the laugh)
 LOB_CUES = dict(reach=0.35, gourd=0.7, release=1.25)
+LOB_BODY_CROWS = (0, 2, 3, 4, 5, 6, 7, 8, 10)
 CLUTCH_AT = np.array([-7.5, 64.0, -15.5])   # (his palm, clutching his middle in the laugh)
 BOMB_SIZE = 0.78        # a bomb on his bandolier against the rotten gourd he throws (trickdesigns/crowcoat_base.BOMB_R)
 
@@ -181,7 +183,10 @@ def send_crows(rig):
     springs = {"fore": dict(freq=5.0, zeta=0.7, limit=35.0), "hand": dict(limit=40.0),
                "lantern_chain": dict(zeta=0.6), "lantern": dict(zeta=0.65)}
     return tkit.record(rig, "send_crows", T, frame, loop=False, start="idle", end="idle", settle=0.35, wind=flare,
-                       overrides=springs, crows=crowlife.Life("alert", events=events, steady=28.0), meta=meta)
+                       overrides=springs, crows=crowlife.Life("alert", events=events, steady=28.0,
+                                                               # (the crow on the hat's crown grips without crouching
+                                                               # into it as the hat whips round at his command)
+                                                               react_by={7: 0.35}), meta=meta)
 
 
 # ---------------------------------------------------------------- the rotten gourd
@@ -340,13 +345,28 @@ def lob(rig):
         return BOMB_SIZE + (1.0 - BOMB_SIZE) * tkit.smooth((t - cue["gourd"]) / 0.4)
 
     gin = (cue["gourd"] - 0.04, cue["gourd"] + 0.16)
-    return tkit.record(rig, "lob", T, frame, loop=False, start="idle", end="idle", settle=0.3,
-                       wind=a_move.IDLE_WIND,
-                       crows=crowlife.Life("alert", events=[
-                           ("flap", 1.05, 1.45, 0.45)]),
+    # (a stiffer right sleeve, as in the swings: it whips round less as it winds up and throws)
+    # (and the lantern damped, as in send_crows: the left sleeve swinging out to balance the throw whipped it round
+    # against its stops, the crow perched on it jerked with it)
+    springs = {"fore_r": dict(freq=6.5, zeta=0.75), "hand_r": dict(freq=6.0, zeta=0.6),
+               "lantern_chain": dict(zeta=0.6, limit=75.0), "lantern": dict(zeta=0.65, limit=60.0)}
+    a = tkit.record(rig, "lob", T, frame, loop=False, start="idle", end="idle", settle=0.3,
+                       wind=a_move.IDLE_WIND, overrides=springs,
+                       crows=crowlife.Life("alert", react=0.55, seed=3, events=[
+                           ("flap", 1.05, 1.45, 0.45, LOB_BODY_CROWS),
+                           # (the crows on his right shoulder and forearm hop off out of the throwing arm's way as it
+                           # winds up over the shoulder, hang beating their wings out behind his right side, and come
+                           # back down once it has followed through)
+                           hop_off(rig, base, 9, (-38.0, 72.0, 8.0), 0.72, 1.58, ease_out=0.28),
+                           hop_off(rig, base, 1, (-30.0, 90.0, 16.0), 0.78, 1.56, ease_out=0.26)]),
                        gourd=gourd_scale,
                        meta=dict(cue, gourd_inside=gin,
                                  allow=[("mist_r", "coat", 0.26, 0.86), ("hand_r", "coat", 0.26, 0.86)]))
+    # (every angle that ends a turn away from idle's start, the scythe's, rewritten to idle's: nothing spins in the
+    # game's blend back to idle)
+    from .a_melee import land_on
+    land_on(a, tkit.STATES["idle"][1])
+    return a
 
 
 def a_move_dirs(rig, p, side):
@@ -364,6 +384,28 @@ def hand_dir(rig, p, side):
     sg = 1.0 if side == "l" else -1.0
     R = tkit.world(rig.m, p, f"hand_{side}")[:3, :3]
     return SC._gk(R @ SC._gk(a_move.SLEEVE_FORE * np.array([sg, 1.0, 1.0])))
+
+
+def hop_off(rig, base, crow, spot, t_off, t_back, ease_out=0.3, bob=0.8):
+    """
+    A crowlife "carry" event: the crow springs off its perch at t_off (out of a sleeve's way), flutters out to `spot`
+    (its feet, Bedrock units, the model's frame) and hangs there beating its wings, bobbing, facing the way it sat, and
+    comes back down onto its perch at t_back.
+    """
+    c = next(x for x in rig.crows if x.i == crow)
+    F = np.diag([-1.0, 1.0, 1.0])
+    Pg = tkit.world(rig.m, base, c.sits_on)[:3, :3]
+    y = math.radians(c.yaw)
+    f = F @ Pg @ F @ np.array([math.sin(y), 0.0, -math.cos(y)])
+    face = tkit.unit(np.array([f[0], 0.0, f[2]]))
+    spot = np.asarray(spot, dtype=float)
+    ph = 0.37 * crow
+
+    def where(t):
+        b = math.sin(2.0 * math.pi * (1.6 * (t - t_off) + ph))
+        return [dict(at=spot + np.array([0.0, bob * b, 0.0]), face=face, flap=1.0, glide=0.0, grip=0.0)]
+
+    return ("carry", [crow], t_off, t_back, where, dict(ease_in=0.22, ease_out=ease_out))
 
 
 # ---------------------------------------------------------------- the laugh
@@ -439,9 +481,17 @@ def laugh(rig):
         return p
 
     # the crows flap in alarm; the one on his right forearm is startled off it and lands back once the arm lets go
-    events = [("flap", 0.22, 1.5, 0.55), ("launch", 9, LAUGH + 0.05, 1.5), ("launch", 8, LAUGH + 0.13, 1.45),
+    # (both forearm crows spring off with only a little crouch, and the left one lands back with only a little flare
+    # and squash: crouched deep, or flared wide, its wing and belly pressed into the sleeve by its elbow)
+    events = [("flap", 0.22, 1.5, 0.55), ("launch", 9, LAUGH + 0.05, 1.5, 0.35),
+              ("launch", 8, LAUGH + 0.13, 1.45, 0.35, 0.35),
               ("neutral", 1.55, 1.95)]
-    springs = {"fore": dict(freq=5.0, zeta=0.7), "hat_rag": dict(limit=85.0, zeta=0.55)}
+    # (the hat damped, with room to rock with the cackle short of its cushion, which bounced it, and the crows on its
+    # brim with it; the left forearm stiffer, so it doesn't fold onto the crow on it as the snicker draws the sleeve in)
+    springs = {"fore": dict(freq=5.0, zeta=0.7), "fore_l": dict(freq=6.5, zeta=0.75),
+               "hat_rag": dict(limit=85.0, zeta=0.55), "hat": dict(limit=30.0, zeta=0.7, inertia=0.06)}
+    # (the right fingers clutching quickly, without the spring's overshoot that tipped them into a bomb on his rope)
+    springs.update({f"mist_r{k}_{j}": dict(freq=7.0, zeta=0.8) for k in range(4) for j in "ab"})
     return tkit.record(rig, "laugh", T, frame, loop=False, start="idle", end="idle", settle=0.3,
                        wind=a_move.IDLE_WIND, overrides=springs, crows=crowlife.Life("alert", events=events, seed=LAUGH_SEED, steady=28.0),
                        meta=dict(laugh=LAUGH))

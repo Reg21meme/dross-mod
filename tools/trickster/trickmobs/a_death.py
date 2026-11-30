@@ -79,6 +79,18 @@ def _set_arms(rig, p, weights):
             p[b] = cur[b]
 
 
+def _hang(rig, p, bone, d):
+    """Keys a hanging bone (its bind pose hanging straight down, no turn of its own) to hang along d (Bedrock, the
+    model's frame), turned the shortest way from hanging plumb in the model's frame, whatever its parent is doing.
+    (tkit.aim turns it the shortest way from its parent's frame instead, and as the hand turns over, palm up, that turn
+    nears a half turn and flips the lantern round its chain from one frame to the next.)"""
+    from kit.geo import euler_bedrock
+    par = rig.m[bone].parent
+    Rp = tkit.world(rig.m, p, par.name)[:3, :3]
+    W = tkit.min_rot(tkit.unit(_gk(np.array([0.0, -1.0, 0.0]))), tkit.unit(_gk(d)))
+    p.get3(bone)[0] = list(euler_bedrock(Rp.T @ W))
+
+
 def _smax(a, b, k=3.0):
     """A smooth max (no kink where a and b cross)."""
     return 0.5 * (a + b + math.sqrt((a - b) ** 2 + k * k))
@@ -121,8 +133,8 @@ def coat(rig, base, t):
     # the lantern hangs plumb from the left hand (keyed: its springs have no gravity of their own here, so that it
     # can lie out along the ground once it's down rather than hanging into it)
     d = tkit.unit(np.array([0.0, -1.0, 0.0]) + (LANTERN_FLAT - np.array([0.0, -1.0, 0.0])) * top)
-    tkit.aim(rig.m, p, "lantern_chain", np.array([0.0, -1.0, 0.0]), d)
-    tkit.aim(rig.m, p, "lantern", np.array([0.0, -1.0, 0.0]), d)
+    _hang(rig, p, "lantern_chain", d)
+    _hang(rig, p, "lantern", d)
     # the fingers: splayed as it screams, curled limp as it dies; the right ones letting go of the scythe
     open_r = curve(t, [(0.0, 0.0), (1.0, 0.0), (RELEASE + 0.02, 1.0), (1.5, 0.6), (2.6, 0.9)])
     for k in range(4):
@@ -342,16 +354,26 @@ def death(rig):
             place_bone(rig, p, "hat", a, R, HAT_PIVOT)
         return p
 
-    # (heavy, damped cloth: the empty coat slumps, it doesn't whip; the lantern keyed plumb, no gravity of its own)
+    # (heavy, damped cloth: the empty coat slumps, it doesn't whip; the lantern keyed plumb, no gravity of its own; the
+    # lantern and the fingers barely swung by the coat's slam into the ground: whipped by it, the lantern swung round
+    # past its stops into the mantle and the fingers lashed)
     heavy = dict(g=0.15, zeta=0.75, inertia=0.35)
     springs = {"tail_back": heavy, "tail_front": heavy, "tail_side": heavy,
                "mantle_rag": dict(g=0.15, zeta=0.6, inertia=0.5), "sash_rag": dict(g=0.2), "fringe": dict(g=0.25),
-               "lantern_chain": dict(g=0.0, freq=1.2, zeta=0.45), "lantern": dict(g=0.0, freq=2.0, zeta=0.5),
-               "mist": dict(g=0.05), "scythe_rag": dict(zeta=0.55)}
+               "lantern_chain": dict(g=0.0, freq=2.0, zeta=0.7, inertia=0.08),
+               "lantern": dict(g=0.0, freq=2.5, zeta=0.7, inertia=0.1),
+               "mist": dict(g=0.05, inertia=0.15, zeta=0.6), "scythe_rag": dict(zeta=0.55)}
     wind = Wind(base=lambda t: (0.0, 1.2 * tkit.bump(t, 2.15, 2.4, 2.5, 2.7), 0.0), gust=0.0, period=T)
-    events = [("flap", 0.0, 0.85, 0.9)] + [("leave", c.i, CUES["scatter"]) for c in rig.crows]
+    # (the crows on the shoulders spring off with only a little crouch, their bellies and wings over the mantle; the
+    # one on his right forearm flaps less as the sleeve is flung out, its wing reaching the shoulder's crow)
+    # (the lantern's crow, under the flung-out left sleeve, is handed over to the game's crow sooner: rising off the
+    # lantern it would meet the sleeve over it)
+    low = {0: 0.35, 1: 0.35}
+    gone = {10: 0.07}
+    events = [("flap", 0.0, 0.85, 0.9, [c.i for c in rig.crows if c.i != 9]), ("flap", 0.0, 0.85, 0.45, [9])]
+    events += [("leave", c.i, CUES["scatter"], gone.get(c.i, 0.15), low.get(c.i, 1.0)) for c in rig.crows]
     return tkit.record(rig, "death", T, frame, loop=False, start="idle", end=None, wind=wind, overrides=springs,
-                       pinned=("hat",), crows=crowlife.Life("alert", events=events, react=0.6),
+                       pinned=("hat",), crows=crowlife.Life("alert", events=events, react=0.6, react_by={9: 0.5}),
                        post=tkit.floor_guard(rig),
                        meta=dict(CUES, hits=[0.06, LAND, LAND2, CUES["thud"], CUES["hat"]]))
 
