@@ -16,9 +16,20 @@ The skeleton (Bedrock units, 16 a block; the front faces -z, its own left is +x)
           sash_rag_<k>_<j> its two hanging rags, 2 pieces each
       mantle_rag_<k>       the mantle's tatters (0-5 the back, 6-9 the sides), one piece each
       fringe_l, fringe_r   the epaulettes' mouldy fringes
-      head                 the face (the face module's boxes), pivoting at the neck (y 79)
-        face_glow          the face's glowing pieces (its eyes, the light in its grin): scaled to nothing while it's
-                           dormant (the face dark), popped back at the wake's `eyes`
+      head                 the face (the face module's boxes), pivoting at the neck (y 79); its painted features on
+                           the face rig's bones (_face_rig; trickmobs/face.py keys them), each moving only in the
+                           face's plane, so it stays on the sack and never meets another at the same depth:
+        brow_l, brow_r     each painted brow: lifts (position y), tilts (rotation z), knits in (position x)
+        eye_l, eye_r       each eye's smear of black paint, its rest rotation along the eye's slant (so a squint
+                           or a blink, scale y, stays slanted); its pivot low in the smear (the lids close down)
+          glow_l, glow_r   the eye's green glow: scaled to nothing, that eye's light is out (dormant, death)
+        mouth_l, mouth_r   the leer's corners (their upper lip, the dark red and the teeth in them): rotation z turns
+                           a corner up (a grin) or down (sad)
+        jaw                the lower lip, the lower teeth (hidden behind the red at rest) and the dark inside
+                           above the lower lip (hidden behind the upper lip at rest): drops (position y) to open
+                           the mouth, the dark inside filling the gap
+          jaw_l, jaw_r     the corners' lower lip (and their dark inside): turned with the corner, and turned back
+                           up a little as the jaw drops so the open mouth keeps its pointed corners
         hat                the hat, on a spring over the head
           hat_rag_l, _r    the rags hanging off its brim
       arm_<s>, fore_<s>, hand_<s>      each sleeve (s l or r) from the shoulder, the elbow and the cuff
@@ -245,7 +256,6 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
     bone("body", BODY_PIVOT, "float")
     bone("skirt", SKIRT_PIVOT, "body")
     bone("head", NECK, "body")
-    bone("face_glow", face.base.HEAD_C if hasattr(face, "base") else NECK + np.array([0.0, 7.5, 0.0]), "head")
     bone("hat", HAT_PIVOT, "head")
     for side, sg in (("l", 1.0), ("r", -1.0)):
         k = np.array([sg, 1.0, 1.0])
@@ -432,8 +442,8 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
         springs.append(Spring(f"fore_{side}", "fore", cuff - el, float(np.linalg.norm(cuff - el))))
         springs.append(Spring(f"hand_{side}", "hand", cuff - el, 7.0))
     springs.append(Spring("hat", "hat", (0.0, 1.0, 0.0), 8.0))
-    # The glowing face pieces
-    _face_glow(m, face)
+    # The face's features on their own bones (brows, eyes and their glow, the mouth's corners and jaw)
+    _face_rig(m, face, notes)
     # The crows
     crows = _rig_crows(m, crow_cubes, put, notes)
     # The gourd
@@ -515,27 +525,221 @@ def _check_sleeves(raw, notes):
                 notes.append(f"the {side} sleeve's boxes don't match rig.SLEEVE (update it)")
 
 
-# ---------------------------------------------------------------- the face's glowing pieces
+# ---------------------------------------------------------------- the face rig
+
+# The face's bones (all under head; trickmobs/face.py keys them). Every painted feature is a thin plate on the sack's
+# front at its own depth (the face module's `proud`), so a feature moved in the face's plane (turned about z, slid in x
+# and y, scaled in x and y) stays on the sack and never shares a plane with another.
+FACE_BONES = ("brow_l", "brow_r", "eye_l", "eye_r", "glow_l", "glow_r", "mouth_l", "mouth_r", "jaw", "jaw_l", "jaw_r")
+EYE_PIVOT_DOWN = 0.6        # units under an eye smear's middle (along its slant) its bone's pivot sits: the lids
+                            # close mostly from above, its lower edge hardly rising (the tears under it stay joined)
+MOUTH_PIVOT_SHARE = 0.85    # where a corner turns: this share of the way out to the joint between the lips' corner
+                            # piece and the next (inside the joint, so the red's corner piece, which reaches further
+                            # in, hardly swings at its inner end)
+INSIDE_PROUD = -0.08        # the mouth's dark inside: a little *behind* the zref plane (the sack's front over the
+                            # middle of the face, y 84-89), well in front of the sack under it (its slice at the mouth
+                            # stands 0.5 back): hidden behind the lips at rest, showing only where they part (the
+                            # lips and the sack's front over the face are crowded with depths the flicker fix uses)
+INSIDE_STEP = -0.08         # each piece further back than the last (they overlap where the lips bend: never one plane;
+                            # the flicker fix's PLANE_TOL is 0.064 units)
+INSIDE_SLIDE = 0.1          # ...each slid this far along its lip towards the mouth's middle (box sizes are whole
+                            # units: its end faces never share a plane with its lip's; the inner end hides under the
+                            # next piece of lips, the outer falls a hair short of its lip's end)
+INSIDE_OVERLAP = 0.2        # ...reaching this far down behind the lower lip (and 2 units in all, up behind the upper)
+LOWER_TEETH = (-2.0, -0.75, 0.75, 2.0)     # the lower teeth's x: between the upper ones, near the middle
+LOWER_TOOTH_PROUD = 0.70    # behind the red band (0.80) at rest, in front of the lips and the dark inside; 1 unit
+                            # deep (2 deep, its back face would lie on the red's middle piece's)
+LOWER_TOOTH_RISE = 0.2      # their middle this far over the lips' middle line (rooted 0.3 into the lower lip)
 
 
-def _face_glow(m, face):
-    """Moves the face's glowing pieces (eyes, the light in a grin: small boxes that glow over most of their surface)
-    onto face_glow, so dormant can put the face's light out."""
+def _rz(c):
+    return float((c.rotation or (0.0, 0.0, 0.0))[2])
+
+
+def _front(cs):
+    return float(min(c.origin[2] for c in cs))
+
+
+def _move(m, c, name):
+    c.bone.cubes.remove(c)
+    c.bone = m[name]
+    m[name].cubes.append(c)
+
+
+def _unturn(c, pivot, deg):
+    """Re-expresses a box (turned only about z) for a bone whose rest rotation turns it `deg` about z round `pivot`, so
+    it's drawn exactly where it was (Bedrock geometry is given with every rotation zero)."""
+    if abs(deg) < 1e-9:
+        return
+    pc = np.array(c.pivot if c.pivot else c.center(), dtype=float)
+    pc2 = rotate_point(pc, np.asarray(pivot, dtype=float), (0.0, 0.0, -deg))
+    r = _rz(c) - deg
+    c.origin = tuple(float(c.origin[i] + pc2[i] - pc[i]) for i in range(3))
+    c.rotation = (0.0, 0.0, r) if abs(r) > 1e-6 else None
+    c.pivot = tuple(float(v) for v in pc2) if c.rotation else None
+
+
+def _split_halves(c):
+    """A lips piece (a band turned about z, its width along its own x) cut along its length into two halves of equal
+    width: (upper, lower, upper_is_high_x). Each is painted as the whole piece (paint_as)."""
+    ox, oy, oz = c.origin
+    w, h, d = c.size
+    piv = c.pivot if c.pivot else c.center()
+    out = []
+    for x0 in (ox, ox + w / 2.0):
+        q = geo.Cube((x0, oy, oz), (w / 2.0, h, d), c.mat, rotation=c.rotation, pivot=piv, inflate=c.inflate,
+                     tag=c.tag)
+        q.paint_as = (c.center(), tuple(c.size))
+        q.part = getattr(c, "part", "")
+        out.append(q)
+    rot = c.rotation or (0.0, 0.0, 0.0)
+    ya = rotate_point(np.array(out[0].center()), np.asarray(piv), rot)[1]
+    yb = rotate_point(np.array(out[1].center()), np.asarray(piv), rot)[1]
+    return (out[1], out[0], True) if yb > ya else (out[0], out[1], False)
+
+
+def _inside_band(lo, high, z_front, mat):
+    """The mouth's dark inside over a lower lip half `lo`: the same turn and length, 2 wide, reaching INSIDE_OVERLAP
+    down behind the lower lip and the rest up behind the upper (the upper half is on lo's high-x side if `high`)."""
+    ox, oy, oz = lo.origin
+    w, h, d = lo.size
+    split = ox + w if high else ox             # (the cut between the halves, in the box's own x)
+    x0 = split - INSIDE_OVERLAP if high else split - (2.0 - INSIDE_OVERLAP)
+    piv = lo.pivot if lo.pivot else lo.center()
+    rot = lo.rotation or (0.0, 0.0, 0.0)
+    ctr = np.array(lo.center())
+    inward = abs(rotate_point(ctr + np.array([0.0, 1.0, 0.0]), np.asarray(piv), rot)[0]) <         abs(rotate_point(ctr, np.asarray(piv), rot)[0])
+    dy = INSIDE_SLIDE if inward else -INSIDE_SLIDE
+    q = geo.Cube((x0, oy + dy, z_front), (2.0, h, 2.0), mat, rotation=lo.rotation, pivot=piv, inflate=0.0,
+                 tag=lo.tag)
+    q.part = "head"
+    return q
+
+
+def _line_y(cs, x):
+    """The height at x of the line through a row of strip pieces (their middle lines' ends)."""
+    pts = []
+    for c in cs:
+        a, b, _f = _ends(c)
+        pts += [a, b]
+    pts = sorted(pts, key=lambda q: q[0])
+    xs = np.array([q[0] for q in pts])
+    ys = np.array([q[1] for q in pts])
+    return float(np.interp(x, xs, ys))
+
+
+def _face_rig(m, face, notes):
+    """
+    The face's painted features onto their own bones (FACE_BONES), drawn at rest exactly as the face module drew them
+    (but for the lower teeth and the mouth's dark inside, added hidden behind the red and the lips). Works from the
+    face's materials: `kohl` (its smears and brows), its glowing material (the eyes), `lips`, `redmouth`, `teeth`;
+    whatever it doesn't find stays on head (the bones are made anyway, so no animation depends on which face).
+    """
+    head = m["head"]
+    cubes = list(head.cubes)
+    eye_y = getattr(face, "EYE_Y", None)
     mats = face.materials()
-    glowing = {name for name in {c.mat for c in m["head"].cubes} if glow_share(mats[name]) > 0.5}
-    moved = []
-    for c in list(m["head"].cubes):
-        if c.mat in glowing and int(np.prod(c.size)) <= 64:
-            m["head"].cubes.remove(c)
-            c.bone = m["face_glow"]
-            m["face_glow"].cubes.append(c)
-            moved.append(c)
-    if moved:
-        # its pivot on the face's front, level with its middle: scaled down, the glowing pieces shrink into the face's
-        # front, never back into the dark sockets behind them (where at 0.9 of their size they'd already be hidden)
-        front = min(c.origin[2] for c in moved)
-        ys = [c.center()[1] for c in moved]
-        m["face_glow"].pivot = (0.0, float(np.mean(ys)), float(front))
+    glowing = {name for name in {c.mat for c in cubes} if name in mats and glow_share(mats[name]) > 0.5}
+    glows = [c for c in cubes if c.mat in glowing and int(np.prod(c.size)) <= 64]
+    kohl = [c for c in cubes if c.mat == "kohl"]
+    # --- the eyes: each one's smear (a wide kohl plate level with the eye) and its glow
+    for side, sg in (("l", 1.0), ("r", -1.0)):
+        mine_g = [c for c in glows if c.center()[0] * sg > 0]
+        smear = [c for c in kohl if c.center()[0] * sg > 0 and eye_y is not None and abs(c.center()[1] - eye_y) < 0.9
+                 and max(c.size[0], c.size[1]) >= 4]
+        ref = smear[0] if smear else (mine_g[0] if mine_g else None)
+        if ref is None:
+            m.bone(f"eye_{side}", (sg * 3.0, NECK[1] + 10.0, -7.0), parent="head")
+            m.bone(f"glow_{side}", (sg * 3.0, NECK[1] + 10.0, -7.0), parent=f"eye_{side}")
+            notes.append(f"face rig: no {side} eye found (its bones are empty)")
+            continue
+        deg = _rz(ref)
+        ctr = np.array(ref.center())
+        piv = rotate_point(ctr + np.array([0.0, -EYE_PIVOT_DOWN, 0.0]), ctr, (0.0, 0.0, deg))
+        piv[2] = _front(smear + mine_g)
+        m.bone(f"eye_{side}", tuple(float(v) for v in piv), rotation=(0.0, 0.0, deg), parent="head")
+        gpiv = np.mean([c.center() for c in mine_g], axis=0) if mine_g else piv.copy()
+        if mine_g:
+            gpiv[2] = _front(mine_g)
+        gpiv = rotate_point(gpiv, piv, (0.0, 0.0, -deg))
+        m.bone(f"glow_{side}", tuple(float(v) for v in gpiv), parent=f"eye_{side}")
+        for c in smear:
+            _move(m, c, f"eye_{side}")
+            _unturn(c, piv, deg)
+        for c in mine_g:
+            _move(m, c, f"glow_{side}")
+            _unturn(c, piv, deg)
+    # --- the brows: the kohl lines over the eyes (the smears' painted flicks, just over their outer corners, stay)
+    for side, sg in (("l", 1.0), ("r", -1.0)):
+        brow = [c for c in kohl if c.center()[0] * sg > 0 and eye_y is not None and c.center()[1] > eye_y + 1.5
+                and c.bone is head]
+        if brow:
+            piv = np.mean([c.center() for c in brow], axis=0)
+            piv[2] = _front(brow)
+        else:
+            piv = np.array([sg * 3.0, NECK[1] + 13.0, -7.0])
+        m.bone(f"brow_{side}", tuple(float(v) for v in piv), parent="head")
+        for c in brow:
+            _move(m, c, f"brow_{side}")
+    # --- the mouth
+    lips = sorted([c for c in cubes if c.mat == "lips"], key=lambda c: c.center()[0])
+    reds = sorted([c for c in cubes if c.mat == "redmouth"], key=lambda c: c.center()[0])
+    teeth = [c for c in cubes if c.mat == "teeth"]
+    if len(lips) < 3:
+        for name, parent in (("mouth_l", "head"), ("mouth_r", "head"), ("jaw", "head"), ("jaw_l", "jaw"),
+                             ("jaw_r", "jaw")):
+            m.bone(name, (0.0, NECK[1] + 3.0, -7.0), parent=parent)
+        notes.append("face rig: no leer of lips found (the mouth's bones are empty)")
+        return
+    corner = {"r": lips[0], "l": lips[-1]}
+    nxt = {"r": lips[1], "l": lips[-2]}
+    z_lips = _front(lips + reds + teeth)
+    jx = {s_: MOUTH_PIVOT_SHARE * 0.5 * (corner[s_].center()[0] + nxt[s_].center()[0]) for s_ in ("l", "r")}
+    jpiv = {s_: np.array([jx[s_], _line_y(lips, jx[s_]), z_lips]) for s_ in ("l", "r")}
+    mid = np.array([0.0, _line_y(lips, 0.0), z_lips])
+    m.bone("mouth_l", tuple(float(v) for v in jpiv["l"]), parent="head")
+    m.bone("mouth_r", tuple(float(v) for v in jpiv["r"]), parent="head")
+    m.bone("jaw", tuple(float(v) for v in mid), parent="head")
+    m.bone("jaw_l", tuple(float(v) for v in jpiv["l"]), parent="jaw")
+    m.bone("jaw_r", tuple(float(v) for v in jpiv["r"]), parent="jaw")
+    # where the face module measured the mouth's depths from (its `zref`)
+    zg = None
+    if hasattr(face, "grin_y") and hasattr(face, "GRIN_HALF") and hasattr(face, "base"):
+        from trickkit import tparts as P
+        gh = face.GRIN_HALF
+        zg = P.front_over(face.base.HEAD_C, face.HEAD_R, -gh - 1.5, gh + 1.5, face.grin_y(0.0) - 2.0,
+                          face.grin_y(gh) + 2.0, slices=getattr(face, "SLICES", None),
+                          cross=getattr(face, "CROSS", 0.62))
+    if zg is None:
+        zg = _front(teeth) + 0.98 if teeth else z_lips + 0.3
+    inside_mat = "redmouth" if "redmouth" in mats else lips[0].mat
+    for i, c in enumerate(lips):
+        side = "l" if c is corner["l"] else ("r" if c is corner["r"] else None)
+        up, lo, high = _split_halves(c)
+        head.cubes.remove(c)
+        c.bone = None
+        up_bone = f"mouth_{side}" if side else "head"
+        lo_bone = f"jaw_{side}" if side else "jaw"
+        band = _inside_band(lo, high, zg - INSIDE_PROUD - INSIDE_STEP * i, inside_mat)
+        for q, bn in ((up, up_bone), (lo, lo_bone), (band, lo_bone)):
+            q.bone = m[bn]
+            m[bn].cubes.append(q)
+    if len(reds) > 1:
+        _move(m, reds[0], "mouth_r")
+        _move(m, reds[-1], "mouth_l")
+    for c in teeth:
+        x = c.center()[0]
+        if x > jx["l"]:
+            _move(m, c, "mouth_l")
+        elif x < jx["r"]:
+            _move(m, c, "mouth_r")
+    # the lower teeth: rooted on the lower lip's top edge, between the upper teeth, hidden behind the red at rest
+    if teeth:
+        sj = shapes.Shape(m, "jaw")
+        for x in LOWER_TEETH:
+            y = _line_y(lips, x) + LOWER_TOOTH_RISE
+            c = sj.box((x, y, zg - LOWER_TOOTH_PROUD + 0.5), (1, 1, 1), teeth[0].mat)
+            c.part = "head"
 
 
 _GLOW_CACHE = {}

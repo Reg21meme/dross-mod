@@ -141,9 +141,8 @@ def coat(rig, base, t):
         for j, part in (("a", 0.6), ("b", 1.0)):
             curl(rig, p, f"mist_l{k}_{j}", part * (-22.0 * rear + 30.0 * sag * (1.0 - top) + 8.0 * top))
             curl(rig, p, f"mist_r{k}_{j}", part * (-45.0 * open_r + 6.0 * top))
-    # its face's light going out (a last flicker), the scream's shudder in the glow too
-    s = curve(t, [(0.0, 1.0), (CUES["scatter"], 1.0), (1.35, 0.72), (1.5, 0.84), (2.15, 0.25), (CUES["thud"], 0.0)])
-    p.get3("face_glow")[2] = [s, s, s]
+    # (its face: the scream, the sorrow, the eyes closing as their light goes out with a last flicker: face.face_death,
+    # keyed by tkit.record)
     return p
 
 

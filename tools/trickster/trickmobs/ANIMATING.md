@@ -11,6 +11,7 @@ length, moments, and the bones the game reads) is `tools/trickster/BOSS_PLAN.md`
 | `rig.py` | the skeleton: the gallery design (`trickdesigns/crowcoat_base.py` + a face module, 5G1 by default) built onto bones; `rig.Rig` lists its springs and crows |
 | `tkit.py` | the kit: curves, posing helpers, the spring baker, `record()` |
 | `crowlife.py` | the perched crows' own lives (`Life`), and what an animation makes them do (events) |
+| `face.py` | his face: its numbers, the expressions, and every animation's face over time (`FACES`; `record()` keys it) |
 | `audit.py` | the checks run on every build (clipping, the floor, snaps, loop seams, spins in blends) |
 | `a_move.py` | dormant, wake, idle, glide, dash, hurt (done) and the shared poses `idle_pose`, `dormant_pose`, `glide_pose` |
 | `a_melee.py` | swipe, swipe3 (placeholders) |
@@ -48,9 +49,15 @@ root                         the entity's feet. Don't move it (the game moves hi
         sash_knot > sash_rag_<k>_<j>    SPRING chains
       mantle_rag_<k>         SPRING: the mantle's tatters (0-5 back, 6-9 sides)
       fringe_l, fringe_r     SPRING: the epaulettes' fringes
-      head   (0, 79, -0.5)   the face, pivoting at the neck. Never depend on which face (5G1-5G7)
-        face_glow            the face's glowing pieces; scale (0,0,0) puts the face's light out (dormant); pivot on the
-                             face's front, so scaled down they shrink into the face
+      head   (0, 79, -0.5)   the face, pivoting at the neck. Its painted features are on the face rig's bones (all
+                             keyed by face.py through record(); rig._face_rig made them from 5G7's materials):
+        brow_l, brow_r       each brow: lift (position y), tilt (rotation z: + raises its inner end), knit (position x)
+        eye_l, eye_r         each eye's smear of paint, its rest rotation along the eye's slant: scale y squints,
+                             blinks and widens it (along its slant); rotation z tilts it
+          glow_l, glow_r     the eye's green glow: scale (0,0,0) puts that eye's light out (dormant, death)
+        mouth_l, mouth_r     the leer's corners (their upper lip, red and teeth): rotation z turns a corner up or down
+        jaw                  the lower lip, the lower teeth and the mouth's dark inside: position y down opens the mouth
+          jaw_l, jaw_r       the corners' lower lip: turned with its corner, and back up as the jaw drops (pinch)
         hat  (0, 96, 0.5)    SPRING (rotation and a little position): rocks and bounces on the head
           hat_rag_l, _r      SPRING
       arm_<s>  (+-11, 71, 1)     the sleeve's upper part (s = l, r); key it
@@ -118,6 +125,7 @@ def swipe(rig):
 | `crows` | a `crowlife.Life` |
 | `gourd` | `t -> scale` (0 hidden, 1 shown) |
 | `meta` | the moments the game reads (the contract's names: `hit1`, `release`, `crow_3`...) plus `hits` ([seconds] where a blow is meant to stop dead: the snap check skips them) and `gourd_inside` ((from, to): the gourd may be inside the coat then) |
+| `face` | `t -> his face` (face.py's numbers); by default `face.FACES[name]`, the animation's own |
 
 Spring settings are `tkit.SPRINGS` (freq Hz, zeta damping, g gravity, wind, inertia, limit degrees...). Change them
 there only for all animations; per animation use `overrides`.
@@ -140,6 +148,17 @@ there only for all animations; per animation use `overrides`.
 * `a_move.blend(pa, pb, w, bones)`: one pose turned towards another (shortest way; w > 1 overshoots).
 * `tkit.aim(m, p, bone, rest_dir, to_dir)`: points any bone's rest direction along a model-frame direction.
 * `tkit.point(m, pose, bone, p)`: where a bind point ends up in a pose (for a release point).
+
+## His face
+
+`face.py` has his face as a few numbers (`FACE`: each brow's lift and tilt, the knit, how open each eye is, the eyes'
+slant, the glow, the light, each corner's grin, the jaw, the pinch, the jaw's tilt), the expressions (`NEUTRAL` is the
+face as designed: idle's; `SLY`, `GLEE`, `GRIN`, `MAD`, `SNARL`, `ROAR`, `SHOUT`, `WIDE`, `PAIN`, `SHOCK`, `SAD`,
+`SCREAM`, `BLANK`, `DORMANT`, `WINK`), and every animation's face (`face_<name>(t)`, in `FACES`): expressions eased one
+into the next with `track([(t, expression[, "hit"]), ...])` (the kit's curves), with `blink()` and a jaw working open
+and shut (`beats()`) on top. `record()` keys it on every frame. A new animation: add its `face_<name>` (start and end
+on `NEUTRAL`, as idle is at its start; a loop's face must repeat), and time its beats to the body's (the mouth open on
+the blow, the shout, the cackle). Keep the jaw under `JAW_MAX`.
 
 ## Crows
 

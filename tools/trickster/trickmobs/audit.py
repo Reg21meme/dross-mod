@@ -35,8 +35,8 @@ FROM = ("idle", "glide", "rest")     # what the once-animations blend from and b
 def group_of(name):
     if name in ("body", "skirt", "sash_knot") or name.startswith("bomb_"):
         return "coat"
-    if name in ("head", "face_glow"):
-        return "head"
+    if name == "head" or name.startswith(("brow_", "eye_", "glow_", "mouth_", "jaw")):
+        return "head"         # (the face rig's bones: rig.FACE_BONES)
     if name == "hat":
         return "hat"
     if name.startswith("crow_"):

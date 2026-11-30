@@ -664,7 +664,7 @@ SCYTHE_HAND = ("fore_r", "hand_r")    # (pinned in every animation: the scythe f
 
 
 def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.35, wind=None, overrides=None,
-           pinned=(), crows=None, meta=None, gourd=None, scythe=None, post=None):
+           pinned=(), crows=None, meta=None, gourd=None, scythe=None, post=None, face=None):
     """
     Records one animation and returns its Animation (its `meta` the moments the game reads).
       frame(t)    the animator's pose at time t (a Pose: the primary bones, and any spring targets)
@@ -679,9 +679,15 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
       scythe      None (shown throughout) or a function t -> its scale (0 where he hasn't got it: dormant, wake)
       post        a function (t, pose) run on every frame after the springs and the crows (to put a bone where it
                   must be in the model's frame whatever its parents are doing: the crows carrying the scythe)
+      face        a function t -> his face (trickmobs/face.py's numbers); None: face.FACES[name], the animation's
+                  own (the face as designed if it has none)
     The right sleeve's fore and hand bones are pinned in every animation (SCYTHE_HAND): they hold the scythe.
     """
     from . import crowlife
+    from . import face as FX
+    face_at = face if face is not None else FX.for_anim(name)
+    if "jaw" not in rig.m.by_name:
+        face_at = None
     st0 = STATES[start][0] if start else None
     if "scythe" in rig.m.by_name:
         pinned = tuple(pinned) + tuple(b for b in SCYTHE_HAND if b not in pinned)
@@ -702,6 +708,8 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
             if abs(k - 1.0) > 1e-9:
                 g = p.get3("scythe")
                 g[2] = [k, k, k]
+        if face_at is not None:
+            FX.apply(p, face_at(_t))
         if post is not None:
             post(_t, p)
     a = Animation(name, length, True if loop else "hold_on_last_frame")

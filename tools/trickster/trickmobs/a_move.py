@@ -3,7 +3,8 @@ The Lord of the Flock's movement animations (animation.trickster.*):
 
   dormant  (loop 4.0)  an ordinary scarecrow hanging on an unseen pole: arms out straight along its crossbar, its
                        sleeves sagging, its hands and fingers limp, its head bowed and lolled to one side under its hat,
-                       its face dark; only the breeze stirs its rags, the pole creaks round a little, its crows preen
+                       its face dark (every animation's face: trickmobs/face.py); only the breeze stirs its rags,
+                       the pole creaks round a little, its crows preen
   wake     (once 2.4)  a twitch, then its head snaps up (eyes: its face lights, 0.5 s), a cackle shakes its head, a
                        shudder rolls down the coat, its crows burst up (crows, 0.8 s) and resettle, its sleeves swing
                        down into guard, it sinks a little and lifts off into its hover (free, 1.9 s) and settles into
@@ -342,7 +343,7 @@ def dormant_pose(rig, t, creak=True):
     # head bowed and lolled to its own left, the hat tipped down over the face, the face dark
     lean(p, "head", fwd=13.0, left=13.0 + (0.8 * math.sin(w + 2.2) if creak else 0.0), turn_left=6.0)
     lean(p, "hat", left=2.0)
-    p.get3("face_glow")[2] = [0.0, 0.0, 0.0]
+    # (the face dark and slack: face.face_dormant, keyed by tkit.record)
     # arms out along the crossbar, the sleeves sagging, the hands hanging limp, the fingers dangling
     for side in ("l", "r"):
         sleeve(rig, p, side, ARM_OUT, FORE_OUT)
@@ -387,10 +388,7 @@ def wake(rig):
         twitch = 2.5 * tkit.bump(t, 0.16, 0.2, 0.2, 0.3)
         cackle = ring(t, 0.62, 4.5, 4.0, 1.8)
         lean(p, "head", fwd=twitch + cackle, left=-0.5 * cackle)
-        # the face lights at `eyes`
-        s = curve(t, [(0.0, 0.0), (WAKE_CUES["eyes"] - 0.02, 0.0), (WAKE_CUES["eyes"] + 0.06, 1.14),
-                      (WAKE_CUES["eyes"] + 0.13, 0.96), (WAKE_CUES["eyes"] + 0.22, 1.0)])
-        p.get3("face_glow")[2] = [s, s, s]
+        # (the face lights at `eyes`, its eyes snapping open: face.face_wake, keyed by tkit.record)
         # the body straightens as the shudder runs through it; the hover lifts off with a dip first
         body = blend(D, I, wb, ["body"])
         p["body"] = body["body"]
