@@ -35,6 +35,7 @@ GRIN_HALF = 5.2
 
 WHITE = palette("#6a665a", "#868173", "#a29d8b", "#bbb6a3", "#cfcbb8", "#dfdbca", "#ebe8db")    # old lime whitewash
 ROT_BLACK = palette("#060705", "#0c0e0a", "#13160f", "#1b2015", "#24291c")
+GLINT = palette("#3a3d36", "#555950", "#70756a", "#8b9084")    # a dull wet sheen on black
 
 
 @_factory(True)
@@ -100,23 +101,30 @@ def face(s):
     P.face_line(s, c, HEAD_R, [(0.9, EYE_Y + 2.4), (2.8, EYE_Y + 3.6), (4.8, EYE_Y + 3.0)], 1, "kohl", proud=0.45,
                 zref=ze, **kw)
 
-    # The tears of rot: black streaks weeping down from the eyes, thick where they well up, thinning as they run down
-    # the cheeks to the painted lips; the longest gathers in a glowing drop on the lip.
+    # The tears of rot (redone, the user, November 29, 2026: "make the black tears on his face look better"): two thin
+    # streaks under each eye (not three bars side by side), each welling up under the eye, meandering down the cheek
+    # and slanting a little outward with it, ending in a fat bead on the cheek; the two sides differ (his left
+    # eye weeps further).
     zt = P.front_over(c, HEAD_R, -6.0, 6.0, 80.0, EYE_Y, **kw)
-    top = EYE_Y - 1.3
-    for sg in (1.0, -1.0):
-        for k, (dx, run, drop) in enumerate(((2.7, 1.0, True), (4.4, 0.6, False), (1.1, 0.7, False))):
-            x = sg * dx + (0.15 if sg > 0 else 0.0)
-            y_end = top - (top - (grin_y(x) + 2.0 - 0.5)) * run         # (running into the lips' edge)
-            n = max(2, int((top - y_end) / 2.4) + 1)    # (pieces at least 2.4 long: one never meets the one after next)
-            pts = [(x + (0.25 * math.sin(j * 1.9 + k + sg) if 0 < j < n - 1 else 0.0), y)
-                   for j, y in enumerate(np.linspace(top, y_end, n))]
-            # (each layer of the face its own depth: lips 0.30-0.54, eyes 0.56, tears 0.64 and 0.74, red 0.80, drops
-            # 0.91, teeth 0.98)
-            P.face_line(s, c, HEAD_R, pts, 1, "tear", proud=0.64, zref=zt, **kw)
-            if drop:
-                P.face_line(s, c, HEAD_R, [(x, top + 0.2), (x, top - 1.4)], 2, "tear", proud=0.74, zref=zt, **kw)
-                P.face_box(s, c, HEAD_R, (x, y_end - 0.3), (1, 2), "drop", proud=0.91, zref=zt, **kw)
+    top = EYE_Y - 1.2
+    #       (side, x under the eye, how far down towards the lips (0..1), sideways drift, its bead)
+    TEARS = ((1.0, 2.5, 0.74, 0.5, True), (1.0, 4.6, 0.4, 0.35, True),
+             (-1.0, 2.2, 0.58, 0.45, True), (-1.0, 4.3, 0.26, 0.3, False))
+    for k, (sg, dx, run, drift, bead) in enumerate(TEARS):
+        x0 = sg * dx
+        y_end = top - (top - (grin_y(x0) + 2.0 - 0.5)) * run         # (running into the lips' edge at most)
+        n = max(3, int((top - y_end) / 2.4) + 1)    # (pieces at least 2.4 long: one never meets the one after next)
+        pts = []
+        for j, y in enumerate(np.linspace(top, y_end, n)):
+            u = j / (n - 1)
+            wob = 0.18 * math.sin(j * 2.3 + k * 1.7) if 0 < j < n - 1 else 0.0
+            pts.append((x0 + sg * drift * u * u + wob, y))
+        P.face_line(s, c, HEAD_R, pts, 1, "tear", proud=0.64, zref=zt, **kw)
+        # where it wells up under the eye: a short wider smear
+        P.face_box(s, c, HEAD_R, (x0, top - 0.2), (2, 1), "tear", proud=0.72, zref=zt, **kw)
+        if bead:
+            xe, ye = pts[-1]
+            P.face_box(s, c, HEAD_R, (xe, ye - 0.8), (2, 2), "drop", proud=0.86, zref=zt, **kw)
 
 
 def build(s):
@@ -140,5 +148,6 @@ def materials():
         "eye": T.glowing(T.TOXIC, seed=6713, base_pal=T.MOUTH),
         "tear": T.painted(ROT_BLACK, seed=6715, idx=2.0),
         "drop": T.painted(ROT_BLACK, seed=6717, idx=1.0),    # no green on his lips (the user, November 29, 2026)
+        "glint": T.painted(GLINT, seed=6719, idx=2.5),       # the wet glint on a tear's bead
     })
     return mats

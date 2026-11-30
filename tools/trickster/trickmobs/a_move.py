@@ -135,10 +135,56 @@ def idle_pose(rig, t, look=True):
     lean(p, "arm_l", fwd=2.4 * math.sin(w + 0.4), left=1.8 * math.sin(w + 1.3))
     lean(p, "hand_l", fwd=3.0 * math.sin(w + 1.0))
     fingers(rig, p, "l", t, amp=7.0, base=4.0)
-    # the scythe arm: a firmer drift (it holds the weight), the scythe rocking in its grip, the blade turning slowly
-    # one way and the other as if he were toying with it
-    guard(rig, p, t)
+    # the right sleeve drifts loose like the left (its own beat); the scythe floats in the air beside it (the user,
+    # November 29, 2026: "don't make him hold his scythe" when he isn't attacking)
+    sleeve(rig, p, "r", FREE_UP, FREE_FO)
+    lean(p, "arm_r", fwd=2.4 * math.sin(w + 2.1), left=-1.8 * math.sin(w + 2.9))
+    lean(p, "hand_r", fwd=3.0 * math.sin(w + 2.6), left=-14.0)
+    fingers(rig, p, "r", t, amp=6.0, base=-10.0)
+    float_scythe(rig, p, t)
     return p
+
+
+# ---------------------------------------------------------------- the floating scythe
+
+# When he isn't attacking, his scythe hangs in the air beside his right hand on its own (the user, November 29, 2026:
+# "make his scythe float in the air when he laughs ... same with the other animations like the idle animation, don't
+# make him hold his scythe"): where his hand held it in the statue's pose, moved out to his right and a little up and
+# forward, upright, its blade hooking in over the ground before him, bobbing and turning slowly on its own beat. Every
+# animation that starts or ends at idle's first pose starts or ends with it there: an attack snatches it out of the
+# air (scythe.hold) and lets it go back (blend towards float_scythe).
+HOVER_OUT = np.array([0.0, -0.6, 0.0])     # (Bedrock units, the model's frame): it hangs where his hand held it, a
+                                            # little lower (the lob's floating scythe: the user, "just copy that")
+
+
+def hover(t, period=IDLE_T, k=1.0, root=(0.0, 0.0, 0.0)):
+    """(grip point, snath, blade) of the floating scythe at time t (the model's frame), looping over `period`: the
+    lob's floating scythe (the user's pick: "do you see the distance and the way the scythe moves when he does his
+    lob, just copy that"): hanging where his hand held it, bobbing gently (two bobs a loop), turning lazily on the
+    spot about its grip (0 to 26 degrees), tilting a little; `k` scales the drift; `root` the root bone's position
+    (it rides with him when he sinks or falls)."""
+    from . import scythe as SC
+    w = 2.0 * math.pi * t / period
+    turn = math.radians(k * (13.0 - 13.0 * math.cos(w)))
+    tilt = math.radians(k * (1.0 + 2.5 * math.sin(w + 0.6)))
+    def rot(v):
+        v = np.asarray(v, dtype=float)
+        c, s_ = math.cos(turn), math.sin(turn)
+        v = np.array([c * v[0] + s_ * v[2], v[1], -s_ * v[0] + c * v[2]])
+        c, s_ = math.cos(tilt), math.sin(tilt)
+        return np.array([v[0], c * v[1] - s_ * v[2], s_ * v[1] + c * v[2]])
+    S, B = rot(SC.SNATH), rot(SC.BLADE)
+    at = SC.GRIP + HOVER_OUT + np.array([0.0, k * 0.55 * math.sin(2.0 * w), 0.0]) + np.asarray(root)
+    return at, S, B
+
+
+def float_scythe(rig, p, t, period=IDLE_T, k=1.0):
+    """Keys the scythe onto pose p floating beside him (hover()), whatever his right hand is doing (key the hand's
+    chain first)."""
+    from . import scythe as SC
+    root = p.get3("root")[1] if "root" in p else (0.0, 0.0, 0.0)
+    at, S, B = hover(t, period, k, root)
+    SC.place(rig, p, at, S, B)
 
 
 def guard(rig, p, t, k=1.0):
@@ -164,6 +210,12 @@ def grip_fingers(rig, p, t, amp=2.5, base=GRIP_CURL, period=IDLE_T):
         curl(rig, p, f"mist_r{k}_b", base + amp * wave(t, period, ph - 0.08))
 
 
+# his right sleeve while the scythe floats: lowered and drawn in towards his side, out of its way (the left's
+# directions, mirrored by sleeve())
+FREE_UP = tkit.unit(np.array([0.55, -0.80, -0.22]))
+FREE_FO = tkit.unit(np.array([0.32, -0.82, -0.47]))
+
+
 IDLE_WIND = Wind(gust=0.08, cycles=1, period=IDLE_T, seed=1)
 
 
@@ -175,7 +227,7 @@ def idle(rig):
 # ---------------------------------------------------------------- glide and dash
 
 
-def glide_pose(rig, t, L=GLIDE_T, strength=1.0):
+def glide_pose(rig, t, L=GLIDE_T, strength=1.0, chain=None):
     w = 2.0 * math.pi * t / L
     k = strength
     p = Pose()
@@ -196,7 +248,29 @@ def glide_pose(rig, t, L=GLIDE_T, strength=1.0):
     fingers(rig, p, "l", t, amp=5.0, base=-6.0, period=L, cycles=2)
     fingers(rig, p, "r", t, amp=5.0, base=-6.0, period=L, cycles=2)
     lean(p, "hat", fwd=-5.0 * k)
+    # the scythe flies along on its own at his right side, low, laid back in the rush of air so its top and blade
+    # trail behind him, the blade turned out to his right; it rides his glide a beat late (bobbing with his
+    # undulation, rocking with his bank)
+    at = np.array([-36.0 + 0.9 * math.sin(w - 1.0), 41.0 + 1.3 * math.sin(2 * w - 1.1), -2.0 + 1.4 * math.sin(w - 0.8)])
+    tilt = math.radians(55.0 + 3.0 * math.sin(2 * w - 1.5))
+    S = tkit.unit(np.array([-0.08 + 0.03 * math.sin(w - 0.9), math.cos(tilt), math.sin(tilt)]))
+    B0 = np.array([0.0, math.sin(tilt), -math.cos(tilt)])
+    B = tkit.axis_angle(S, math.radians(75.0 + 6.0 * math.sin(w - 1.3))) @ B0
+    place_scythe(rig, p, at, S, B, chain)
     return p
+
+
+def place_scythe(rig, p, at, S, B, chain=None):
+    """The scythe placed in the model's frame (scythe.place: grip at `at`, snath along S, blade along B), whatever his
+    right hand is doing (pose its chain first); `chain` a dict keeping its last angles, so each frame's are kept nearest
+    the last (a loop or a once-animation whose frames come in order)."""
+    from . import scythe as SC
+    if "scythe" not in rig.m.by_name:
+        return
+    prev = chain.get("prev") if chain is not None else None
+    e = SC.place(rig, p, at, S, B, prev)
+    if chain is not None:
+        chain["prev"] = list(e)
 
 
 def glide_wind(L, k=1.0):
@@ -204,11 +278,12 @@ def glide_wind(L, k=1.0):
 
 
 def glide(rig):
-    return tkit.record(rig, "glide", GLIDE_T, lambda t: glide_pose(rig, t), loop=True, wind=glide_wind(GLIDE_T),
-                       crows=crowlife.Life("hunker", wind=glide_wind(GLIDE_T)))
+    chain = {}
+    return tkit.record(rig, "glide", GLIDE_T, lambda t: glide_pose(rig, t, chain=chain), loop=True,
+                       wind=glide_wind(GLIDE_T), crows=crowlife.Life("hunker", wind=glide_wind(GLIDE_T)))
 
 
-def dash_pose(rig, t):
+def dash_pose(rig, t, chain=None):
     L = DASH_T
     w = 2.0 * math.pi * t / L
     p = Pose()
@@ -227,6 +302,13 @@ def dash_pose(rig, t):
     fingers(rig, p, "r", t, amp=4.0, base=-12.0, period=L, cycles=2)
     lean(p, "hat", fwd=-9.0)
     p.pos("hat", 0.0, -0.2, 0.0)
+    # the scythe first: it flies out ahead of him on his right, its snath pointing the way he lunges, the blade at its
+    # far end hooked in and down across his path (a reaping line he hurls himself in behind), surging with each beat
+    surge = math.sin(2 * w - 0.4)
+    at = np.array([-27.0 + 0.8 * math.sin(w + 0.3), 57.0 + 0.9 * math.sin(2 * w + 0.9), -26.0 - 3.4 * surge])
+    S = tkit.unit(np.array([-0.14 + 0.02 * math.sin(w + 0.5), -0.06 + 0.025 * math.sin(2 * w + 2.0), -0.99]))
+    B = tkit.axis_angle(S, math.radians(7.0 * math.sin(2 * w + 1.2))) @ np.array([0.80, -0.60, 0.0])
+    place_scythe(rig, p, at, S, B, chain)
     return p
 
 
@@ -234,8 +316,9 @@ DASH_WIND = Wind(base=(0.0, 0.22, 2.3), gust=0.5, cycles=2, period=DASH_T, seed=
 
 
 def dash(rig):
-    return tkit.record(rig, "dash", DASH_T, lambda t: dash_pose(rig, t), loop=True, wind=DASH_WIND,
-                       crows=crowlife.Life("hunker", wind=DASH_WIND))
+    chain = {}
+    return tkit.record(rig, "dash", DASH_T, lambda t: dash_pose(rig, t, chain=chain), loop=True, wind=DASH_WIND,
+                       crows=crowlife.Life("hunker", wind=DASH_WIND, react=0.7))
 
 
 # ---------------------------------------------------------------- dormant
@@ -275,7 +358,7 @@ DORMANT_SPRINGS = {"mist": dict(g=0.5, freq=2.2), "fore": dict(g=0.0), "hand": d
 
 def dormant(rig):
     return tkit.record(rig, "dormant", DORMANT_T, lambda t: dormant_pose(rig, t), loop=True, wind=DORMANT_WIND,
-                       overrides=DORMANT_SPRINGS, crows=crowlife.Life("calm"))
+                       overrides=DORMANT_SPRINGS, crows=crowlife.Life("calm"), scythe=lambda t: 0.0)
 
 
 # ---------------------------------------------------------------- wake
@@ -327,7 +410,7 @@ def wake(rig):
         curl(rig, p, "mist_l2_b", -twitch_f)
         curl(rig, p, "mist_r1_b", -0.7 * twitch_f)
         # the hat: tipped over the face, knocked up as the head snaps, settling on its spring
-        hat = blend(D, I, tkit.smooth((t - 0.38) / 0.12), ["hat"])
+        hat = blend(D, I, tkit.smooth((t - 0.36) / 0.18), ["hat"])
         p["hat"] = hat["hat"]
         p.pos("hat", 0.0, 0.9 * tkit.bump(t, 0.42, 0.5, 0.52, 0.66), 0.0)
         # the last moments: idle itself, so the game's blend into it is seamless
@@ -339,8 +422,11 @@ def wake(rig):
     del idle0
     return tkit.record(rig, "wake", T, frame, loop=False, start="dormant", end="idle", settle=0.4,
                        wind=Wind(base=(0.06, 0.0, 0.05), gust=0.14, cycles=1, period=T, seed=9),
-                       crows=crowlife.Life("alert", events=[("burst", WAKE_CUES["crows"], 1.22)]),
-                       meta=dict(WAKE_CUES))
+                       crows=crowlife.Life("alert", events=[
+                           ("burst", WAKE_CUES["crows"], 1.22, [c.i for c in rig.crows if c.i != 10]),
+                           ("flap", WAKE_CUES["crows"] - 0.02, 1.4, 0.8, [10])], react=0.5),
+                       overrides={"hat_rag": dict(zeta=0.6)},
+                       meta=dict(WAKE_CUES), scythe=lambda t: 0.0)
 
 
 # ---------------------------------------------------------------- hurt
@@ -365,10 +451,18 @@ def hurt(rig):
             for k in range(4):
                 curl(rig, p, f"mist_{side}{k}_b", -18.0 * f3)
         lean(p, "hat", fwd=-4.0 * f)
+        # the scythe floating beside him knocked back and round, then drifting back into its float
+        fs = curve(t, [(0.0, 0.0), (0.07, 1.0, "hit"), (0.15, 0.85), (0.33, 0.1), (0.44, -0.07), (0.5, 0.0)])
+        at, S, B = hover(0.0)
+        N = tkit.unit(np.cross(S, B))
+        R = tkit.axis_angle(S, math.radians(-9.0 * fs)) @ tkit.axis_angle(N, math.radians(-17.0 * fs))
+        place_scythe(rig, p, at + np.array([-1.5, 1.2, 3.2]) * fs, R @ S, R @ B, chain)
         return p
 
+    chain = {}
     return tkit.record(rig, "hurt", T, frame, loop=False, start="idle", end="idle", settle=0.18, wind=IDLE_WIND,
-                       crows=crowlife.Life("alert", events=[("flap", 0.04, 0.46, 0.7)]), meta=dict(hits=[0.06]))
+                       crows=crowlife.Life("alert", events=[("flap", 0.04, 0.46, 0.7)], react=0.7),
+                       meta=dict(hits=[0.06, 0.07]))
 
 
 # ---------------------------------------------------------------- all of them

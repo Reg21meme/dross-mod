@@ -1,8 +1,8 @@
 """
 The Lord of the Flock's Field of Scarecrows (animation.trickster.*), with his scythe:
 
-  rest  (loop 3.0)  the scarecrow's rest: arms out straight along an unseen crossbar, the right hand still holding the
-                    scythe upright beside it, blade up over the field; the head lolled to its own left, the hem hanging,
+  rest  (loop 3.0)  the scarecrow's rest: arms out straight along an unseen crossbar, his scythe floating upright
+                    beside him, barely drifting; the head lolled to its own left, the hem hanging,
                     the faintest sway as the pole creaks round, the crows (on the clones) quiet and preening
   sink  (once 0.9)  a breath in (it lifts a little, sleeves spreading, the scythe raised), then it screws itself down
                     into the ground: one turn round as it plunges, the coat folding in on itself, the sleeves and the
@@ -30,7 +30,7 @@ POP_T = 0.5
 SINK_CUES = dict(gone=0.85)
 POP_CUES = dict(pop=0.35)
 
-UNDER = -108.0          # units the root goes down: everything of it (the scythe's blade too) under the ground
+UNDER = -128.0          # units the root goes down: everything of it (the scythe's blade too) under the ground
 FOLD_XZ = 0.55          # how far the coat folds in on itself, down there (its width)
 FOLD_Y = 0.78
 
@@ -45,6 +45,8 @@ def _scale(p, bone, sx, sy, sz):
 # ---------------------------------------------------------------- rest
 
 
+REST_SCYTHE_OUT = np.array([-12.0, 2.0, -4.0])   # (Bedrock units, the model's frame) further out than idle's hover
+REST_SEED = 4            # (the perched crows' own clocks in the rest)
 REST_UP = tkit.unit(np.array([-0.05, 1.0, -0.12]))        # the scythe held upright at the end of the right arm
 REST_BLADE = tkit.unit(np.array([0.30, -0.05, -0.95]))
 
@@ -66,10 +68,12 @@ def rest_pose(rig, t):
     lean(p, "hand_l", left=-26.0)
     fingers(rig, p, "l", t, amp=2.0, base=32.0, period=L)
     sleeve(rig, p, "r", a_move.ARM_OUT, a_move.FORE_OUT)
-    lean(p, "hand_r", left=8.0 + 0.6 * math.sin(w + 2.0))
-    grip_fingers(rig, p, t, amp=1.5, period=L)
-    S = tkit.unit(REST_UP + np.array([0.012 * math.sin(w + 1.7), 0.0, 0.015 * math.sin(w + 0.5)]))
-    SC.hold(rig, p, S, REST_BLADE)
+    lean(p, "hand_r", left=26.0 + 0.6 * math.sin(w + 2.0))
+    fingers(rig, p, "r", t, amp=2.0, base=32.0, period=L)
+    # its scythe floating beside it, out past the fingertips of its outstretched right sleeve (a clear gap between: he
+    # isn't holding it), barely drifting
+    at, S, B = a_move.hover(t, L, 0.45)
+    SC.place(rig, p, at + REST_SCYTHE_OUT, S, B)
     return p
 
 
@@ -80,7 +84,7 @@ REST_SPRINGS.update({"fore": dict(g=0.0), "hand": dict(g=0.25)})
 
 def rest(rig):
     return tkit.record(rig, "rest", REST_T, lambda t: rest_pose(rig, t), loop=True, wind=REST_WIND,
-                       overrides=REST_SPRINGS, crows=crowlife.Life("calm", react=0.6))
+                       overrides=REST_SPRINGS, crows=crowlife.Life("calm", react=0.6, seed=REST_SEED))
 
 
 # ---------------------------------------------------------------- the folded pose under the ground (sink's end)
@@ -103,6 +107,95 @@ def _arms_up(rig, p, k, t, period):
         p[b] = q[b]
     lean(p, "hand_l", fwd=-10.0 * k)
     lean(p, "hand_r", left=10.0 * k)
+
+
+def _ride_scythe(rig, p, base, t, period=None):
+    """The floating scythe (a_move.hover at time t, as in idle) carried with his body: as if it hung from the float
+    bone (its sink, spin and fold) rather than from his hand, so it goes into the ground with him and comes back out
+    with him, never swinging with his sleeve."""
+    period = period or a_move.IDLE_T
+    at, S, B = a_move.hover(t % period, period)
+    D = tkit.world(rig.m, p, "float") @ np.linalg.inv(tkit.world(rig.m, base, "float"))
+    g = lambda v: np.array([-v[0], v[1], v[2]], dtype=float)      # noqa: E731
+    at2 = g((D @ np.append(g(at) / 16.0, 1.0))[:3]) * 16.0
+    R = D[:3, :3]
+    S2 = g(R @ g(S))
+    B2 = g(R @ g(B))
+    n = float(np.linalg.norm(S2))
+    SC.place(rig, p, at2, S2 / n, B2 / max(float(np.linalg.norm(B2)), 1e-9))
+
+
+def _hold_scythe(rig, p, base, t, held, up):
+    """The scythe between floating (held 0: a_move.hover at time t, riding with his body) and in his right hand (held
+    1), turned from its hover's way towards straight up by `up`; the right fingers closing round it as he holds it."""
+    if held < 1.0:
+        F = copy(p)
+        _ride_scythe(rig, F, base, t)
+    if held > 0.0:
+        H = copy(p)
+        at, S0, B0 = a_move.hover(t % a_move.IDLE_T)
+        k = min(max(up, 0.0), 1.0)
+        S = tkit.unit(S0 + (SCYTHE_UP - S0) * k)
+        B = tkit.unit(B0 + (SCYTHE_UP_BLADE - B0) * k)
+        # (turned with his body: he spins round as he sinks and rises, and it turns with him in his hand)
+        R = (tkit.world(rig.m, p, "float") @ np.linalg.inv(tkit.world(rig.m, base, "float")))[:3, :3]
+        g = lambda v: np.array([-v[0], v[1], v[2]], dtype=float)      # noqa: E731
+        S = tkit.unit(g(R @ g(S)))
+        B = tkit.unit(g(R @ g(B)))
+        SC.hold(rig, H, S, B)
+    if held <= 0.0:
+        p["scythe"] = F["scythe"]
+    elif held >= 1.0:
+        p["scythe"] = H["scythe"]
+    else:
+        p["scythe"] = a_move.blend(F, H, held, ["scythe"])["scythe"]
+    g = tkit.smooth(held)               # (the fingers open quickly as he lets go)
+    for k_ in range(4):
+        curl(rig, p, f"mist_r{k_}_a", 0.75 * a_move.GRIP_CURL * g)
+        curl(rig, p, f"mist_r{k_}_b", (a_move.GRIP_CURL + 10.0) * g)
+
+
+def _alt(e):
+    """The other set of Bedrock angles for the same turn."""
+    return [e[0] - 180.0, -e[1] - 180.0, e[2] + 180.0]
+
+
+def _nearest(e, prev):
+    """Of the angle sets for the turn e (both sets, any whole turns added), the one nearest prev."""
+    best = None
+    for c in (list(e), _alt(e)):
+        c = [c[i] + 360.0 * round((prev[i] - c[i]) / 360.0) for i in range(3)]
+        d = sum(abs(c[i] - prev[i]) for i in range(3))
+        if best is None or d < best[0]:
+            best = (d, c)
+    return best[1]
+
+
+def _continuous(frame0, length, bones=("scythe",), backward=False):
+    """frame0's poses worked out once on the springs' time grid (tkit.simulate's), each of `bones`' angles kept
+    continuous from frame to frame: forward from the first (it starts as idle writes it) or backward from the last (it
+    ends as idle writes it), so nothing is written a turn away and no key pair flips between angle sets."""
+    n = int(round(length / tkit.STEP)) * int(round(tkit.STEP / tkit.SIM))
+    dt = length / n
+    poses = {}
+    order = range(n, -1, -1) if backward else range(0, n + 1)
+    prev = {}
+    for i in order:
+        q = frame0(i * dt)
+        for b in bones:
+            if b in q:
+                r = q[b][0]
+                if b in prev:
+                    q[b][0] = _nearest(r, prev[b])
+                prev[b] = list(q[b][0])
+        poses[i] = q
+
+    def frame(t):
+        i = int(round(t / dt))
+        if 0 <= i <= n and abs(i * dt - t) < 1e-6:
+            return copy(poses[i])
+        return frame0(t)
+    return frame
 
 
 # ---------------------------------------------------------------- sink
@@ -133,16 +226,19 @@ def sink(rig):
         # the sleeves spread and rise, dragged up over it as it plunges; the scythe raised straight up, last to go
         up = curve(t, [(0.0, 0.0), (0.18, 0.35), (0.3, 0.42), (0.62, 1.0), (0.9, 1.04)])
         _arms_up(rig, p, up, t, T)
-        for k in range(4):
-            curl(rig, p, f"mist_r{k}_b", 6.0 * up)
         fingers(rig, p, "l", t, amp=3.0, base=-20.0 * up, period=T)
-        _scythe_up(rig, p, up)
+        # the scythe: floating as in idle, snatched out of the air into his right hand as he breathes in (the user:
+        # "when he rises and falls he needs to hold" it), then raised straight up in his grip as he plunges, the last
+        # of him to go under
+        held = curve(t, [(0.0, 0.0), (0.04, 0.0), (0.19, 1.0)])
+        _hold_scythe(rig, p, base, t, held, up)
         return p
 
     wind = Wind(base=lambda t: (0.0, 0.45 * tkit.smooth((t - 0.3) / 0.3), 0.0), gust=0.15, cycles=1, period=T,
                 seed=13, up=0.3)
-    return tkit.record(rig, "sink", T, frame, loop=False, start="idle", wind=wind,
-                       crows=crowlife.Life("alert", events=[("flap", 0.12, 0.88, 1.0)]),
+    return tkit.record(rig, "sink", T, _continuous(frame, T), loop=False, start="idle", wind=wind,
+                       # (no crows: they burst off him at the laugh before he sinks; the game hides his empty perches)
+                       crows=crowlife.Life("alert", events=[("hide", 0.0)]),
                        meta=dict(SINK_CUES, hits=[0.42, 0.8, 0.84, 0.88]))
 
 
@@ -171,6 +267,8 @@ def _scythe_dirs(rig, p):
 def rise(rig):
     T = RISE_T
 
+    base = a_move.idle_pose(rig, 0.0)
+
     def frame(t):
         I = a_move.idle_pose(rig, (t - T) % a_move.IDLE_T)
         p = copy(I)
@@ -193,7 +291,10 @@ def rise(rig):
         up = curve(t, [(0.0, 1.0), (0.38, 0.95), (0.74, -0.06), (0.88, 0.02), (1.0, 0.0)])
         _arms_up(rig, p, up, t, T)
         fingers(rig, p, "l", t, amp=0.0, base=-20.0 * up, period=T)
-        _scythe_up(rig, p, up)
+        # the scythe: held straight up as he comes out of the ground (its blade first), turned down into his guard as
+        # his sleeve comes down, then let go: it floats off his hand into its hover as his sleeve drops to his side
+        held = curve(t, [(0.0, 1.0), (0.6, 1.0), (0.86, 0.0)])
+        _hold_scythe(rig, p, base, t - T, held, up)
         # (the last moments: idle itself, so the game's blend into it is seamless)
         wi = tkit.smooth((t - 0.86) / 0.14)
         if wi > 0:
@@ -202,8 +303,15 @@ def rise(rig):
 
     wind = Wind(base=lambda t: (0.0, -0.5 * (1.0 - tkit.smooth((t - 0.2) / 0.4)), 0.0), gust=0.12, cycles=1,
                 period=T, seed=17, up=0.3)
-    return tkit.record(rig, "rise", T, frame, loop=False, start="sink", end="idle", settle=0.3, wind=wind,
-                       crows=crowlife.Life("alert", events=[("flap", 0.2, 0.85, 0.8)]))
+    # (the lantern damped so it doesn't swing into the skirt as the sleeve comes down; the tails given room as the
+    # coat unfolds)
+    springs = {"lantern_chain": dict(zeta=0.55), "lantern": dict(zeta=0.6),
+               "tail_front": dict(limit=75.0), "tail_side": dict(limit=75.0), "tail_back": dict(limit=75.0)}
+    return tkit.record(rig, "rise", T, _continuous(frame, T, backward=True), loop=False, start="sink", end="idle",
+                       settle=0.3, wind=wind,
+                       overrides=springs,
+                       # (no crows yet: the flock lands on the clones after they've risen; the game hides the perches)
+                       crows=crowlife.Life("alert", events=[("hide", 0.0), ("neutral", 0.0, 0.1)]))
 
 
 # ---------------------------------------------------------------- pop
@@ -242,7 +350,7 @@ def pop(rig):
         return p
 
     return tkit.record(rig, "pop", T, frame, loop=False, start="idle", wind=a_move.IDLE_WIND,
-                       crows=crowlife.Life("alert", events=[("flap", 0.02, P, 1.0)]),
+                       crows=crowlife.Life("alert", events=[("flap", 0.02, P, 1.0), ("neutral", 0.0, 0.3)]),
                        meta=dict(POP_CUES, hits=[0.05, P - 0.01, P + 0.05],
                                  # (after `pop` the game has removed it: what's left is a shrinking speck)
                                  allow=[(a, b, P, T) for a in AUDIT_GROUPS for b in AUDIT_GROUPS if a != b]))

@@ -41,7 +41,7 @@ from kit import anims as KA  # noqa: E402
 from kit.previews import font  # noqa: E402
 from rimekit import mobkit, texture, uvpack, view as V, zfight  # noqa: E402
 
-from trickmobs import a_cast, a_death, a_field, a_melee, a_move, audit, rig as R, tkit  # noqa: E402
+from trickmobs import a_arm, a_cast, a_death, a_field, a_melee, a_move, audit, rig as R, tkit  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "dross")
 GEO = os.path.join(ASSETS, "geo", "entity", "trickmob")
@@ -52,9 +52,9 @@ PREVIEWS = os.path.join(ROOT, "boss-previews", "blightwood", "trickster", "anima
 CROW_TABLE = os.path.join(HERE, "trickmobs", "plague_crow.json")
 MODEL = "trickster"
 TEX_KEYS = (("glow", "_glow"), ("ice", "_clear"), ("iceglow", "_clearglow"))
-ORDER = ("dormant", "wake", "idle", "glide", "dash", "swipe", "swipe3", "send_crows", "lob", "laugh", "sink", "rise",
-         "rest", "hurt", "pop", "death")
-MODULES = (a_move, a_field, a_melee, a_cast, a_death)     # (a_move first: the others start from its loops)
+ORDER = ("dormant", "wake", "idle", "glide", "dash", "swipe", "swipe3", "send_crows", "lob", "laugh", "arm", "sink",
+         "rise", "rest", "hurt", "pop", "death")
+MODULES = (a_move, a_arm, a_field, a_melee, a_cast, a_death)     # (a_move first: the others start from its loops)
 VIEW = (32.0, 10.0)
 DENSITY = 2.0               # texels a unit: the Plague Crow mob's, so the perched crows look exactly like it
 GIF_STEP = 0.05

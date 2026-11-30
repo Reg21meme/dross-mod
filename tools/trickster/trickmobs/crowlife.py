@@ -20,7 +20,12 @@ A crow's bones come from rig.Crow: its root (its feet) and, with crowkit's crows
       ("leave", i, t[, gone])              crow i springs off at t and away, hidden `gone` s later (0.15: death's
                                            scatter, where the game's crows take over)
       ("hide", t[, crows])                 every crow (or those listed) is gone from t (scaled to nothing)
+      ("neutral", t0, t1)                  every crow eases its head round to look ahead between about t0 and t1
+                                           (staggered) and keeps it there (a once-animation's end, so the game's blend
+                                           into the next never whips a head round from a far turn to another)
   Life(..., wind=Wind)                     the wind ruffling them (hunker)
+  Life(..., steady=deg)                    each head held steady against its perch's turn up to about deg, eased
+                                           (default: cut off at 25)
 """
 import math
 
@@ -39,8 +44,11 @@ def _ease_snap(u):
 
 
 class Life:
-    def __init__(self, mood="alert", events=(), wind=None, react=1.0, seed=0):
+    def __init__(self, mood="alert", events=(), wind=None, react=1.0, seed=0, steady=None):
         self.mood = mood
+        # (steady: the most each crow's head is held steady against its perch's turn, eased into (no kink) rather than
+        # cut off at 25 degrees: for a perch that turns far, like the hat when he throws his head back laughing)
+        self.steady = steady
         self.events = list(events)
         self.wind = wind
         self.react = react
@@ -108,7 +116,10 @@ class Life:
             acc = _lowpass(acc, loop, 0.12)
             mean = rots[0] if not loop else _mean_rot(rots[:-1])
             eul = np.array([_small_euler(mean.T @ R) for R in rots])
-            eul = np.clip(_lowpass(eul, loop, 0.05), -25.0, 25.0)
+            if self.steady:
+                eul = np.vectorize(lambda x: soft_clip(x, -self.steady, self.steady, 10.0))(_lowpass(eul, loop, 0.05))
+            else:
+                eul = np.clip(_lowpass(eul, loop, 0.05), -25.0, 25.0)
             res = []
             for i in range(n):
                 local_acc = rots[i].T @ acc[i]
@@ -310,6 +321,10 @@ class Life:
                 # (a one-bone crow turns its whole self a little with its head's turns)
                 p.rot(root, 0.0, -0.25 * hy, 0.0)
         del crouch
+        # the animation's carry events (a crow listed in one flies where it says: _carry)
+        for ev in self.events:
+            if ev[0] == "carry" and c.kit:
+                self._carry(rig, c, sched, t, p, ev)
 
     def _event(self, ev, c, sched, t, ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp):
         kind = ev[0]
@@ -394,7 +409,177 @@ class Life:
         elif kind == "hide":
             if t >= ev[1] and (len(ev) < 3 or ev[2] is None or c.i in ev[2]):
                 scale = 0.0
+        elif kind == "neutral":
+            t0, t1 = ev[1], ev[2]
+            span = max(t1 - t0, 0.05)
+            st = t0 + 0.3 * span * sched["stagger"]
+            e = tkit.smooth((t - st) / (0.7 * span))
+            hy *= 1.0 - e
+            hp *= 1.0 - e
         return ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp
+
+
+    # ---------------------------------------------------------------- carry: a crow flown anywhere (the arm opening)
+
+    def _carry(self, rig, c, sched, t, p, ev):
+        """
+        ("carry", crows, t0, t1, where[, opts]): each listed crow springs off its perch at t0, flies wherever where(t)
+        puts it and lands back on its perch at t1 (it eases from its perch onto the path over opts["ease_in"] s and back
+        over opts["ease_out"] s, a crouch before it springs, a flare and a squash as it lands). where(t) returns a list,
+        one entry a listed crow: a dict {"at": its feet (Bedrock units, the model's frame), "face": the way it faces
+        (optional: else along its flight), "scale": 0..1 (0 out of sight), "flap": its wingbeats' strength (about 1),
+        "glide": 0..1 (its wings held out), "grip": 0..1 (its legs down, holding on: else tucked back in flight),
+        "bank": extra roll (degrees)}, or None (on its perch: the event leaves it be). Each crow beats its wings on its
+        own clock and banks into its turns; its head is held level.
+        """
+        crows, t0, t1, where = ev[1], ev[2], ev[3], ev[4]
+        opts = ev[5] if len(ev) > 5 else {}
+        if c.i not in crows or t < t0 - 0.25 or t > t1 + 0.22:
+            return
+        k = list(crows).index(c.i)
+        kit = c.kit
+        parts = c.parts
+        root = c.root
+        ease_in = opts.get("ease_in", 0.22)
+        ease_out = opts.get("ease_out", 0.3)
+        ph = sched["phase"]
+        crouch = tkit.bump(t, t0 - 0.22, t0 - 0.08, t0 - 0.08, t0)
+        squash = tkit.bump(t, t1, t1 + 0.05, t1 + 0.05, t1 + 0.18)
+        flare = tkit.bump(t, t1 - 0.3, t1 - 0.1, t1 - 0.1, t1 + 0.08)
+        body, legs = parts.get("body"), parts.get("legs")
+        wl, wr, tail, head = _find(parts, "wing_l"), _find(parts, "wing_r"), _find(parts, "tail"), _find(parts, "head")
+        w = 0.0
+        e = None
+        if t0 <= t <= t1:
+            e = self._carry_at(where, t, k)
+            if e is not None:
+                w = tkit.smooth((t - t0) / ease_in) * tkit.smooth((t1 - t) / ease_out)
+        if e is not None and w > 1e-6:
+            m = rig.m
+            P = tkit.world(m, p, c.sits_on)
+            piv = tkit._g(c.feet) / 16.0
+            life = p.get3(root)
+            pos_life = tkit._g(life[1]) / 16.0
+            perch_w = (P @ np.append(piv + pos_life, 1.0))[:3]
+            tgt = tkit._g(np.asarray(e["at"], dtype=float)) / 16.0
+            at_w = perch_w + (tgt - perch_w) * w
+            local = (np.linalg.inv(P) @ np.append(at_w, 1.0))[:3] - piv
+            # its facing in flight (Bedrock): along its path, nose following its climb, banking into its turns
+            pa = self._carry_point(where, t - 0.05, k, e)
+            pb = self._carry_point(where, t + 0.05, k, e)
+            vel = (pb - pa) / 0.1
+            prev_face = sched.get("carry_face")
+            if e.get("face") is not None:
+                f = tkit.unit(np.asarray(e["face"], dtype=float))
+            elif np.linalg.norm(vel) > 8.0:
+                hz = math.hypot(vel[0], vel[2])
+                pitch = math.atan2(vel[1], max(hz, 1e-6)) * 0.55
+                pitch = max(-0.6, min(0.6, pitch))
+                hd = np.array([vel[0], 0.0, vel[2]]) / max(hz, 1e-6)
+                f = tkit.unit(hd * math.cos(pitch) + np.array([0.0, math.sin(pitch), 0.0]))
+            else:
+                f = prev_face if prev_face is not None else np.array(
+                    [math.sin(math.radians(c.yaw)), 0.0, -math.cos(math.radians(c.yaw))])
+            sched["carry_face"] = f
+            back = -f
+            left = tkit.unit(np.cross([0.0, 1.0, 0.0], back))
+            bank = float(e.get("bank", 0.0))
+            if e.get("face") is None:
+                # (banked into its turns: worked out from its path, only when the path also sets its facing)
+                pc = self._carry_point(where, t - 0.1, k, e)
+                pd = self._carry_point(where, t + 0.1, k, e)
+                acc = (pd - 2.0 * self._carry_point(where, t, k, e) + pc) / 0.01
+                bank += float(np.clip(-0.045 * float(np.dot(acc, left)), -38.0, 38.0))
+            up = np.cross(back, left)
+            ca, sa = math.cos(math.radians(bank)), math.sin(math.radians(bank))
+            left, up = left * ca + up * sa, up * ca - left * sa
+            F = np.diag([-1.0, 1.0, 1.0])
+            Qg = F @ np.column_stack([left, up, back]) @ F
+            Yg = F @ kit.yaw_turn(c.yaw) @ F
+            L = P[:3, :3].T @ Qg @ Yg.T
+            R_life = tkit.rot3(life[0])
+            D = R_life.T @ L
+            ang = math.acos(float(np.clip((np.trace(D) - 1.0) / 2.0, -1.0, 1.0)))
+            if ang > 1e-9:
+                ax = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]) / (2.0 * math.sin(ang))
+                R = R_life @ tkit.axis_angle(ax, ang * w)
+            else:
+                R = R_life
+            from kit.geo import euler_bedrock
+            eul = euler_bedrock(R, sched.get("carry_prev"))
+            sched["carry_prev"] = list(eul)
+            life[0] = list(eul)
+            life[1] = [-local[0] * 16.0, local[1] * 16.0, local[2] * 16.0]
+            s = float(e.get("scale", 1.0))
+            life[2] = [s, s, s]
+        # (its own life's wings, tail and crouch handed over to these, and back, over a few frames at the edges)
+        ov = tkit.smooth((t - (t0 - 0.25)) / 0.06) * tkit.smooth(((t1 + 0.22) - t) / 0.06)
+
+        def put(bone, ch, val):
+            g = p.get3(bone)
+            old_v = np.array(g[ch], dtype=float)
+            new_v = np.array(val, dtype=float)
+            if ch == 0:
+                new_v = new_v + 360.0 * np.round((old_v - new_v) / 360.0)
+            g[ch] = list(old_v + (new_v - old_v) * ov)
+
+        # its body: crouched to spring, squashed as it lands, level in flight
+        dip = -1.0 * crouch - 0.55 * squash
+        if body:
+            put(body, 1, [0.0, dip, 0.0])
+            if legs:
+                put(legs, 1, [0.0, -dip, 0.0])
+        # its wings: beating on its own clock (harder while it climbs or carries), held out to glide, flared to land
+        beat_hz = _hz(FLAP_HZ * (1.0 + 0.08 * ((c.i * 0.37) % 1.0)), 1.0, False)
+        beat = math.sin(2.0 * math.pi * (beat_hz * (t - t0) + ph))
+        strength = float(e.get("flap", 1.0)) if e is not None else 0.0
+        glide = float(e.get("glide", 0.0)) if e is not None else 0.0
+        flying = w
+        fl = float(opts.get("flare", 1.0))
+        phi = (25.0 * crouch + flying * ((1.0 - glide) * (52.0 + 40.0 * strength * beat) + glide * (74.0 + 4.0 * beat))
+               + 50.0 * fl * flare * (1.0 - flying) + 30.0 * fl * squash)
+        for wb, sg, name in ((wl, 1.0, "wing_l"), (wr, -1.0, "wing_r")):
+            if wb:
+                put(wb, 0, kit.crow_euler(name, (0.0, 0.0, sg * min(phi, 100.0)), c.yaw, c.pose))
+        if tail:
+            tx = 14.0 * crouch + flying * (8.0 + 6.0 * glide) + 18.0 * flare + 10.0 * squash
+            put(tail, 0, kit.crow_euler("tail", (-tx, 0.0, 0.0), c.yaw, c.pose))
+        # its head: turned back to its body's front (whatever its perched pose) and held level against its pitch
+        if head and flying > 1e-6:
+            hq = kit.POSES.get(c.pose, {}).get("head") if isinstance(c.pose, str) else None
+            Qh = kit.as_turn(hq).T if hq is not None else np.eye(3)
+            pitch_deg = 0.0
+            f = sched.get("carry_face")
+            if f is not None:
+                pitch_deg = math.degrees(math.asin(max(-1.0, min(1.0, float(f[1])))))
+            look = kit.turn(x=-0.6 * pitch_deg + 4.0 * math.sin(2.0 * math.pi * (1.3 * t + ph)),
+                            y=6.0 * math.sin(2.0 * math.pi * (0.9 * t + ph * 1.7)))
+            hfly = np.array(kit.crow_euler("head", Qh @ look, c.yaw, c.pose))
+            hlife = np.array(p.get3(head)[0])
+            # (of the two ways of writing the same turn, the one nearest its life's, so the blend doesn't spin it)
+            cands = [hfly, np.array([hfly[0] - 180.0, -180.0 - hfly[1], hfly[2] + 180.0])]
+            cands = [x + 360.0 * np.round((hlife - x) / 360.0) for x in cands]
+            hfly = min(cands, key=lambda x: float(np.sum((x - hlife) ** 2)))
+            p.get3(head)[0] = list(hlife + (hfly - hlife) * flying)
+        # its legs: down holding on while it carries, else tucked back in flight
+        if legs and flying > 1e-6:
+            grip = float(e.get("grip", 0.0)) if e is not None else 0.0
+            tuck = (1.0 - grip) * flying
+            if tuck > 1e-6:
+                p.get3(legs)[0] = list(kit.crow_euler("legs", (-55.0 * tuck, 0.0, 0.0), c.yaw, c.pose))
+
+    @staticmethod
+    def _carry_at(where, t, k):
+        got = where(t)
+        if got is None or k >= len(got):
+            return None
+        return got[k]
+
+    def _carry_point(self, where, t, k, fallback):
+        e = self._carry_at(where, t, k)
+        if e is None:
+            e = fallback
+        return np.asarray(e["at"], dtype=float)
 
 
 def _find(parts, key):

@@ -268,6 +268,7 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
 
     strips = {"tail": [], "sash_rag": [], "mantle_rag": [], "fringe": [], "hatrag": []}
     mists = {}
+    bombs = {}
     crow_cubes = []
     lantern = []
     for c in cubes:
@@ -279,6 +280,9 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
             continue
         if part.startswith("mist_"):
             mists.setdefault(part, []).append(c)
+            continue
+        if part.startswith("bomb_"):
+            bombs.setdefault(part, []).append(c)
             continue
         if part == "head":
             put(c, "head")
@@ -334,6 +338,20 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
     put(knot, "sash_knot")
     for k, c in enumerate(sorted(strips["sash_rag"], key=lambda c: c.center()[0])):
         _chain(m, c, f"sash_rag_{k}", "sash_knot", "sash_rag", 2, springs, put)
+    # The gourd bombs tied on the rope bandolier, each on its own bone (pivot where its twine ties on), riding with
+    # the part of the coat it hangs on (the lob hides the one he plucks)
+    for name in sorted(bombs, key=lambda n: int(n.split("_")[1])):
+        cs = bombs[name]
+        ctr = np.array([c.center() for c in cs])
+        top = max(float(c.center()[1]) + 0.5 * max(c.size) for c in cs)
+        pivot = np.array([ctr[:, 0].mean(), top, ctr[:, 2].mean()])
+        if np.linalg.norm(pivot - np.array(knot.center())) < 4.0:
+            parent = "sash_knot"
+        else:
+            parent = "body" if pivot[1] >= WAIST_Y else "skirt"
+        bone(name, pivot, parent)
+        for c in cs:
+            put(c, name)
     # The hem's tails: back (z > 3), front (z < -3), sides
     tails = strips["tail"]
     back = sorted([c for c in tails if c.center()[2] > 3.0 and abs(c.center()[0]) < 8.0], key=lambda c: c.center()[0])

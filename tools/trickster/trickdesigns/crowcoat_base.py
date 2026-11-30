@@ -15,6 +15,8 @@ The head slot (Bedrock units; front -z, own left +x):
 The collar's flared sides stand at x = +-5.8 inside, its lapels at the front from y 73.5 to 81.5; the dark inside of the
 coat (its "void") shows under the head between the lapels.
 """
+import math
+
 import numpy as np
 
 from firekit import fmats as F
@@ -28,6 +30,34 @@ HAT_UNDER = HAT_Y - 0.5
 HEAD_C = np.array([0.0, 86.5, -0.5])
 HEAD_SPACE = np.array([8.5, 9.0, 6.5])
 COLLAR_BACK = 4.5
+
+# His gourd bombs on the rope bandolier: (where its twine ties on, its middle). Two on the rope across his chest and
+# belly, one hanging from the knot at his right hip.
+BOMB_R = (3.1, 2.7, 3.1)
+BOMBS = [
+    ((1.6, 62.1, -7.4), (1.9, 58.5, -10.5)),
+    ((-2.4, 56.5, -7.3), (-2.7, 52.8, -10.3)),
+    ((-8.4, 46.0, -7.4), (-8.7, 41.6, -10.0)),
+]
+
+
+def bomb(s, tie, c):
+    """A little rotten gourd bomb: a ribbed rind spotted with mould, a crack of poison light, a curled dead stem, tied
+    to the rope by a twist of twine."""
+    rx, ry, rz = BOMB_R
+    s.blob(c, BOMB_R, "bomb_rind", slices=3)
+    for k in range(4):
+        a = 2.0 * math.pi * (k + 0.5) / 4.0
+        out = np.array([math.sin(a), 0.0, math.cos(a)])
+        p = c + out * (rx - 0.3)
+        s.seg(p + np.array([0.0, ry * 0.55, 0.0]), p - np.array([0.0, ry * 0.55, 0.0]), 1, 1, "bomb_rib",
+              side=np.cross(out, [0.0, 1.0, 0.0]))
+    # (a short crack of poison light low on its front, not across it)
+    s.seg(c + np.array([0.6, 0.2, -rz - 0.05]), c + np.array([-0.4, -1.3, -rz + 0.15]), 1, 1, "bomb_glow",
+          side=(1.0, 0.0, 0.0))
+    top = c + np.array([0.0, ry, 0.0])
+    s.seg(top - np.array([0.0, 0.6, 0.0]), top + np.array([0.3, 1.2, 0.0]), 1, 1, "bomb_stem")
+    s.seg(tie, top + np.array([0.0, 0.4, 0.0]), 1, 1, "bomb_tie", side=(1.0, 0.0, 0.0))
 
 
 def build(s, face=None, collar_eyes=False, collar_crow=False, wisps=False):
@@ -50,12 +80,19 @@ def build(s, face=None, collar_eyes=False, collar_crow=False, wisps=False):
             y = 47.0 + k * 5.5
             z = -6.05 if y < 58.0 else -6.55
             s.box((sg * 4.0, y, z), (2, 2, 1), "button")
-    s.seg((8.5, 72.0, -7.0), (-8.0, 48.5, -6.4), 4, 1, "sash", side=(0.8, 0.6, 0.0))
-    knot = np.array([-8.5, 47.5, -6.6])
-    s.box(knot, (4, 4, 2), "sash")
-    for dx, L in ((-1.0, 12.0), (1.5, 9.0)):
-        s.seg(knot + np.array([dx, -1.0, -0.2]), knot + np.array([dx * 2.0, -L, -0.8]), 2, 1, "sash_rag",
+    # (the user, November 29, 2026: the red sash went ("I dunno if I like that red cross across his body") and his
+    # rotten pumpkin bombs hang on his body instead ("have the bombs attached to his skeleton"): a frayed rope
+    # bandolier from his left shoulder to his right hip, knotted there, three little gourd bombs tied on it. The rig
+    # still calls the rope "sash", its knot "sash_knot" and its frayed ends "sash_rag"; each bomb is its own part,
+    # bomb_<k> (the lob plucks one).)
+    s.seg((8.5, 72.0, -7.2), (-8.0, 48.5, -6.6), 2, 2, "sash", side=(0.8, 0.6, 0.0))
+    knot = np.array([-8.5, 47.5, -6.9])
+    s.box(knot, (3, 3, 2), "sash")
+    for dx, L in ((-0.8, 8.0), (1.2, 5.5)):
+        s.seg(knot + np.array([dx, -1.0, -0.2]), knot + np.array([dx * 1.6, -L, -0.6]), 1, 1, "sash_rag",
               side=(1, 0, 0))
+    for k, (tie, c) in enumerate(BOMBS):
+        bomb(s.part(f"bomb_{k}"), np.array(tie), np.array(c))
     # A short mantle cape over the shoulders, its hem in tatters.
     # (set back, so it shows over the shoulders and down the back, not across the chest)
     s.tube([(0.0, 62.0, 3.5), (0.0, NECK_Y + 1.0, 3.0)], [30.0, 25.0], "mantle", depths=[11.0, 10.0])
@@ -71,13 +108,18 @@ def build(s, face=None, collar_eyes=False, collar_crow=False, wisps=False):
             o = ep + np.array([sg * 4.0, -1.0, -3.6 + k * 1.8])
             s.seg(o, o + np.array([sg * 0.6, -5.0 - (k % 2) * 1.5, 0.0]), 1, 1, "fringe")
 
-    # The high open collar, lit from within: a tall back, flared sides, lapels folded open at the front.
+    # The high open collar, lit from within: a tall back, flared sides, a low band across the front under the chin,
+    # and lapels folded down flat onto the chest (the user, November 29, 2026: the old angled lapel panels and the dark
+    # box between them looked like "a bunch of boxes that don't look like they are supposed to be together").
     s.plate((0.0, 81.0, 5.5), (0, 0, 1), (0, 1, 0), 14, 16, 2, "collar")
     s.plate((0.0, 81.0, 4.2), (0, 0, 1), (0, 1, 0), 11, 13, 1, "void")
     for sg in (1.0, -1.0):
-        s.plate((sg * 6.8, 79.5, 1.5), (sg, 0.0, 0.0), (sg * 0.25, 1.0, 0.0), 10, 12, 2, "collar")
-        s.plate((sg * 6.0, 77.5, -4.2), (sg * 0.9, 0.0, -1.0), (sg * 0.35, 1.0, 0.0), 5, 8, 2, "collar")
-    s.box((0.0, 76.0, 1.0), (10, 5, 9), "void")          # (narrower than the back's dark: no shared faces)
+        s.plate((sg * 6.8, 79.5, 1.5), (sg, 0.0, 0.0), (sg * 0.25, 1.0, 0.0), 10, 12, 1, "collar")
+        # the front band, from the side's front edge round to the middle (two pieces meeting under the chin)
+        s.seg((sg * 6.6, 75.2, -3.4), (sg * 0.2, 75.2, -5.3), 3, 1, "collar", side=(0, 1, 0), tag="band")
+        # the lapel: folded down from the collar's foot onto the chest, flat on it, narrowing to its point
+        s.seg((sg * 6.9, 74.3, -6.35), (sg * 3.9, 71.6, -6.35), 3, 1, "collar", side=(0, 0, 1), tag="flap")
+    s.box((0.0, 75.5, 1.0), (10, 4, 9), "void")          # (narrower than the back's dark: no shared faces)
     s.box((0.0, 78.8, 1.0), (9, 1, 7), "innerglow")
     if collar_eyes:
         # Two eyes hanging in the dark inside the collar (set on the dark of its back, so they look out through it).
@@ -323,6 +365,20 @@ def tailoring(s):
             s.box((27.0 + sx * 2.6, 36.6, -9.0 + sz * 2.6), (1, 1, 1), "lantern")
 
 
+def bomb_materials():
+    """The gourd bombs' look: the rotten gourd he lobs (trickmobs/rig.py's), and twine."""
+    try:
+        from trickmobs.rig import gourd_materials
+        g = gourd_materials()
+        rind, rib, glow, stem = g["gourd_rind"], g["gourd_rib"], g["gourd_glow"], g["gourd_stem"]
+    except ImportError:
+        rind = rib = T.solid(T.GOURD, seed=5691, idx=2.4)
+        glow = T.glowing(T.TOXIC, seed=5692, base_pal=T.GOURD)
+        stem = T.solid(T.WOOD_ROT, seed=5693, idx=1.4)
+    return {"bomb_rind": rind, "bomb_rib": rib, "bomb_glow": glow, "bomb_stem": stem,
+            "bomb_tie": T.shag(T.STRAW_DEAD, seed=5694)}
+
+
 def materials():
     """The coat's materials (a version adds its head's: `mats = base.materials(); mats.update({...})`)."""
     coat = TL.weathered(TL.sewn(T.cloth(T.COAT_GREEN, seed=5601, holes=0.04), COAT_SEAMS, under_seams=True,
@@ -341,9 +397,10 @@ def materials():
                                      patches=TAIL_PATCHES, seed=5689),
                              mould=0.6, mould_low=18.0, mould_high=40.0, seed=5663),
         "button": TL.tagged(T.metal(F.BRASS, seed=5605, rust=0.3), {"straw": T.shag(T.STRAW_DEAD, seed=5685)}),
-        "sash": TL.weathered(TL.trimmed(T.cloth(T.BLOOD, seed=5607, folds=0.5), seed=5664), grime=0.25,
-                             mildew=0.0, seed=5665),
-        "sash_rag": TL.weathered(T.cloth(T.BLOOD, seed=5609, ragged=1.0), grime=0.25, mildew=0.0, seed=5666),
+        # (the rope bandolier, its frayed ends and the bombs on it)
+        "sash": TL.weathered(T.woven(T.STRAW_DEAD, seed=5607, strand=1.0, mold=0.2), grime=0.35, seed=5665),
+        "sash_rag": TL.weathered(T.shag(T.STRAW_DEAD, seed=5609), grime=0.3, seed=5666),
+        **bomb_materials(),
         "mantle": TL.tagged(
             TL.weathered(TL.sewn(T.cloth(T.SOOT, seed=5611, holes=0.05), MANTLE_SEAMS, patches=MANTLE_PATCHES,
                                  braids=MANTLE_BRAIDS, seed=5667), under_pal=TL.LINING, seed=5668),
@@ -356,6 +413,7 @@ def materials():
             TL.stitched(TL.weathered(T.cloth(T.COAT_GREEN, seed=5619, folds=0.4), mildew=0.03, seed=5674), min_face=4.0),
             {"flap": TL.stitched(TL.weathered(T.cloth(T.COAT_GREEN, seed=5686, folds=0.3), fade=0.2, seed=5687),
                                  min_face=2.0),
+             "band": TL.weathered(T.cloth(T.COAT_GREEN, seed=5689, folds=0.2), fade=0.15, seed=5690),
              "brass": T.metal(F.BRASS, seed=5688, rust=0.4)}),
         "void": T.mouth(seed=5621),
         "innerglow": T.glowing(T.TOXIC, seed=5623, base_pal=T.MOUTH),

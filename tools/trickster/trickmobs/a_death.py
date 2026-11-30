@@ -2,10 +2,11 @@
 The Lord of the Flock's death (animation.trickster.death, once 4.5 s, its last pose stays):
 
   0.0   the killing blow jolts it back
-  0.3   scream: it rears up, head thrown back, sleeves flung out wide, the scythe raised high, shrieking and shaking
+  0.3   scream: it rears up, head thrown back, sleeves flung out wide, shrieking and shaking, its floating scythe
+        trembling beside it
   0.9   scatter: every crow springs off it at once (the game sends them flying away); the face's light starts to die
-  1.15  the fingers of mist let go: the scythe tips out of them and clatters down beside it (it hits the ground,
-        bounces twice and lies flat)
+  1.15  the magic holding its scythe up fails: it tips over and clatters down beside it (it hits the ground, bounces
+        twice and lies flat)
   ...   the empty coat sags, its sleeves hanging limp, its hover failing
   2.6   thud: it drops to the ground, then topples over onto its back, sleeves flopping out across the ground, rags
         splaying; the face's light is out
@@ -303,17 +304,18 @@ def death(rig):
         return copy(cache[key])
 
     def held(t):
-        """The coat with the scythe still in its hand."""
+        """The coat with the scythe still floating beside it (he only held it to attack): trembling as he shrieks,
+        then sinking and tipping as the magic that holds it up fails."""
         p = coat_at(t)
-        r = curve(t, [(0.0, 0.0), (0.1, 0.0), (0.32, 1.0), (0.9, 1.0), (1.0, 0.85)])
+        root = p.get3("root")[1] if "root" in p else (0.0, 0.0, 0.0)
+        at, S, B = a_move.hover(t, root=root)
         sg = curve(t, [(0.0, 0.0), (0.9, 0.0), (RELEASE, 1.0)])
-        S = tkit.unit(S0 + (S_RAISE - S0) * r)
-        B = tkit.unit(B0 + (B_RAISE - B0) * r)
         S = tkit.unit(S + (S_SAG - S) * sg)
         B = tkit.unit(B + (B_SAG - B) * sg)
         shake = ring(t, CUES["scream"], 4.5, 1.6, 1.0) * (1.0 - tkit.smooth((t - 0.95) / 0.25))
         S = tkit.unit(S + np.array([0.05 * shake, 0.0, 0.03 * shake]))
-        SC.hold(rig, p, S, B)
+        at = at + np.array([0.0, -2.5 * sg, 0.0])
+        SC.place(rig, p, at, S, B)
         return p
 
     fallp = ScytheFall(rig, held)
