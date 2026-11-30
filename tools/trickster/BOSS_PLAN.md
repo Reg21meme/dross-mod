@@ -8,7 +8,7 @@ files. Change it only by asking the lead (the main session).
 - Code id **`trickster`** (entity `dross:trickster`, package `boss/trickster/`); in-game name **Lord of the Flock**.
 - Its look: round 3's **Coat of Crows** (round 2's 5G) with an evil scarecrow face in its collar. Seven faces are being
   made (5G1-5G7, `tools/trickster/trickdesigns/t05_g<N>_*.py`); the fight wears **5G7** in 5G3's bleached sack colour (the
-  user, November 29, 2026: "5G3's face colour and 5G7's face is the match"; `trickmobs/rig.py` `DEFAULT_FACE`). The face sits on the `head` bone only, so no animation depends on which face.
+  user, November 29, 2026: "5G3's face colour and 5G7's face is the match"; `trickmobs/rig.py` `DEFAULT_FACE`). The face sits under the `head` bone (its painted features on the face rig's bones: "His face" below).
 - Its crows: the **Plague Crow** (`dross:plague_crow`), a mob the size of a Plague Rat (about 0.65 blocks from beak tip to
   tail tip, hitbox about 0.5 x 0.45), never the Plague Ravager's size. **The crows perched on the boss are the same crow,
   the same size and look**: when he sends them, each one leaves from exactly where it sat on him.
@@ -125,6 +125,26 @@ Moments are seconds from the start; the game acts on the generated values.
    snaps (a frame whose angular speed jumps far above its neighbours'); loops join; the hem never goes under the ground.
 7. Previews for every animation: a GIF and a filmstrip, all on one page (`boss-previews/blightwood/trickster/animations/`).
 
+**His face** (the user, November 30, 2026: "I want to make his face more animated, like his death and stuff: he should
+open and close his mouth for stuff, make sad and mad faces"): 5G7's painted features are rigged (`trickmobs/rig.py`
+`_face_rig`; the game reads none of these bones): `brow_l`/`brow_r` (lift, tilt, knit), `eye_l`/`eye_r` (each eye's
+smear: squint, blink, widen along its slant) with `glow_l`/`glow_r` (its light: out = scaled to nothing), `mouth_l`/
+`mouth_r` (the leer's corners up or down), `jaw` (the lower lip drops to open the mouth, a dark inside and lower teeth,
+hidden at rest, showing) with `jaw_l`/`jaw_r` (the corners' lower lip pinching shut). Each moves only in the face's plane,
+so nothing leaves the sack or flickers; at rest the face is exactly 5G7's. Every animation's face is `trickmobs/face.py`
+(`FACES`, keyed by `tkit.record`), starting and ending on idle's (the sly leer as designed):
+`dormant` slack and dark, a sad droop; `wake` a twitch, the eyes light and snap open wide as the head snaps up, the leer
+spreads and the mouth cackles open, settling into the leer; `idle` the leer, a slow blink as the head turns, the raised
+brow arching, a twitch of the scowling one; `glide`/`dash` a snarl (brows down, eyes narrowed, teeth bared; the dash's
+wider); `hurt` a flinch (brows up, eyes squeezed, a gasp); `swipe`/`swipe3` mad (squinting in the wind-up, teeth
+clenched), a roar on each blow, the biggest on the last; `swipe`'s ends sly, `swipe3`'s in a wide grin as he twirls;
+`send_crows` glaring as he gathers, eyes flaring wide, a shout on the command; `lob` a sly grin and a wink as he lobs;
+`laugh` eyes squeezed with glee, brows up, the jaw flapping open and shut with each cackle; `arm` eager, delighted at the
+puff, a "heh" at the catch, a wide grin on the twirl; `sink` a breath in, a grin going down; `rise` eyes wide and a gasp
+coming up; `rest` a slack, blank scarecrow's face, the mouth ajar; `pop` shock, then screwed up as it crumples; `death`
+pain, a gaping, quivering scream, then sorrow (brows up in the middle, corners down, the mouth sagging open) as the eyes
+close and their light goes out.
+
 ## The Plague Crow: `animation.plague_crow.<name>`
 
 | Name | Loop | Length | Moments | What happens |
@@ -177,7 +197,7 @@ over 30%, goes 24 blocks off or dies (then it goes straight for their things), a
 circle again for a minute. It never attacks for this.
 
 **It spawns by itself** (the user, November 29, 2026) in **Blightwood, the Silverwood Forest and the Cinder Wastes**, only
-those: in their monster lists (`tools/terrain/worldgen.py`, "the Plague Crow": weights 16, 8 and 8, groups of 1-3, on top
+those: in their monster lists (`tools/terrain/worldgen.py`, "the Plague Crow": weights 16, 4 and 5 (about 1 monster spawn in 16, 11 and 20), groups of 1-3, on top
 of each biome's own mobs' shares, no spawn cost in the Cinder Wastes), with its own rule (`PlagueCrowSpawns`): in any
 light, on solid ground or leaves with room over it, on the land (not in caves, lairs or the sewers), never in the hub's
 safe zone, never while 4 wild crows are within 64 blocks (`WILD_CROW_SPAWN_CAP`, `_AREA`). The Silverwood Forest's lower
