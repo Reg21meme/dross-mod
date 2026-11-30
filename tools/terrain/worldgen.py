@@ -885,8 +885,10 @@ SPAWN_OVERRIDES["silverwood_forest"] = {
 # Pallbearers back, nor they it), and the Silverwood Forest's lower monster limit doesn't count it
 # (dimension/DrossMonsterLimit), nor do the giants' own caps (they count only giants).
 PLAGUE_CROW_GROUP = (1, 3)
-PLAGUE_CROW_SILVERWOOD_WEIGHT = 8    # (the giant's 40: about 1 monster try in 6 picks a crow)
-PLAGUE_CROW_CINDER_WEIGHT = 8        # (the wastes' own four, 94: about 1 in 13)
+PLAGUE_CROW_SILVERWOOD_WEIGHT = 4    # (the giant's 40: 1 monster try in 11 picks a crow; the user, November 30, 2026:
+                                     #  "for the Silverwood forests make it 1 in 12", the closest whole weight)
+PLAGUE_CROW_CINDER_WEIGHT = 5        # (the wastes' own four, 94: about 1 in 20; the user: "a little too often ... for
+                                     #  Cinder Wastes make it 1 in 20")
 PLAGUE_CROW_BLIGHTWOOD_WEIGHT = 16   # (the rats and witches, about 240: about 1 in 16; added in sewer_spawns)
 
 

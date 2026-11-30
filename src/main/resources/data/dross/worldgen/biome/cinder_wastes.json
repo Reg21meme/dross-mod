@@ -53,7 +53,7 @@
       },
       {
         "type": "dross:plague_crow",
-        "weight": 8,
+        "weight": 5,
         "minCount": 1,
         "maxCount": 3
       }
