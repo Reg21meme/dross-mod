@@ -112,10 +112,12 @@ def send_crows(rig):
     T = SEND_T
     base = a_move.idle_pose(rig, 0.0)
     # the key poses (model frame): 0 gathered in, 1 flared wide, 2 the command, 3 the command held (eased)
-    R_UP = [rdir(15.0, -58.0), rdir(-2.0, 6.0), rdir(52.0, 4.0), rdir(50.0, 1.0)]
-    R_FO = [rdir(72.0, -30.0), rdir(-8.0, 12.0), rdir(76.0, 2.0), rdir(74.0, -2.0)]
-    L_UP = [ldir(18.0, -58.0), ldir(-8.0, 20.0), ldir(4.0, 10.0), ldir(8.0, 4.0)]
-    L_FO = [ldir(70.0, -28.0), ldir(-14.0, 28.0), ldir(6.0, 6.0), ldir(12.0, 0.0)]
+    # (the elbows kept nearly straight and the arms no higher than the shoulders: the crows perched on the forearms and
+    # shoulders are never pinched)
+    R_UP = [rdir(30.0, -50.0), rdir(-2.0, -4.0), rdir(34.0, -12.0), rdir(36.0, -14.0)]
+    R_FO = [rdir(44.0, -42.0), rdir(-6.0, 0.0), rdir(42.0, -9.0), rdir(44.0, -12.0)]
+    L_UP = [ldir(30.0, -50.0), ldir(-8.0, -4.0), ldir(6.0, -12.0), ldir(10.0, -14.0)]
+    L_FO = [ldir(44.0, -42.0), ldir(-12.0, 0.0), ldir(10.0, -9.0), ldir(14.0, -12.0)]
     CMD_S = rdir(74.0, 38.0)                        # the floating scythe at his command: its snath up and forward,
     CMD_B = tkit.unit((0.15, -0.55, -0.82))         # its blade hooking down at his prey
     U_KEYS = [(0.0, 0.0), (0.3, 0.0), (0.5, 1.0), (0.62, 1.0), (0.84, 2.0), (1.12, 3.0)]
@@ -171,12 +173,15 @@ def send_crows(rig):
     for i in range(len(rig.crows)):
         tl = SEND_ORDER.get(i, 0.6 + 0.4 * i / max(len(rig.crows) - 1, 1))
         meta[f"crow_{i}"] = round(tl, 3)
-        events.append(("launch", i, tl, min(0.62, T - 0.06 - tl)))
+        events.append(("launch", i, tl, min(0.62, T - 0.06 - tl), 0.0 if i == 7 else 0.4))
     flare = Wind(base=lambda t: (0.0, 0.9 * tkit.bump(t, 0.36, 0.52, 0.7, 0.95), 0.25 * tkit.bump(t, 0.7, 0.85, 0.95,
                                                                                                   1.15)),
                  gust=0.12, cycles=1, period=T, seed=11, up=0.3)
+    events.append(("neutral", 1.3, 1.58))
+    springs = {"fore": dict(freq=5.0, zeta=0.7, limit=35.0), "hand": dict(limit=40.0),
+               "lantern_chain": dict(zeta=0.6), "lantern": dict(zeta=0.65)}
     return tkit.record(rig, "send_crows", T, frame, loop=False, start="idle", end="idle", settle=0.35, wind=flare,
-                       crows=crowlife.Life("alert", events=events), meta=meta)
+                       overrides=springs, crows=crowlife.Life("alert", events=events, steady=28.0), meta=meta)
 
 
 # ---------------------------------------------------------------- the rotten gourd

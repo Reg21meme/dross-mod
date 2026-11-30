@@ -14,7 +14,7 @@ A crow's bones come from rig.Crow: its root (its feet) and, with crowkit's crows
       ("burst", t0, t1[, crows])           every crow (or those listed) bursts up off its perch at about t0, flaps
                                            over it, lands back at about t1 (staggered)
       ("flap", t0, t1, strength[, crows])  every crow (or those listed) flaps where it stands (an alarm), 0..1
-      ("launch", i, t[, back])             crow i crouches and springs off at t (the game sends it from there, if it's
+      ("launch", i, t[, back[, crouch]])   crow i crouches (crouch: how deep, 1 default) and springs off at t (the game sends it from there, if it's
                                            one he sends, and hides its perch: send_crows); a crow he kept flaps up over
                                            its perch and lands back `back` s later (0.62)
       ("leave", i, t[, gone])              crow i springs off at t and away, hidden `gone` s later (0.15: death's
@@ -374,6 +374,8 @@ class Life:
             if i == c.i:
                 back = ev[3] if (kind == "launch" and len(ev) > 3) else (0.62 if kind == "launch" else None)
                 crouch = tkit.bump(t, tl - 0.22, tl - 0.08, tl - 0.08, tl)
+                if kind == "launch" and len(ev) > 4 and ev[4] is not None:
+                    crouch *= ev[4]
                 spring = tkit.smooth((t - tl) / 0.12)
                 if back is not None:
                     land = tl + back

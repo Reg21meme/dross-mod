@@ -32,8 +32,8 @@ from . import scythe as SC
 from .tkit import Pose, Wind, curve, lean
 
 ARM_T = 3.7
-ARM_CUES = dict(crows=0.3, puff=1.12, deliver=1.78, catch=1.86, twirl=2.34, release=2.96, ready=3.3)
-PUFF = 1.12                   # the scythe appears among the gathered crows in a puff of green smoke (`puff`)
+ARM_CUES = dict(crows=0.3, puff=1.16, deliver=1.78, catch=1.86, twirl=2.34, release=2.96, ready=3.3)
+PUFF = 1.16                   # the scythe appears among the gathered crows in a puff of green smoke (`puff`)
 PUFF_GROW = 0.2               # ...growing from nothing to its size (a little past it, and back) over this long
 SWITCH = 0.05                 # (the hidden scythe leaves his hand for its place among the crows: unseen till PUFF)
 PHI_DELIVER = 90.0            # how the crows bring it: the snath straight out to his right, the blade hanging down
@@ -49,8 +49,10 @@ RELEASE_DELAY = (0.0, 0.05, 0.02, 0.07, 0.035)  # ...and lets go of the snath, a
 HOLD_AT = ((-58.0, 120.0, 34.0), (-30.0, 142.0, 40.0), (-58.0, 150.0, -14.0), (-30.0, 158.0, -30.0), (-10.0, 166.0, 14.0))
 LAND_FROM = ((-14.0, 14.0, 12.0), (-8.0, 14.0, 14.0), (-10.0, 18.0, 2.0), (0.0, 20.0, -10.0), (-4.0, 20.0, 4.0))
 AWAY_AZIM = (-12.0, -38.0, -64.0, -96.0, -128.0)  # which way round him each flies off (azim: 0 his right, -90 behind)
-GATHER = (1.0, 1.04, 0.98, 1.06, 1.02)          # when each has flown round into its place over him, ready
-WHEEL_AT = ((-52.0, 104.0, 26.0), (-40.0, 122.0, 34.0), (-58.0, 132.0, 6.0), (-26.0, 140.0, -6.0), (-12.0, 150.0, 18.0))
+GATHER = (1.04, 1.08, 1.02, 1.1, 1.06)          # when each has flown round into its place over him, ready
+WHEEL_AT = ((-64.0, 96.0, -22.0), (-46.0, 108.0, -6.0), (-62.0, 126.0, -34.0), (-36.0, 128.0, -24.0),
+            (-24.0, 146.0, -14.0))                 # (each one's turn out round his right side on its way up)
+FORM_GO = PUFF + 0.06         # the formation hangs there, bobbing, until it sets off with the scythe
 RELEASE_OUT = (-1.0, 1.0, -1.0, 1.0, -1.0)      # each peels off to its own side
 
 
@@ -139,7 +141,7 @@ class Arming:
         # the head: tipped back to call them, follows them up and away behind him, watches the sky ahead for them, then
         # them coming down into his hand; looks up at the blade as he swings it up, follows the spin, back to idle
         h_turn = curve(t, [(0.0, 0.0), (0.22, 2.0), (0.55, -22.0), (0.86, -34.0), (1.06, -28.0), (1.26, -22.0),
-                           (1.5, -26.0), (1.8, -38.0), (2.0, -34.0), (2.24, -6.0), (2.4, -4.0), (2.62, -16.0),
+                           (1.5, -24.0), (1.8, -30.0), (2.0, -28.0), (2.3, -8.0), (2.44, -5.0), (2.62, -14.0),
                            (2.8, -8.0), (3.0, -18.0), (3.2, -6.0), (3.36, 0.0), (ARM_T, 0.0)])
         h_fwd = curve(t, [(0.0, 0.0), (0.22, -9.0), (0.55, -15.0), (0.86, -18.0), (1.1, -15.0), (1.3, -17.0),
                           (1.55, -4.0), (1.82, 6.0), (2.0, 8.0), (2.24, -10.0), (2.4, -11.0), (2.62, 7.0),
@@ -231,23 +233,39 @@ class Arming:
             P0 = self.puff_spot()
             mid1 = H + tkit.azim(22.0) * 72.0 + up * 34.0
             D0 = tkit.unit(mid1 - P0)
-            pts = [P0 - D0 * 2.0, P0, mid1,
+            pts = [P0, mid1,
                    H + Sd * 56.0 + tkit.azim(70.0) * 14.0 + up * 12.0,   # swinging round in from his right
                    H + Sd * 22.0 + up * 3.0, H]
-            times = [0.88, PUFF + 0.06, 1.42, 1.62, 1.72, ARM_CUES["deliver"]]
-            self._flights["formation"] = _flight(times, pts, v_start=D0 * 6.0)
+            times = [FORM_GO, 1.44, 1.63, 1.72, ARM_CUES["deliver"]]
+            self._flights["formation"] = _flight(times, pts)
+            self._flights["formation_dir"] = D0
         return self._flights["formation"]
+
+    def formation_at(self, t):
+        """The formation's grip point and velocity at t: bobbing gently where they gathered, then the swoop."""
+        f = self.formation()
+        if t < FORM_GO:
+            w = 2.0 * math.pi * 2.2
+            u = t - FORM_GO
+            G = f(FORM_GO) + np.array([0.0, 0.8 * (math.cos(w * u) - 1.0), 0.0])
+            return G, np.array([0.0, -0.8 * w * math.sin(w * u), 0.0])
+        _G, _tan = f(t, True)
+        return f(t), f(t, velocity=True)
 
     def carry_path(self, t):
         """The scythe's grip on the crows' way in (Bedrock units, the model's frame), and its snath and blade."""
         H = self.hand_deliver
         Sd, Bd = self.dirs(ARM_CUES["deliver"], PHI_DELIVER)
-        G, tan = self.formation()(t, True)
-        # (the snath trailing behind the grip along its way, the blade hanging under it; onto the hand's own at the end)
-        S = tkit.unit(-tan)
-        B = np.array([0.0, -1.0, 0.0])
+        G, v = self.formation_at(t)
+        # (the snath trailing behind the grip along its way, the blade hanging under it; hanging, it lies along the way
+        # they'll go; coming in, it turns onto the hand's own, which wins as they slow)
         wo = tkit.smooth((t - 1.48) / (ARM_CUES["deliver"] - 1.48))
-        S = tkit.unit(S + (Sd - S) * wo)
+        S_hang = -self._flights["formation_dir"]
+        S_move = -np.asarray(v) + 30.0 * Sd * wo
+        n = float(np.linalg.norm(S_move))
+        wm = tkit.smooth((t - FORM_GO) / 0.2)
+        S = tkit.unit(S_hang * (1.0 - wm) + (S_move / n if n > 1e-6 else S_hang) * wm)
+        B = np.array([0.0, -1.0, 0.0])
         B = tkit.unit(B + (Bd - B) * wo)
         # (its end follows his hand as it moves)
         wf = tkit.smooth((t - 1.42) / (ARM_CUES["deliver"] - 1.42))
@@ -316,7 +334,7 @@ class Arming:
 
     def formation_bank(self, t):
         h = 0.04
-        g = [self.carry_path(min(max(x, 0.88), ARM_CUES["catch"]))[0] for x in (t - h, t, t + h)]
+        g = [self.carry_path(min(max(x, 0.0), ARM_CUES["catch"]))[0] for x in (t - h, t, t + h)]
         v = (g[2] - g[0]) / (2.0 * h)
         a = (g[2] - 2.0 * g[1] + g[0]) / (h * h)
         hz = np.array([v[0], 0.0, v[2]])
@@ -346,7 +364,7 @@ class Arming:
             pf = self.perch_face[c]
             pf = tkit.unit(np.array([pf[0], 0.0, pf[2]]))
             self._flights[key] = _flight([t0, t0 + 0.16, t0 + 0.36, tg - 0.16, tg],
-                                         [P + up * 0.5, P + up * 7.0 + pf * 6.0, np.array(WHEEL_AT[k]), pre, slot],
+                                         [P + up * 0.5, P + up * 10.0 + pf * 4.0, np.array(WHEEL_AT[k]), pre, slot],
                                          v_end=v_end)
         return self._flights[key](t, tangent)
 
@@ -444,11 +462,13 @@ def _flight(times, pts, end_still=True, v_start=None, v_end=None):
     sp = CubicSpline(T, P, bc_type=bc)
     lo, hi = float(T[0]), float(T[-1])
 
-    def f(t, tangent=False, accel=False):
+    def f(t, tangent=False, accel=False, velocity=False):
         tt = min(max(t, lo), hi)
         p = sp(tt)
         if accel:
             return sp(tt, 2)
+        if velocity:
+            return sp(tt, 1) if lo <= t <= hi else np.zeros(3)
         if not tangent:
             return p
         # (its velocity, looking a little ahead: defined, and smooth, where it starts or stops)
