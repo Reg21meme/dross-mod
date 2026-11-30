@@ -1367,7 +1367,7 @@ EVENTS = [
           "Lord of the Flock hurts", VOICE, "Hurt", picks=(1, 3)),
     Event(BOSS, "shriek", tr_shriek, ("EEEYAAAAH!: rising and piercing, his crows cawing in alarm",
                                       "a snarling hiss tearing open into a deep, ragged AAAAGH!"),
-          "Lord of the Flock shrieks", VOICE, "The real one found among his clones", reach=FAR),
+          "Lord of the Flock shrieks", VOICE, "The real one found among his clones", reach=FAR, picks=(1,)),
     Event(BOSS, "death", tr_death, ("a long shriek dissolving into a storm of cawing crows, the empty coat's thud, the hat",
                                     "a shriek breaking into a last strangled laugh, the crows scattering, the thud, the hat"),
           "Lord of the Flock dies", VOICE, "Death (timed with his death: play it at its start; the thud is in it)",
@@ -1415,18 +1415,18 @@ EVENTS = [
           "Empty coat drops", FIELD, "The empty coat dropping (already in the death; for any other drop)", picks=(2,)),
     Event(BOSS, "arm_crows", tr_arm_crows, ("a burst of wings and caws spiralling up and away",
                                             "his rasped kraa! sending them, then the wings"),
-          "Crows fly off", SCYTHE, "His crows flying off to fetch his scythe (at arm's crows)"),
+          "Crows fly off", SCYTHE, "His crows flying off to fetch his scythe (at arm's crows)", picks=(1,)),
     Event(BOSS, "scythe_puff", tr_scythe_puff, ("a deep whoomp of smoke, a fizzing hiss, a glassy shimmer",
                                                 "a sharp poof, the poison fizzing and bubbling out",
                                                 "a breath of air sucked in, the puff, the blade's ring"),
-          "Scythe appears", SCYTHE, "His scythe appearing in a puff of green smoke (at arm's puff)"),
+          "Scythe appears", SCYTHE, "His scythe appearing in a puff of green smoke (at arm's puff)", picks=(2,)),
     Event(BOSS, "scythe_catch", tr_scythe_catch, ("the snath slapping into his grip, the rusted blade ringing",
                                                   "the same, and his low gleeful heh-heh"),
-          "Scythe caught", SCYTHE, "Catching his scythe (at arm's catch)"),
+          "Scythe caught", SCYTHE, "Catching his scythe (at arm's catch)", picks=(2,)),
     Event(BOSS, "scythe_twirl", tr_scythe_twirl, ("two big whooshes as it spins round, a soft hum of the blade",
                                                   "three quick whooshes, then a clean shing as it stops",
                                                   "a whirring spin, whum-whum-whum, slowing, then the ring"),
-          "Scythe twirls", SCYTHE, "Twirling his scythe (at arm's twirl)"),
+          "Scythe twirls", SCYTHE, "Twirling his scythe (at arm's twirl)", picks=(1,)),
     Event(CROW, "ambient", cr_ambient, ("one caw", "kah-kah", "its soft throaty rattle"),
           "Plague Crow caws", CROWS, "Idle (caws)", peak=0.85, picks=(1, 2, 3)),
     Event(CROW, "hurt", cr_hurt, ("one short, higher kah!", "a choked kkah!, the caw catching in its throat"),
@@ -1732,9 +1732,7 @@ def check(measures, laughs):
 
 
 # Sounds remade after the user's notes (November 30, 2026), listed at the top of the page to check
-CHANGED = {(BOSS, "shriek"): "1 remade shorter, less screechy and less rough",
-           (BOSS, "glide"): "1 slower and quieter",
-           (BOSS, "clone_pop"): "1 lighter, no crows"}
+CHANGED = {}
 
 
 def write_page(measures):
