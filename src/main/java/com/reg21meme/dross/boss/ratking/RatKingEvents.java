@@ -71,6 +71,12 @@ public final class RatKingEvents
         }
         if (!isSewerSpot(level, pos))
         {
+            // (on the land, a cap on rats round the spot: RatKingTuning.RAT_SURFACE_LIMIT)
+            if (reason == MobSpawnType.NATURAL
+                    && RatSurfaceLimit.nearby(level.getLevel(), pos.getX() + 0.5D, pos.getZ() + 0.5D) >= RatKingTuning.RAT_SURFACE_LIMIT)
+            {
+                return false;
+            }
             return Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
         }
         if (!Mob.checkMobSpawnRules(type, level, reason, pos, random) || level.getBrightness(LightLayer.SKY, pos) > random.nextInt(32))

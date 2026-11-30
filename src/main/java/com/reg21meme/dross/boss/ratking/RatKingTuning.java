@@ -387,6 +387,14 @@ public final class RatKingTuning
      * lichen gives 7). Brighter spots (candles round his nest, the grand entrance's Blight Vents) stay rat-free.
      */
     public static final int RAT_SEWER_SPAWN_MAX_BLOCK_LIGHT = 7;
+    /**
+     * Rats on the land (outside the sewers and rat caves; the user, November 30, 2026: "we need to make rats way less
+     * common"): a rat spawns naturally there only while fewer than this many rats (both kinds) are within
+     * {@link #RAT_SURFACE_RADIUS} blocks of the spot. (Blightwood's list is about 70% rats and had no limit of its own,
+     * so it filled to Minecraft's 70 monsters round a player, most of them rats.)
+     */
+    public static final int RAT_SURFACE_LIMIT = 10;
+    public static final int RAT_SURFACE_RADIUS = 128;
 
     private RatKingTuning() {}
 }
