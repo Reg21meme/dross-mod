@@ -3309,7 +3309,6 @@
     "subtitle": "subtitles.dross.trickster.laugh",
     "sounds": [
       {"name": "dross:trickster/laugh_1", "attenuation_distance": 48},
-      {"name": "dross:trickster/laugh_2", "attenuation_distance": 48},
       {"name": "dross:trickster/laugh_3", "attenuation_distance": 48},
       {"name": "dross:trickster/laugh_4", "attenuation_distance": 48}
     ]
@@ -3367,8 +3366,7 @@
   "entity.trickster.wake": {
     "subtitle": "subtitles.dross.trickster.wake",
     "sounds": [
-      {"name": "dross:trickster/wake_1", "attenuation_distance": 48},
-      {"name": "dross:trickster/wake_2", "attenuation_distance": 48}
+      {"name": "dross:trickster/wake_1", "attenuation_distance": 48}
     ]
   },
   "entity.trickster.wake.v1": {
@@ -3387,7 +3385,6 @@
     "subtitle": "subtitles.dross.trickster.hurt",
     "sounds": [
       {"name": "dross:trickster/hurt_1"},
-      {"name": "dross:trickster/hurt_2"},
       {"name": "dross:trickster/hurt_3"}
     ]
   },
@@ -3468,20 +3465,19 @@
   "entity.trickster.glide": {
     "subtitle": "subtitles.dross.trickster.glide",
     "sounds": [
-      {"name": "dross:trickster/glide_1", "volume": 0.6},
-      {"name": "dross:trickster/glide_2", "volume": 0.6}
+      {"name": "dross:trickster/glide_1", "volume": 0.5}
     ]
   },
   "entity.trickster.glide.v1": {
     "subtitle": "subtitles.dross.trickster.glide",
     "sounds": [
-      {"name": "dross:trickster/glide_1", "volume": 0.6}
+      {"name": "dross:trickster/glide_1", "volume": 0.5}
     ]
   },
   "entity.trickster.glide.v2": {
     "subtitle": "subtitles.dross.trickster.glide",
     "sounds": [
-      {"name": "dross:trickster/glide_2", "volume": 0.6}
+      {"name": "dross:trickster/glide_2", "volume": 0.5}
     ]
   },
   "entity.trickster.dash": {
@@ -3506,7 +3502,6 @@
   "entity.trickster.send_crows": {
     "subtitle": "subtitles.dross.trickster.send_crows",
     "sounds": [
-      {"name": "dross:trickster/send_crows_1"},
       {"name": "dross:trickster/send_crows_2"}
     ]
   },
@@ -3525,7 +3520,6 @@
   "entity.trickster.lob_pull": {
     "subtitle": "subtitles.dross.trickster.lob_pull",
     "sounds": [
-      {"name": "dross:trickster/lob_pull_1"},
       {"name": "dross:trickster/lob_pull_2"}
     ]
   },
@@ -3544,8 +3538,7 @@
   "entity.trickster.lob_throw": {
     "subtitle": "subtitles.dross.trickster.lob_throw",
     "sounds": [
-      {"name": "dross:trickster/lob_throw_1"},
-      {"name": "dross:trickster/lob_throw_2"}
+      {"name": "dross:trickster/lob_throw_1"}
     ]
   },
   "entity.trickster.lob_throw.v1": {
@@ -3563,7 +3556,6 @@
   "entity.trickster.gourd_burst": {
     "subtitle": "subtitles.dross.trickster.gourd_burst",
     "sounds": [
-      {"name": "dross:trickster/gourd_burst_1"},
       {"name": "dross:trickster/gourd_burst_2"}
     ]
   },
@@ -3582,8 +3574,7 @@
   "entity.trickster.sink": {
     "subtitle": "subtitles.dross.trickster.sink",
     "sounds": [
-      {"name": "dross:trickster/sink_1"},
-      {"name": "dross:trickster/sink_2"}
+      {"name": "dross:trickster/sink_1"}
     ]
   },
   "entity.trickster.sink.v1": {
@@ -3601,8 +3592,7 @@
   "entity.trickster.rise": {
     "subtitle": "subtitles.dross.trickster.rise",
     "sounds": [
-      {"name": "dross:trickster/rise_1"},
-      {"name": "dross:trickster/rise_2"}
+      {"name": "dross:trickster/rise_1"}
     ]
   },
   "entity.trickster.rise.v1": {
@@ -3620,8 +3610,7 @@
   "entity.trickster.rest": {
     "subtitle": "subtitles.dross.trickster.rest",
     "sounds": [
-      {"name": "dross:trickster/rest_1", "volume": 0.6},
-      {"name": "dross:trickster/rest_2", "volume": 0.6}
+      {"name": "dross:trickster/rest_1", "volume": 0.6}
     ]
   },
   "entity.trickster.rest.v1": {
@@ -3639,27 +3628,25 @@
   "entity.trickster.heal": {
     "subtitle": "subtitles.dross.trickster.heal",
     "sounds": [
-      {"name": "dross:trickster/heal_1", "volume": 0.7},
-      {"name": "dross:trickster/heal_2", "volume": 0.7}
+      {"name": "dross:trickster/heal_1", "volume": 0.6}
     ]
   },
   "entity.trickster.heal.v1": {
     "subtitle": "subtitles.dross.trickster.heal",
     "sounds": [
-      {"name": "dross:trickster/heal_1", "volume": 0.7}
+      {"name": "dross:trickster/heal_1", "volume": 0.6}
     ]
   },
   "entity.trickster.heal.v2": {
     "subtitle": "subtitles.dross.trickster.heal",
     "sounds": [
-      {"name": "dross:trickster/heal_2", "volume": 0.7}
+      {"name": "dross:trickster/heal_2", "volume": 0.6}
     ]
   },
   "entity.trickster.clone_pop": {
     "subtitle": "subtitles.dross.trickster.clone_pop",
     "sounds": [
-      {"name": "dross:trickster/clone_pop_1"},
-      {"name": "dross:trickster/clone_pop_2"}
+      {"name": "dross:trickster/clone_pop_1"}
     ]
   },
   "entity.trickster.clone_pop.v1": {
@@ -3677,7 +3664,6 @@
   "entity.trickster.thud": {
     "subtitle": "subtitles.dross.trickster.thud",
     "sounds": [
-      {"name": "dross:trickster/thud_1"},
       {"name": "dross:trickster/thud_2"}
     ]
   },
@@ -3691,6 +3677,96 @@
     "subtitle": "subtitles.dross.trickster.thud",
     "sounds": [
       {"name": "dross:trickster/thud_2"}
+    ]
+  },
+  "entity.trickster.arm_crows": {
+    "subtitle": "subtitles.dross.trickster.arm_crows",
+    "sounds": [
+      {"name": "dross:trickster/arm_crows_1"},
+      {"name": "dross:trickster/arm_crows_2"}
+    ]
+  },
+  "entity.trickster.arm_crows.v1": {
+    "subtitle": "subtitles.dross.trickster.arm_crows",
+    "sounds": [
+      {"name": "dross:trickster/arm_crows_1"}
+    ]
+  },
+  "entity.trickster.arm_crows.v2": {
+    "subtitle": "subtitles.dross.trickster.arm_crows",
+    "sounds": [
+      {"name": "dross:trickster/arm_crows_2"}
+    ]
+  },
+  "entity.trickster.scythe_puff": {
+    "subtitle": "subtitles.dross.trickster.scythe_puff",
+    "sounds": [
+      {"name": "dross:trickster/scythe_puff_1"},
+      {"name": "dross:trickster/scythe_puff_2"},
+      {"name": "dross:trickster/scythe_puff_3"}
+    ]
+  },
+  "entity.trickster.scythe_puff.v1": {
+    "subtitle": "subtitles.dross.trickster.scythe_puff",
+    "sounds": [
+      {"name": "dross:trickster/scythe_puff_1"}
+    ]
+  },
+  "entity.trickster.scythe_puff.v2": {
+    "subtitle": "subtitles.dross.trickster.scythe_puff",
+    "sounds": [
+      {"name": "dross:trickster/scythe_puff_2"}
+    ]
+  },
+  "entity.trickster.scythe_puff.v3": {
+    "subtitle": "subtitles.dross.trickster.scythe_puff",
+    "sounds": [
+      {"name": "dross:trickster/scythe_puff_3"}
+    ]
+  },
+  "entity.trickster.scythe_catch": {
+    "subtitle": "subtitles.dross.trickster.scythe_catch",
+    "sounds": [
+      {"name": "dross:trickster/scythe_catch_1"},
+      {"name": "dross:trickster/scythe_catch_2"}
+    ]
+  },
+  "entity.trickster.scythe_catch.v1": {
+    "subtitle": "subtitles.dross.trickster.scythe_catch",
+    "sounds": [
+      {"name": "dross:trickster/scythe_catch_1"}
+    ]
+  },
+  "entity.trickster.scythe_catch.v2": {
+    "subtitle": "subtitles.dross.trickster.scythe_catch",
+    "sounds": [
+      {"name": "dross:trickster/scythe_catch_2"}
+    ]
+  },
+  "entity.trickster.scythe_twirl": {
+    "subtitle": "subtitles.dross.trickster.scythe_twirl",
+    "sounds": [
+      {"name": "dross:trickster/scythe_twirl_1"},
+      {"name": "dross:trickster/scythe_twirl_2"},
+      {"name": "dross:trickster/scythe_twirl_3"}
+    ]
+  },
+  "entity.trickster.scythe_twirl.v1": {
+    "subtitle": "subtitles.dross.trickster.scythe_twirl",
+    "sounds": [
+      {"name": "dross:trickster/scythe_twirl_1"}
+    ]
+  },
+  "entity.trickster.scythe_twirl.v2": {
+    "subtitle": "subtitles.dross.trickster.scythe_twirl",
+    "sounds": [
+      {"name": "dross:trickster/scythe_twirl_2"}
+    ]
+  },
+  "entity.trickster.scythe_twirl.v3": {
+    "subtitle": "subtitles.dross.trickster.scythe_twirl",
+    "sounds": [
+      {"name": "dross:trickster/scythe_twirl_3"}
     ]
   },
   "entity.plague_crow.ambient": {

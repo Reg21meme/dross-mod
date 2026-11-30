@@ -848,15 +848,16 @@ def tr_hurt(rng, kind):
 
 def tr_shriek(rng, kind):
     """The real one found among his clones: a furious shriek."""
-    if kind == 1:        # "EEEYAAAAH!": rising and piercing, his crows cawing in alarm
-        d = 1.5
-        sc = scream(rng, d, [(0.0, 600.0), (0.08, 980.0), (0.5, 1040.0), (1.0, 940.0), (d, 640.0)],
-                    [(0.0, "ee"), (0.15, "ae"), (0.5, "ah"), (d, "aw")],
-                    [(0.0, 0.0), (0.015, 1.0), (1.0, 0.9), (1.35, 0.4), (d, 0.0)], grit=2.8, growl=0.45,
-                    vib=(7.0, [(0.0, 0.0), (0.5, 0.025), (d, 0.05)]))
-        x = S.place(d + 0.2, (0.0, pk(sc)), (0.15, flock(rng, 1.3, birds=5, caws=5, spread=0.3, fly=(0.3, 0.7)) * 0.35),
-                    (0.0, cloth(rng, 0.7, 15.0, snap=0.7, pts=[(0.0, 1.0), (0.7, 0.0)]) * 0.15))
-        return field(x, rng, mix=0.38, rt60=2.4)
+    if kind == 1:        # "YAAAH!": short, lower and smoother (the user, November 30, 2026: "less long and less
+        #                    screechy and rough"), his crows cawing in alarm
+        d = 0.85
+        sc = scream(rng, d, [(0.0, 470.0), (0.07, 720.0), (0.4, 760.0), (d, 520.0)],
+                    [(0.0, "ae"), (0.12, "ah"), (d, "aw")],
+                    [(0.0, 0.0), (0.02, 1.0), (0.55, 0.85), (d, 0.0)], grit=1.5, growl=0.22, rasp=0.25,
+                    vib=(6.0, [(0.0, 0.0), (0.4, 0.02), (d, 0.03)]))
+        x = S.place(d + 0.2, (0.0, pk(sc)), (0.12, flock(rng, 0.9, birds=4, caws=3, spread=0.25, fly=(0.3, 0.7)) * 0.28),
+                    (0.0, cloth(rng, 0.5, 15.0, snap=0.5, pts=[(0.0, 1.0), (0.5, 0.0)]) * 0.12))
+        return field(x, rng, mix=0.34, rt60=1.9)
     # a snarling hiss tearing open into a deep, ragged "AAAAGH!", the coat whipping
     d = 1.25
     sc = scream(rng, d, [(0.0, 360.0), (0.1, 520.0), (0.7, 500.0), (d, 380.0)], [(0.0, "ae"), (0.1, "ah"), (d, "aw")],
@@ -934,11 +935,12 @@ def tr_swipe(rng, kind):
 def tr_glide(rng, kind):
     """Gliding: his coat's cloth fluttering in the wind of it."""
     d = 1.6
-    if kind == 1:        # a steady flutter, soft wind, a tick of straw now and then
-        x = S.place(d, (0.0, cloth(rng, d, 10.0, pts=[(0.0, 0.0), (0.25, 1.0), (d - 0.3, 1.0), (d, 0.0)]) * 0.55),
-                    (0.0, sweep(rng, d, [(0.0, 250.0), (d * 0.5, 600.0), (d, 400.0)],
-                                [(0.0, 0.0), (0.5, 1.0), (d, 0.0)]) * 0.3),
-                    (0.0, straw(rng, d, 40.0) * 0.1))
+    if kind == 1:        # a slow, steady flutter, a soft wind, a tick of straw now and then (the user: "less loud
+        #                    and slower")
+        x = S.place(d, (0.0, cloth(rng, d, 6.0, pts=[(0.0, 0.0), (0.4, 1.0), (d - 0.4, 1.0), (d, 0.0)]) * 0.45),
+                    (0.0, sweep(rng, d, [(0.0, 220.0), (d * 0.5, 420.0), (d, 300.0)],
+                                [(0.0, 0.0), (0.7, 1.0), (d, 0.0)]) * 0.22),
+                    (0.0, straw(rng, d, 25.0) * 0.08))
     else:                # faster, the wind louder, his crows' feathers ruffling as they grip on
         parts = [(0.0, cloth(rng, d, 14.0, snap=0.3, pts=[(0.0, 0.0), (0.2, 1.0), (d - 0.3, 1.0), (d, 0.0)]) * 0.55),
                  (0.0, sweep(rng, d, [(0.0, 400.0), (d * 0.5, 1100.0), (d, 600.0)],
@@ -1110,6 +1112,9 @@ def tr_clone_pop(rng, kind):
     """A clone bursting (at its `pop`): a puff of straw and a flutter of two or three crows."""
     puff = S.place(0.2, (0.0, pk(S.lowpass(S.burst(0.15, rng, 0.03), 900.0))),
                    (0.0, 0.5 * pk(thump(rng, 120.0, 70.0, 0.2, click=0.0))))
+    if kind == 1:        # (the user: "make it a lighter sound and remove the crow sound"): a light puff of straw
+        light = S.place(0.15, (0.0, pk(S.lowpass(S.burst(0.12, rng, 0.02), 1800.0))))
+        return near(S.place(0.8, (0.0, pk(light) * 0.4), (0.0, straw_burst(rng, 0.6) * 0.8)), rng, 0.12)
     parts = [(0.0, pk(puff) * 0.6), (0.005, straw_burst(rng, 0.8) * 1.0),
              (0.05, flock(rng, 0.9, birds=3, caws=1, spread=0.15, fly=(0.4, 0.7)) * 0.5)]
     if kind == 2:        # a hollow pop like a cork, and the clone's last thin giggle dying away
@@ -1126,6 +1131,79 @@ def tr_thud(rng, kind):
         parts.append((0.06, pk(S.clink(rng, 1700.0, (1.0, 1.47, 2.3, 3.1), 0.5, 0.08)) * 0.12))
         parts.append((0.06, pk(S.grains(rng, 0.2, 200.0, grain=(0.001, 0.003), lo=3000.0, hi=8000.0)) * 0.08))
     return near(limit(S.place(0.9, *parts), 0.55), rng, 0.12)
+
+
+# ---------------------------------------------------------------- his scythe (the opening, arm)
+
+
+def blade_ring(rng, f=1150.0, dur=1.1, decay=0.3, level=1.0):
+    """The scythe's rusted blade ringing: a dull, notched ring of old iron (lower and shorter than a sword's), two
+    rings a hair apart beating against each other (out of true)."""
+    r = S.clink(rng, f, (1.0, 1.53, 2.41, 3.37, 4.62), dur, decay)
+    r = r + 0.3 * S.clink(rng, f * 1.013, (1.0, 1.53, 2.41), dur, decay * 0.8)
+    return pk(S.lowpass(r, 6500.0)) * level
+
+
+def tr_arm_crows(rng, kind):
+    """The opening: the crows on his hat bursting up and away to fetch his scythe (at arm's `crows`)."""
+    if kind == 1:        # a burst of wings and caws spiralling up and away
+        x = S.place(1.8, (0.0, flock(rng, 1.6, birds=6, caws=4, spread=0.3, fly=(0.2, 0.9)) * 0.8),
+                    (0.0, flaps(rng, 1.2, rate=9.0, size=0.9, pts=[(0.0, 1.0), (1.2, 0.0)]) * 0.4))
+    else:                # his rasped "kraa!" sending them, then the wings
+        call = ha(rng, 0.22, 520.0, 380.0, "ah", "aw", h=0.03, oq=0.5, rasp=0.6, puff=0.8)
+        x = S.place(1.9, (0.0, pk(call) * 0.5),
+                    (0.15, flock(rng, 1.5, birds=6, caws=3, spread=0.3, fly=(0.2, 0.9)) * 0.75),
+                    (0.15, flaps(rng, 1.1, rate=9.0, size=0.9, pts=[(0.0, 1.0), (1.1, 0.0)]) * 0.35))
+    return field(x, rng, mix=0.3, rt60=2.0)
+
+
+def tr_scythe_puff(rng, kind):
+    """The opening: his scythe appearing among his crows in a puff of green smoke (at arm's `puff`)."""
+    if kind == 1:        # a deep whoomp of smoke, a fizzing hiss, a glassy shimmer as it appears
+        x = S.place(1.4, (0.0, pk(thump(rng, 95.0, 52.0, 0.45, click=0.0)) * 0.7),
+                    (0.0, hiss(rng, 0.9, 1500.0, 7000.0, pts=[(0.0, 0.0), (0.05, 1.0), (0.9, 0.0)], rattle=25.0) * 0.4),
+                    (0.04, pk(S.clink(rng, 2600.0, (1.0, 1.31, 1.79, 2.53), 1.2, 0.45)) * 0.18))
+    elif kind == 2:      # a sharp poof, the poison fizzing and bubbling out of it
+        poof = S.lowpass(S.burst(0.2, rng, 0.03), 1400.0)
+        x = S.place(1.2, (0.0, pk(poof) * 0.8),
+                    (0.02, hiss(rng, 1.0, 2500.0, 9000.0, pts=[(0.0, 1.0), (1.0, 0.0)], rattle=40.0) * 0.35),
+                    (0.1, drips(rng, 0.8, 6) * 0.25))
+    else:                # a breath of air sucked in, then the puff, and the blade's ring as it takes shape
+        swell = S.whoosh(rng, 0.45, 300.0, 2600.0, [(0.0, 0.0), (0.42, 1.0), (0.45, 0.0)], width=0.6)
+        x = S.place(1.6, (0.0, pk(swell) * 0.5), (0.45, pk(thump(rng, 110.0, 60.0, 0.35, click=0.0)) * 0.6),
+                    (0.45, hiss(rng, 0.6, 1800.0, 7000.0, pts=[(0.0, 1.0), (0.6, 0.0)]) * 0.3),
+                    (0.5, blade_ring(rng, 1200.0, 1.0, 0.35) * 0.3))
+    return field(x, rng, mix=0.28, rt60=1.8)
+
+
+def tr_scythe_catch(rng, kind):
+    """The opening: his scythe slapping into his grip (at arm's `catch`)."""
+    knock = S.place(0.3, (0.0, pk(thump(rng, 210.0, 150.0, 0.14, click=0.35)) * 0.8),
+                    (0.0, pk(S.resonator(S.burst(0.12, rng, 0.006), 820.0, 14.0)) * 0.5))
+    parts = [(0.0, pk(knock) * 0.8), (0.01, blade_ring(rng, 1150.0, 1.1, 0.28) * 0.45),
+             (0.0, cloth(rng, 0.25, 20.0, snap=0.5, pts=[(0.0, 1.0), (0.25, 0.0)]) * 0.25)]
+    if kind == 2:        # and his low, gleeful "heh-heh"
+        for k, o in enumerate((0.35, 0.52)):
+            parts.append((o, pk(ha(rng, 0.09, 300.0 - 20 * k, 270.0 - 20 * k, "eh", h=0.03, oq=0.55, rasp=0.45,
+                                   puff=0.85)) * 0.35))
+    return near(S.place(1.2, *parts), rng, 0.14)
+
+
+def tr_scythe_twirl(rng, kind):
+    """The opening: the scythe twirled round in his grip (at arm's `twirl`)."""
+    if kind == 1:        # two big whooshes as it spins round, a soft hum of the blade
+        parts = [(0.0, pk(S.whoosh(rng, 0.35, 350.0, 1700.0, [(0.0, 0.0), (0.17, 1.0), (0.35, 0.0)])) * 0.8),
+                 (0.3, pk(S.whoosh(rng, 0.35, 400.0, 1900.0, [(0.0, 0.0), (0.17, 1.0), (0.35, 0.0)])) * 0.7),
+                 (0.0, blade_ring(rng, 900.0, 0.9, 0.5) * 0.12)]
+    elif kind == 2:      # three quick whooshes, then a clean "shing" as it stops
+        parts = [(0.2 * k, pk(S.whoosh(rng, 0.24, 450.0, 2200.0, [(0.0, 0.0), (0.12, 1.0), (0.24, 0.0)],
+                                       color="white")) * (0.75 - 0.1 * k)) for k in range(3)]
+        parts.append((0.62, blade_ring(rng, 1250.0, 1.0, 0.32) * 0.4))
+    else:                # a whirring spin, whum-whum-whum, slowing, then the ring
+        whir = S.whoosh(rng, 0.8, 300.0, 1200.0, [(0.0, 0.0), (0.1, 1.0), (0.2, 0.3), (0.32, 1.0), (0.45, 0.35),
+                                                   (0.58, 0.9), (0.72, 0.3), (0.8, 0.0)])
+        parts = [(0.0, pk(whir) * 0.8), (0.78, blade_ring(rng, 1100.0, 1.0, 0.3) * 0.35)]
+    return near(S.place(1.5, *parts), rng, 0.12)
 
 
 # ---------------------------------------------------------------- the Plague Crow
@@ -1264,6 +1342,7 @@ class Event:
 
 VOICE, MOVES, FIELD, CROWS = ("Lord of the Flock: his voice", "Lord of the Flock: his moves",
                               "Lord of the Flock: the field of scarecrows", "The Plague Crow")
+SCYTHE = "Lord of the Flock: his scythe (the opening)"
 # His big voice carries far over the field (sounds.json's attenuation distance, blocks; Minecraft's default is 16).
 FAR = 48
 
@@ -1272,20 +1351,20 @@ EVENTS = [
                                     "the mocking heh: slow, deep, hollow heh... heh... heh..., a long hehhhh into a creak",
                                     "the manic stutter: rapid bursts catching in his throat, running away into a shaking eeee",
                                     "the whisper-scream: a breathy whispered giggle, a sharp breath in, then a harsh scream"),
-          "Lord of the Flock laughs", VOICE, "His laugh (pick one): at each stage line and the Field of Scarecrows",
-          reach=FAR),
+          "Lord of the Flock laughs", VOICE, "His laugh: 4 starts the fight, 1 begins stage 2, 3 begins stage 3 (the "
+          "user's picks; the game plays each where it belongs: laugh.v4, .v1, .v3)", reach=FAR, picks=(1, 3, 4)),
     Event(BOSS, "ambient", tr_ambient, ("a dry, rasping breath in and out",
                                         "straw rustling as his coat settles, the pole creaking, a crow muttering",
                                         "a low giggle to himself: hm-hm-hm, hh-heh"),
-          "Lord of the Flock rasps", VOICE, "Idle"),
+          "Lord of the Flock rasps", VOICE, "Idle", picks=(1, 2, 3)),
     Event(BOSS, "wake", tr_wake, ("a breath as his eyes light, his crows bursting up, hhhaaAH into a cackle",
                                   "a low chuckle waking in his throat, his crows bursting up, ha-ha-HAAA"),
           "Lord of the Flock wakes", VOICE, "Waking (timed with his wake: play it at its start)", reach=FAR,
-          timed="wake"),
+          timed="wake", picks=(1,)),
     Event(BOSS, "hurt", tr_hurt, ("ahk!: a choked, raspy yelp, straw crackling out of him",
                                   "a hiss through his teeth, then a strangled giggle",
                                   "a high cracked squeal, cut short"),
-          "Lord of the Flock hurts", VOICE, "Hurt"),
+          "Lord of the Flock hurts", VOICE, "Hurt", picks=(1, 3)),
     Event(BOSS, "shriek", tr_shriek, ("EEEYAAAAH!: rising and piercing, his crows cawing in alarm",
                                       "a snarling hiss tearing open into a deep, ragged AAAAGH!"),
           "Lord of the Flock shrieks", VOICE, "The real one found among his clones", reach=FAR),
@@ -1295,48 +1374,63 @@ EVENTS = [
           reach=FAR, timed="death", picks=(1,)),
     Event(BOSS, "swipe", tr_swipe, ("the sleeve swishing, misty fingers raking the air, a dry rasp of breath",
                                     "a sharp whip of cloth, a misty hiss trailing it, a snort of a giggle"),
-          "Lord of the Flock rakes", MOVES, "Swipe: one rake (play it at each blow)"),
+          "Lord of the Flock rakes", MOVES, "Swipe: one rake (play it at each blow)", picks=(1, 2)),
     Event(BOSS, "glide", tr_glide, ("his coat fluttering, a soft wind", "faster, the wind louder, crows' feathers ruffling"),
-          "Coat flutters", MOVES, "Gliding", volume=0.6),
+          "Coat flutters", MOVES, "Gliding", volume=0.5, picks=(1,)),
     Event(BOSS, "dash", tr_dash, ("air tearing past, his coat whipping, his crows clutching on",
                                   "heavier and lower, the cloth rattling, a short hah!"),
-          "Lord of the Flock lunges", MOVES, "The dash"),
+          "Lord of the Flock lunges", MOVES, "The dash", picks=(1, 2)),
     Event(BOSS, "send_crows", tr_send_crows, ("his rasped crow's call, KRAAAW!, then the burst of wings and caws",
                                               "a hiss, a cackling ha-HAAA!, then the burst of wings and caws"),
           "Lord of the Flock sends his crows", MOVES, "Send the crows (timed with send_crows: play it at its start)",
-          timed="send_crows"),
+          timed="send_crows", picks=(2,)),
     Event(BOSS, "lob_pull", tr_lob_pull, ("his sleeve rustling into his coat, a wet suck as the gourd comes free, drips",
                                           "wetter: a long sticky stretch, strands snapping, a gurgle"),
           "Gourd pulled out", MOVES, "Rotten pumpkin: the pull (play it at the lob's reach; the suck lands at gourd)",
-          timed="lob"),
+          timed="lob", picks=(2,)),
     Event(BOSS, "lob_throw", tr_lob_throw, ("the swing, a grunt (hup), the gourd tumbling away",
                                             "the swing, a giggle after it (heh-heh), the gourd tumbling away"),
-          "Gourd thrown", MOVES, "Rotten pumpkin: the throw (play it at the release)"),
+          "Gourd thrown", MOVES, "Rotten pumpkin: the throw (play it at the release)", picks=(1,)),
     Event(BOSS, "gourd_burst", tr_gourd_burst, ("a wet splat and spatter, the poison hissing out",
                                                 "its rotten rind cracking louder, a longer bubbling fizz"),
-          "Rotten gourd bursts", MOVES, "Rotten pumpkin: bursting where it lands"),
+          "Rotten gourd bursts", MOVES, "Rotten pumpkin: bursting where it lands", picks=(2,)),
     Event(BOSS, "sink", tr_sink, ("the earth parting and closing, straw rustling, a muffled thump",
                                   "the same, a low giggle going down with him"),
-          "Lord of the Flock sinks", FIELD, "Sinking into the ground (play it at sink's start)", timed="sink"),
+          "Lord of the Flock sinks", FIELD, "Sinking into the ground (play it at sink's start)", timed="sink",
+          picks=(1,)),
     Event(BOSS, "rise", tr_rise, ("the earth breaking open, straw bursting, his coat unfurling with a flap",
                                   "deeper: the ground heaving, a breath drawn in as he comes up"),
-          "Scarecrow rises", FIELD, "Rising out of the ground (him and his clones)"),
+          "Scarecrow rises", FIELD, "Rising out of the ground (him and his clones)", picks=(1,)),
     Event(BOSS, "rest", tr_rest, ("a slow creak of the pole, straw settling",
                                   "two creaks as he sways there and back, a faint breath"),
-          "Pole creaks", FIELD, "The scarecrow's rest (his 3 s rest loop)", volume=0.6),
+          "Pole creaks", FIELD, "The scarecrow's rest (his 3 s rest loop)", volume=0.6, picks=(1,)),
     Event(BOSS, "heal", tr_heal, ("straw knitting back into him, a hollow drone, a slow raspy breath in",
                                   "straw knitting, the drone, a low contented hum"),
-          "Lord of the Flock mends", FIELD, "Healing (now and then while he heals)", volume=0.7),
+          "Lord of the Flock mends", FIELD, "Healing (now and then while he heals)", volume=0.6, picks=(1,)),
     Event(BOSS, "clone_pop", tr_clone_pop, ("a puff of straw and a flutter of crows",
                                             "a hollow pop, straw, crows, the clone's thin giggle dying"),
-          "Scarecrow bursts", FIELD, "A clone popping (at its pop)"),
+          "Scarecrow bursts", FIELD, "A clone popping (at its pop)", picks=(1,)),
     Event(BOSS, "thud", tr_thud, ("a soft, heavy thump of cloth, straw crunching",
                                   "the same, the lantern on its chain clinking"),
-          "Empty coat drops", FIELD, "The empty coat dropping (already in the death; for any other drop)"),
+          "Empty coat drops", FIELD, "The empty coat dropping (already in the death; for any other drop)", picks=(2,)),
+    Event(BOSS, "arm_crows", tr_arm_crows, ("a burst of wings and caws spiralling up and away",
+                                            "his rasped kraa! sending them, then the wings"),
+          "Crows fly off", SCYTHE, "His crows flying off to fetch his scythe (at arm's crows)"),
+    Event(BOSS, "scythe_puff", tr_scythe_puff, ("a deep whoomp of smoke, a fizzing hiss, a glassy shimmer",
+                                                "a sharp poof, the poison fizzing and bubbling out",
+                                                "a breath of air sucked in, the puff, the blade's ring"),
+          "Scythe appears", SCYTHE, "His scythe appearing in a puff of green smoke (at arm's puff)"),
+    Event(BOSS, "scythe_catch", tr_scythe_catch, ("the snath slapping into his grip, the rusted blade ringing",
+                                                  "the same, and his low gleeful heh-heh"),
+          "Scythe caught", SCYTHE, "Catching his scythe (at arm's catch)"),
+    Event(BOSS, "scythe_twirl", tr_scythe_twirl, ("two big whooshes as it spins round, a soft hum of the blade",
+                                                  "three quick whooshes, then a clean shing as it stops",
+                                                  "a whirring spin, whum-whum-whum, slowing, then the ring"),
+          "Scythe twirls", SCYTHE, "Twirling his scythe (at arm's twirl)"),
     Event(CROW, "ambient", cr_ambient, ("one caw", "kah-kah", "its soft throaty rattle"),
-          "Plague Crow caws", CROWS, "Idle (caws)", peak=0.85),
+          "Plague Crow caws", CROWS, "Idle (caws)", peak=0.85, picks=(1, 2, 3)),
     Event(CROW, "hurt", cr_hurt, ("one short, higher kah!", "a choked kkah!, the caw catching in its throat"),
-          "Plague Crow squawks", CROWS, "Hurt", peak=0.85),
+          "Plague Crow squawks", CROWS, "Hurt", peak=0.85, picks=(1, 2)),
     Event(CROW, "death", cr_death, ("a caw that breaks, trailing off into a croak, a flutter, the thump",
                                     "a weak kaah... kah, a croak, a flop"),
           "Plague Crow dies", CROWS, "Death", peak=0.85, picks=(1,)),
@@ -1637,6 +1731,12 @@ def check(measures, laughs):
 # ---------------------------------------------------------------- the page
 
 
+# Sounds remade after the user's notes (November 30, 2026), listed at the top of the page to check
+CHANGED = {(BOSS, "shriek"): "1 remade shorter, less screechy and less rough",
+           (BOSS, "glide"): "1 slower and quieter",
+           (BOSS, "clone_pop"): "1 lighter, no crows"}
+
+
 def write_page(measures):
     os.makedirs(PREVIEWS, exist_ok=True)
     groups = {}
@@ -1659,7 +1759,14 @@ def write_page(measures):
             "version (numbered as in the game); a row marked <span class=\"new\">pick one</span> plays all its versions "
             "at random in the game until you pick. <code>/dross showcase boss_sounds trickster</code> plays them in the "
             "game.</p>"]
-    for group, evs in groups.items():
+    left = [ev for ev in EVENTS if (len(ev.files) > 1 and not ev.picks) or (ev.mob, ev.name) in CHANGED]
+    sections = []
+    if left:
+        sections.append(("Left to pick, and changes to check", left))
+    sections += [(g, [ev for ev in evs if ev not in left]) for g, evs in groups.items()]
+    for group, evs in sections:
+        if not evs:
+            continue
         html.append(f"<h2>{group}</h2>")
         for ev in evs:
             players = "".join(
@@ -1670,6 +1777,8 @@ def write_page(measures):
                 f'src="../../../../src/main/resources/assets/dross/sounds/{ev.folder}/{name}.ogg"></audio></span>'
                 for i, (name, _m, lab) in enumerate(ev.files, start=1))
             note = ' <span class="new">pick one</span>' if len(ev.files) > 1 and not ev.picks else ""
+            if (ev.mob, ev.name) in CHANGED:
+                note += f' <span class="new">changed: {CHANGED[(ev.mob, ev.name)]}</span>'
             star = " star" if ev.name == "laugh" and ev.mob == BOSS else ""
             html.append(f'<div class="row{star}"><div class="label">{ev.label}{note}</div>'
                         f'<div class="id">dross:{ev.event}</div>{players}</div>')

@@ -75,7 +75,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     /** What he's doing. */
     public enum Phase
     {
-        DORMANT, WAKING, FIGHT, MOVE, LAUGH, SINK, UNDER, RISE, FIELD, DEAD
+        DORMANT, WAKING, ARMING, OPENING, FIGHT, MOVE, LAUGH, SINK, UNDER, RISE, FIELD, DEAD
     }
 
     /** A once-animation on show holds its last pose this long before he stands idle again. */
@@ -121,6 +121,13 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     /** Spawned by an egg or a command: he wakes on his first tick. */
     private boolean wakeAtOnce;
     private int showcaseHold = -1;
+    /** Which of his laughs the next laugh plays (laugh.v<n>; 0: any of his three, at random). */
+    private int laughVersion;
+    /** His laughs (the user's picks, November 30, 2026): the whisper-scream starts the fight, the rising cackle begins
+     *  stage 2, the manic stutter stage 3 (tools/trickster/sounds.py's laugh versions). */
+    private static final int OPENING_LAUGH = 4;
+    private static final int STAGE2_LAUGH = 1;
+    private static final int STAGE3_LAUGH = 3;
 
     public Trickster(EntityType<? extends Trickster> type, Level level)
     {
@@ -310,6 +317,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             case DORMANT -> this.dormantTick();
             case WAKING -> this.wakingTick();
+            case ARMING -> this.armingTick();
+            case OPENING -> this.openingTick();
             case FIGHT, MOVE -> this.fightTick();
             case LAUGH -> this.laughTick();
             case SINK -> this.sinkTick();
@@ -370,16 +379,51 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
         if (this.anim.ended())
         {
+            // (the opening, the user, November 30, 2026: "he wakes up, then gets his scythe, then does his laugh and
+            // starts the fight": his crows bring his scythe (arm), then his whisper-scream laugh, then the fight)
+            this.phase = Phase.ARMING;
+            this.anim.play(TricksterAnims.ARM, MOVE_BLEND);
+        }
+    }
+
+    /** The opening, after his wake: his crows fetch his scythe and he takes it (arm), then he laughs. */
+    private void armingTick()
+    {
+        this.holdStill();
+        if (this.getTarget() != null)
+        {
+            this.faceToward(this.getTarget().position());
+        }
+        if (this.anim.ended())
+        {
+            this.phase = Phase.OPENING;
+            this.laughVersion = OPENING_LAUGH;
+            this.anim.play(TricksterAnims.LAUGH, MOVE_BLEND);
+        }
+    }
+
+    /** The opening's last part: his laugh (the whisper-scream), then the fight starts. */
+    private void openingTick()
+    {
+        this.holdStill();
+        if (this.getTarget() != null)
+        {
+            this.faceToward(this.getTarget().position());
+        }
+        if (this.anim.ended())
+        {
+            this.laughVersion = 0;
             this.phase = Phase.FIGHT;
             this.pause = TricksterTuning.PAUSE[0];
             this.fieldReadyAt = this.level().getGameTime() + TricksterTuning.FIELD_COOLDOWN;
         }
     }
 
-    /** True while his waking still holds him (before its {@code free} moment): he can't be hurt. */
+    /** True while his opening still holds him (his wake before its {@code free} moment, taking his scythe, his laugh):
+     *  he can't be hurt. */
     private boolean stillWaking()
     {
-        return this.phase == Phase.WAKING
+        return this.phase == Phase.ARMING || this.phase == Phase.OPENING || this.phase == Phase.WAKING
                 && this.anim.playing() < this.anim.blend() + TricksterAnims.WAKE.cueTick("free");
     }
 
@@ -889,7 +933,27 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             {
                 if (this.anim.at("laugh"))
                 {
-                    TricksterNoise.boss(this, "laugh", 3.0F, 1.0F);
+                    TricksterNoise.boss(this, this.laughVersion > 0 ? "laugh.v" + this.laughVersion : "laugh", 3.0F,
+                            1.0F);
+                }
+            }
+            case "arm" ->
+            {
+                if (this.anim.at("crows"))
+                {
+                    TricksterNoise.boss(this, "arm_crows", 1.6F, pitch);
+                }
+                if (this.anim.at("puff"))
+                {
+                    TricksterNoise.boss(this, "scythe_puff", 1.6F, 1.0F);
+                }
+                if (this.anim.at("catch"))
+                {
+                    TricksterNoise.boss(this, "scythe_catch", 1.4F, pitch);
+                }
+                if (this.anim.at("twirl"))
+                {
+                    TricksterNoise.boss(this, "scythe_twirl", 1.4F, pitch);
                 }
             }
             case "sink" ->
@@ -1090,6 +1154,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         LivingEntity target = this.getTarget();
         this.fieldCenter = target != null ? target.position() : this.position();
         this.phase = Phase.LAUGH;
+        // (his laugh: the rising cackle as stage 2 begins, the manic stutter as stage 3 begins; any of his three else)
+        this.laughVersion = fromStageLine ? (this.stage >= 3 ? STAGE3_LAUGH : STAGE2_LAUGH) : 0;
         this.anim.play(TricksterAnims.LAUGH, MOVE_BLEND);
         this.fieldReadyAt = this.level().getGameTime() + TricksterTuning.FIELD_COOLDOWN;
     }
@@ -1103,6 +1169,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
         if (this.anim.ended())
         {
+            this.laughVersion = 0;
             this.startSink(true);
         }
     }
@@ -1620,7 +1687,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     @Override
     public boolean canResetNow()
     {
-        return this.isAlive() && !this.isDeadOrDying() && this.phase != Phase.WAKING && this.phase != Phase.LAUGH
+        return this.isAlive() && !this.isDeadOrDying() && this.phase != Phase.WAKING && this.phase != Phase.ARMING
+                && this.phase != Phase.OPENING && this.phase != Phase.LAUGH
                 && this.phase != Phase.SINK && this.phase != Phase.UNDER && this.phase != Phase.RISE;
     }
 

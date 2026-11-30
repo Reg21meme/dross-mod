@@ -50,14 +50,15 @@ Pause between moves about 8 ticks (stage 3: 5).
    one hit (it pops into straw and a flutter of crows). **Hitting the real one pops every clone at once**, stops the heal
    and ends the field (he screeches and fights on). If nobody finds him, after 20 s the clones pop by themselves, his
    crows come back to him and the fight goes on.
-5. **The start** (the user, November 29, 2026: "at the start of the boss battle he's there idle, then he wakes up, laughs,
-   then his crows deliver him his scythe that he will use, then he dashes with the scythe"): he hangs dormant like an
-   ordinary scarecrow, arms out, head bowed, face dark, **no scythe**. A player (not creative or spectator) within 16
-   blocks, or a hit, wakes him: `wake` (head snaps up, eyes light, his crows burst up, he lifts off), then `laugh` (the
-   scythe still hidden: the renderer skips the `scythe` bone until `arm` starts), then `arm`: a few of his crows fly off,
-   come back carrying his scythe between them and deliver it into his right hand; he catches it, twirls it and settles
-   into his guard; then the fight starts with a `dash`, scythe first. He can't be hurt from waking until `arm` ends. From
-   a spawn egg or `/dross boss summon trickster` the opening plays at once.
+5. **The start** (the user, November 29-30, 2026: "he wakes up, then gets his scythe, then does his laugh and starts the
+   fight"): he hangs dormant like an ordinary scarecrow, arms out, head bowed, face dark, **no scythe**. A player (not
+   creative or spectator) within 16 blocks, or a hit, wakes him: `wake` (head snaps up, eyes light, his crows burst up,
+   he lifts off), then `arm` (his crows fly up off his hat, the scythe appears among them in a puff of green smoke
+   (`puff`, `PUFF_AT`: the game's smoke), they bring it to him, he catches it, twirls it and lets it float beside him),
+   then `laugh` with his whisper-scream (`laugh.v4`), then the fight. He can't be hurt from waking until that laugh
+   ends. From a spawn egg or `/dross boss summon trickster` the opening plays at once.
+   **His laughs** (the user's picks): the whisper-scream (v4) starts the fight, the rising cackle (v1) as stage 2 begins,
+   the manic stutter (v3) as stage 3 begins; any of the three at random otherwise.
 6. **Death**: a long shriek; every crow bursts off him and flies away in every direction; the coat sags and drops empty to
    the ground, the hat drifting down after it; the face's light goes out. He lies there 10 s, then goes in a puff of straw.
 
