@@ -302,8 +302,10 @@ public final class OracleQuestGameTest
             expectTag(OracleQuests.BENEATH_THE_ROT, ModEntities.RAT.get(), ModEntities.ENRAGED_RAT.get(), EntityType.WITCH);
             expectTag(OracleQuests.FIRST_FROST, ModEntities.POND_SKATER.get(), ModEntities.MOOSE.get(), ModEntities.RIMEHORN.get());
             expect(!ModEntities.ALPHA_MOOSE.get().is(OracleQuests.FIRST_FROST.targets()), "the Alpha Moose isn't a Rimefall beast");
-            expect(OracleQuests.lockableLands().containsAll(List.of(DrossBiomes.CINDER_WASTES, DrossBiomes.GRAVECRAGS,
+            expect(OracleQuests.lockableLands().containsAll(List.of(DrossBiomes.CINDER_WASTES,
                     DrossBiomes.BLIGHTWOOD, DrossBiomes.SEWERS, DrossBiomes.RIMEFALL)), "the lockable lands are " + OracleQuests.lockableLands());
+            expect(!OracleQuests.lockableLands().contains(DrossBiomes.GRAVECRAGS),
+                    "the Gravecrags have no barrier for now (the user, November 30, 2026)");
             expect(OracleQuests.BENEATH_THE_ROT.count() == 3 && OracleQuests.FIRST_FROST.count() == 3,
                     "Beneath the Rot and First Frost should want three each (the user, November 18, 2026)");
 
@@ -598,15 +600,15 @@ public final class OracleQuestGameTest
         run(helper, OracleQuestGameTest::landsAndBossesFollowTheQuest, (h, players) -> {
             ServerPlayer player = join(h, players, "oracle_wanderer", GameType.SURVIVAL);
             ResourceKey<?> forest = DrossBiomes.SILVERWOOD_FOREST;
-            expectLands(player, "a fresh player", forest);
+            expectLands(player, "a fresh player", forest, DrossBiomes.GRAVECRAGS);
             expectBosses(player, "a fresh player");
 
             // The giants: the forest's barrier holds until they're handed in.
             OracleProgress.setQuest(player, OracleQuests.GIANT_SLAYER);
             hearOffer(player);
-            expectLands(player, "the giants going", forest);
+            expectLands(player, "the giants going", forest, DrossBiomes.GRAVECRAGS);
             OracleProgress.record(player).enter(OracleState.DONE);
-            expectLands(player, "the giants done, not yet handed in", forest);
+            expectLands(player, "the giants done, not yet handed in", forest, DrossBiomes.GRAVECRAGS);
 
             // Handed in: the Cinder Wastes and the Gravecrags open.
             OracleProgress.setQuest(player, OracleQuests.INTO_THE_ASHES);

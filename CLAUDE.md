@@ -3110,7 +3110,7 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       Dross". `/dross quest reset` takes away the Oracle's own and "Defeat the Dross", never the bosses'.
     - **Locked lands** (Dimension area, `dimension/ward/`; like the Twilight Forest's): each player's open lands follow
       their quest (the quest area's rule, `OracleRules.isLandOpen`; since November 18, 2026 a land opens when its opener
-      is handed in): the Cinder Wastes and the Gravecrags with the giants, Blightwood and its sewers with the Colossus,
+      is handed in): the Cinder Wastes with the giants (the Gravecrags, the mountains, have no barrier for now: the user, November 30, 2026), Blightwood and its sewers with the Colossus,
       Rimefall with the Rat King. Players in creative or spectator mode are never affected, nor is anyone outside the Dross.
       - **Inside a land that's locked for you** (`LandWard`, every `CHECK_EVERY_TICKS` 10 ticks): **Slowness V**,
         **Mining Fatigue V** and **Hunger II** while you stay (Slowness II until the user's "slowness 5 and mining

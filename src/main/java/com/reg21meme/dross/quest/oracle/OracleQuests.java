@@ -35,9 +35,11 @@ public final class OracleQuests
 
     /** 0: his story. */
     public static final OracleQuest ORACLE_PLEA = OracleQuest.talk(DrossAdvancements.ORACLE_PLEA, 7);
-    /** 1: three Silverwood Giants. Handing it in breaks the forest's barrier (his spell): the Cinder Wastes and the Gravecrags open. */
+    /** 1: three Silverwood Giants. Handing it in breaks the forest's barrier (his spell): the Cinder Wastes open. (The
+     *  Gravecrags, the mountains, have no barrier for now: the user, November 30, 2026, "for the mountain biomes just
+     *  have no barrier for now".) */
     public static final OracleQuest GIANT_SLAYER = OracleQuest.kill(DrossAdvancements.GIANT_SLAYER, 3, 2,
-            "silverwood_giants", 3, false, DrossBiomes.CINDER_WASTES, DrossBiomes.GRAVECRAGS);
+            "silverwood_giants", 3, false, DrossBiomes.CINDER_WASTES);
     /** 2: three of the Cinder Wastes' mobs. */
     public static final OracleQuest INTO_THE_ASHES = OracleQuest.kill(DrossAdvancements.INTO_THE_ASHES, 3, 1,
             "cinder_wastes_mobs", 3, false);
