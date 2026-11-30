@@ -53,7 +53,7 @@ public final class TricksterAnims
             {1.688F, 3.153F, -0.738F},
     };
     /** Where the gourd's middle is at the lob's release (blocks, the same frame). */
-    public static final float[] GOURD_RELEASE = {-1.955F, 3.380F, -0.766F};
+    public static final float[] GOURD_RELEASE = {-1.023F, 5.479F, -1.511F};
 
     public static final Anim DORMANT = new Anim("dormant", 4.000F, true, false, Map.of());
     public static final Anim WAKE = new Anim("wake", 2.400F, false, false, Map.of("eyes", 0.500F, "crows", 0.800F, "free", 1.900F));
@@ -62,7 +62,7 @@ public final class TricksterAnims
     public static final Anim DASH = new Anim("dash", 0.800F, true, false, Map.of());
     public static final Anim SWIPE = new Anim("swipe", 1.300F, false, false, Map.of("hit1", 0.420F, "hit2", 0.780F));
     public static final Anim SWIPE3 = new Anim("swipe3", 1.700F, false, false, Map.of("hit1", 0.420F, "hit2", 0.780F, "hit3", 1.180F));
-    public static final Anim SEND_CROWS = new Anim("send_crows", 1.600F, false, false, Map.ofEntries(Map.entry("crows", 0.600F), Map.entry("crow_0", 0.600F), Map.entry("crow_1", 0.640F), Map.entry("crow_2", 0.680F), Map.entry("crow_3", 0.720F), Map.entry("crow_4", 0.760F), Map.entry("crow_5", 0.800F), Map.entry("crow_6", 0.840F), Map.entry("crow_7", 0.880F), Map.entry("crow_8", 0.920F), Map.entry("crow_9", 0.960F), Map.entry("crow_10", 1.000F)));
+    public static final Anim SEND_CROWS = new Anim("send_crows", 1.600F, false, false, Map.ofEntries(Map.entry("crows", 0.600F), Map.entry("crow_0", 0.710F), Map.entry("crow_1", 0.740F), Map.entry("crow_2", 0.790F), Map.entry("crow_3", 0.820F), Map.entry("crow_4", 0.860F), Map.entry("crow_5", 0.900F), Map.entry("crow_6", 0.940F), Map.entry("crow_7", 1.000F), Map.entry("crow_8", 0.600F), Map.entry("crow_9", 0.660F), Map.entry("crow_10", 0.630F)));
     public static final Anim LOB = new Anim("lob", 1.800F, false, false, Map.of("reach", 0.350F, "gourd", 0.700F, "release", 1.250F));
     public static final Anim LAUGH = new Anim("laugh", 2.000F, false, false, Map.of("laugh", 0.200F));
     public static final Anim SINK = new Anim("sink", 0.900F, false, false, Map.of("gone", 0.850F));
@@ -95,13 +95,11 @@ public final class TricksterAnims
     public static final String CROW_MODEL = "plague_crow";
     public static final Anim CROW_IDLE = new Anim("idle", 3.000F, true, false, Map.of());
     public static final Anim CROW_HOP = new Anim("hop", 0.500F, true, false, Map.of());
-    public static final Anim CROW_TAKEOFF = new Anim("takeoff", 0.500F, false, false, Map.of());
+    public static final Anim CROW_TAKEOFF = new Anim("takeoff", 0.600F, false, false, Map.of());
     public static final Anim CROW_FLY = new Anim("fly", 0.450F, true, false, Map.of());
     public static final Anim CROW_GLIDE = new Anim("glide", 1.200F, true, false, Map.of());
-    public static final Anim CROW_DIVE = new Anim("dive", 0.600F, true, false, Map.of());
     public static final Anim CROW_PECK = new Anim("peck", 0.450F, false, false, Map.of("hit", 0.250F));
-    public static final Anim CROW_LAND = new Anim("land", 0.400F, false, false, Map.of());
-    public static final Anim CROW_DEATH = new Anim("death", 0.800F, false, true, Map.of());
+    public static final Anim CROW_LAND = new Anim("land", 0.460F, false, false, Map.of());
 
     private TricksterAnims()
     {

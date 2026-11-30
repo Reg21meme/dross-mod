@@ -33,8 +33,8 @@ lunge in from 8-20 blocks) about 14 a second. He turns smoothly (at most about 2
 Pause between moves about 8 ticks (stage 3: 5).
 
 **Moves** (damage in hearts; stage 2 x1.15, stage 3 x1.3):
-1. **Swipe**: a rake of the left sleeve's misty fingers, then the right's (3.5, then 4), everything within 4.5 blocks in a
-   150-degree arc in front, knocked back. Stage 3: `swipe3`, a third blow, both sleeves crossing (4.5).
+1. **Swipe**: two sweeps of his scythe, across and back (3.5, then 4), everything within 4.5 blocks in a 150-degree arc in
+   front, knocked back. Stage 3: `swipe3`, a third blow, a full spin with the scythe at arm's length (4.5).
 2. **Send the crows**: 4 crows (stage 2: 6, stage 3: 8) lift off his perches (the ones still there), circle once and dive
    at his target, pecking (1.5 a peck). A Plague Crow has 4 health: one hit swats it. After about 10 s, or when it has
    pecked 3 times, a crow flies back to its perch and lands (the perch shows a crow again).
@@ -50,11 +50,23 @@ Pause between moves about 8 ticks (stage 3: 5).
    one hit (it pops into straw and a flutter of crows). **Hitting the real one pops every clone at once**, stops the heal
    and ends the field (he screeches and fights on). If nobody finds him, after 20 s the clones pop by themselves, his
    crows come back to him and the fight goes on.
-5. **The start**: he hangs dormant like an ordinary scarecrow, arms out, head bowed, face dark. A player (not creative or
-   spectator) within 16 blocks, or a hit, wakes him: head snaps up, eyes light, a cackle, his crows burst up, and he lifts
-   off. From a spawn egg or `/dross boss summon trickster` he wakes at once.
+5. **The start** (the user, November 29, 2026: "at the start of the boss battle he's there idle, then he wakes up, laughs,
+   then his crows deliver him his scythe that he will use, then he dashes with the scythe"): he hangs dormant like an
+   ordinary scarecrow, arms out, head bowed, face dark, **no scythe**. A player (not creative or spectator) within 16
+   blocks, or a hit, wakes him: `wake` (head snaps up, eyes light, his crows burst up, he lifts off), then `laugh` (the
+   scythe still hidden: the renderer skips the `scythe` bone until `arm` starts), then `arm`: a few of his crows fly off,
+   come back carrying his scythe between them and deliver it into his right hand; he catches it, twirls it and settles
+   into his guard; then the fight starts with a `dash`, scythe first. He can't be hurt from waking until `arm` ends. From
+   a spawn egg or `/dross boss summon trickster` the opening plays at once.
 6. **Death**: a long shriek; every crow bursts off him and flies away in every direction; the coat sags and drops empty to
    the ground, the hat drifting down after it; the face's light goes out. He lies there 10 s, then goes in a puff of straw.
+
+**His scythe** (the user, November 29, 2026: "make him have a scythe rather than just his hands; he twirls his scythe
+around and stuff"): every move after `arm` holds and uses it (the swipes are scythe swings; in `lob` it hangs in the air
+beside him while his right sleeve pulls the gourd out, then he snatches it back; in `death` it slips from his fingers and
+clatters to the ground). A crooked old snath bound with rags and twine, a rusted notched blade with a faint poison-green
+edge, a blood-red rag streamer under the blade; about as tall as his coat. Its prop is `trickmobs/scythe.py` (made with
+the boss's model by `mobs.py`).
 
 The user will think of extra moves later; leave room for them (a move table, not hard-wired branches).
 Rage Wand: he is a `RageLeader`; his clones and crows join his team. Boss bar: plain for now ("Lord of the Flock"), shown
@@ -67,16 +79,17 @@ Moments are seconds from the start; the game acts on the generated values.
 
 | Name | Loop | Length | Moments | What happens |
 |---|---|---|---|---|
-| `dormant` | loop | 4.0 | | hanging still as a scarecrow on an unseen pole, arms out, head bowed, hem stirring in a breeze, crows preening |
+| `dormant` | loop | 4.0 | | hanging still as a scarecrow on an unseen pole, arms out, head bowed, hem stirring in a breeze, crows preening; no scythe |
 | `wake` | once | 2.4 | `eyes` 0.5, `crows` 0.8, `free` 1.9 | head snaps up, eyes light, a shudder runs down the coat, crows flap up and resettle, sleeves drop into guard, lifts off |
 | `idle` | loop | 3.2 | | hovering: a slow bob, sleeves drifting, hem rippling, hat settling, each crow alive on its own |
 | `glide` | loop | 1.6 | | leaning into the glide, sleeves trailing back, hem and tails streaming behind |
 | `dash` | loop | 0.8 | | the fast lunge: leaning hard, sleeves swept back, the coat whipping |
-| `swipe` | once | 1.3 | `hit1` 0.42, `hit2` 0.78 | anticipation, left rake across, right rake back, follow-through, settle |
-| `swipe3` | once | 1.7 | `hit1` 0.42, `hit2` 0.78, `hit3` 1.18 | as `swipe`, then both sleeves cross in a final rake |
+| `swipe` | once | 1.3 | `hit1` 0.42, `hit2` 0.78 | the scythe drawn back, swept across his front, then back the other way, follow-through, back to guard |
+| `swipe3` | once | 1.7 | `hit1` 0.42, `hit2` 0.78, `hit3` 1.18 | as `swipe`, then a full spin with the scythe at arm's length and a twirl back into guard |
 | `send_crows` | once | 1.6 | `crows` 0.6 (each crow's own moment from 0.6 to 1.0: `crow_<i>`) | the coat flares, arms flung up and out, the crows launch one after another |
 | `lob` | once | 1.8 | `reach` 0.35, `gourd` 0.7, `release` 1.25 | sleeve plunges into the coat's dark, pulls out the gourd (the `gourd` bone shows from 0.7), winds up, lobs, follows through |
 | `laugh` | once | 2.0 | `laugh` 0.2 | rears back, head thrown back, shoulders shaking, a sleeve clutching its middle, the hat bobbing |
+| `arm` | once | about 3.2 | `crows`, `deliver`, `catch`, `twirl`, `ready` (generated) | the opening's last part: a few crows fly off him, come back carrying the scythe between them and deliver it into his right hand; he catches it, twirls it round and settles into his guard; the crows land back on their perches |
 | `sink` | once | 0.9 | `gone` 0.85 | sinks down into the ground, the coat folding in on itself |
 | `rise` | once | 1.0 | | rises up out of the ground and unfolds into its hover (clones and the real one alike) |
 | `rest` | loop | 3.0 | | the scarecrow's rest: arms out straight, head lolled to one side, hem hanging, the faintest sway |
@@ -90,6 +103,10 @@ Moments are seconds from the start; the game acts on the generated values.
   N is about 10-12; the generator writes N.
 - `gourd`: the pumpkin prop in his right sleeve's fingers, hidden (scaled to 0) except in `lob` from `gourd` to `release`.
 - `head`: the face (so a face can be swapped without touching the animations).
+- `scythe` (child of `hand_r`, its pivot at the grip) and its rag streamer `scythe_rag_0`, `scythe_rag_1`: hidden (scaled
+  to 0) in `dormant` and `wake`, and at the start of `arm` until the crows bring it in (the animation does it); in the
+  opening's `laugh` the game hides it (the renderer skips the bone), since `laugh` in the fight shows it. Shown in every
+  other animation.
 
 **Animation quality rules** (all of them, every animation):
 1. Keys from smooth curves (the knights' `kanims.curve` style): ease in and out, an anticipation before every big move,

@@ -133,12 +133,35 @@ def idle_pose(rig, t, look=True):
          turn_left=look_v)
     # the sleeves drift, each on its own beat; the fingers flex
     lean(p, "arm_l", fwd=2.4 * math.sin(w + 0.4), left=1.8 * math.sin(w + 1.3))
-    lean(p, "arm_r", fwd=2.4 * math.sin(w + 2.1), left=-1.8 * math.sin(w + 2.9))
     lean(p, "hand_l", fwd=3.0 * math.sin(w + 1.0))
-    lean(p, "hand_r", fwd=3.0 * math.sin(w + 2.6))
     fingers(rig, p, "l", t, amp=7.0, base=4.0)
-    fingers(rig, p, "r", t, amp=7.0, base=4.0)
+    # the scythe arm: a firmer drift (it holds the weight), the scythe rocking in its grip, the blade turning slowly
+    # one way and the other as if he were toying with it
+    guard(rig, p, t)
     return p
+
+
+def guard(rig, p, t, k=1.0):
+    """The right sleeve's idle guard round the scythe (its own beat), and the scythe rocking in it."""
+    w = 2.0 * math.pi * t / IDLE_T
+    lean(p, "arm_r", fwd=1.6 * k * math.sin(w + 2.1), left=-1.2 * k * math.sin(w + 2.9))
+    lean(p, "fore_r", fwd=1.2 * k * math.sin(w + 2.5))
+    lean(p, "hand_r", fwd=2.0 * k * math.sin(w + 2.8))
+    grip_fingers(rig, p, t)
+    p.rot("scythe", 2.2 * k * math.sin(w + 3.1), -14.0 * k * loop_curve(t, SCYTHE_TOY, IDLE_T),
+          1.6 * k * math.sin(w + 0.7))
+
+
+SCYTHE_TOY = [(0.0, 0.0), (0.45, 0.15), (1.15, 1.0), (1.6, 0.95), (2.35, -0.55), (2.8, -0.5)]
+GRIP_CURL = 34.0         # how far the right fingers curl round the snath
+
+
+def grip_fingers(rig, p, t, amp=2.5, base=GRIP_CURL, period=IDLE_T):
+    """The right sleeve's fingers of mist wrapped round the snath, flexing a little on it."""
+    for k in range(4):
+        ph = k * 0.11 + 0.37
+        curl(rig, p, f"mist_r{k}_a", base * 0.75 + amp * 0.5 * wave(t, period, ph))
+        curl(rig, p, f"mist_r{k}_b", base + amp * wave(t, period, ph - 0.08))
 
 
 IDLE_WIND = Wind(gust=0.08, cycles=1, period=IDLE_T, seed=1)

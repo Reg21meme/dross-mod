@@ -229,7 +229,7 @@ def _crow_clusters(cubes, gap=1.0):
     return groups
 
 
-def build(face_label=DEFAULT_FACE, with_gourd=True):
+def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
     """The rigged model (all its boxes, on their bones) and the Rig describing it."""
     face = face_module(face_label)
     raw = raw_model(face)
@@ -422,6 +422,20 @@ def build(face_label=DEFAULT_FACE, with_gourd=True):
     if with_gourd:
         bone("gourd", gourd_spot(), "hand_r")
         build_gourd(shapes.Shape(m, "gourd"), gourd_spot())
+    # The scythe (trickmobs/scythe.py): in his right hand, its rag streamer on a little spring chain
+    if with_scythe:
+        from . import scythe as SC
+        bone("scythe", SC.GRIP, "hand_r")
+        SC.build(shapes.Shape(m, "scythe"))
+        ra = SC.rag_anchor()
+        bone("scythe_rag_0", ra, "scythe")
+        tmp = geo.Model("tmp")
+        tmp.bone("x", (0.0, 0.0, 0.0))
+        a, b, c = SC.build_rag(shapes.Shape(tmp, "x"), shapes.Shape(tmp, "x"))
+        bone("scythe_rag_1", b, "scythe_rag_0")
+        SC.build_rag(shapes.Shape(m, "scythe_rag_0"), shapes.Shape(m, "scythe_rag_1"))
+        springs.append(Spring("scythe_rag_0", "scythe_rag", b - a, np.linalg.norm(b - a), 0, "scythe_rag"))
+        springs.append(Spring("scythe_rag_1", "scythe_rag", c - b, np.linalg.norm(c - b), 1, "scythe_rag"))
     # Parents before children (geo.Model keeps bones in creation order; children made after their parents)
     _check_sleeves(raw, notes)
     return m, Rig(m, face, _order(springs, m), crows, notes)
@@ -698,6 +712,8 @@ def materials(rig_or_face):
     face = getattr(rig_or_face, "face", rig_or_face)
     mats = face.materials()
     mats.update(gourd_materials())
+    from . import scythe as SC
+    mats.update(SC.materials())
     return mats
 
 

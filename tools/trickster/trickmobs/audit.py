@@ -10,6 +10,7 @@ The Lord of the Flock's animation audit (tools/trickster/mobs.py runs it on ever
   snap     a frame where a part's tip changes speed far more than in the frames round it (a kink in its path), outside
            the moments a blow lands (an animation's meta "hits": [seconds])
   seam     a loop whose last frame doesn't meet its first
+  (an animation's meta "allow" = [(group, group, from, to)] lets one pair touch on purpose for a while)
   spin     an angle written a turn away from where the animation it blends from left it (GeckoLib blends angles
            straight: the part would spin round in the game's short blend)
 
@@ -40,6 +41,10 @@ def group_of(name):
         return "hat"
     if name.startswith("crow_"):
         return "crow" + name.split("_")[1]
+    if name.startswith("scythe_rag"):
+        return "scythe_rag"
+    if name == "scythe":
+        return "scythe"
     for pre, g in (("arm_l", "sleeve_l"), ("fore_l", "sleeve_l"), ("arm_r", "sleeve_r"), ("fore_r", "sleeve_r"),
                    ("hand_l", "hand_l"), ("hand_r", "hand_r"), ("mist_l", "mist_l"), ("mist_r", "mist_r"),
                    ("lantern", "lantern"), ("tail_", "cloth"), ("mantle_rag", "cloth"), ("sash_rag", "cloth"),
@@ -59,10 +64,13 @@ def pairs(crows):
     out += [("lantern", "coat"), ("lantern", "sleeve_r"), ("lantern", "hand_r"), ("lantern", "mist_r"),
             ("lantern", "cloth"), ("lantern", "head"), ("hat", "head"), ("hat", "coat"), ("head", "hat"),
             ("gourd", "coat"), ("gourd", "head"), ("gourd", "sleeve_r"), ("gourd", "cloth")]
+    # the scythe: never through him (but the fingers of mist that hold it), the lantern, the cloth or a crow
+    out += [("scythe", x) for x in ("coat", "head", "hat", "sleeve_l", "hand_l", "mist_l", "lantern", "sleeve_r",
+                                     "hand_r", "cloth", "gourd")]
     groups = [f"crow{c.i}" for c in crows]
     for g in groups:
         out += [(g, x) for x in ("coat", "head", "hat", "sleeve_l", "sleeve_r", "hand_l", "hand_r", "mist_l",
-                                 "mist_r", "lantern", "cloth")]
+                                 "mist_r", "lantern", "cloth", "scythe")]
         out += [(g, h) for h in groups if h != g]
     return out
 
@@ -176,6 +184,7 @@ def check_clip(m, rig, anims, step=0.05):
     floors = {}
     for name, an in anims.items():
         gin = an.meta.get("gourd_inside")
+        allow = an.meta.get("allow", [])
         ts = np.arange(0.0, an.length + 1e-6, step)
         for t in ts:
             pose = an.sample(float(t))
@@ -188,6 +197,8 @@ def check_clip(m, rig, anims, step=0.05):
                 if a not in pts or b not in grp:
                     continue
                 if a == "gourd" and gin and gin[0] <= t <= gin[1] and b in ("coat", "sleeve_r", "hand_r"):
+                    continue
+                if any((a, b) == (w[0], w[1]) and w[2] <= t <= w[3] for w in allow):
                     continue
                 d, lab = _pair_depth(pts[a], bounds[a][0], bounds[a][1], grp[b])
                 if d > base.get((a, b), 0.0) + CLIP_TOL:

@@ -11,12 +11,15 @@ A crow's bones come from rig.Crow: its root (its feet) and, with crowkit's crows
   Life(mood="alert")                       its everyday life: "calm" (slow, preening: dormant), "alert" (idle),
                                            "hunker" (into the wind: glide, dash), "still" (no life: a rest pose)
   Life(..., events=[...])                  what the animation makes them do:
-      ("burst", t0, t1)                    every crow bursts up off its perch at about t0, flaps over it, lands back at
-                                           about t1 (staggered)
-      ("flap", t0, t1, strength)           every crow flaps where it stands (an alarm), 0..1
-      ("launch", i, t)                     crow i crouches and springs off at t (the game takes it from there and hides
-                                           its perch: send_crows)
-      ("hide", t)                          every crow is gone from t (scaled to nothing: death, after its scatter)
+      ("burst", t0, t1[, crows])           every crow (or those listed) bursts up off its perch at about t0, flaps
+                                           over it, lands back at about t1 (staggered)
+      ("flap", t0, t1, strength[, crows])  every crow (or those listed) flaps where it stands (an alarm), 0..1
+      ("launch", i, t[, back])             crow i crouches and springs off at t (the game sends it from there, if it's
+                                           one he sends, and hides its perch: send_crows); a crow he kept flaps up over
+                                           its perch and lands back `back` s later (0.62)
+      ("leave", i, t[, gone])              crow i springs off at t and away, hidden `gone` s later (0.15: death's
+                                           scatter, where the game's crows take over)
+      ("hide", t[, crows])                 every crow (or those listed) is gone from t (scaled to nothing)
   Life(..., wind=Wind)                     the wind ruffling them (hunker)
 """
 import math
@@ -312,6 +315,8 @@ class Life:
         kind = ev[0]
         if kind == "burst":
             t0, t1 = ev[1], ev[2]
+            if len(ev) > 3 and ev[3] is not None and c.i not in ev[3]:
+                return ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp
             st = t0 + 0.12 * sched["stagger"]
             land = t1 + 0.35 * ((sched["stagger"] + 0.37 * c.i) % 1.0)
             if st - 0.08 <= t <= land + 0.35:
@@ -338,24 +343,56 @@ class Life:
                 hp += -10.0 * hover
         elif kind == "flap":
             t0, t1, strength = ev[1], ev[2], ev[3]
+            if len(ev) > 4 and ev[4] is not None and c.i not in ev[4]:
+                return ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp
             env = tkit.bump(t, t0, t0 + 0.08, t1 - 0.12, t1) * strength
             if env > 0:
                 beat = math.sin(2 * math.pi * (FLAP_HZ * (t - t0) + sched["phase"]))
                 wing[0] += env * (32.0 + 24.0 * beat)
                 wing[1] += env * (32.0 + 24.0 * beat)
                 py += 0.6 * env
-        elif kind == "launch":
+        elif kind in ("launch", "leave"):
+            # launch: it crouches and springs off at tl (the game sends it from there when it's one of those he sends,
+            # and hides its perch), flaps up over its perch and, if it was one he kept, lands back `back` s later;
+            # leave: the same spring, then up and away (hidden `gone` s later: the game's crow has taken over)
             i, tl = ev[1], ev[2]
             if i == c.i:
+                back = ev[3] if (kind == "launch" and len(ev) > 3) else (0.62 if kind == "launch" else None)
                 crouch = tkit.bump(t, tl - 0.22, tl - 0.08, tl - 0.08, tl)
                 spring = tkit.smooth((t - tl) / 0.12)
-                py += -1.0 * crouch + 3.0 * spring
-                beat = math.sin(2 * math.pi * (FLAP_HZ * (t - tl)))
-                wing[0] += 25.0 * crouch + spring * (45.0 + 30.0 * beat)
-                wing[1] += 25.0 * crouch + spring * (45.0 + 30.0 * beat)
-                tail_x += 15.0 * crouch
+                if back is not None:
+                    land = tl + back
+                    fall = tkit.smooth((t - (land - 0.24)) / 0.24)
+                    up = spring * (1.0 - fall)
+                    rise = 3.0 + 2.2 * tkit.smooth((t - tl - 0.1) / 0.2)
+                    squash = tkit.bump(t, land, land + 0.05, land + 0.05, land + 0.15)
+                    flare = tkit.bump(t, land - 0.22, land - 0.06, land - 0.06, land + 0.06)
+                    py += -1.0 * crouch + rise * up - 0.5 * squash
+                    beat = math.sin(2 * math.pi * (FLAP_HZ * (t - tl)))
+                    w = 25.0 * crouch + up * (45.0 + 30.0 * beat) + 50.0 * flare
+                    out = np.array([c.feet[0], 0.0, c.feet[2] - 1.0])
+                    out = out / max(np.linalg.norm(out), 1e-6)
+                    px += 1.8 * up * out[0]
+                    pz += 1.8 * up * out[2]
+                    rx += -8.0 * up
+                    tail_x += 15.0 * crouch + 16.0 * up + 18.0 * flare
+                else:
+                    gone = ev[3] if len(ev) > 3 else 0.15
+                    away = tkit.smooth((t - tl) / 0.3)
+                    py += -1.0 * crouch + 3.0 * spring + 6.0 * away
+                    out = np.array([c.feet[0], 0.0, c.feet[2] - 1.0])
+                    out = out / max(np.linalg.norm(out), 1e-6)
+                    px += 5.0 * away * out[0]
+                    pz += 5.0 * away * out[2]
+                    beat = math.sin(2 * math.pi * (FLAP_HZ * (t - tl)))
+                    w = 25.0 * crouch + spring * (45.0 + 30.0 * beat)
+                    tail_x += 15.0 * crouch + 18.0 * spring
+                    if t >= tl + gone:
+                        scale = 0.0
+                wing[0] += w
+                wing[1] += w
         elif kind == "hide":
-            if t >= ev[1]:
+            if t >= ev[1] and (len(ev) < 3 or ev[2] is None or c.i in ev[2]):
                 scale = 0.0
         return ry, rx, rz, px, py, pz, wing, tail_x, scale, hy, hp
 

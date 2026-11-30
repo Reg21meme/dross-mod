@@ -66,6 +66,8 @@ SPRINGS = {
 # (the sleeves' fore and hand bones follow the arm with a little lag: they're keyed, so a move's aim is kept)
 SPRINGS["fore"] = dict(freq=3.6, zeta=0.55, g=0.06, wind=0.20, inertia=0.25, limit=22.0)
 SPRINGS["hand"] = dict(freq=4.2, zeta=0.48, g=0.10, wind=0.25, inertia=0.3, limit=26.0)
+# (the rag streamer tied under the scythe's blade)
+SPRINGS["scythe_rag"] = dict(freq=1.9, zeta=0.30, g=0.55, wind=0.9, inertia=0.9, soft=0.85, limit=70.0)
 
 
 # ---------------------------------------------------------------- curves and small helpers
@@ -124,6 +126,40 @@ def overshoot(u, amount=0.12, peak=0.6):
     at rest: a quick move that lands and rebounds, with no jolt at either end."""
     u = min(max(u, 0.0), 1.0)
     return kanims.curve(u, [(0.0, 0.0), (peak, 1.0 + amount), (1.0, 1.0)])
+
+
+def path(u, pts, unit_vec=False):
+    """
+    A smooth path through key values pts[0], pts[1], ... (numbers or vectors) at u = 0, 1, 2, ...: a Catmull-Rom
+    spline (its ends clamped), so a move drives one parameter u(t) (from curve(): its anticipation, holds and hits) and
+    every part's pose follows the same path. `unit_vec`: the result made a unit vector (a direction).
+    """
+    n = len(pts)
+    P = [np.asarray(x, dtype=float) for x in pts]
+    if n == 1:
+        v = P[0]
+    else:
+        u = min(max(float(u), 0.0), n - 1.0)
+        i = min(int(math.floor(u)), n - 2)
+        f = u - i
+        p0 = P[max(i - 1, 0)]
+        p1 = P[i]
+        p2 = P[i + 1]
+        p3 = P[min(i + 2, n - 1)]
+        f2, f3 = f * f, f * f * f
+        v = 0.5 * ((2.0 * p1) + (-p0 + p2) * f + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * f2
+                   + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * f3)
+    if unit_vec:
+        nv = float(np.linalg.norm(v))
+        return v / nv if nv > 1e-9 else np.array([0.0, 1.0, 0.0])
+    return v
+
+
+def azim(phi, el=0.0):
+    """A direction in the model's frame (Bedrock) by its azimuth round him (degrees: 0 his right, 90 his front, 180 his
+    left, -90 his back) and its elevation (degrees up)."""
+    a, e = math.radians(phi), math.radians(el)
+    return np.array([-math.cos(e) * math.cos(a), math.sin(e), -math.cos(e) * math.sin(a)])
 
 
 def lean(p, bone, fwd=0.0, left=0.0, turn_left=0.0):
@@ -624,8 +660,11 @@ def bake_kind(name):
     return None
 
 
+SCYTHE_HAND = ("fore_r", "hand_r")    # (pinned in every animation: the scythe follows its keys exactly, no wobble)
+
+
 def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.35, wind=None, overrides=None,
-           pinned=(), crows=None, meta=None, gourd=None):
+           pinned=(), crows=None, meta=None, gourd=None, scythe=None, post=None):
     """
     Records one animation and returns its Animation (its `meta` the moments the game reads).
       frame(t)    the animator's pose at time t (a Pose: the primary bones, and any spring targets)
@@ -637,9 +676,15 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
       pinned      spring bones taken just as keyed (no spring)
       crows       a crowlife.Life (what the perched crows do); None: their everyday life, calm
       gourd       None (hidden throughout) or a function t -> its scale (0..1)
+      scythe      None (shown throughout) or a function t -> its scale (0 where he hasn't got it: dormant, wake)
+      post        a function (t, pose) run on every frame after the springs and the crows (to put a bone where it
+                  must be in the model's frame whatever its parents are doing: the crows carrying the scythe)
+    The right sleeve's fore and hand bones are pinned in every animation (SCYTHE_HAND): they hold the scythe.
     """
     from . import crowlife
     st0 = STATES[start][0] if start else None
+    if "scythe" in rig.m.by_name:
+        pinned = tuple(pinned) + tuple(b for b in SCYTHE_HAND if b not in pinned)
     frames, state = simulate(rig, frame, length, loop, st0, wind, overrides, pinned)
     if end is not None and not loop:
         _settle_to(frames, STATES[end][1], settle, rig)
@@ -652,6 +697,13 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
         if "gourd" in rig.m.by_name and abs(s - 1.0) > 1e-9:
             g = p.get3("gourd")
             g[2] = [s, s, s]
+        if scythe is not None and "scythe" in rig.m.by_name:
+            k = float(scythe(_t))
+            if abs(k - 1.0) > 1e-9:
+                g = p.get3("scythe")
+                g[2] = [k, k, k]
+        if post is not None:
+            post(_t, p)
     a = Animation(name, length, True if loop else "hold_on_last_frame")
     a._springs = {s.bone for s in rig.springs}
     for t, p in frames:
@@ -736,3 +788,101 @@ def hold(rig, name, length, base, meta=None, loop=False, start="idle", end="idle
     moments the game reads (`meta`). Every animation exists from the start, so the game always finds it."""
     return record(rig, name, length, base, loop=loop, start=None if loop else start, end=None if loop else end,
                   meta=meta)
+
+
+# ---------------------------------------------------------------- the ground (add-only: a_death's floor)
+
+
+def floor_guard(rig, kinds=None, bones=None, floor=0.4, soft=2.5, iters=2, whole=("lantern_chain",)):
+    """
+    A post() for record() that keeps hanging parts out of the ground: each spring bone of `kinds` (default: everything
+    that hangs: tails, rags, fringes, the fingers of mist, the lantern, the scythe's rag), and any `bones`, is turned
+    about its own pivot, parents first, so its lowest corner's height y goes onto floor + soft * e^((y - floor)/soft - 1)
+    wherever y < floor + soft (smooth, C1: a tail sinking onto the ground slows into it and lies along it; nothing well
+    above the ground changes at all). A bone in `whole` keeps its children's corners out too (the lantern's chain lifts
+    the lantern, whose own pivot may be on the ground).
+    """
+    m = rig.m
+    if kinds is None:
+        kinds = ("tail_back", "tail_front", "tail_side", "mantle_rag", "sash_rag", "fringe", "hat_rag", "mist",
+                 "lantern_chain", "lantern", "scythe_rag")
+    names = [s.bone for s in rig.springs if s.kind in kinds] + list(bones or ())
+    names = [n for n in dict.fromkeys(names) if n in m.by_name]
+    names.sort(key=lambda n: len(m[n].ancestors()))
+    corners = {}
+    for n in names:
+        pts = []
+        for c in m[n].cubes:
+            C = c.cube_matrix()
+            ox, oy, oz = c.origin
+            w, h, d = c.size
+            for x in (-(ox + w) / 16.0, -ox / 16.0):
+                for y in (oy / 16.0, (oy + h) / 16.0):
+                    for z in (oz / 16.0, (oz + d) / 16.0):
+                        pts.append(C @ np.array([x, y, z, 1.0]))
+        if pts:
+            corners[n] = np.array(pts)
+    f = floor / 16.0
+    s = soft / 16.0
+
+    def target(y):
+        if y >= f + s:
+            return y
+        return f + s * math.exp((y - f) / s - 1.0)
+
+    def post(_t, pose):
+        for n in names:
+            if n not in corners:
+                continue
+            b = m[n]
+            for _ in range(iters):
+                M = world(m, pose, n)
+                if abs(float(np.linalg.det(M[:3, :3]))) < 1e-6:
+                    break
+                q = (M @ corners[n].T).T[:, :3]
+                if n in whole:
+                    for ch in b.children:
+                        if ch.name in corners:
+                            Mc = world(m, pose, ch.name)
+                            q = np.vstack([q, (Mc @ corners[ch.name].T).T[:, :3]])
+                k = int(np.argmin(q[:, 1]))
+                y = float(q[k, 1])
+                yt = target(y)
+                if yt - y < 1e-5:
+                    break
+                px, py, pz = b.pivot
+                rot, pos, _scl = _channels(pose, n)
+                par = b.parent
+                P = world(m, pose, par.name) if par is not None else np.eye(4)
+                piv = (P @ np.array([-px / 16.0 - pos[0] / 16.0, py / 16.0 + pos[1] / 16.0,
+                                     pz / 16.0 + pos[2] / 16.0, 1.0]))[:3]
+                d = q[k] - piv
+                r = float(np.linalg.norm(d))
+                if r < 1e-6:
+                    break
+                e0 = math.asin(max(-1.0, min(1.0, d[1] / r)))
+                sn = (yt - piv[1]) / r
+                e1 = math.asin(max(-1.0, min(1.0, sn)))
+                th = e1 - e0
+                ax = np.cross(d, [0.0, 1.0, 0.0])
+                if np.linalg.norm(ax) < 1e-9 or th <= 0.0:
+                    break
+                A = axis_angle(ax, th)
+                PR = P[:3, :3]
+                rest = b.rotation
+                full = (rest[0] + rot[0], rest[1] + rot[1], rest[2] + rot[2])
+                LR = rot3(full)
+                LR2 = np.linalg.inv(PR) @ A @ PR @ LR
+                e = euler_bedrock(LR2, full)
+                pose.get3(n)[0] = [e[0] - rest[0], e[1] - rest[1], e[2] - rest[2]]
+    return post
+
+
+def posts(*fs):
+    """Several post() functions run one after another."""
+    fs = [f for f in fs if f is not None]
+
+    def run(t, p):
+        for f in fs:
+            f(t, p)
+    return run
