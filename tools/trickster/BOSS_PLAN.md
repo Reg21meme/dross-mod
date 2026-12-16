@@ -89,9 +89,9 @@ laugh_<n>.ogg`, so they can't drift; written to `tools/trickster/trickmobs/laugh
 
 | Name | Its sound | About | Moments |
 |---|---|---|---|
-| `laugh_whisper` | `laugh.v4`, the whisper-scream | 3.1 s | `laugh` 0.0, `scream` (the scream's start) |
-| `laugh_rising` | `laugh.v1`, the rising cackle | 5.3 s | `laugh` 0.0, `peak` (the long trill's start) |
-| `laugh_manic` | `laugh.v3`, the manic stutter | 4.1 s | `laugh` 0.0, `split` (the end of its first burst, about 0.6-1.0 s) |
+| `laugh_whisper` | `laugh.v4`, the whisper-scream | 3.10 s | `laugh` 0.0, `scream` 1.742 (the scream's start) |
+| `laugh_rising` | `laugh.v1`, the rising cackle | 5.35 s | `laugh` 0.0, `peak` 2.175 (the long trill's start) |
+| `laugh_manic` | `laugh.v3`, the manic stutter | 4.10 s | `laugh` 0.0, `split` 0.959 (its second squeak: the first burst ends at 0.278, too early for the copies to burst out) |
 
 The sound starts on the animation's first tick (`laugh` 0.0). Whispered giggles: small shakes, the jaw just parting; each
 "HA": a jolt of the shoulders and hat, the jaw snapping open on the beat and shut after; the trill and the scream: head
@@ -167,16 +167,16 @@ game goes next (idle, or as noted).
 
 | Name | Loop | About | Moments | What happens |
 |---|---|---|---|---|
-| `throw_scythe` | once | 1.1 | `snatch`, `throw` | his right hand snatches the floating scythe, winds it back over his shoulder, flings it spinning; from `throw` the scythe is gone from his model (scaled to 0); ends in idle without it |
-| `catch_scythe` | once | 0.9 | `catch` | the scythe whirls in from in front into his raised right hand, he twirls it once and lets it float (idle's float) |
-| `raise_corn` | once | 1.6 | `corn` | sleeves spread low over the ground, then swept up (the corn bursts up at `corn`), a grin |
+| `throw_scythe` | once | 1.1 | `snatch` 0.16, `throw` 0.62 | his right hand snatches the floating scythe, winds it back over his shoulder, flings it spinning; from `throw` the scythe is gone from his model (scaled to 0); ends in idle without it |
+| `catch_scythe` | once | 0.9 | `catch` 0.3 | the scythe whirls in from in front into his raised right hand, he twirls it once and lets it float (idle's float). As built: it starts where the thrown scythe vanishes, upright in its float spot, spinning its last turn about its middle and slowing; his right sleeve clamps on it as the spin runs out (`catch`), the catch knocking his sleeve up; he lifts it, twirls it once over in his fist and lets it float (a flat scythe there at the start would turn over in the game's blend from idle or glide) |
+| `raise_corn` | once | 1.6 | `corn` 0.95 | sleeves spread low over the ground, then swept up (the corn bursts up at `corn`), a grin |
 | `stalk` | loop | 1.2 | | his whole body far under the ground, only the top of his hat above the corn (its top 3 blocks over his ground): gliding, the hat cutting along like a fin, a little sway |
-| `stalk_out` | once | 0.5 | `out` | from `stalk`'s depth up out of the corn into his hover, scythe snatched, ending swipe-ready (the swipe follows at once) |
-| `burst_out` | once | 0.6 | `out` | from fully under the ground (`sink`'s end) up into his hover, fast and aggressive, scythe snatched, swipe-ready |
+| `stalk_out` | once | 0.5 | `out` 0.16 | from `stalk`'s depth up out of the corn into his hover, scythe snatched, ending swipe-ready (the swipe follows at once). As built: he unscrews a turn as he bursts out, sleeves flung up, the scythe brandished in his fist, and lets it float again as he lands: it ends on idle's first pose, the swipe's own start (the swipe snatches it at its `snatch`) |
+| `burst_out` | once | 0.6 | `out` 0.16 | from fully under the ground (`sink`'s end) up into his hover, fast and aggressive, scythe snatched, swipe-ready. As built: `rise` faster and harder (a lunge as he comes), ending on idle's first pose as `stalk_out` |
 | `posted` | loop | 3.0 | | hanging on a post: arms out over its crossbar (`POST_CROSSBAR_Y`), head up, eyes lit, a sly grin, a slow sway; the head left free for the game's turn |
-| `spring` | once | 0.7 | `free` | tears free of the post and leaps forward into his hover |
-| `lob3` | once | 2.0 | `reach`, `gourds`, `release` | as `lob` but the sleeve sweeps the whole bandolier taking all three bombs (`bomb_0..2` shrink as he takes them, three gourds in his hand from `gourds`), a fan throw at `release`; the bombs grow back after |
-| `torrent` | once | 2.6 | `open`, `pour`, `stop` | rears back, grips his lapels, rips the coat open (the coat's front parts wide: new bones as the animator needs), leans in, shaking as the crows pour out, then closes the coat |
+| `spring` | once | 0.7 | `free` 0.24 | tears free of the post and leaps forward into his hover |
+| `lob3` | once | 2.0 | `reach` 0.35, `gourds` 0.9, `release` 1.45 | as `lob` but the sleeve sweeps the whole bandolier taking all three bombs (`bomb_0..2` shrink as he takes them, three gourds in his hand from `gourds`), a fan throw at `release`; the bombs grow back after |
+| `torrent` | once | 2.6 | `open` 0.6, `pour` 0.9, `stop` 2.0 | rears back, grips his lapels, rips the coat open (the coat's front parts wide: new bones as the animator needs), leans in, shaking as the crows pour out, then closes the coat |
 
 The old `laugh` is removed (`laugh_whisper`, `laugh_rising`, `laugh_manic` above). `dormant` hangs on his home's real
 post: its arms over the crossbar at `POST_CROSSBAR_Y`, as `posted`.
@@ -186,6 +186,19 @@ post: its arms over the crossbar at `POST_CROSSBAR_Y`, as `posted`.
 middle at `release`), `TORRENT_FROM` (the open coat's middle at `pour`), `POST_CROSSBAR_Y` (the crossbar's height over
 the ground in `posted`/`dormant`) and `POST_BEHIND` (how far behind his middle the post stands). The scythe's own model
 (`geo|textures/entity/trickmob/trickster_scythe`, its pivot at its middle, lying flat) is exported with the boss's.
+As built: `SCYTHE_THROW_AT` (-1.658, 4.003, -2.472), `SCYTHE_FLOAT_AT` (-1.616, 4.933, -2.022), `LOB3_RELEASE`
+(-0.872, 5.572, -1.464), `TORRENT_FROM` (0.010, 3.941, -0.433), `POST_CROSSBAR_Y` 3.5, `POST_BEHIND` 1.8125, and three
+more for the post: `POST_BAR_BEHIND` 0.8125, `POST_HALF` 1.0, `POST_TOP_Y` 7.0. The scythe's own model: its middle at its
+origin, its snath along +x, its blade towards -z, lying flat (its spin a turn about the vertical).
+
+**The post as built** (`trickmobs/post.py`, every block whole so the field builds exactly what he's fitted to; the
+audit's `POST` check holds him and his crows out of it): a column of stripped dark oak logs from his ground up 7
+blocks (`POST_TOP_Y`; a dark oak fence on top as a cap), its middle `POST_BEHIND` (1.8125) blocks behind his middle;
+the crossbar three dark oak fences side by side (the middle one and one either side, `POST_HALF` 1) in the row one
+block in front of the column (their middle `POST_BAR_BEHIND`, 0.8125, behind his middle), from 3 to 4 blocks over
+his ground (`POST_CROSSBAR_Y` 3.5 their middle). He hangs with his sleeves over its end fences, his feet over his
+ground (the entity at its usual hover). So in the field's template (its ground layer 0) the fences go in layer 4,
+not 5, and nothing (cobwebs) in front of or under the crossbar's ends.
 
 ### His home: the Rotting Field
 **Where**: Blightwood's second boss (the boss-site planner's slot 1, as the Emberdactyl's volcano is the Cinder Wastes'):
@@ -236,7 +249,7 @@ Moments are seconds from the start; the game acts on the generated values.
 
 | Name | Loop | Length | Moments | What happens |
 |---|---|---|---|---|
-| `dormant` | loop | 4.0 | | hanging still as a scarecrow on an unseen pole, arms out, head bowed, hem stirring in a breeze, crows preening; no scythe |
+| `dormant` | loop | 4.0 | | hanging still as a scarecrow on his post (round 2: the real post, trickmobs/post.py), his sleeves over its crossbar, head bowed, hem stirring in a breeze, crows preening; no scythe |
 | `wake` | once | 2.4 | `eyes` 0.5, `crows` 0.8, `free` 1.9 | head snaps up, eyes light, a shudder runs down the coat, crows flap up and resettle, sleeves drop into guard, lifts off |
 | `idle` | loop | 3.2 | | hovering: a slow bob, sleeves drifting, hem rippling, hat settling, each crow alive on its own |
 | `glide` | loop | 1.6 | | leaning into the glide, sleeves trailing back, hem and tails streaming behind |
@@ -245,7 +258,7 @@ Moments are seconds from the start; the game acts on the generated values.
 | `swipe3` | once | 1.9 | `hit1` 0.42, `hit2` 0.78, `hit3` 1.18 | as `swipe`, then a full spin with the scythe at arm's length and a twirl back into guard |
 | `send_crows` | once | 1.6 | `crows` 0.6 (each crow's own moment from 0.6 to 1.0: `crow_<i>`) | the coat flares, arms flung up and out, the crows launch one after another |
 | `lob` | once | 1.8 | `reach` 0.35, `gourd` 0.7, `release` 1.25 | sleeve plunges into the coat's dark, pulls out the gourd (the `gourd` bone shows from 0.7), winds up, lobs, follows through |
-| `laugh` | once | 2.0 | `laugh` 0.2 | rears back, head thrown back, shoulders shaking, a sleeve clutching its middle, the hat bobbing |
+| `laugh` | (removed in round 2) | | | replaced by `laugh_whisper` 3.10 s, `laugh_rising` 5.35 s and `laugh_manic` 4.10 s (round 2's laughs, above), each in time with its sound |
 | `arm` | once | about 3.2 | `crows`, `deliver`, `catch`, `twirl`, `ready` (generated) | the opening's last part: a few crows fly off him, come back carrying the scythe between them and deliver it into his right hand; he catches it, twirls it round and settles into his guard; the crows land back on their perches |
 | `sink` | once | 0.9 | `gone` 0.85 | sinks down into the ground, the coat folding in on itself |
 | `rise` | once | 1.0 | | rises up out of the ground and unfolds into its hover (clones and the real one alike) |

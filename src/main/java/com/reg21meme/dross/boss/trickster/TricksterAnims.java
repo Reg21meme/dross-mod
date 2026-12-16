@@ -56,6 +56,24 @@ public final class TricksterAnims
     public static final float[] GOURD_RELEASE = {-1.023F, 5.479F, -1.511F};
     /** Where the scythe appears in its puff of green smoke in the opening's arm (blocks, the same frame). */
     public static final float[] PUFF_AT = {-1.916F, 8.578F, -4.112F};
+    /** Where the scythe's middle is at the throw's {@code throw} moment (blocks, the same frame). */
+    public static final float[] SCYTHE_THROW_AT = {-1.658F, 4.003F, -2.472F};
+    /** Where the floating scythe's middle is in idle (its first pose), where a thrown one comes back to. */
+    public static final float[] SCYTHE_FLOAT_AT = {-1.616F, 4.933F, -2.022F};
+    /** Where the three gourds' middle is at lob3's {@code release} (blocks, the same frame). */
+    public static final float[] LOB3_RELEASE = {-0.872F, 5.572F, -1.464F};
+    /** Where the crows pour out of the open coat: its dark inside's middle at the torrent's {@code pour}. */
+    public static final float[] TORRENT_FROM = {0.010F, 3.941F, -0.433F};
+    /** The post he hangs on in posted and dormant (trickmobs/post.py: a column of stripped dark oak logs behind him, a dark oak fence on top, and a crossbar of three dark oak fences in the row of blocks in front of it): its fence blocks' middle over his ground (they fill 3 to 4 blocks over it). */
+    public static final float POST_CROSSBAR_Y = 3.500F;
+    /** How far behind his middle the post's logs stand (their middle). */
+    public static final float POST_BEHIND = 1.812F;
+    /** How far behind his middle the crossbar's fences stand (their middle: the row of blocks in front of the logs). */
+    public static final float POST_BAR_BEHIND = 0.812F;
+    /** Fence blocks of the crossbar each side of its middle one. */
+    public static final float POST_HALF = 1.000F;
+    /** The post's logs' top over his ground (a dark oak fence on top of them). */
+    public static final float POST_TOP_Y = 7.000F;
 
     public static final Anim DORMANT = new Anim("dormant", 4.000F, true, false, Map.of());
     public static final Anim WAKE = new Anim("wake", 2.400F, false, false, Map.of("eyes", 0.500F, "crows", 0.800F, "free", 1.900F));
@@ -76,6 +94,16 @@ public final class TricksterAnims
     public static final Anim HURT = new Anim("hurt", 0.500F, false, false, Map.of());
     public static final Anim POP = new Anim("pop", 0.500F, false, false, Map.of("pop", 0.350F));
     public static final Anim DEATH = new Anim("death", 4.500F, false, true, Map.of("scream", 0.300F, "scatter", 0.900F, "thud", 2.600F, "hat", 3.400F));
+    public static final Anim THROW_SCYTHE = new Anim("throw_scythe", 1.100F, false, false, Map.of("snatch", 0.160F, "throw", 0.620F));
+    public static final Anim CATCH_SCYTHE = new Anim("catch_scythe", 0.900F, false, false, Map.of("catch", 0.300F));
+    public static final Anim RAISE_CORN = new Anim("raise_corn", 1.600F, false, false, Map.of("corn", 0.950F));
+    public static final Anim STALK = new Anim("stalk", 1.200F, true, false, Map.of());
+    public static final Anim STALK_OUT = new Anim("stalk_out", 0.500F, false, false, Map.of("out", 0.160F));
+    public static final Anim BURST_OUT = new Anim("burst_out", 0.600F, false, false, Map.of("out", 0.160F));
+    public static final Anim POSTED = new Anim("posted", 3.000F, true, false, Map.of());
+    public static final Anim SPRING = new Anim("spring", 0.700F, false, false, Map.of("free", 0.240F));
+    public static final Anim LOB3 = new Anim("lob3", 2.000F, false, false, Map.of("reach", 0.350F, "gourds", 0.900F, "release", 1.450F));
+    public static final Anim TORRENT = new Anim("torrent", 2.600F, false, false, Map.of("open", 0.600F, "pour", 0.900F, "stop", 2.000F));
 
     /** The boss's animations by name. */
     public static final Map<String, Anim> BY_NAME = Map.ofEntries(
@@ -97,7 +125,17 @@ public final class TricksterAnims
             Map.entry("rest", REST),
             Map.entry("hurt", HURT),
             Map.entry("pop", POP),
-            Map.entry("death", DEATH));
+            Map.entry("death", DEATH),
+            Map.entry("throw_scythe", THROW_SCYTHE),
+            Map.entry("catch_scythe", CATCH_SCYTHE),
+            Map.entry("raise_corn", RAISE_CORN),
+            Map.entry("stalk", STALK),
+            Map.entry("stalk_out", STALK_OUT),
+            Map.entry("burst_out", BURST_OUT),
+            Map.entry("posted", POSTED),
+            Map.entry("spring", SPRING),
+            Map.entry("lob3", LOB3),
+            Map.entry("torrent", TORRENT));
 
     /** geo/entity/trickmob/plague_crow.geo.json */
     public static final String CROW_MODEL = "plague_crow";
