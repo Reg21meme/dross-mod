@@ -58,12 +58,22 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
             EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SHOWCASE = SynchedEntityData.defineId(TricksterBody.class,
             EntityDataSerializers.BOOLEAN);
+    /** His thrown scythe is out (the renderer hides the scythe on his model), and he hangs on a scarecrow post (the
+     *  renderer turns his head after the nearest player). */
+    private static final EntityDataAccessor<Boolean> DATA_SCYTHE_OUT = SynchedEntityData.defineId(TricksterBody.class,
+            EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_POSTED = SynchedEntityData.defineId(TricksterBody.class,
+            EntityDataSerializers.BOOLEAN);
 
     /** Every animation of his, idle first (what plays when the name is unknown). */
     public static final List<TricksterAnims.Anim> ANIMS = List.of(TricksterAnims.IDLE, TricksterAnims.DORMANT,
             TricksterAnims.WAKE, TricksterAnims.GLIDE, TricksterAnims.DASH, TricksterAnims.SWIPE, TricksterAnims.SWIPE3,
-            TricksterAnims.SEND_CROWS, TricksterAnims.LOB, TricksterAnims.LAUGH, TricksterAnims.ARM, TricksterAnims.SINK, TricksterAnims.RISE,
-            TricksterAnims.REST, TricksterAnims.HURT, TricksterAnims.POP, TricksterAnims.DEATH);
+            TricksterAnims.SEND_CROWS, TricksterAnims.LOB, TricksterAnims.LOB3, TricksterAnims.LAUGH_WHISPER,
+            TricksterAnims.LAUGH_RISING, TricksterAnims.LAUGH_MANIC, TricksterAnims.ARM, TricksterAnims.THROW_SCYTHE,
+            TricksterAnims.CATCH_SCYTHE, TricksterAnims.RAISE_CORN, TricksterAnims.STALK, TricksterAnims.STALK_OUT,
+            TricksterAnims.SINK, TricksterAnims.BURST_OUT, TricksterAnims.RISE, TricksterAnims.POSTED,
+            TricksterAnims.SPRING, TricksterAnims.TORRENT, TricksterAnims.REST, TricksterAnims.HURT, TricksterAnims.POP,
+            TricksterAnims.DEATH);
     /** Every perch holds a crow. */
     public static final int ALL_CROWS = (1 << TricksterAnims.CROWS) - 1;
     /** Ticks a once-animation (a move) blends in, and a loop (idle, glide, rest). */
@@ -105,6 +115,8 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
         AnimSync.define(this.entityData, DATA_ANIM, DATA_COUNT, DATA_ANCHOR, DATA_PACE, DATA_BLEND, TricksterAnims.IDLE.name());
         this.entityData.define(DATA_CROWS, 0);
         this.entityData.define(DATA_SHOWCASE, false);
+        this.entityData.define(DATA_SCYTHE_OUT, false);
+        this.entityData.define(DATA_POSTED, false);
     }
 
     @Override
@@ -125,6 +137,30 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
         this.entityData.set(DATA_SHOWCASE, showcase);
         this.setNoAi(showcase);
         this.setSilent(showcase);
+    }
+
+    // ---------------------------------------------------------------- the scythe and the post (both sides)
+
+    /** True while his thrown scythe is out (his model's own scythe is hidden meanwhile). */
+    public boolean isScytheOut()
+    {
+        return this.entityData.get(DATA_SCYTHE_OUT);
+    }
+
+    public void setScytheOut(boolean out)
+    {
+        this.entityData.set(DATA_SCYTHE_OUT, out);
+    }
+
+    /** True while it hangs on a scarecrow post (its head follows the nearest player). */
+    public boolean isPosted()
+    {
+        return this.entityData.get(DATA_POSTED);
+    }
+
+    public void setPosted(boolean posted)
+    {
+        this.entityData.set(DATA_POSTED, posted);
     }
 
     // ---------------------------------------------------------------- the perched crows
@@ -233,7 +269,8 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
         return switch (a.name())
         {
             case "sink", "pop" -> (float) (1.0D - k);
-            case "rise" -> (float) k;
+            case "rise", "burst_out", "stalk_out" -> (float) k;
+            case "stalk" -> 0.1F;
             default -> 1.0F;
         };
     }

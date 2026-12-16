@@ -9,6 +9,7 @@ import com.reg21meme.dross.boss.trickster.TricksterClone;
 import com.reg21meme.dross.boss.trickster.TricksterTuning;
 import com.reg21meme.dross.boss.trickster.PlagueCrow;
 import com.reg21meme.dross.boss.trickster.RotGourd;
+import com.reg21meme.dross.boss.trickster.TricksterScythe;
 import com.reg21meme.dross.boss.knight.KnightCandidate;
 import com.reg21meme.dross.boss.knight.ElementalKnight;
 import com.reg21meme.dross.boss.knight.KnightAnchor;
@@ -234,6 +235,14 @@ public final class ModEntities
                     .clientTrackingRange(8)
                     .updateInterval(2)
                     .build("rot_gourd"));
+    // Boss area: the Lord of the Flock's thrown scythe (boss/trickster/TricksterScythe), the boomerang
+    public static final RegistryObject<EntityType<TricksterScythe>> TRICKSTER_SCYTHE = ENTITY_TYPES.register("trickster_scythe",
+            () -> EntityType.Builder.<TricksterScythe>of(TricksterScythe::new, MobCategory.MISC)
+                    .sized(1.0F, 0.4F)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("trickster_scythe"));
 
     /**
      * Boss area: the elemental knights on show (/dross showcase knights; November 7, 2026): frozen models, any design

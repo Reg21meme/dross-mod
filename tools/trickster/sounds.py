@@ -1206,6 +1206,155 @@ def tr_scythe_twirl(rng, kind):
     return near(S.place(1.5, *parts), rng, 0.12)
 
 
+# ---------------------------------------------------------------- round 2: the scythe, the corn, the posts, the torrent
+
+
+def tr_scythe_throw(rng, kind):
+    """His scythe flung out (the boomerang): a heave, then its blade whirling away, a rising whirr that slides low as
+    it goes (the game plays it as he lets go)."""
+    d = 1.4
+    if kind == 1:        # a grunt, a long whirring spin, the rusted blade humming
+        parts = [(0.0, pk(ha(rng, 0.08, 320.0, 270.0, "uh", h=0.03, oq=0.4, rasp=0.45, thin=150.0)) * 0.45),
+                 (0.04, pk(S.whoosh(rng, 1.2, 300.0, 1500.0, [(0.0, 0.0), (0.12, 1.0), (0.3, 0.45), (0.46, 0.9),
+                                                               (0.62, 0.4), (0.8, 0.75), (1.0, 0.3), (1.2, 0.0)])) * 0.8),
+                 (0.05, blade_ring(rng, 880.0, 1.2, 0.6) * 0.14)]
+    else:                # a sharp whip of air and a gleeful "heh!", the blade whistling off
+        parts = [(0.0, pk(S.whoosh(rng, 0.4, 450.0, 2600.0, [(0.0, 0.0), (0.1, 1.0), (0.4, 0.0)], color="white")) * 0.8),
+                 (0.08, pk(S.whoosh(rng, 1.1, 260.0, 1300.0, [(0.0, 0.0), (0.2, 1.0), (0.5, 0.5), (0.7, 0.9),
+                                                               (1.1, 0.0)])) * 0.6),
+                 (0.12, pk(ha(rng, 0.07, 400.0, 340.0, "eh", h=0.03, hlevel=0.5, oq=0.45, rasp=0.4)) * 0.4)]
+    return near(S.place(d, *parts), rng, 0.12)
+
+
+def tr_scythe_hit(rng, kind):
+    """The scythe's blade cutting into something (a body, or the ground): a dull slice and a thunk, the old blade
+    ringing out of true."""
+    body = S.place(0.3, (0.0, pk(thump(rng, 160.0, 90.0, 0.18, click=0.3)) * 0.8),
+                   (0.0, pk(S.highpass(S.burst(0.05, rng, 0.004), 2500.0)) * 0.4))
+    parts = [(0.0, pk(body) * 0.8), (0.01, blade_ring(rng, 1050.0, 0.9, 0.3) * 0.35),
+             (0.0, cloth(rng, 0.2, 18.0, snap=0.5, pts=[(0.0, 1.0), (0.2, 0.0)]) * 0.15)]
+    if kind == 2:        # chopping into the soil: earth crumbling after it, straw
+        parts.append((0.02, soil(rng, 0.5, pts=[(0.0, 1.0), (0.5, 0.0)]) * 0.45))
+        parts.append((0.0, straw(rng, 0.4, 400.0, pts=[(0.0, 1.0), (0.4, 0.0)]) * 0.2))
+    return near(S.place(1.0, *parts), rng, 0.1)
+
+
+def tr_corn_rise(rng, kind):
+    """The blighted corn bursting up out of the ground: soil breaking, a rush of dry stalks shooting up, leaves
+    slapping together."""
+    d = 1.3
+    parts = [(0.0, pk(S.lowpass(S.burst(0.25, rng, 0.03), 800.0)) * 0.5),
+             (0.0, soil(rng, 0.7, pts=[(0.0, 1.0), (0.2, 0.8), (0.7, 0.0)]) * 0.5),
+             (0.03, straw_burst(rng, 0.9) * 0.8),
+             (0.04, pk(S.whoosh(rng, 0.8, 200.0, 2200.0, [(0.0, 0.0), (0.4, 1.0), (0.8, 0.0)], color="white")) * 0.4),
+             (0.3, cloth(rng, 0.7, 26.0, snap=0.3, pts=[(0.0, 0.0), (0.15, 1.0), (0.7, 0.0)]) * 0.35)]
+    if kind == 2:        # deeper: the ground heaving, and a hollow giggle in the rows
+        parts.append((0.0, pk(thump(rng, 60.0, 38.0, 0.5)) * 0.5))
+        parts.append((0.5, pk(S.lowpass(ha(rng, 0.1, 260.0, 220.0, "eh", h=0.03, hlevel=0.5, oq=0.45, rasp=0.4), 1800.0)) * 0.3))
+    return field(S.place(d, *parts), rng, mix=0.2, rt60=1.5)
+
+
+def tr_corn_rustle(rng, kind):
+    """The corn rustling as something moves through it (he stalks): dry leaves hushing and snapping, stalks bending."""
+    d = 1.6
+    if kind == 1:        # a long dry hush swelling and fading, a few stalks cracking
+        parts = [(0.0, cloth(rng, d, 28.0, level=1.0, pts=[(0.0, 0.0), (0.5, 1.0), (1.1, 0.7), (d, 0.0)]) * 0.5),
+                 (0.0, straw(rng, d, 380.0, pts=[(0.0, 0.0), (0.5, 1.0), (d, 0.0)]) * 0.3)]
+        for _ in range(3):
+            parts.append((float(rng.uniform(0.2, d - 0.4)), pk(S.crack(rng, 0.06)) * 0.12))
+    else:                # quick darting rustles, a stop, another
+        parts = []
+        for st, ln in ((0.0, 0.4), (0.55, 0.3), (0.95, 0.5)):
+            parts.append((st, cloth(rng, ln, 32.0, pts=[(0.0, 0.0), (ln * 0.2, 1.0), (ln, 0.0)]) * 0.45))
+            parts.append((st, straw(rng, ln, 450.0, pts=[(0.0, 1.0), (ln, 0.0)]) * 0.25))
+    return near(S.place(d + 0.1, *parts), rng, 0.1)
+
+
+def tr_corn_wither(rng, kind):
+    """The corn withering away: a dry crackling, stalks slumping and crumbling to dust, a long dry sigh."""
+    d = 1.8
+    parts = [(0.0, straw(rng, d, 300.0, pts=[(0.0, 0.0), (0.2, 1.0), (d, 0.0)]) * 0.4),
+             (0.0, cloth(rng, d, 14.0, pts=[(0.0, 0.0), (0.3, 1.0), (d, 0.0)]) * 0.3),
+             (0.1, pk(S.grains(rng, 1.3, 600.0, grain=(0.002, 0.008), lo=900.0, hi=5000.0)
+                      * env([(0.0, 1.0), (1.3, 0.0)], 1.3)) * 0.35)]
+    if kind == 2:        # a thin wheeze out of the rows as the last of it falls
+        parts.append((0.6, wheeze(rng, 0.9, 0.35, 1400.0, squeak=0.08)))
+    else:
+        parts.append((0.0, hiss(rng, d, 2500.0, 9000.0, pts=[(0.0, 0.0), (0.3, 1.0), (d, 0.0)]) * 0.15))
+    return near(S.place(d + 0.1, *parts), rng, 0.1)
+
+
+def tr_fake_laugh(rng, kind):
+    """A laugh from the wrong place (the decoy's giggle, M5): thin and a touch too high, answered by an echo of
+    itself; it is meant to pull the ear."""
+    n = 4 if kind == 1 else 3
+    parts = []
+    for i in range(n):
+        f = (520.0 if kind == 1 else 440.0) - 18.0 * i
+        parts.append((0.17 * i, pk(ha(rng, 0.09, f, f * 0.85, "eh" if kind == 1 else "ah", h=0.03, hlevel=0.5, oq=0.5,
+                                      rasp=0.35, puff=0.8, thin=260.0)) * (0.7 - 0.08 * i)))
+    x = S.place(0.17 * n + 0.3, *parts)
+    if kind == 2:        # ends in a wheeze
+        x = S.place(0.17 * n + 0.8, (0.0, x), (0.17 * n, wheeze(rng, 0.5, 0.3, 1500.0, squeak=0.06)))
+    return field(x, rng, mix=0.35, rt60=2.0, echoes=((0.22, 0.4), (0.5, 0.2), (0.85, 0.1)))
+
+
+def tr_posts_rise(rng, kind):
+    """The posts rising (M6): wood groaning up out of the ground in a long row, straw and soil falling, crossbars
+    knocking into place."""
+    d = 2.0
+    parts = [(0.0, soil(rng, 1.2, pts=[(0.0, 0.0), (0.1, 1.0), (1.2, 0.0)]) * 0.5),
+             (0.0, pk(thump(rng, 62.0, 40.0, 0.5)) * 0.5),
+             (0.05, wood_creak(rng, 1.4, rate=((0.0, 6.0), (1.0, 11.0)),
+                               pts=[(0.0, 0.0), (0.2, 1.0), (1.0, 0.8), (1.4, 0.0)]) * 0.5),
+             (0.0, straw(rng, 1.5, 260.0, pts=[(0.0, 0.0), (0.3, 1.0), (1.5, 0.0)]) * 0.25)]
+    for k in range(4):
+        parts.append((0.5 + 0.28 * k + float(rng.uniform(0.0, 0.05)),
+                      pk(S.knock(rng, freqs=(240, 620, 1300), qs=(6, 8, 10), gains=(1.0, 0.5, 0.2), dur=0.18,
+                                 decay=0.05)) * 0.35))
+    if kind == 2:        # a whistle of wind through the crossbars, and a giggle somewhere along them
+        parts.append((0.2, sweep(rng, 1.6, [(0.0, 300.0), (0.8, 520.0), (1.6, 340.0)],
+                                 [(0.0, 0.0), (0.6, 1.0), (1.6, 0.0)]) * 0.15))
+        parts.append((1.3, pk(ha(rng, 0.09, 420.0, 340.0, "eh", h=0.03, hlevel=0.5, oq=0.5, rasp=0.4)) * 0.3))
+    return field(S.place(d + 0.2, *parts), rng, mix=0.25, rt60=1.8)
+
+
+def tr_torrent(rng, kind):
+    """The crow torrent (M9): hundreds of wings and caws pouring out of his coat in one long roar."""
+    d = 2.6
+    if kind == 1:        # an enormous flock bursting out, the wings thundering, a hundred caws
+        x = S.place(d, (0.0, flock(rng, 2.4, birds=22, caws=14, spread=0.7, fly=(0.2, 1.8)) * 0.85),
+                    (0.0, flaps(rng, 2.3, rate=12.0, size=1.4, pts=[(0.0, 0.2), (0.4, 1.0), (1.6, 0.8), (2.3, 0.0)]) * 0.5),
+                    (0.0, pk(S.whoosh(rng, 2.2, 160.0, 1400.0, [(0.0, 0.0), (0.5, 1.0), (1.6, 0.8), (2.2, 0.0)])) * 0.3))
+    else:                # his rasped scream first, the flock tearing out after it
+        call = scare(rng, 0.6, [(0.0, 340.0), (0.1, 520.0), (0.6, 360.0)], [(0.0, "ae"), (0.2, "ah"), (0.6, "aw")],
+                     [(0.0, 0.0), (0.02, 1.0), (0.4, 0.9), (0.6, 0.0)], oq=0.3, rasp=0.55, jitter=0.04, shimmer=0.25,
+                     scale=1.12, straw_mix=0.1, thin=300.0)
+        x = S.place(d, (0.0, pk(drive(call, 1.8)) * 0.5),
+                    (0.2, flock(rng, 2.2, birds=20, caws=12, spread=0.6, fly=(0.2, 1.6)) * 0.85),
+                    (0.2, flaps(rng, 2.0, rate=12.0, size=1.4, pts=[(0.0, 0.3), (0.4, 1.0), (2.0, 0.0)]) * 0.45))
+    return field(limit(x, 0.55), rng, mix=0.3, rt60=2.2)
+
+
+def tr_last_laugh_split(rng, kind):
+    """The Last Laugh (M11): he shatters into seven copies: a crack of straw and wind, a mad burst of laughter
+    in seven voices overlapping, then silence."""
+    d = 2.2
+    parts = [(0.0, pk(thump(rng, 90.0, 50.0, 0.5, click=0.1)) * 0.7),
+             (0.0, straw_burst(rng, 1.0) * 0.9),
+             (0.0, pk(S.whoosh(rng, 0.8, 300.0, 3000.0, [(0.0, 0.0), (0.2, 1.0), (0.8, 0.0)], color="white")) * 0.4)]
+    for k in range(7):
+        f0 = float(rng.uniform(300.0, 560.0))
+        syl = []
+        for j in range(3 if kind == 1 else 4):
+            syl.append((0.13 * j, pk(ha(rng, 0.08, f0 - 10 * j, f0 * 0.82 - 10 * j, "ah" if k % 2 else "eh", h=0.03,
+                                       hlevel=0.45, oq=0.45, rasp=0.4)) * 0.45))
+        parts.append((0.15 + float(rng.uniform(0.0, 0.5)), S.place(0.7, *syl)))
+    if kind == 2:        # the coat's crows bursting out of it with the split
+        parts.append((0.05, flock(rng, 1.4, birds=8, caws=4, spread=0.4, fly=(0.2, 1.0)) * 0.6))
+    return field(limit(S.place(d, *parts), 0.55), rng, mix=0.3, rt60=2.0)
+
+
 # ---------------------------------------------------------------- the Plague Crow
 
 
@@ -1427,6 +1576,33 @@ EVENTS = [
                                                   "three quick whooshes, then a clean shing as it stops",
                                                   "a whirring spin, whum-whum-whum, slowing, then the ring"),
           "Scythe twirls", SCYTHE, "Twirling his scythe (at arm's twirl)", picks=(1,)),
+    Event(BOSS, "scythe_throw", tr_scythe_throw, ("a heave, the blade whirling away, a long humming spin",
+                                                  "a whip of air, a gleeful heh!, the blade whistling off"),
+          "Scythe whirls", MOVES, "Throwing his scythe (the boomerang)", picks=(1,)),
+    Event(BOSS, "scythe_hit", tr_scythe_hit, ("a dull slice and thunk, the old blade ringing",
+                                              "the same biting into soil, earth crumbling"),
+          "Scythe cuts", MOVES, "His scythe hitting something", picks=(1,)),
+    Event(BOSS, "corn_rise", tr_corn_rise, ("soil breaking, a rush of dry stalks, leaves slapping together",
+                                            "deeper, the ground heaving, a hollow giggle in the rows"),
+          "Corn bursts up", MOVES, "The blighted corn rising", picks=(1,)),
+    Event(BOSS, "corn_rustle", tr_corn_rustle, ("a long dry hush swelling and fading, stalks cracking",
+                                                "quick darting rustles, a stop, another"),
+          "Corn rustles", MOVES, "Something stalking through the corn", picks=(1,)),
+    Event(BOSS, "corn_wither", tr_corn_wither, ("dry crackling, stalks crumbling to dust, a sigh",
+                                                "the same, a thin wheeze as the last falls"),
+          "Corn withers", MOVES, "The corn withering away", picks=(1,)),
+    Event(BOSS, "fake_laugh", tr_fake_laugh, ("a thin, too-high giggle answered by echoes",
+                                              "lower, ending in a wheeze"),
+          "Giggle", MOVES, "The decoy's laugh (the fake laugh)", picks=(1,)),
+    Event(BOSS, "posts_rise", tr_posts_rise, ("wood groaning up out of the ground, soil falling, crossbars knocking",
+                                              "the same, wind whistling through them and a giggle"),
+          "Posts creak up", MOVES, "The scarecrow posts rising", picks=(1,)),
+    Event(BOSS, "torrent", tr_torrent, ("an enormous flock bursting out in a roar of wings and caws",
+                                        "his rasped scream first, the flock tearing out after it"),
+          "Crows pour out", MOVES, "The crow torrent", picks=(1,)),
+    Event(BOSS, "last_laugh_split", tr_last_laugh_split, ("a crack of straw and wind, seven voices cackling at once",
+                                                         "the same, his crows bursting out with it"),
+          "Lord of the Flock splits", MOVES, "The Last Laugh: splitting into seven", picks=(1,)),
     Event(CROW, "ambient", cr_ambient, ("one caw", "kah-kah", "its soft throaty rattle"),
           "Plague Crow caws", CROWS, "Idle (caws)", peak=0.85, picks=(1, 2, 3)),
     Event(CROW, "hurt", cr_hurt, ("one short, higher kah!", "a choked kkah!, the caw catching in its throat"),

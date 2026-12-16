@@ -10,8 +10,8 @@ public final class TricksterTuning
 {
     // ---------------------------------------------------------------- him
 
-    /** His health (300: the user's plan). */
-    public static final double HEALTH = 300.0D;
+    /** His health (the user, December 16, 2026: 350; 300 before). */
+    public static final double HEALTH = 350.0D;
     public static final double ARMOR = 8.0D;
     public static final double ARMOR_TOUGHNESS = 2.0D;
     /** A coat on the wind, but it never gets knocked about. */
@@ -90,6 +90,12 @@ public final class TricksterTuning
     public static final int[][] DASH_WEIGHTS = {{0, 50, 40, 0}, {0, 45, 40, 0}, {0, 50, 45, 0}};
     public static final int[][] SEND_CROWS_WEIGHTS = {{15, 30, 30, 45}, {15, 25, 25, 40}, {10, 25, 25, 40}};
     public static final int[][] LOB_WEIGHTS = {{5, 20, 30, 45}, {15, 30, 35, 50}, {15, 25, 30, 50}};
+    /** The round 2 moves (BOSS_PLAN.md): the scythe boomerang (all stages), the corn, the fake laugh (stages 2-3), the crow
+     *  torrent (stage 3). The Field of Scarecrows and the Posts aren't rolled: they come on a timer and at the stage lines. */
+    public static final int[][] SCYTHE_WEIGHTS = {{0, 25, 25, 0}, {0, 20, 20, 0}, {0, 20, 20, 0}};
+    public static final int[][] CORN_WEIGHTS = {{0, 0, 0, 0}, {15, 20, 20, 0}, {15, 20, 20, 0}};
+    public static final int[][] FAKE_LAUGH_WEIGHTS = {{0, 0, 0, 0}, {20, 25, 0, 0}, {20, 25, 0, 0}};
+    public static final int[][] TORRENT_WEIGHTS = {{0, 0, 0, 0}, {0, 0, 0, 0}, {35, 35, 0, 0}};
 
     // ---------------------------------------------------------------- the swipe
 
@@ -153,8 +159,6 @@ public final class TricksterTuning
     public static final int LOB_FLIGHT_MAX = 44;
     /** It leads a moving target by at most this many blocks. */
     public static final double LOB_LEAD_MAX = 6.0D;
-    /** Stage 3: a fan of three, this many degrees apart. */
-    public static final float LOB_FAN = 22.0F;
     public static final int LOB_COOLDOWN = 100;
     /** The gourd's fall (blocks a tick, a tick). */
     public static final double GOURD_GRAVITY = 0.05D;
@@ -171,11 +175,10 @@ public final class TricksterTuning
     public static final int FIELD_COOLDOWN = 500;
     /** He starts one only with his target this near. */
     public static final double FIELD_RANGE = 32.0D;
-    /** His clones by stage (none in stage 1), how many of them attack, and how many crows land on each. */
+    /** His clones by stage (none in stage 1) and how many of them attack. The flock lands only on the real one (the user,
+     *  December 16, 2026: "crows go only on the real one"): the clones are bare. */
     public static final int[] FIELD_CLONES = {0, 3, 5};
     public static final int[] FIELD_ATTACKERS = {0, 1, 2};
-    public static final int[] FIELD_CROWS_MIN = {0, 3, 2};
-    public static final int[] FIELD_CROWS_MAX = {0, 3, 2};
     /** They rise in a ring this far round his target. */
     public static final double FIELD_RING = 7.0D;
     /** Ticks he stays under the ground between sinking and rising (he moves to his spot at the first). */
@@ -199,6 +202,144 @@ public final class TricksterTuning
     public static final double CLONE_SWIPE_RANGE = 4.0D;
     public static final int CLONE_SWIPE_COOLDOWN = 36;
     public static final float CLONE_DAMAGE = 5.0F;
+
+    // ---------------------------------------------------------------- the scythe boomerang (M1)
+
+    /** He throws it at a target this far (6-24 blocks), at most every 7 s (140 ticks). */
+    public static final double SCYTHE_MIN = 6.0D;
+    public static final double SCYTHE_MAX = 24.0D;
+    public static final int SCYTHE_COOLDOWN = 140;
+    /** It flies out at 1.1 blocks a tick to this far past where its target will be (at most {@link #SCYTHE_REACH_MAX}
+     *  from where it left him), then back at 1.0 a tick, homing on where he floats. */
+    public static final double SCYTHE_OUT_SPEED = 1.1D;
+    public static final double SCYTHE_BACK_SPEED = 1.0D;
+    public static final double SCYTHE_OVERSHOOT = 2.0D;
+    public static final double SCYTHE_REACH_MAX = 26.0D;
+    /** It comes back whatever after this long (5 s). It's home within this of its float spot. */
+    public static final int SCYTHE_MAX_TICKS = 100;
+    public static final double SCYTHE_HOME_REACH = 1.2D;
+    /** It hits everything within this of its middle, once each way: 3 hearts (times his stage's scale), a small
+     *  knockback, Poison I for 2 s. */
+    public static final double SCYTHE_HIT_RADIUS = 1.4D;
+    public static final float SCYTHE_DAMAGE = 6.0F;
+    public static final double SCYTHE_KNOCKBACK = 0.35D;
+    public static final int SCYTHE_POISON_TICKS = 40;
+    public static final int SCYTHE_POISON_AMPLIFIER = 0;
+    /** How fast it spins on screens (degrees a tick). */
+    public static final float SCYTHE_SPIN = 48.0F;
+    /** He waits this long before his next move after a catch, so it plays out (the pause is longer than the catch). */
+    public static final int SCYTHE_CATCH_HOLD = 6;
+
+    // ---------------------------------------------------------------- the corn (M4)
+
+    /** He raises it at a target within this far, every 30 s (600 ticks). */
+    public static final double CORN_RANGE = 24.0D;
+    public static final int CORN_COOLDOWN = 600;
+    /** The disc of corn round his target (12 blocks), on this share of its columns (about two in three). */
+    public static final double CORN_RADIUS = 12.0D;
+    public static final float CORN_DENSITY = 0.66F;
+    /** It withers from the disc's edge inwards after this long (20 s; stage 3 25 s), the whole disc going in this many
+     *  ticks (edge first, middle last). */
+    public static final int[] CORN_LIFE = {0, 400, 500};
+    public static final int CORN_WITHER_SPREAD = 40;
+    /** A corn stalk's height in blocks (three parts). */
+    public static final int CORN_HEIGHT = 3;
+    /** Stalking: 2-3 lunges while it stands; each stalk circles the target this far out (5-8 blocks) for 2-4 s. */
+    public static final int STALK_LUNGES_MIN = 2;
+    public static final int STALK_LUNGES_MAX = 3;
+    public static final double STALK_RADIUS_MIN = 5.0D;
+    public static final double STALK_RADIUS_MAX = 8.0D;
+    public static final int STALK_TICKS_MIN = 40;
+    public static final int STALK_TICKS_MAX = 80;
+    /** Stalking he glides this fast (blocks a tick); the circle he follows turns this much a tick (radians). */
+    public static final double STALK_SPEED = 0.5D;
+    public static final double STALK_TURN = 0.09D;
+    /** Bursting out of the corn he lunges at this speed for the animation's length, then swipes. */
+    public static final double STALK_LUNGE_SPEED = 0.55D;
+    /** His hat's top over the ground while he stalks, and how often it sheds corn. */
+    public static final double STALK_HAT_HEIGHT = 3.0D;
+    public static final int STALK_SHED_EVERY = 2;
+    /** The corn's rustle while he moves through it, every this many ticks. */
+    public static final int STALK_RUSTLE_EVERY = 14;
+
+    // ---------------------------------------------------------------- the fake laugh (M5)
+
+    /** From 4-16 blocks, every 20 s (400 ticks). */
+    public static final double FAKE_LAUGH_MIN = 4.0D;
+    public static final double FAKE_LAUGH_MAX = 16.0D;
+    public static final int FAKE_LAUGH_COOLDOWN = 400;
+    /** The giggle comes 1.2 s after he sinks, 5 blocks to one side of his target; he bursts up 0.6 s later, 3 blocks
+     *  behind his target. */
+    public static final int FAKE_GIGGLE_AFTER = 24;
+    public static final int FAKE_BURST_AFTER = 12;
+    public static final double FAKE_DECOY_SIDE = 5.0D;
+    public static final double FAKE_BEHIND = 3.0D;
+
+    // ---------------------------------------------------------------- the scarecrow posts (M6)
+
+    /** The posts in a ring this far round his target; how many in all (him on one, clones on the others), by stage. */
+    public static final double POSTS_RING = 7.0D;
+    public static final int[] POSTS_TOTAL = {0, 5, 7};
+    /** Nobody finds him in this long (12 s; stage 3: 10 s): everyone springs off and lunges, the clones fighting 4 s. */
+    public static final int[] POSTS_TICKS = {0, 240, 200};
+    public static final int POSTS_SPRING_FIGHT = 80;
+    /** A post: this tall (over the ground) and this wide; its crossbar this long and this thick. */
+    public static final float POST_HEIGHT = 5.2F;
+    public static final float POST_WIDTH = 0.42F;
+    public static final float POST_BAR_LENGTH = 3.4F;
+    public static final float POST_BAR_THICK = 0.32F;
+    /** The posts come up (and sink away) over this many ticks. */
+    public static final int POST_RISE_TICKS = 14;
+    /** A clone's poison cloud when a posted one is hit: this wide, this long. */
+    public static final float POST_POP_CLOUD_RADIUS = 2.0F;
+    public static final int POST_POP_CLOUD_TICKS = 60;
+    /** The nearest player a posted one's head follows, this near (the renderer: at most this many degrees either way). */
+    public static final double POST_LOOK_RANGE = 64.0D;
+    public static final float POST_LOOK_MAX = 75.0F;
+    public static final float POST_LOOK_EASE = 0.12F;
+
+    // ---------------------------------------------------------------- the bombs, all three (M7)
+
+    /** Stage 3's lob throws all three, in a fan this many degrees apart (BOSS_PLAN: 18). */
+    public static final float LOB3_FAN = 18.0F;
+
+    // ---------------------------------------------------------------- the crow torrent (M9)
+
+    /** Stage 3: at a target 3-14 blocks off, every 15 s (300 ticks). */
+    public static final double TORRENT_MIN = 3.0D;
+    public static final double TORRENT_MAX = 14.0D;
+    public static final int TORRENT_COOLDOWN = 300;
+    /** Two crows a tick from {@code pour} to {@code stop}, never more than 40 out, flying straight out at 1.2 blocks a
+     *  tick in a cone of this half-angle (degrees), gone in a puff after about a second (this many ticks, +- jitter). */
+    public static final int TORRENT_PER_TICK = 2;
+    public static final int TORRENT_MAX_CROWS = 40;
+    public static final double TORRENT_SPEED = 1.2D;
+    public static final float TORRENT_CONE = 22.0F;
+    public static final int TORRENT_CROW_TICKS = 20;
+    public static final int TORRENT_CROW_JITTER = 5;
+    /** Its cone hurts every this many ticks: 1 heart (times his stage's scale) to everything within this long a cone, and
+     *  pushes it a little. He turns after his target at most this many degrees a tick while he pours. */
+    public static final int TORRENT_HIT_EVERY = 4;
+    public static final double TORRENT_REACH = 12.0D;
+    public static final float TORRENT_DAMAGE = 2.0F;
+    public static final double TORRENT_PUSH = 0.35D;
+    public static final float TORRENT_TURN = 3.0F;
+    /** How far the crows' aim tips towards his target's height (degrees, up or down). */
+    public static final float TORRENT_PITCH_MAX = 25.0F;
+
+    // ---------------------------------------------------------------- the Last Laugh (M11)
+
+    /** Once, at 10% of his health (the health stops there the first time). */
+    public static final float LAST_LAUGH_SHARE = 0.10F;
+    /** 7 copies burst out of him in a ring this far round him, at the laugh's {@code split}. */
+    public static final int LAST_LAUGH_COPIES = 7;
+    public static final double LAST_LAUGH_RING = 6.0D;
+    /** Hit him within 8 s: every copy pops. 8 s pass: they burst into straw and spores and he heals this much. */
+    public static final int LAST_LAUGH_TICKS = 160;
+    public static final float LAST_LAUGH_HEAL = 50.0F;
+    /** A copy's cloud of spores when they burst unfound. */
+    public static final float LAST_LAUGH_CLOUD_RADIUS = 2.0F;
+    public static final int LAST_LAUGH_CLOUD_TICKS = 60;
 
     // ---------------------------------------------------------------- the hurt flinch, the death
 

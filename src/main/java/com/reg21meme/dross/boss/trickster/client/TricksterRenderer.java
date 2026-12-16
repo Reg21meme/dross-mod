@@ -24,11 +24,15 @@ import javax.annotation.Nullable;
  * first only for the boxes that show in it ({@link PartLayer}). A perch's crow (bone {@code crow_<i>}, and everything on
  * it) is hidden while that perch is empty. His model hovers a block over its own ground, and his position is that much
  * over it ({@link TricksterTuning#HOVER}), so the model is drawn that much lower. He never tips over dying (his death
- * animation drops his coat) and never flashes red.
+ * animation drops his coat) and never flashes red. While his thrown scythe is out his own scythe's bones are hidden
+ * ({@link TricksterBody#isScytheOut}); one hanging on a post turns its head after the nearest player ({@link
+ * TricksterModel#setCustomAnimations}).
  */
 public class TricksterRenderer<T extends TricksterBody> extends GeoEntityRenderer<T>
 {
     private static final float SHADOW = 1.1F;
+    /** His scythe's bones: hidden while his thrown scythe is out. */
+    private static final String[] SCYTHE_BONES = {"scythe", "scythe_rag_0", "scythe_rag_1"};
     /** The frame's partial tick, for the glow passes. */
     private float partial;
 
@@ -68,6 +72,11 @@ public class TricksterRenderer<T extends TricksterBody> extends GeoEntityRendere
             {
                 boolean there = entity.hasCrow(i);
                 model.getBone("crow_" + i).ifPresent(bone -> bone.setHidden(!there));
+            }
+            boolean scytheOut = entity.isScytheOut();
+            for (String name : SCYTHE_BONES)
+            {
+                model.getBone(name).ifPresent(bone -> bone.setHidden(scytheOut));
             }
         }
         super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,

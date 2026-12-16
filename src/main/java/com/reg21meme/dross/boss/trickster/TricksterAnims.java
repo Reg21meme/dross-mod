@@ -54,6 +54,18 @@ public final class TricksterAnims
     };
     /** Where the gourd's middle is at the lob's release (blocks, the same frame). */
     public static final float[] GOURD_RELEASE = {-1.023F, 5.479F, -1.511F};
+    /** Where the scythe's middle is at the throw's {@code throw} moment (PLACEHOLDER until the animator's file replaces this one). */
+    public static final float[] SCYTHE_THROW_AT = {-1.300F, 6.000F, -0.800F};
+    /** Where the floating scythe's middle is in idle, where a thrown one comes back to (PLACEHOLDER). */
+    public static final float[] SCYTHE_FLOAT_AT = {-1.900F, 5.000F, -1.200F};
+    /** Where the three gourds' middle is at lob3's release (PLACEHOLDER). */
+    public static final float[] LOB3_RELEASE = {-1.023F, 5.900F, -1.800F};
+    /** Where the torrent pours out of the open coat (PLACEHOLDER). */
+    public static final float[] TORRENT_FROM = {0.000F, 3.800F, -0.900F};
+    /** The crossbar's height over the ground in posted and dormant (PLACEHOLDER). */
+    public static final float POST_CROSSBAR_Y = 4.300F;
+    /** How far behind his middle the post stands (PLACEHOLDER). */
+    public static final float POST_BEHIND = 0.900F;
     /** Where the scythe appears in its puff of green smoke in the opening's arm (blocks, the same frame). */
     public static final float[] PUFF_AT = {-1.916F, 8.578F, -4.112F};
 
@@ -66,7 +78,19 @@ public final class TricksterAnims
     public static final Anim SWIPE3 = new Anim("swipe3", 1.900F, false, false, Map.of("hit1", 0.420F, "hit2", 0.780F, "hit3", 1.180F));
     public static final Anim SEND_CROWS = new Anim("send_crows", 1.600F, false, false, Map.ofEntries(Map.entry("crows", 0.600F), Map.entry("crow_0", 0.710F), Map.entry("crow_1", 0.740F), Map.entry("crow_2", 0.790F), Map.entry("crow_3", 0.820F), Map.entry("crow_4", 0.860F), Map.entry("crow_5", 0.900F), Map.entry("crow_6", 0.940F), Map.entry("crow_7", 1.000F), Map.entry("crow_8", 0.600F), Map.entry("crow_9", 0.660F), Map.entry("crow_10", 0.630F)));
     public static final Anim LOB = new Anim("lob", 1.800F, false, false, Map.of("reach", 0.350F, "gourd", 0.700F, "release", 1.250F));
-    public static final Anim LAUGH = new Anim("laugh", 2.000F, false, false, Map.of("laugh", 0.200F));
+    public static final Anim LAUGH_WHISPER = new Anim("laugh_whisper", 3.100F, false, false, Map.of("laugh", 0.000F, "scream", 1.800F));
+    public static final Anim LAUGH_RISING = new Anim("laugh_rising", 5.300F, false, false, Map.of("laugh", 0.000F, "peak", 2.500F));
+    public static final Anim LAUGH_MANIC = new Anim("laugh_manic", 4.100F, false, false, Map.of("laugh", 0.000F, "split", 0.800F));
+    public static final Anim THROW_SCYTHE = new Anim("throw_scythe", 1.100F, false, false, Map.of("snatch", 0.400F, "throw", 0.620F));
+    public static final Anim CATCH_SCYTHE = new Anim("catch_scythe", 0.900F, false, false, Map.of("catch", 0.500F));
+    public static final Anim RAISE_CORN = new Anim("raise_corn", 1.600F, false, false, Map.of("corn", 0.900F));
+    public static final Anim STALK = new Anim("stalk", 1.200F, true, false, Map.of());
+    public static final Anim STALK_OUT = new Anim("stalk_out", 0.500F, false, false, Map.of("out", 0.300F));
+    public static final Anim BURST_OUT = new Anim("burst_out", 0.600F, false, false, Map.of("out", 0.300F));
+    public static final Anim POSTED = new Anim("posted", 3.000F, true, false, Map.of());
+    public static final Anim SPRING = new Anim("spring", 0.700F, false, false, Map.of("free", 0.350F));
+    public static final Anim LOB3 = new Anim("lob3", 2.000F, false, false, Map.of("reach", 0.350F, "gourds", 0.800F, "release", 1.400F));
+    public static final Anim TORRENT = new Anim("torrent", 2.600F, false, false, Map.of("open", 0.600F, "pour", 0.900F, "stop", 2.000F));
     public static final Anim ARM = new Anim("arm", 3.700F, false, false, Map.ofEntries(Map.entry("crows", 0.300F), Map.entry("puff", 1.160F), Map.entry("deliver", 1.780F), Map.entry("catch", 1.860F), Map.entry("twirl", 2.340F), Map.entry("release", 2.960F), Map.entry("ready", 3.300F), Map.entry("crow_9", 0.280F), Map.entry("crow_1", 0.320F), Map.entry("crow_3", 0.360F), Map.entry("crow_4", 0.420F), Map.entry("crow_7", 0.390F)));
     public static final Anim SINK = new Anim("sink", 0.900F, false, false, Map.of("gone", 0.850F));
     public static final Anim RISE = new Anim("rise", 1.000F, false, false, Map.of());
@@ -86,7 +110,19 @@ public final class TricksterAnims
             Map.entry("swipe3", SWIPE3),
             Map.entry("send_crows", SEND_CROWS),
             Map.entry("lob", LOB),
-            Map.entry("laugh", LAUGH),
+            Map.entry("laugh_whisper", LAUGH_WHISPER),
+            Map.entry("laugh_rising", LAUGH_RISING),
+            Map.entry("laugh_manic", LAUGH_MANIC),
+            Map.entry("throw_scythe", THROW_SCYTHE),
+            Map.entry("catch_scythe", CATCH_SCYTHE),
+            Map.entry("raise_corn", RAISE_CORN),
+            Map.entry("stalk", STALK),
+            Map.entry("stalk_out", STALK_OUT),
+            Map.entry("burst_out", BURST_OUT),
+            Map.entry("posted", POSTED),
+            Map.entry("spring", SPRING),
+            Map.entry("lob3", LOB3),
+            Map.entry("torrent", TORRENT),
             Map.entry("arm", ARM),
             Map.entry("sink", SINK),
             Map.entry("rise", RISE),

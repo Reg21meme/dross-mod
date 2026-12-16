@@ -68,6 +68,8 @@ import java.util.UUID;
  *       it flies home.</li>
  *   <li>{@link Mode#FLOCK}: swirling over his Field of Scarecrows with the rest of the flock, until it's told to land on
  *       a clone ({@link Mode#LAND_ON}) or to come home ({@link Mode#RETURN}).</li>
+ *   <li>{@link Mode#TORRENT}: one of the crows he pours out of his open coat (move 9): no AI, flying straight out, gone in
+ *       a puff of feathers after about a second; the cone's damage is his ({@link Trickster}), not theirs.</li>
  *   <li>{@link Mode#FLEE}: its master dead (or no perch for it), it flies away and is gone.</li>
  *   <li>{@link Mode#WILD} (its spawn egg): neutral (it never attacks first; hurt, it pecks back for half a heart). It
  *       likes to sit up high, on a treetop, a branch or a giant mushroom's cap, best at the edge of the top
@@ -88,7 +90,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** What it's doing. */
     public enum Mode
     {
-        WILD, ATTACK, FLOCK, RETURN, LAND_ON, FLEE
+        WILD, ATTACK, FLOCK, RETURN, LAND_ON, FLEE, TORRENT
     }
 
     private static final EntityDataAccessor<String> DATA_ANIM = SynchedEntityData.defineId(PlagueCrow.class,
@@ -218,6 +220,8 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         HOVER
     }
     private int showcaseHold = -1;
+    /** A torrent crow: how many ticks it flies before it bursts. */
+    private int torrentLife;
 
     public PlagueCrow(EntityType<? extends PlagueCrow> type, Level level)
     {
@@ -296,6 +300,36 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         crow.anim.play(TricksterAnims.CROW_TAKEOFF, 0);
         level.addFreshEntity(crow);
         TricksterNoise.crow(crow, "takeoff", 0.8F, 0.9F + crow.random.nextFloat() * 0.25F);
+        return crow;
+    }
+
+    /**
+     * One of the crows he pours out of his coat (the crow torrent): it flies straight along {@code dir} at
+     * {@link TricksterTuning#TORRENT_SPEED} for {@code life} ticks, then bursts in a puff of feathers and dark smoke.
+     */
+    @Nullable
+    public static PlagueCrow torrent(ServerLevel level, Trickster master, Vec3 from, Vec3 dir, int life)
+    {
+        PlagueCrow crow = ModEntities.PLAGUE_CROW.get().create(level);
+        if (crow == null)
+        {
+            return null;
+        }
+        crow.master = master.getUUID();
+        crow.mode = Mode.TORRENT;
+        crow.torrentLife = life;
+        crow.fleeDir = dir.normalize();
+        crow.setBlight(true);
+        crow.setNoGravity(true);
+        crow.setPersistenceRequired();
+        crow.setSilent(true);
+        float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0F;
+        crow.moveTo(from.x, from.y, from.z, yaw, 0.0F);
+        crow.setYBodyRot(yaw);
+        crow.setYHeadRot(yaw);
+        crow.setDeltaMovement(crow.fleeDir.scale(TricksterTuning.TORRENT_SPEED));
+        crow.anim.play(TricksterAnims.CROW_FLY, 0);
+        level.addFreshEntity(crow);
         return crow;
     }
 
@@ -404,7 +438,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** Joins the flock swirling over his field (from wherever it is). */
     public void joinFlock(Vec3 centre)
     {
-        if (this.mode == Mode.FLEE || this.mode == Mode.WILD)
+        if (this.mode == Mode.FLEE || this.mode == Mode.WILD || this.mode == Mode.TORRENT)
         {
             return;
         }
@@ -423,7 +457,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** Flies home to its perch on him. */
     public void goHome()
     {
-        if (this.mode == Mode.FLEE || this.mode == Mode.WILD)
+        if (this.mode == Mode.FLEE || this.mode == Mode.WILD || this.mode == Mode.TORRENT)
         {
             return;
         }
@@ -540,6 +574,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             case FLOCK -> this.flockTick();
             case RETURN, LAND_ON -> this.homeTick();
             case FLEE -> this.fleeTick();
+            case TORRENT -> this.torrentTick();
             default -> this.wildTick();
         }
         if (!this.isRemoved())
@@ -740,6 +775,24 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
                 || this.modeTicks > TricksterTuning.CROW_RETURN_TICKS)
         {
             host.setCrow(perch, true);
+            this.discard();
+        }
+    }
+
+    /** A torrent crow: straight out, then a puff (at once if it hits something solid). */
+    private void torrentTick()
+    {
+        this.setDeltaMovement(this.fleeDir.scale(TricksterTuning.TORRENT_SPEED));
+        this.faceAlong(this.fleeDir);
+        if (this.modeTicks > this.torrentLife || this.horizontalCollision || this.verticalCollision)
+        {
+            if (this.level() instanceof ServerLevel level)
+            {
+                level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.PLAGUE_CROW_FEATHER), 1.1F),
+                        this.getX(), this.getY() + 0.2D, this.getZ(), 5, 0.2D, 0.15D, 0.2D, 0.04D);
+                level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_TORRENT_SMOKE), 1.3F),
+                        this.getX(), this.getY() + 0.2D, this.getZ(), 3, 0.2D, 0.15D, 0.2D, 0.02D);
+            }
             this.discard();
         }
     }
@@ -1773,7 +1826,8 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         {
             this.anim.loop(TricksterAnims.CROW_GLIDE, BLEND);
         }
-        if (this.tickCount % 12 == 0 && this.anim.is(TricksterAnims.CROW_FLY) && this.random.nextInt(3) == 0)
+        if (this.tickCount % 12 == 0 && this.anim.is(TricksterAnims.CROW_FLY) && this.random.nextInt(3) == 0
+                && this.mode != Mode.TORRENT)
         {
             TricksterNoise.crow(this, "flap", 0.4F, 0.9F + this.random.nextFloat() * 0.2F);
         }
@@ -1790,7 +1844,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             return false;
         }
         boolean bypass = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        if (this.isShowcase() && !bypass)
+        if ((this.isShowcase() || this.mode == Mode.TORRENT) && !bypass)
         {
             return false;
         }

@@ -99,7 +99,7 @@ public final class DrossCommandGameTest
             "dross boss summon ratking", "dross boss arena ratking", "dross boss summon huntsman", "dross boss arena huntsman",
             "dross boss summon colossus", "dross boss arena colossus",
             "dross boss summon trickster", "dross showcase boss_animations trickster",
-            "dross showcase boss_animations trickster laugh", "dross showcase crows", "dross showcase crows peck",
+            "dross showcase boss_animations trickster laugh_whisper", "dross showcase crows", "dross showcase crows peck",
     };
     /** Unfinished or unknown commands, which must not run (the Nether Scar biome was removed on October 17, 2026; the
      * Emberdactyl's boss bar pages went with its unpicked designs on October 29). */

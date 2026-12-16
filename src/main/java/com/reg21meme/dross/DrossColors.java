@@ -735,6 +735,12 @@ public final class DrossColors {
      *  a darker one under it. Used in boss/trickster. */
     public static final int TRICKSTER_SCYTHE_PUFF = 0x7FE04A;
     public static final int TRICKSTER_SCYTHE_PUFF_DARK = 0x3E7A24;
+    /** The round 2 moves (December 16, 2026): the thrown scythe's poison-green trail, the dead corn's dust, the spores a
+     *  popped scarecrow leaves, the crow torrent's dark smoke. Used in boss/trickster. */
+    public static final int TRICKSTER_SCYTHE_TRAIL = 0x6FC23E;
+    public static final int TRICKSTER_CORN_DUST = 0x8A7B4A;
+    public static final int TRICKSTER_SPORE = 0x9BC53A;
+    public static final int TRICKSTER_TORRENT_SMOKE = 0x1B1A20;
     /** His [Summon the Lord of the Flock] button in /dross boss arena bedrock (a sickly yellow-green). Used in
      *  boss/BossCommands. */
     public static final int TRICKSTER_COMMAND_BUTTON = 0xB8DE5C;

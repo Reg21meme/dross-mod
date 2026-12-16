@@ -4,13 +4,19 @@ import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.trickster.TricksterAnims;
 import com.reg21meme.dross.boss.trickster.TricksterBody;
+import com.reg21meme.dross.boss.trickster.TricksterTuning;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import software.bernie.geckolib.cache.GeckoLibCache;
+import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * The Lord of the Flock's files (and his clones', the same), made by {@code tools/trickster/mobs.py}:
@@ -55,6 +61,43 @@ public class TricksterModel<T extends TricksterBody> extends GeoModel<T>
             }
         }
         return ok;
+    }
+
+    /** How far each posted one's head is turned now (degrees, eased), by entity (client only). */
+    private final WeakHashMap<TricksterBody, Float> headTurn = new WeakHashMap<>();
+
+    /**
+     * A scarecrow hanging on a post (him or a clone) follows the nearest player with its head: it turns the {@code head}
+     * bone after them, smoothed, at most {@link TricksterTuning#POST_LOOK_MAX} degrees either way.
+     */
+    @Override
+    public void setCustomAnimations(T entity, long instanceId, AnimationState<T> state)
+    {
+        super.setCustomAnimations(entity, instanceId, state);
+        if (!entity.isPosted())
+        {
+            this.headTurn.remove(entity);
+            return;
+        }
+        CoreGeoBone head = this.getAnimationProcessor().getBone("head");
+        if (head == null)
+        {
+            return;
+        }
+        float want = 0.0F;
+        Player player = entity.level().getNearestPlayer(entity, TricksterTuning.POST_LOOK_RANGE);
+        if (player != null)
+        {
+            double dx = player.getX() - entity.getX();
+            double dz = player.getZ() - entity.getZ();
+            float toward = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+            want = Mth.clamp(Mth.wrapDegrees(toward - entity.getYRot()), -TricksterTuning.POST_LOOK_MAX,
+                    TricksterTuning.POST_LOOK_MAX);
+        }
+        float turn = this.headTurn.getOrDefault(entity, 0.0F);
+        turn += (want - turn) * TricksterTuning.POST_LOOK_EASE;
+        this.headTurn.put(entity, turn);
+        head.setRotY(head.getRotY() + turn * Mth.DEG_TO_RAD);
     }
 
     @Override
