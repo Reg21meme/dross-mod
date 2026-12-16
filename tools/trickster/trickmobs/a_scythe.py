@@ -8,8 +8,9 @@ first pose with the scythe where it floats (a_move.hover) or flying in, and end 
                             scythe snapping round flat in his fingers, and flings it spinning (throw 0.62: from then it's
                             the thrown scythe's, `scythe` scaled to nothing, its middle at SCYTHE_THROW_AT); he follows
                             through across to his left and settles back into his hover without it
-  catch_scythe  (once 0.9)  the scythe comes whirling in flat from in front of him, spinning about its middle, into his
-                            raised right sleeve (catch 0.3), the catch knocking his sleeve back; he twirls it once over
+  catch_scythe  (once 0.9)  the thrown scythe has just vanished into his float spot: there it is, upright where it
+                            floats, spinning its last turn about its middle and slowing; his right sleeve clamps on it
+                            as the spin runs out (catch 0.3), the catch knocking his sleeve up; he twirls it once over
                             in his fist at his side and lets it go where it floats (idle's float)
 
 The arm's and the scythe's poses are a_melee's (the right fist's two-bone reach in the body's frame, the scythe by its
@@ -104,7 +105,8 @@ def throw_scythe(rig):
     side = [(0.0, 0.0), (0.44, -4.0), (TH, 3.0), (0.85, 2.0), (1.1, 0.0)]
     bob = [(0.0, 0.0), (0.1, -0.4), (0.44, 1.4), (TH, -1.2), (0.86, 0.3), (1.1, 0.0)]
     head = [(0.0, 0.0), (0.3, -2.0), (0.44, -3.0), (TH, 5.0), (0.86, 2.0), (1.1, 0.0)]
-    grab = [(0.0, 0.0), (0.08, 0.0), (0.16, 1.0), (1.1, 1.0)]
+    # (once it's flung, the hidden scythe eases back to where it floats: the blend into idle then has nothing to turn)
+    grab = [(0.0, 0.0), (0.08, 0.0), (0.16, 1.0), (TH + 0.02, 1.0), (1.0, 0.0), (1.1, 0.0)]
     grip = [(0.0, 0.0), (0.06, -12.0), (0.16, 32.0), (0.5, 36.0), (TH - 0.03, 40.0), (TH + 0.04, -24.0),
             (0.86, -10.0), (1.1, 0.0)]
 
@@ -159,7 +161,9 @@ def _hop(rig, base, crow, spot, t_off, t_back):
 # ---------------------------------------------------------------- catch
 
 
-SPIN_IN = 900.0          # degrees a second the scythe spins as it comes in (the thrown scythe's spin)
+SETTLE_TURN = 360.0      # its last turn (degrees) about its middle as it settles in its float spot before the catch
+SETTLE_EASE = 1.5        # ...slowing like (1 - t/catch) ** this (about 1800 degrees a second at first)
+SETTLE_DIR = -1.0        # which way round it turns
 
 
 def catch_scythe(rig):
@@ -170,16 +174,18 @@ def catch_scythe(rig):
     sc, svc = MEL.smooth_curve(T, win=0.05)
     f_atE, f_SE, f_BE = a_move.hover(0.0)
     phiE, elE, rhoE = MEL.snath_angles(f_SE, f_BE)
-    # caught flat, its snath pointing out to his front-left past his raised fist, then twirled once over in his fist
-    # at his side, raised upright and let go where it floats
-    hand = [(0.0, (-30.0, 62.0, -12.0)), (0.18, (-24.0, 74.0, -14.0)), (C, (-22.0, 75.0, -15.0), "hit"),
-            (C + 0.07, (-25.0, 74.0, -9.0)), (0.46, (-28.0, 70.0, -8.0)), (0.66, (-30.0, 66.0, -10.0)),
-            (0.78, (-31.0, 62.0, -12.0)), (0.9, (-30.0, 62.0, -12.0))]
-    phi = [(0.0, 110.0), (C, 110.0), (C + 0.1, 70.0), (0.5, 20.0), (0.66, phiE), (0.9, phiE)]
-    el = [(0.0, 2.0), (C, 2.0), (C + 0.1, 20.0), (0.5, 40.0), (0.66, elE), (0.9, elE)]
-    rho = [(0.0, 180.0), (C, 180.0), (C + 0.1, 150.0), (0.5, 120.0), (0.66, rhoE), (0.9, rhoE)]
+    # (the thrown scythe vanishes into his float spot as this starts: there it is, upright where it floats, still
+    # spinning its last turn about its middle, slowing; his sleeve clamps on it as the spin runs out (catch), the
+    # catch knocking his sleeve up; he lifts it, twirls it once over in his fist at his side and lets it go where it
+    # floats)
+    hand = [(0.0, (-30.0, 62.0, -12.0)), (C, (-30.0, 63.0, -12.0), "hit"), (C + 0.1, (-27.0, 70.0, -12.0)),
+            (0.46, (-27.0, 71.0, -9.0)), (0.66, (-30.0, 66.0, -10.0)), (0.78, (-31.0, 62.0, -12.0)),
+            (0.9, (-30.0, 62.0, -12.0))]
+    phi = [(0.0, phiE), (0.9, phiE)]
+    el = [(0.0, elE), (0.9, elE)]
+    rho = [(0.0, rhoE), (0.9, rhoE)]
     keys = dict(hand=hand, phi=phi, el=el, rho=rho)
-    attach = [(0.0, 0.0), (0.68, 0.0), (0.78, 1.0), (0.9, 1.0)]
+    attach = [(0.0, 1.0), (C + 0.02, 1.0), (C + 0.1, 0.0), (0.68, 0.0), (0.78, 1.0), (0.9, 1.0)]
     w = [(0.0, 0.0), (0.14, 1.0), (0.78, 1.0), (0.9, 0.0)]
     left = [(0.0, _ldir(32.0, -36.0)), (0.16, _ldir(46.0, -26.0)), (C + 0.05, _ldir(30.0, -40.0)),
             (0.6, _ldir(36.0, -34.0)), (0.9, _ldir(32.0, -36.0))]
@@ -200,20 +206,10 @@ def catch_scythe(rig):
         p.pos("float", 0.0, sc(t, bob), 0.0)
         lean(p, "head", turn_left=-0.62 * sc(t - 0.07, turn), fwd=sc(t, head), left=0.08 * sc(t - 0.07, turn))
 
-    # the caught pose's scythe (its middle at the catch), worked out once: it flies in to that
-    def caught(t):
-        p = copy(base)
-        body(t, p)
-        S, B = _arm_frame(rig, p, base, t, T, keys, attach, w, left, sc, svc, fist)
-        SC.hold(rig, p, S, B)
-        return SC.mid_point(rig, p), S, B
-    mC, SC_, BC = caught(C)
-    start = mC + np.array([4.0, -3.0, -40.0])      # (where it's first seen: 2.5 blocks out in front of the catch)
-
     def frame(t):
         p = copy(base)
         body(t, p)
-        f = a_move.hover(t - T)
+        f = a_move.hover(t if t < 0.5 * T else t - T)
         S, B = _arm_frame(rig, p, base, t, T, keys, attach, w, left, sc, svc, fist, scythe_at=f)
         # the twirl: the scythe spun a whole turn in his fist about his forearm (like a baton: it never sweeps
         # through the sleeve)
@@ -227,20 +223,16 @@ def catch_scythe(rig):
         g = sc(t, grab)
         Hd = copy(p)
         SC.hold(rig, Hd, S, B)
-        if t < C + 0.03:
-            # flying in: its middle on a straight line in from out in front (slowing a little as it arrives), spinning
-            # flat about its middle (the spin running out exactly as it lands in his fist)
-            u = tkit.smooth(min(max(t / C, 0.0), 1.0) * 0.5 + 0.5) * 2.0 - 1.0 if t < C else 1.0
-            mid = start + (mC - start) * u
-            ang = math.radians(SPIN_IN * max(C - t, 0.0))
+        Fl = copy(p)
+        SC.place(rig, Fl, f[0], f[1], f[2])
+        if t < C:
+            # its last turn about the vertical through its middle, from a whole turn back (its first frame idle's own
+            # float) slowing to nothing at the catch
+            ang = math.radians(SETTLE_DIR * SETTLE_TURN * (1.0 - t / C) ** SETTLE_EASE)
             Ry = tkit.axis_angle(np.array([0.0, 1.0, 0.0]), ang)
-            Fl = copy(p)
-            SC.place_mid(rig, Fl, mid, Ry @ SC_, Ry @ BC)
-            p["scythe"] = blend(Fl, Hd, g, ["scythe"])["scythe"]
-        else:
-            Fl = copy(p)
-            SC.place(rig, Fl, f[0], f[1], f[2])
-            p["scythe"] = blend(Fl, Hd, g, ["scythe"])["scythe"]
+            mid = SC.mid_point(rig, Fl)
+            SC.place_mid(rig, Fl, mid, Ry @ f[1], Ry @ f[2])
+        p["scythe"] = blend(Fl, Hd, g, ["scythe"])["scythe"]
         gk = sc(t, grip)
         for k in range(4):
             curl(rig, p, f"mist_r{k}_a", 0.65 * gk)

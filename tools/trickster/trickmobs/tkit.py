@@ -715,6 +715,7 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
         if post is not None:
             post(_t, p)
     a = Animation(name, length, True if loop else "hold_on_last_frame")
+    a.start_from, a.end_on = start, end      # (the loops it begins from and ends on: the audit's join check)
     a._springs = {s.bone for s in rig.springs}
     for t, p in frames:
         a.add(t, p)

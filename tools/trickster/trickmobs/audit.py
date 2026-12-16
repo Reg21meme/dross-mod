@@ -292,17 +292,24 @@ def check_smooth(m, an, name, dt=0.025, tips=None):
 
 
 def check_joins(anims):
+    """Each once-animation's first and last pose against the loops the game blends it from and into: the gaits
+    (FROM), or, for one recorded to start from another loop that isn't a gait (the wake from dormant, spring from
+    posted, stalk_out from stalk: the game only ever plays it from there), that loop."""
     out = []
     gaits = [anims[n] for n in FROM if n in anims]
     for name, a in anims.items():
         if a.loop is True:
             continue
         first, last = a.sample(0.0), a.sample(a.length)
-        for g in gaits:
+        own = getattr(a, "start_from", None)
+        own = anims.get(own) if own not in FROM and own in anims and anims[own].loop is True else None
+        for g in gaits + ([own] if own is not None else []):
             for t in np.arange(0.0, g.length, g.length / 8.0):
                 gp = g.sample(float(t))
                 for bone in set(first) | set(gp):
                     for end, pose in (("start", first), ("end", last)):
+                        if (end == "start" and (g is own) != (own is not None)) or (end == "end" and g is own):
+                            continue
                         if name == "death" and end == "end":
                             continue
                         r1 = pose.get(bone, ((0, 0, 0),))[0]
