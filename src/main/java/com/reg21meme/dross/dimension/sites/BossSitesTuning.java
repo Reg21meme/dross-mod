@@ -128,6 +128,10 @@ public final class BossSitesTuning
     public static final int EMBER_VOLCANO_FIT_RADIUS = 88;
     /** The stand-in's smallest form. */
     public static final int EMBER_VOLCANO_RELAXED_FIT_RADIUS = 60;
+    /** The Rotting Field's stand-in fit test (until the boss area plugs in its own): the biome all round this far (its footprint reaches 28 out, its blend 8 more). */
+    public static final int TRICKSTER_FIELD_FIT_RADIUS = 44;
+    /** The stand-in's smallest form. */
+    public static final int TRICKSTER_FIELD_RELAXED_FIT_RADIUS = 36;
     /** The disc test samples rings this far apart, with samples this far apart round each ring. */
     public static final int DISC_SAMPLE_STEP = 8;
 }

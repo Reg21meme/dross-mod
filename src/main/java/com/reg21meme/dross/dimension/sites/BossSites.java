@@ -128,6 +128,14 @@ public final class BossSites
             discFinder(DrossBiomes.CINDER_WASTES, BossSitesTuning.EMBER_VOLCANO_FIT_RADIUS, BossSitesTuning.EMBER_VOLCANO_RELAXED_FIT_RADIUS));
     /** The Rat King's sewer (a network ending in his rat cave, with one grand entrance), in Blightwood patches. */
     public static final SiteUse RAT_KING_SEWER = new SiteUse(id("rat_king_sewer"), DrossBiomes.BLIGHTWOOD, SewerSites::findRatKingSewer);
+    /**
+     * The Lord of the Flock's Rotting Field (about 57 x 57 blocks of dead farmland with his post in the middle), Blightwood's
+     * second boss: in one of the two patches of every group the Rat King's sewer doesn't hold (BOSS_PLAN.md, round 2: as the
+     * Emberdactyl's volcano is the Cinder Wastes'). Its fit test is a stand-in until the boss area plugs in its own
+     * ({@link #setFinder}).
+     */
+    public static final SiteUse TRICKSTER_FIELD = new SiteUse(id("trickster_field"), DrossBiomes.BLIGHTWOOD,
+            discFinder(DrossBiomes.BLIGHTWOOD, BossSitesTuning.TRICKSTER_FIELD_FIT_RADIUS, BossSitesTuning.TRICKSTER_FIELD_RELAXED_FIT_RADIUS));
     /** A regular sewer (3 pipes, rats only, no king), in the Blightwood patches kept for future bosses. */
     public static final SiteUse REGULAR_SEWER = new SiteUse(id("regular_sewer"), DrossBiomes.BLIGHTWOOD, SewerSites::findRegularSewer);
     /**
@@ -147,7 +155,7 @@ public final class BossSites
             RimefallAreas::findHunterVillage);
 
     /** Every use, by id (the structure sets' placement JSON names one: {@code "use": "dross:rat_king_sewer"}). */
-    public static final List<SiteUse> USES = List.of(COLOSSUS_LAIR, EMBER_VOLCANO, RAT_KING_SEWER, REGULAR_SEWER, RIMEFALL_AREA,
+    public static final List<SiteUse> USES = List.of(COLOSSUS_LAIR, EMBER_VOLCANO, RAT_KING_SEWER, TRICKSTER_FIELD, REGULAR_SEWER, RIMEFALL_AREA,
             HUNTSMAN_VILLAGE, HUNTER_VILLAGE);
 
     /**
@@ -168,7 +176,7 @@ public final class BossSites
      */
     public static final List<BossBiome> BOSS_BIOMES = List.of(
             new BossBiome(DrossBiomes.CINDER_WASTES, COLOSSUS_LAIR, EMBER_VOLCANO, null, 0.0D),
-            new BossBiome(DrossBiomes.BLIGHTWOOD, RAT_KING_SEWER, null, REGULAR_SEWER, BossSitesTuning.REGULAR_SEWER_CHANCE),
+            new BossBiome(DrossBiomes.BLIGHTWOOD, RAT_KING_SEWER, TRICKSTER_FIELD, REGULAR_SEWER, BossSitesTuning.REGULAR_SEWER_CHANCE),
             new BossBiome(DrossBiomes.RIMEFALL, HUNTSMAN_VILLAGE, null, HUNTER_VILLAGE, BossSitesTuning.HUNTER_VILLAGE_CHANCE));
 
     /** The per-patch uses of a biome (every patch of it gets one, where it fits). */

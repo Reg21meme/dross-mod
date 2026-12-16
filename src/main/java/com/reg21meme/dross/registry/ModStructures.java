@@ -14,6 +14,8 @@ import com.reg21meme.dross.boss.knight.ruin.KnightRuinStructure;
 import com.reg21meme.dross.boss.knight.ruin.NetherRuinPiece;
 import com.reg21meme.dross.boss.knight.ruin.NetherRuinPlacement;
 import com.reg21meme.dross.boss.knight.ruin.NetherRuinStructure;
+import com.reg21meme.dross.boss.trickster.home.TricksterFieldPiece;
+import com.reg21meme.dross.boss.trickster.home.TricksterFieldStructure;
 import com.reg21meme.dross.dimension.rimefall.RimefallLakePiece;
 import com.reg21meme.dross.dimension.rimefall.RimefallLakeStructure;
 import com.reg21meme.dross.dimension.sewer.RatCavePiece;
@@ -158,6 +160,14 @@ public final class ModStructures
             () -> (StructurePieceType.ContextlessType) NetherRuinPiece::new);
     public static final RegistryObject<StructurePlacementType<NetherRuinPlacement>> NETHER_KNIGHT_RUIN_PLACEMENT = STRUCTURE_PLACEMENTS.register("nether_knight_ruin",
             () -> () -> NetherRuinPlacement.CODEC);
+
+    // Boss area: dross:trickster_field, the Lord of the Flock's Rotting Field (boss/trickster/home/), Blightwood's second boss's
+    // home, built with the land in a Blightwood patch of every group of 3 (the boss-site planner's placement): the structure and
+    // its one piece
+    public static final RegistryObject<StructureType<TricksterFieldStructure>> TRICKSTER_FIELD = STRUCTURE_TYPES.register("trickster_field",
+            () -> () -> TricksterFieldStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> TRICKSTER_FIELD_PIECE = STRUCTURE_PIECES.register("trickster_field",
+            () -> (StructurePieceType.ContextlessType) TricksterFieldPiece::new);
 
     private ModStructures() {}
 }

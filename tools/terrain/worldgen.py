@@ -2133,6 +2133,22 @@ def hunter_village_structures():
     return structures, sets, {"replace": False, "values": ["dross:rimefall"]}
 
 
+# The Lord of the Flock's Rotting Field (the boss area's boss/trickster/home; BOSS_PLAN.md, "His home: the Rotting Field"):
+# Blightwood's second boss, in one of the two patches of every group of 3 Blightwood patches the Rat King's sewer doesn't hold
+# (dross:trickster_field, where the boss-site planner puts it: TricksterFieldFinder, in the noise alone), built with the land in
+# the "surface structures" step, before Blightwood's trees, mushrooms and plants (its tidy-up fells what grew into it).
+TRICKSTER_FIELD_USE = "dross:trickster_field"
+TRICKSTER_FIELD_SALT = 1216202601        # (under 2^31: Minecraft reads a salt as an int)
+
+
+def trickster_field_structures():
+    structure = {"type": "dross:trickster_field", "biomes": "#dross:has_structure/trickster_field", "spawn_overrides": {},
+                 "step": "surface_structures", "terrain_adaptation": "beard_thin"}
+    structure_set = {"structures": [{"structure": "dross:trickster_field", "weight": 1}],
+                     "placement": {"type": "dross:boss_site", "use": TRICKSTER_FIELD_USE, "salt": TRICKSTER_FIELD_SALT}}
+    return structure, structure_set, {"replace": False, "values": ["dross:blightwood"]}
+
+
 # The Cinder Hermit's small caves (the boss area's boss/fire/cave; the user, October 31, 2026: "1-2 caves per Cinder
 # Wastes area"): where boss/fire/cave/HermitCaveSites plans them (one or two in every Cinder Wastes patch, clear of its
 # Colossus lair and Emberdactyl volcano), through the boss area's own placement, dross:hermit_cave. Built in the
@@ -2395,6 +2411,10 @@ def main():
     for name, js in village_sets.items():
         write_json("structure_set", name, js)
     write_file(os.path.join(DATA, "tags", "worldgen", "biome", "has_structure", "hunter_village.json"), village_biomes)
+    field, field_set, field_biomes = trickster_field_structures()
+    write_json("structure", "trickster_field", field)
+    write_json("structure_set", "trickster_field", field_set)
+    write_file(os.path.join(DATA, "tags", "worldgen", "biome", "has_structure", "trickster_field.json"), field_biomes)
     cave, cave_set, cave_biomes = hermit_cave_structures()
     write_json("structure", "hermit_cave", cave)
     write_json("structure_set", "hermit_cave", cave_set)
