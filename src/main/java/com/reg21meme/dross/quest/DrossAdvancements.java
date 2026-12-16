@@ -21,7 +21,7 @@ import java.util.List;
  * <p>The Dross tab, in order: {@link #ROOT} (silent, unlocks the tab) → {@link #WEATHERED_LETTER} →
  * {@link #KNIGHTFALL} → {@link #PORTAL_ORB} → {@link #ENTERED_THE_DROSS} (PRE_DROSS_PLAN.md), whose child is the
  * Blind Oracle's chain (QUEST_PLAN.md): {@link #ORACLE_PLEA} → {@link #GIANT_SLAYER} → {@link #INTO_THE_ASHES} →
- * {@link #SET_IN_STONE} → {@link #BENEATH_THE_ROT} → {@link #DOWN_THE_DRAIN} → {@link #FIRST_FROST} →
+ * {@link #SET_IN_STONE} → {@link #BENEATH_THE_ROT} → {@link #DOWN_THE_DRAIN} → {@link #THE_LAST_LAUGH} → {@link #FIRST_FROST} →
  * {@link #THE_HUNTER_HUNTED} → {@link #WINGS_CLIPPED} → {@link #DEFEAT_THE_DROSS}.
  * The Oracle's own (regular) ones and "Defeat the Dross" are granted by {@code quest.oracle}; the bosses' by the boss
  * area, as before.</p>
@@ -48,6 +48,9 @@ public final class DrossAdvancements
     public static final String SET_IN_STONE = "set_in_stone";
     /** "Down the Drain": the boss area grants it when a player defeats the Rat King. It also finishes the Oracle's quest for that boss. */
     public static final String DOWN_THE_DRAIN = "down_the_drain";
+    /** "The Last Laugh": the boss area grants it when a player helps silence the Lord of the Flock in his rotting field
+     * (the player credited with the kill and everyone within 48 blocks, never {@code /kill}). It also finishes the Oracle's quest for that boss. */
+    public static final String THE_LAST_LAUGH = "the_last_laugh";
     /** "The Hunter Hunted" (the user's pick of name): the boss area grants it when a player helps beat the Huntsman and
      * his Alpha Moose. It also finishes the Oracle's quest for that boss. */
     public static final String THE_HUNTER_HUNTED = "the_hunter_hunted";

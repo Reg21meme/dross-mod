@@ -52,6 +52,10 @@ public final class OracleQuests
     /** 5: the Rat King. His offer tells of him, then breaks his cave's ward (line 3). */
     public static final OracleQuest DOWN_THE_DRAIN = OracleQuest.boss(DrossAdvancements.DOWN_THE_DRAIN, 4, 1, OracleBoss.RAT_KING)
             .spell(3);
+    /** 5b: the Lord of the Flock, the Blightwood trickster. His offer tells of him, then breaks his field's ward (line 3).
+     *  No kill quest before it: "Beneath the Rot" already scouted Blightwood. */
+    public static final OracleQuest THE_LAST_LAUGH = OracleQuest.boss(DrossAdvancements.THE_LAST_LAUGH, 4, 2, OracleBoss.TRICKSTER)
+            .spell(3);
     /** 6: three of Rimefall's grown beasts. His offer breaks Rimefall's barrier (line 3). */
     public static final OracleQuest FIRST_FROST = OracleQuest.kill(DrossAdvancements.FIRST_FROST, 5, 1,
             "rimefall_beasts", 3, true, DrossBiomes.RIMEFALL).spell(3);
@@ -72,6 +76,7 @@ public final class OracleQuests
             SET_IN_STONE,
             BENEATH_THE_ROT,
             DOWN_THE_DRAIN,
+            THE_LAST_LAUGH,
             FIRST_FROST,
             THE_HUNTER_HUNTED,
             WINGS_CLIPPED,
