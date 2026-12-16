@@ -8,6 +8,7 @@ import com.reg21meme.dross.boss.huntsman.village.HunterCrops;
 import com.reg21meme.dross.boss.huntsman.village.MeatBlocks;
 import com.reg21meme.dross.boss.huntsman.village.VillageFireBlock;
 import com.reg21meme.dross.boss.ratking.trophy.RatKingTrophyBlock;
+import com.reg21meme.dross.boss.trickster.BlightCornBlock;
 import com.reg21meme.dross.boss.trophy.ColossusTrophyBlock;
 import com.reg21meme.dross.dimension.block.TerrainBlocks;
 import com.reg21meme.dross.boss.huntsman.skull.HuntSkullBlock;
@@ -175,6 +176,10 @@ public final class ModBlocks
                     .mapColor(net.minecraft.world.level.material.MapColor.PODZOL).strength(2.0F)
                     .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().noLootTable()
                     .lightLevel(s -> s.getValue(VillageFireBlock.LIT) ? 10 : 0)));
+
+    // Boss area: the Lord of the Flock's dead corn (boss/trickster/BlightCornBlock): fleeting (he raises it, it withers) or
+    // permanent (the Rotting Field's crop, and the creative tab's)
+    public static final RegistryObject<Block> BLIGHT_CORN = BLOCKS.register("blight_corn", BlightCornBlock::new);
 
     private ModBlocks() {}
 }

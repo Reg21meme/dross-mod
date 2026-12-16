@@ -21,5 +21,6 @@ public final class TricksterClientEvents
         event.registerEntityRenderer(ModEntities.TRICKSTER_CLONE.get(), TricksterRenderer::new);
         event.registerEntityRenderer(ModEntities.PLAGUE_CROW.get(), PlagueCrowRenderer::new);
         event.registerEntityRenderer(ModEntities.ROT_GOURD.get(), RotGourdRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRICKSTER_SCYTHE.get(), TricksterScytheRenderer::new);
     }
 }

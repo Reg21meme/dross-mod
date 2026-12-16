@@ -43,6 +43,17 @@ public final class TricksterNoise
         play(at, BOSS + name, volume, pitch);
     }
 
+    /** One of his sounds from a spot in the world (a decoy's giggle, the corn withering), heard by everyone near. */
+    public static void bossAt(net.minecraft.world.level.Level level, net.minecraft.world.phys.Vec3 at, String name,
+                              float volume, float pitch)
+    {
+        SoundEvent sound = get(BOSS + name);
+        if (sound != null && !level.isClientSide)
+        {
+            level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
+        }
+    }
+
     /** One of a crow's sounds ("caw"). */
     public static void crow(Entity at, String name, float volume, float pitch)
     {

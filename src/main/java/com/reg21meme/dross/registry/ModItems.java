@@ -271,6 +271,8 @@ public final class ModItems
     public static final RegistryObject<Item> MOONSILVER_SPEAR = ITEMS.register("moonsilver_spear", MoonsilverSpearItem::new);
     // Boss area: a Moonsilver Spear planted upright (the hunter villages' spears)
     public static final RegistryObject<Item> PLANTED_SPEAR = ITEMS.register("planted_spear", () -> new BlockItem(ModBlocks.PLANTED_SPEAR.get(), new Item.Properties()));
+    // Boss area: the Lord of the Flock's dead corn (the permanent stalk; the fleeting one has no item)
+    public static final RegistryObject<Item> BLIGHT_CORN = ITEMS.register("blight_corn", () -> new BlockItem(ModBlocks.BLIGHT_CORN.get(), new Item.Properties()));
 
     // Boss area: the mounted skulls (the Alpha Moose drops its own; bull moose and Rimehorns sometimes)
     public static final RegistryObject<Item> ALPHA_MOOSE_SKULL = ITEMS.register("alpha_moose_skull", () -> new BlockItem(ModBlocks.ALPHA_MOOSE_SKULL.get(), new Item.Properties()));

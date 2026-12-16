@@ -18,20 +18,34 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * One of the Lord of the Flock's clones in his Field of Scarecrows ({@code dross:trickster_clone}; tools/trickster/
- * BOSS_PLAN.md, move 4): his own model, rising out of the ground with him in a ring round his target, 2-3 of his crows
- * landing on it (the tell: he has none). Some attack (glide and swipe, 2.5 hearts a rake), the others stand still in the
- * scarecrow's rest pose, like him. Any one hit pops it (it crumples and bursts into straw, its crows flying off); they
- * all pop when he's hit, when he's gone or after the field's time. Never saved (a field doesn't outlive its land).
+ * One of the Lord of the Flock's clones ({@code dross:trickster_clone}; tools/trickster/BOSS_PLAN.md, moves 4, 6 and
+ * 11): his own model, but never with a crow on it (only he has crows: the tell). Three kinds:
+ * <ul>
+ *   <li>in his Field of Scarecrows, rising out of the ground with him in a ring round his target: some attack (glide
+ *       and swipe, 2.5 hearts a rake), the others stand still in the scarecrow's rest pose, like him;</li>
+ *   <li>on his Scarecrow Posts: hanging on a post ({@code posted}, its head following the nearest player), never
+ *       attacking; hit, it pops and leaves a small cloud of spores; when the move runs out they spring off their posts
+ *       and fight a few seconds ({@link #unpost});</li>
+ *   <li>the Last Laugh's copies: bursting out of him partway through his manic laugh and carrying on the same laugh in
+ *       time with it, then gliding and swiping.</li>
+ * </ul>
+ * Any one hit pops it (it crumples and bursts into straw); they all pop when he's hit, when he's gone or after their time.
+ * Never saved (a field doesn't outlive its land).
  */
 public class TricksterClone extends TricksterBody
 {
     @Nullable
     private UUID master;
     private boolean attacker;
+    /** Rising to hang on a post, or hanging on it. */
+    private boolean posting;
     private boolean popping;
     private int life;
     private int swipeReadyAt;
+    /** It pops by itself after this many ticks. */
+    private int lifeLimit = TricksterTuning.FIELD_TICKS + 60;
+    /** A posted one that's hit leaves a small poison cloud as it pops. */
+    private boolean cloudOnPop;
 
     public TricksterClone(EntityType<? extends TricksterClone> type, Level level)
     {
@@ -52,6 +66,50 @@ public class TricksterClone extends TricksterBody
     @Nullable
     public static TricksterClone spawn(ServerLevel level, Trickster master, Vec3 at, float yaw, boolean attacker)
     {
+        TricksterClone clone = make(level, master, at, yaw, attacker);
+        if (clone != null)
+        {
+            clone.anim.play(TricksterAnims.RISE, 0); // (out of the ground at once: no blend from standing)
+            level.addFreshEntity(clone);
+        }
+        return clone;
+    }
+
+    /** A clone rising out of the ground to hang on a post (the Posts move). */
+    @Nullable
+    public static TricksterClone spawnPosted(ServerLevel level, Trickster master, Vec3 at, float yaw)
+    {
+        TricksterClone clone = make(level, master, at, yaw, false);
+        if (clone != null)
+        {
+            clone.posting = true;
+            clone.anim.play(TricksterAnims.RISE, 0);
+            level.addFreshEntity(clone);
+        }
+        return clone;
+    }
+
+    /**
+     * A copy bursting out of him in the Last Laugh: it carries on his laugh from {@code elapsed} ticks in (in time with
+     * his one sound), then attacks; it bursts by itself after {@code life} ticks.
+     */
+    @Nullable
+    public static TricksterClone spawnCopy(ServerLevel level, Trickster master, Vec3 at, float yaw,
+                                           TricksterAnims.Anim laugh, int elapsed, int life)
+    {
+        TricksterClone clone = make(level, master, at, yaw, true);
+        if (clone != null)
+        {
+            clone.lifeLimit = life;
+            clone.anim.playFrom(laugh, elapsed);
+            level.addFreshEntity(clone);
+        }
+        return clone;
+    }
+
+    @Nullable
+    private static TricksterClone make(ServerLevel level, Trickster master, Vec3 at, float yaw, boolean attacker)
+    {
         TricksterClone clone = ModEntities.TRICKSTER_CLONE.get().create(level);
         if (clone == null)
         {
@@ -62,10 +120,45 @@ public class TricksterClone extends TricksterBody
         clone.moveTo(at.x, at.y, at.z, yaw, 0.0F);
         clone.setFacing(yaw);
         clone.setTarget(master.getTarget());
-        clone.anim.play(TricksterAnims.RISE, 0); // (out of the ground at once: no blend from standing)
         Rage.recruit(clone, master);
-        level.addFreshEntity(clone);
         return clone;
+    }
+
+    /** True while it's rising to hang on a post or hanging there. */
+    public boolean isPostedKind()
+    {
+        return this.posting;
+    }
+
+    /**
+     * The Posts move ran out (or he sprang off his): this one tears free of its post and fights for
+     * {@code fightTicks}, then pops.
+     */
+    public void unpost(int fightTicks)
+    {
+        if (this.popping)
+        {
+            return;
+        }
+        this.posting = false;
+        this.setPosted(false);
+        this.attacker = true;
+        this.lifeLimit = this.life + fightTicks;
+        this.anim.play(TricksterAnims.SPRING, MOVE_BLEND);
+    }
+
+    /** Pops it as if a blow had hit it (a posted one leaves its cloud of spores). */
+    public void popHit()
+    {
+        this.cloudOnPop = this.posting || this.isPosted() || this.cloudOnPop;
+        this.pop();
+    }
+
+    /** Pops it and leaves a cloud of spores where it stood (the Last Laugh's copies bursting unfound). */
+    public void popWithCloud()
+    {
+        this.cloudOnPop = true;
+        this.pop();
     }
 
     public boolean belongsTo(Trickster boss)
@@ -101,7 +194,7 @@ public class TricksterClone extends TricksterBody
             return;
         }
         Trickster boss = this.master();
-        if (boss == null || !boss.isAlive() || this.life > TricksterTuning.FIELD_TICKS + 60)
+        if (boss == null || !boss.isAlive() || this.life > this.lifeLimit)
         {
             this.pop();
             return;
@@ -115,6 +208,25 @@ public class TricksterClone extends TricksterBody
         this.floating = true;
         LivingEntity target = boss.getTarget();
         this.setTarget(target);
+        if (this.posting)
+        {
+            // hanging on its post: still, its head left to the screens' turn (they follow the nearest player)
+            this.holdStill();
+            this.setPosted(true);
+            this.anim.loop(TricksterAnims.POSTED, LOOP_BLEND);
+            return;
+        }
+        TricksterAnims.Anim playing = this.anim.current();
+        if ((playing.name().startsWith("laugh") || playing.name().equals("spring")) && !this.anim.ended())
+        {
+            // (a copy still laughing in time with his one laugh, or one just sprung off its post)
+            this.holdStill();
+            if (target != null)
+            {
+                this.faceToward(target.position());
+            }
+            return;
+        }
         if (!this.attacker || target == null || !target.isAlive())
         {
             this.holdStill();
@@ -194,6 +306,14 @@ public class TricksterClone extends TricksterBody
         {
             boss.straw(this.position().subtract(0.0D, TricksterTuning.HOVER - 1.5D, 0.0D), 36);
             boss.releaseCrows(this);
+            if (this.cloudOnPop && this.level() instanceof ServerLevel level)
+            {
+                boss.sporeCloud(level, this.position().subtract(0.0D, TricksterTuning.HOVER, 0.0D),
+                        this.isPosted() || this.posting ? TricksterTuning.POST_POP_CLOUD_RADIUS
+                                : TricksterTuning.LAST_LAUGH_CLOUD_RADIUS,
+                        this.isPosted() || this.posting ? TricksterTuning.POST_POP_CLOUD_TICKS
+                                : TricksterTuning.LAST_LAUGH_CLOUD_TICKS);
+            }
         }
         this.discard();
     }
@@ -214,7 +334,7 @@ public class TricksterClone extends TricksterBody
         {
             return false;
         }
-        this.pop();
+        this.popHit();
         return true;
     }
 

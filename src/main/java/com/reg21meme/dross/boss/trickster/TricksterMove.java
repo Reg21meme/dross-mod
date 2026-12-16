@@ -8,8 +8,9 @@ package com.reg21meme.dross.boss.trickster;
  * stage and the band his target is in ({@link #band}), and one is rolled; a move that can't be made drops out and the
  * rest share its chance. With none he glides after his target.
  * <p>
- * The Field of Scarecrows isn't rolled: it comes about every {@link TricksterTuning#FIELD_COOLDOWN} ticks in stages 2-3
- * and at each stage line ({@link Trickster#startField}).
+ * The Field of Scarecrows and the Scarecrow Posts aren't rolled: they take turns every {@link TricksterTuning#FIELD_COOLDOWN}
+ * ticks in stages 2-3, and a stage line is always the Field ({@link Trickster#startField}); the Last Laugh comes once, at
+ * 10% of his health.
  * <p>
  * <b>Adding a move</b> (the user will think of more): an entry here with its chances in {@link TricksterTuning}, its
  * condition in {@code Trickster.canStart}, its start in {@code Trickster.startMove}, its ticks in {@code Trickster.tickMove}
@@ -25,7 +26,18 @@ public enum TricksterMove
     SEND_CROWS(1, 0.0D, TricksterTuning.SEND_CROWS_RANGE, TricksterTuning.SEND_CROWS_WEIGHTS,
             TricksterTuning.SEND_CROWS_COOLDOWN),
     /** A glowing rotten gourd out of his empty coat, lobbed on a high arc (stage 3: three). */
-    LOB(1, TricksterTuning.LOB_MIN, TricksterTuning.LOB_MAX, TricksterTuning.LOB_WEIGHTS, TricksterTuning.LOB_COOLDOWN);
+    LOB(1, TricksterTuning.LOB_MIN, TricksterTuning.LOB_MAX, TricksterTuning.LOB_WEIGHTS, TricksterTuning.LOB_COOLDOWN),
+    /** His scythe thrown as a boomerang (BOSS_PLAN.md, move 1): out past his target and back, from 6-24 blocks. */
+    SCYTHE(1, TricksterTuning.SCYTHE_MIN, TricksterTuning.SCYTHE_MAX, TricksterTuning.SCYTHE_WEIGHTS,
+            TricksterTuning.SCYTHE_COOLDOWN),
+    /** Dead corn bursting up round his target, which he then stalks and lunges out of (stages 2-3). */
+    CORN(2, 0.0D, TricksterTuning.CORN_RANGE, TricksterTuning.CORN_WEIGHTS, TricksterTuning.CORN_COOLDOWN),
+    /** He sinks, a giggle comes from one side of his target, and he bursts up behind it and swipes (stages 2-3). */
+    FAKE_LAUGH(2, TricksterTuning.FAKE_LAUGH_MIN, TricksterTuning.FAKE_LAUGH_MAX, TricksterTuning.FAKE_LAUGH_WEIGHTS,
+            TricksterTuning.FAKE_LAUGH_COOLDOWN),
+    /** Stage 3: he rips his coat open and a torrent of crows pours out at his target. */
+    TORRENT(3, TricksterTuning.TORRENT_MIN, TricksterTuning.TORRENT_MAX, TricksterTuning.TORRENT_WEIGHTS,
+            TricksterTuning.TORRENT_COOLDOWN);
 
     public final int minStage;
     public final double minRange;

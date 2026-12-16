@@ -63,6 +63,15 @@ public final class TricksterSounds
     public static final String TRICKSTER_SCYTHE_PUFF = "entity.trickster.scythe_puff";
     public static final String TRICKSTER_SCYTHE_CATCH = "entity.trickster.scythe_catch";
     public static final String TRICKSTER_SCYTHE_TWIRL = "entity.trickster.scythe_twirl";
+    public static final String TRICKSTER_SCYTHE_THROW = "entity.trickster.scythe_throw";
+    public static final String TRICKSTER_SCYTHE_HIT = "entity.trickster.scythe_hit";
+    public static final String TRICKSTER_CORN_RISE = "entity.trickster.corn_rise";
+    public static final String TRICKSTER_CORN_RUSTLE = "entity.trickster.corn_rustle";
+    public static final String TRICKSTER_CORN_WITHER = "entity.trickster.corn_wither";
+    public static final String TRICKSTER_FAKE_LAUGH = "entity.trickster.fake_laugh";
+    public static final String TRICKSTER_POSTS_RISE = "entity.trickster.posts_rise";
+    public static final String TRICKSTER_TORRENT = "entity.trickster.torrent";
+    public static final String TRICKSTER_LAST_LAUGH_SPLIT = "entity.trickster.last_laugh_split";
     public static final String CROW_AMBIENT = "entity.plague_crow.ambient";
     public static final String CROW_HURT = "entity.plague_crow.hurt";
     public static final String CROW_DEATH = "entity.plague_crow.death";
@@ -185,6 +194,51 @@ public final class TricksterSounds
                     List.of("entity.trickster.scythe_twirl.v1", "entity.trickster.scythe_twirl.v2", "entity.trickster.scythe_twirl.v3"),
                     List.of("two big whooshes as it spins round, a soft hum of the blade", "three quick whooshes, then a clean shing as it stops", "a whirring spin, whum-whum-whum, slowing, then the ring"),
                     List.of("sounds/trickster/scythe_twirl_1.ogg", "sounds/trickster/scythe_twirl_2.ogg", "sounds/trickster/scythe_twirl_3.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.scythe_throw", "Throwing his scythe (the boomerang)",
+                    List.of("entity.trickster.scythe_throw.v1", "entity.trickster.scythe_throw.v2"),
+                    List.of("a heave, the blade whirling away, a long humming spin", "a whip of air, a gleeful heh!, the blade whistling off"),
+                    List.of("sounds/trickster/scythe_throw_1.ogg", "sounds/trickster/scythe_throw_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.scythe_hit", "His scythe hitting something",
+                    List.of("entity.trickster.scythe_hit.v1", "entity.trickster.scythe_hit.v2"),
+                    List.of("a dull slice and thunk, the old blade ringing", "the same biting into soil, earth crumbling"),
+                    List.of("sounds/trickster/scythe_hit_1.ogg", "sounds/trickster/scythe_hit_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.corn_rise", "The blighted corn rising",
+                    List.of("entity.trickster.corn_rise.v1", "entity.trickster.corn_rise.v2"),
+                    List.of("soil breaking, a rush of dry stalks, leaves slapping together", "deeper, the ground heaving, a hollow giggle in the rows"),
+                    List.of("sounds/trickster/corn_rise_1.ogg", "sounds/trickster/corn_rise_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.corn_rustle", "Something stalking through the corn",
+                    List.of("entity.trickster.corn_rustle.v1", "entity.trickster.corn_rustle.v2"),
+                    List.of("a long dry hush swelling and fading, stalks cracking", "quick darting rustles, a stop, another"),
+                    List.of("sounds/trickster/corn_rustle_1.ogg", "sounds/trickster/corn_rustle_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.corn_wither", "The corn withering away",
+                    List.of("entity.trickster.corn_wither.v1", "entity.trickster.corn_wither.v2"),
+                    List.of("dry crackling, stalks crumbling to dust, a sigh", "the same, a thin wheeze as the last falls"),
+                    List.of("sounds/trickster/corn_wither_1.ogg", "sounds/trickster/corn_wither_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.fake_laugh", "The decoy's laugh (the fake laugh)",
+                    List.of("entity.trickster.fake_laugh.v1", "entity.trickster.fake_laugh.v2"),
+                    List.of("a thin, too-high giggle answered by echoes", "lower, ending in a wheeze"),
+                    List.of("sounds/trickster/fake_laugh_1.ogg", "sounds/trickster/fake_laugh_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.posts_rise", "The scarecrow posts rising",
+                    List.of("entity.trickster.posts_rise.v1", "entity.trickster.posts_rise.v2"),
+                    List.of("wood groaning up out of the ground, soil falling, crossbars knocking", "the same, wind whistling through them and a giggle"),
+                    List.of("sounds/trickster/posts_rise_1.ogg", "sounds/trickster/posts_rise_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.torrent", "The crow torrent",
+                    List.of("entity.trickster.torrent.v1", "entity.trickster.torrent.v2"),
+                    List.of("an enormous flock bursting out in a roar of wings and caws", "his rasped scream first, the flock tearing out after it"),
+                    List.of("sounds/trickster/torrent_1.ogg", "sounds/trickster/torrent_2.ogg"),
+                    List.of(1)),
+            new Sound("Lord of the Flock: his moves", "entity.trickster.last_laugh_split", "The Last Laugh: splitting into seven",
+                    List.of("entity.trickster.last_laugh_split.v1", "entity.trickster.last_laugh_split.v2"),
+                    List.of("a crack of straw and wind, seven voices cackling at once", "the same, his crows bursting out with it"),
+                    List.of("sounds/trickster/last_laugh_split_1.ogg", "sounds/trickster/last_laugh_split_2.ogg"),
                     List.of(1)),
             new Sound("The Plague Crow", "entity.plague_crow.ambient", "Idle (caws)",
                     List.of("entity.plague_crow.ambient.v1", "entity.plague_crow.ambient.v2", "entity.plague_crow.ambient.v3"),

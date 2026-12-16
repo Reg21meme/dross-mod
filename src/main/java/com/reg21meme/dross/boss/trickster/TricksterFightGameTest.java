@@ -65,6 +65,10 @@ public final class TricksterFightGameTest
     private static final int FIELD_SIZE = 41;
     private static final BlockPos MIDDLE = new BlockPos(FIELD_SIZE / 2, ColossusGameTest.FLOOR_Y + 1, FIELD_SIZE / 2);
     private static final int TIMEOUT = ColossusGameTest.ARENA_WAIT_TICKS + 6000;
+    /** The opening, from the wake to the fight: wake, arm, the whisper laugh, their blends and a margin (computed from the
+     *  animations, never a fixed number). */
+    private static final int OPENING_TICKS = TricksterAnims.WAKE.ticks() + TricksterAnims.ARM.ticks()
+            + TricksterAnims.LAUGH_WHISPER.ticks() + 3 * 6 + 80;
     private static final float YAW_SOUTH = 0.0F;
     private static final float YAW_NORTH = 180.0F;
     /** Stand-in players this tough take his blows without dying. */
@@ -278,7 +282,7 @@ public final class TricksterFightGameTest
                         hit(boss, walker, 10.0F);
                         expect(boss.getHealth() == before, "he can't be hurt while he wakes");
                     }))
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
                         expect(boss.getTarget() == walker, "he should fight the survival player, not " + boss.getTarget());
@@ -317,7 +321,7 @@ public final class TricksterFightGameTest
             helper.startSequence()
                     .thenWaitUntil(run.waitFor("him to wake", 20, () -> boss != null && !boss.isDormant(),
                             () -> boss == null ? "none spawned" : "" + boss.phase()))
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> expect(boss.getTarget() == player,
                             "an egg's Lord of the Flock should go for the player, not " + boss.getTarget())))
@@ -336,7 +340,7 @@ public final class TricksterFightGameTest
             ServerPlayer player = run.join("trickster_stager", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
             float[] line = {0.0F};
             helper.startSequence()
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
                         line[0] = boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE;
@@ -353,18 +357,12 @@ public final class TricksterFightGameTest
                     .thenExecute(run.step(() -> {
                         expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1], "stage 2's field should have "
                                 + TricksterTuning.FIELD_CLONES[1] + " clones, not " + boss.clones().size());
-                        expect(boss.crowCount() == 0, "the real one should have no crows, not " + boss.crowCount());
                     }))
-                    .thenWaitUntil(run.waitFor("the crows to land on every clone", 300,
-                            () -> clonesWithCrows(boss) == boss.clones().size() && boss.crowCount() == 0,
-                            () -> clonesWithCrows(boss) + " of " + boss.clones().size() + " clones have crows, he has "
-                                    + boss.crowCount()))
+                    .thenWaitUntil(run.waitFor("the crows to land on him alone", 300,
+                            () -> boss.crowCount() == TricksterAnims.CROWS && clonesWithCrows(boss) == 0,
+                            () -> "he has " + boss.crowCount() + " crows, " + clonesWithCrows(boss) + " of "
+                                    + boss.clones().size() + " clones have some"))
                     .thenExecute(run.step(() -> {
-                        for (TricksterClone clone : boss.clones())
-                        {
-                            expect(clone.crowCount() <= TricksterTuning.FIELD_CROWS_MAX[1], "a clone has " + clone.crowCount()
-                                    + " crows");
-                        }
                         boss.endField(false);
                     }))
                     .thenWaitUntil(run.waitFor("the clones to go", 40, () -> boss.clones().isEmpty() && !boss.inField(),
@@ -384,12 +382,11 @@ public final class TricksterFightGameTest
                     .thenExecute(run.step(() -> {
                         expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[2], "stage 3's field should have "
                                 + TricksterTuning.FIELD_CLONES[2] + " clones, not " + boss.clones().size());
-                        expect(boss.crowCount() == 0, "the real one should have no crows in stage 3's field either");
                     }))
-                    .thenWaitUntil(run.waitFor("the crows on stage 3's clones", 300,
-                            () -> clonesWithCrows(boss) == boss.clones().size() && boss.crowCount() == 0,
-                            () -> clonesWithCrows(boss) + " of " + boss.clones().size() + " clones have crows, he has "
-                                    + boss.crowCount()))
+                    .thenWaitUntil(run.waitFor("the crows on him alone in stage 3's field", 300,
+                            () -> boss.crowCount() == TricksterAnims.CROWS && clonesWithCrows(boss) == 0,
+                            () -> "he has " + boss.crowCount() + " crows, " + clonesWithCrows(boss) + " of "
+                                    + boss.clones().size() + " clones have some"))
                     .thenExecute(run.step(() -> {
                         boss.endField(false);
                         boss.discard();
@@ -406,7 +403,7 @@ public final class TricksterFightGameTest
             ServerPlayer player = run.join("trickster_seeker", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
             float[] health = {0.0F};
             helper.startSequence()
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
                         boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);
@@ -451,7 +448,7 @@ public final class TricksterFightGameTest
             ServerPlayer player = run.join("trickster_swatter", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
             TricksterClone[] hitOne = new TricksterClone[1];
             helper.startSequence()
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
                         boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);
@@ -488,7 +485,7 @@ public final class TricksterFightGameTest
             ServerPlayer far = run.join("trickster_far", MIDDLE.offset(-9, 0, -6), GameType.SURVIVAL, true);
             float[] before = {0.0F, 0.0F};
             helper.startSequence()
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenWaitUntil(run.waitFor("him to be free", 80, () -> boss.phase() == Trickster.Phase.FIGHT,
                             () -> boss.phase() + " " + boss.currentMove()))
@@ -522,7 +519,7 @@ public final class TricksterFightGameTest
             int[] sent = {0};
             int[] pecks = {0};
             helper.startSequence()
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenWaitUntil(run.waitFor("him to be free", 80, () -> boss.phase() == Trickster.Phase.FIGHT,
                             () -> boss.phase() + " " + boss.currentMove()))
@@ -567,7 +564,7 @@ public final class TricksterFightGameTest
             ServerPlayer target = run.join("trickster_lobbed", MIDDLE.offset(0, 0, 11), GameType.SURVIVAL, true);
             boolean[] thrown = {false};
             helper.startSequence()
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> boss.setNoAi(true))) // (nothing of his meanwhile)
                     .thenIdle(65) // (a player that's just joined can't be hurt for 60 ticks)
@@ -622,7 +619,7 @@ public final class TricksterFightGameTest
             Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
             ServerPlayer player = run.join("trickster_slayer", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
             helper.startSequence()
-                    .thenWaitUntil(run.waitFor("him to fight", 120, () -> boss.phase() == Trickster.Phase.FIGHT
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
                         boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);

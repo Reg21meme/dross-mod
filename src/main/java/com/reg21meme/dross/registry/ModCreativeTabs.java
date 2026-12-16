@@ -91,6 +91,8 @@ public final class ModCreativeTabs
                         output.accept(ModItems.RIMEBERRY_BASKET.get());
                         // Boss area: a Moonsilver Spear planted upright (the hunter villages' spears)
                         output.accept(ModItems.PLANTED_SPEAR.get());
+                        // Boss area: the Lord of the Flock's dead corn (a permanent stalk, three blocks tall)
+                        output.accept(ModItems.BLIGHT_CORN.get());
 
                         // 2. Quest items
                         // Quest area: a Weathered Letter (gets its text once it's in your inventory)

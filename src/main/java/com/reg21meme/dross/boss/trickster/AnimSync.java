@@ -159,6 +159,21 @@ public final class AnimSync
         this.playing = 0;
     }
 
+    /**
+     * Server: plays an animation as if it had started {@code elapsed} ticks ago (its blend and its moments counted
+     * from there): a copy that bursts out partway through his laugh carries on the same laugh in time with it.
+     */
+    public void playFrom(TricksterAnims.Anim a, int elapsed)
+    {
+        SynchedEntityData data = this.entity.getEntityData();
+        data.set(this.anim, a.name());
+        data.set(this.count, data.get(this.count) + 1);
+        data.set(this.blend, 0);
+        data.set(this.anchor, Math.round((this.entity.level().getGameTime() - Math.max(0, elapsed)) * ANCHOR_UNITS));
+        data.set(this.pace, 1.0F);
+        this.playing = Math.max(0, elapsed);
+    }
+
     /** Server: plays a loop unless it's already playing it (asked for again it doesn't start over). */
     public void loop(TricksterAnims.Anim a, int blendTicks)
     {

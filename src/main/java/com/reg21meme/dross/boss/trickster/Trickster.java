@@ -8,7 +8,9 @@ import com.reg21meme.dross.boss.DrossBoss;
 import com.reg21meme.dross.boss.emberdactyl.EmberBoss;
 import com.reg21meme.dross.boss.rage.Rage;
 import com.reg21meme.dross.boss.rage.RageLeader;
+import com.reg21meme.dross.boss.ratking.PoisonCloud;
 import com.reg21meme.dross.registry.ModEntities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -48,7 +50,7 @@ import java.util.UUID;
 
 /**
  * The Lord of the Flock ({@code dross:trickster}; tools/trickster/BOSS_PLAN.md): Blightwood's trickster, the Coat of
- * Crows, an empty frock coat with crows perched all over it that serves the Plague Necromancer. 300 health, very fast,
+ * Crows, an empty frock coat with crows perched all over it that serves the Plague Necromancer. 350 health, very fast,
  * hits hard; every boss rule applies ({@link BossRules}: the hit cap, more players, the 3-minute reset). Every number
  * is in {@link TricksterTuning}.
  * <ul>
@@ -75,7 +77,28 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     /** What he's doing. */
     public enum Phase
     {
-        DORMANT, WAKING, ARMING, OPENING, FIGHT, MOVE, LAUGH, SINK, UNDER, RISE, FIELD, DEAD
+        DORMANT, WAKING, ARMING, OPENING, FIGHT, MOVE, LAUGH, SINK, UNDER, RISE, FIELD, DEAD,
+        /** The corn move's stalking: sunk into the ground among the corn, circling his target, then bursting out. */
+        STALK,
+        /** Bursting up out of the ground after the fake laugh (a swipe follows at once). */
+        BURST,
+        /** Tearing free of a scarecrow post (the Posts move ran out, or he was found). */
+        SPRING,
+        /** Hanging on his scarecrow post among his posted clones, healing. */
+        POSTS
+    }
+
+    /** Which of the sink-and-rise moves is going: the Field of Scarecrows, the Posts, the fake laugh, or a plain sink and
+     *  rise near his target to get unstuck. */
+    private enum Kind
+    {
+        UNSTICK, FIELD, POSTS, FAKE
+    }
+
+    /** The corn move's stalking, step by step. */
+    private enum Stalk
+    {
+        SINKING, GLIDING, OUT
     }
 
     /** A once-animation on show holds its last pose this long before he stands idle again. */
@@ -83,6 +106,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     private static final String TAG_AWAKE = "Awake";
     private static final String TAG_STAGE = "Stage";
     private static final String TAG_HOME = "Home";
+    private static final String TAG_LAST_LAUGH = "LastLaughDone";
     /** Clones are looked for this far round him. */
     private static final double CLONE_RANGE = 64.0D;
     /** Dead high over the ground he sinks this far a tick to his hover over it. */
@@ -103,8 +127,9 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     private Vec3 dashSpot = Vec3.ZERO;
     /** The perches of the crows the current send launches, in the order they leave. */
     private final List<Integer> sending = new ArrayList<>();
-    /** True for a real field (with clones); false for sinking and rising near his target to get unstuck. */
-    private boolean fieldRun;
+    private Kind kind = Kind.UNSTICK;
+    /** The Field and the Posts take turns (a stage line is always the Field): true when the Posts are next. */
+    private boolean postsTurn;
     private Vec3 fieldCenter = Vec3.ZERO;
     private final List<Vec3> ring = new ArrayList<>();
     private final List<Float> ringYaw = new ArrayList<>();
@@ -121,13 +146,40 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     /** Spawned by an egg or a command: he wakes on his first tick. */
     private boolean wakeAtOnce;
     private int showcaseHold = -1;
-    /** Which of his laughs the next laugh plays (laugh.v<n>; 0: any of his three, at random). */
-    private int laughVersion;
     /** His laughs (the user's picks, November 30, 2026): the whisper-scream starts the fight, the rising cackle begins
-     *  stage 2, the manic stutter stage 3 (tools/trickster/sounds.py's laugh versions). */
+     *  stage 2, the manic stutter stage 3 (each laugh is its own animation, in time with its own sound version,
+     *  tools/trickster/sounds.py's laugh.v4, .v1, .v3); any other laugh is one of the three at random. */
     private static final int OPENING_LAUGH = 4;
     private static final int STAGE2_LAUGH = 1;
     private static final int STAGE3_LAUGH = 3;
+    /** True while the laugh going is the Last Laugh's (its copies burst out at its {@code split}). */
+    private boolean lastLaughOn;
+    /** The Last Laugh has happened (once a fight); the game time his copies are found out at, or 0. */
+    private boolean lastLaughDone;
+    private long lastLaughUntil;
+    /** His thrown scythe: its entity and when it left. */
+    @Nullable
+    private UUID scytheId;
+    private long scytheSince;
+    /** The corn standing (each column's bottom block) and the game time its last stalk withers. */
+    private final List<BlockPos> corn = new ArrayList<>();
+    private long cornEndsAt;
+    /** The corn move's stalking: lunges left, where he is in a stalk, its timer and the circle he follows. */
+    private int stalkLungesLeft;
+    private Stalk stalkStep = Stalk.SINKING;
+    private int stalkTicks;
+    private double stalkAngle;
+    private double stalkRadius;
+    private int stalkDir = 1;
+    private boolean stalkHurt;
+    /** The fake laugh: ticks since he went under. */
+    private int fakeTicks;
+    /** The posts' displays up now. */
+    private final List<UUID> posts = new ArrayList<>();
+    /** Springing off the posts: whether he was found (else he lunges at his target after). */
+    private boolean springFound;
+    /** Torrent crows out now (counted once a tick while he pours). */
+    private int torrentOut;
 
     public Trickster(EntityType<? extends Trickster> type, Level level)
     {
@@ -173,20 +225,19 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         return this.phase == Phase.DORMANT;
     }
 
-    /** True while his Field of Scarecrows stands (his clones up, him resting among them). */
+    /** True while his Field of Scarecrows or his Scarecrow Posts stand (his clones up, him resting or hanging among them). */
     public boolean inField()
     {
-        return this.phase == Phase.FIELD;
+        return this.phase == Phase.FIELD || this.phase == Phase.POSTS;
     }
 
     /**
-     * True from his field's laugh to its end (the laugh, the sink, under the ground, the rise, the field itself): his
-     * crows keep off him all that time, so the one with no crows is him.
+     * True from his field's laugh until he rises (the laugh, the sink, under the ground): his crows swirl over the field
+     * as one flock meanwhile; as he rises they come down on him alone (the clones are bare).
      */
     public boolean fieldUnderway()
     {
-        return this.fieldRun && (this.phase == Phase.LAUGH || this.phase == Phase.SINK || this.phase == Phase.UNDER
-                || this.phase == Phase.RISE || this.phase == Phase.FIELD);
+        return this.clonesRun() && (this.phase == Phase.LAUGH || this.phase == Phase.SINK || this.phase == Phase.UNDER);
     }
 
     /** How much the current field has healed him. */
@@ -325,11 +376,23 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             case UNDER -> this.underTick();
             case RISE -> this.riseTick();
             case FIELD -> this.fieldTick();
+            case POSTS -> this.postsTick();
+            case STALK -> this.stalkTick();
+            case BURST -> this.burstTick();
+            case SPRING -> this.springTick();
             default -> this.holdStill();
         }
         if (this.phase == Phase.FIGHT && this.tickCount % TricksterTuning.CROW_REGROW_EVERY == 0)
         {
             this.regrowCrow();
+        }
+        if (this.lastLaughUntil > 0L && this.level().getGameTime() >= this.lastLaughUntil)
+        {
+            this.endLastLaugh(false);
+        }
+        if (this.isScytheOut() && this.tickCount % 20 == 0)
+        {
+            this.checkScythe();
         }
     }
 
@@ -397,8 +460,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         if (this.anim.ended())
         {
             this.phase = Phase.OPENING;
-            this.laughVersion = OPENING_LAUGH;
-            this.anim.play(TricksterAnims.LAUGH, MOVE_BLEND);
+            this.playLaugh(OPENING_LAUGH);
         }
     }
 
@@ -412,7 +474,6 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
         if (this.anim.ended())
         {
-            this.laughVersion = 0;
             this.phase = Phase.FIGHT;
             this.pause = TricksterTuning.PAUSE[0];
             this.fieldReadyAt = this.level().getGameTime() + TricksterTuning.FIELD_COOLDOWN;
@@ -446,7 +507,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             return;
         }
         this.phase = Phase.FIGHT;
-        if (this.stage >= 2 && this.level().getGameTime() >= this.fieldReadyAt && dist <= TricksterTuning.FIELD_RANGE)
+        if (this.stage >= 2 && this.level().getGameTime() >= this.fieldReadyAt && dist <= TricksterTuning.FIELD_RANGE
+                && this.lastLaughUntil == 0L && this.stalkLungesLeft == 0)
         {
             this.startField(false);
             return;
@@ -454,13 +516,23 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         if (this.stuckTicks > UNSTICK_AFTER)
         {
             this.stuckTicks = 0;
-            this.startSink(false);
+            this.startSink(Kind.UNSTICK);
             return;
         }
         this.chase(target, dist);
         if (this.pause > 0)
         {
             this.pause--;
+        }
+        else if (this.stalkLungesLeft > 0)
+        {
+            // (the corn stands: nothing else but his lunges out of it, two or three)
+            if (this.cornStands())
+            {
+                this.startStalkRound();
+                return;
+            }
+            this.stalkLungesLeft = 0;
         }
         else
         {
@@ -607,6 +679,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             {
                 continue;
             }
+            if (this.lastLaughUntil > 0L && m != TricksterMove.SWIPE && m != TricksterMove.DASH && m != TricksterMove.LOB)
+            {
+                continue; // (among his copies he only chases and swipes: his crows stay on him, the tell)
+            }
             int w = m.weight(this.stage, dist);
             if (w > 0)
             {
@@ -638,7 +714,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             case SEND_CROWS -> this.crowCount() >= TricksterTuning.SEND_CROWS_MIN;
             case DASH -> this.hasLineOfSight(target) && this.clearRun(target.position());
-            case LOB -> true;
+            case SWIPE -> !this.isScytheOut();                  // (no swipes while his scythe is out)
+            case SCYTHE -> !this.isScytheOut() && this.hasLineOfSight(target);
+            case CORN -> !this.cornStands();
+            case TORRENT -> this.hasLineOfSight(target);
             default -> true;
         };
     }
@@ -683,7 +762,15 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                 Collections.sort(this.sending);
                 this.anim.play(TricksterAnims.SEND_CROWS, MOVE_BLEND);
             }
-            case LOB -> this.anim.play(TricksterAnims.LOB, MOVE_BLEND);
+            case LOB -> this.anim.play(this.stage >= 3 ? TricksterAnims.LOB3 : TricksterAnims.LOB, MOVE_BLEND);
+            case SCYTHE -> this.anim.play(TricksterAnims.THROW_SCYTHE, MOVE_BLEND);
+            case CORN -> this.anim.play(TricksterAnims.RAISE_CORN, MOVE_BLEND);
+            case TORRENT ->
+            {
+                this.torrentOut = 0;
+                this.anim.play(TricksterAnims.TORRENT, MOVE_BLEND);
+            }
+            case FAKE_LAUGH -> this.startSink(Kind.FAKE);
             case DASH ->
             {
                 Vec3 lead = this.motionOf(target).scale(dist / TricksterTuning.DASH_SPEED);
@@ -746,13 +833,63 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                     this.endMove();
                 }
             }
+            case SCYTHE ->
+            {
+                this.holdStill();
+                if (this.anim.playing() < this.anim.blend() + playing.cueTick("throw") - 2)
+                {
+                    this.faceToward(target.position());
+                }
+                if (this.anim.ended())
+                {
+                    this.endMove();
+                }
+            }
+            case CORN ->
+            {
+                this.holdStill();
+                this.faceToward(target.position());
+                if (this.anim.ended())
+                {
+                    this.move = null;
+                    this.beginStalk();
+                }
+            }
+            case TORRENT ->
+            {
+                this.holdStill();
+                int pourFrom = this.anim.blend() + playing.cueTick("pour");
+                if (this.anim.playing() < pourFrom)
+                {
+                    this.faceToward(target.position());
+                }
+                else if (this.anim.playing() < this.anim.blend() + playing.cueTick("stop"))
+                {
+                    this.turnLimited(target.position(), TricksterTuning.TORRENT_TURN);
+                }
+                if (this.anim.ended())
+                {
+                    this.endMove();
+                }
+            }
+            case FAKE_LAUGH ->
+            {
+                this.endMove(); // (his sink took over: startSink)
+            }
             case DASH ->
             {
                 Vec3 d = new Vec3(this.dashSpot.x - this.getX(), 0.0D, this.dashSpot.z - this.getZ());
                 double left = d.length();
                 if (dist <= TricksterTuning.DASH_INTO_SWIPE)
                 {
-                    this.startMove(TricksterMove.SWIPE, target, dist); // straight into a swipe
+                    if (this.isScytheOut())
+                    {
+                        this.endMove();                      // (no swipes while his scythe is out)
+                    }
+                    else
+                    {
+                        this.startMove(TricksterMove.SWIPE, target, dist); // straight into a swipe
+                    }
                     return;
                 }
                 if (left < 1.2D || this.moveTicks > TricksterTuning.DASH_MAX_TICKS || this.stuckTicks > 6)
@@ -831,13 +968,34 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                 }
             }
         }
-        else if (name.equals("lob") && this.move == TricksterMove.LOB && this.anim.at("release"))
+        else if ((name.equals("lob") || name.equals("lob3")) && this.move == TricksterMove.LOB && this.anim.at("release"))
         {
             this.throwGourds();
         }
-        else if (name.equals("laugh") && this.anim.at("laugh") && this.fieldRun)
+        else if (name.equals("throw_scythe") && this.move == TricksterMove.SCYTHE && this.anim.at("throw"))
+        {
+            this.throwScythe();
+        }
+        else if (name.equals("raise_corn") && this.move == TricksterMove.CORN && this.anim.at("corn"))
+        {
+            this.raiseCorn();
+        }
+        else if (name.equals("torrent") && this.move == TricksterMove.TORRENT)
+        {
+            int from = this.anim.blend() + playing.cueTick("pour");
+            int to = this.anim.blend() + playing.cueTick("stop");
+            if (this.anim.playing() >= from && this.anim.playing() < to)
+            {
+                this.pour();
+            }
+        }
+        else if (name.startsWith("laugh_") && this.phase == Phase.LAUGH && this.anim.at("laugh") && this.clonesRun())
         {
             this.burstCrows();
+        }
+        else if (name.equals("laugh_manic") && this.phase == Phase.LAUGH && this.lastLaughOn && this.anim.at("split"))
+        {
+            this.spawnCopies();
         }
         else if (name.equals("death") && this.anim.at("scatter"))
         {
@@ -918,7 +1076,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                     TricksterNoise.boss(this, "send_crows", 1.6F, pitch);
                 }
             }
-            case "lob" ->
+            case "lob", "lob3" ->
             {
                 if (this.anim.at("reach"))
                 {
@@ -929,12 +1087,51 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                     TricksterNoise.boss(this, "lob_throw", 1.2F, pitch);
                 }
             }
-            case "laugh" ->
+            case "laugh_whisper", "laugh_rising", "laugh_manic" ->
             {
+                // (each laugh's body goes with its own sound version, on the animation's first beat)
                 if (this.anim.at("laugh"))
                 {
-                    TricksterNoise.boss(this, this.laughVersion > 0 ? "laugh.v" + this.laughVersion : "laugh", 3.0F,
-                            1.0F);
+                    TricksterNoise.boss(this, "laugh.v" + laughVersionOf(playing), 3.0F, 1.0F);
+                }
+                if (playing.name().equals("laugh_manic") && this.anim.at("split") && this.lastLaughOn)
+                {
+                    TricksterNoise.boss(this, "last_laugh_split", 2.0F, 1.0F);
+                }
+            }
+            case "throw_scythe" ->
+            {
+                if (this.anim.at("throw"))
+                {
+                    TricksterNoise.boss(this, "scythe_throw", 1.6F, 1.0F);
+                }
+            }
+            case "catch_scythe" ->
+            {
+                if (this.anim.at("catch"))
+                {
+                    TricksterNoise.boss(this, "scythe_catch", 1.4F, pitch);
+                }
+            }
+            case "raise_corn" ->
+            {
+                if (this.anim.at("corn"))
+                {
+                    TricksterNoise.boss(this, "corn_rise", 2.0F, 1.0F);
+                }
+            }
+            case "torrent" ->
+            {
+                if (this.anim.at("open"))
+                {
+                    TricksterNoise.boss(this, "torrent", 2.5F, 1.0F);
+                }
+            }
+            case "rise" ->
+            {
+                if (start)
+                {
+                    TricksterNoise.boss(this, "rise", 1.5F, pitch);
                 }
             }
             case "arm" ->
@@ -963,13 +1160,6 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                     TricksterNoise.boss(this, "sink", 1.5F, pitch);
                 }
             }
-            case "rise" ->
-            {
-                if (start)
-                {
-                    TricksterNoise.boss(this, "rise", 1.5F, pitch);
-                }
-            }
             case "death" ->
             {
                 if (start)
@@ -981,6 +1171,34 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             {
             }
         }
+    }
+
+    /** The sound version of a laugh animation: the whisper-scream is laugh.v4, the rising cackle v1, the manic stutter v3. */
+    static int laughVersionOf(TricksterAnims.Anim laugh)
+    {
+        return switch (laugh.name())
+        {
+            case "laugh_whisper" -> 4;
+            case "laugh_rising" -> 1;
+            default -> 3;
+        };
+    }
+
+    /** The laugh animation of a sound version (1, 3 or 4; 0 or anything else: one of the three at random). */
+    private TricksterAnims.Anim laughAnimOf(int version)
+    {
+        return switch (version == 0 ? new int[] {OPENING_LAUGH, STAGE2_LAUGH, STAGE3_LAUGH}[this.random.nextInt(3)] : version)
+        {
+            case OPENING_LAUGH -> TricksterAnims.LAUGH_WHISPER;
+            case STAGE2_LAUGH -> TricksterAnims.LAUGH_RISING;
+            default -> TricksterAnims.LAUGH_MANIC;
+        };
+    }
+
+    /** He laughs: this version's animation (0: one of his three at random), its sound on its first beat. */
+    private void playLaugh(int version)
+    {
+        this.anim.play(this.laughAnimOf(version), MOVE_BLEND);
     }
 
     /** One rake of his sleeve (his reach and arc, knocked back). */
@@ -998,7 +1216,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             return;
         }
-        float[] r = TricksterAnims.GOURD_RELEASE;
+        float[] r = this.stage >= 3 ? TricksterAnims.LOB3_RELEASE : TricksterAnims.GOURD_RELEASE;
         Vec3 from = this.modelPoint(r[0], r[1], r[2]);
         double dist = this.flatDistance(target.position());
         int flight = Mth.clamp((int) Math.round(TricksterTuning.LOB_FLIGHT_BASE + dist * TricksterTuning.LOB_FLIGHT_PER_BLOCK),
@@ -1012,7 +1230,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         int count = this.stage >= 3 ? 3 : 1;
         for (int i = 0; i < count; i++)
         {
-            float turn = count == 1 ? 0.0F : (i - 1) * TricksterTuning.LOB_FAN;
+            float turn = count == 1 ? 0.0F : (i - 1) * TricksterTuning.LOB3_FAN;
             Vec3 spot = turnAbout(aim, this.position(), turn);
             RotGourd gourd = RotGourd.thrown(level, this, from);
             gourd.aim(spot, flight);
@@ -1139,24 +1357,41 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
     }
 
-    // ---------------------------------------------------------------- the Field of Scarecrows
+    // ---------------------------------------------------------------- the clone moves: the Field of Scarecrows and the Posts
+
+    /** True for the moves that put clones round his target (the Field, the Posts). */
+    private boolean clonesRun()
+    {
+        return this.kind == Kind.FIELD || this.kind == Kind.POSTS;
+    }
 
     /**
      * He laughs (he can't be hurt while he laughs), every crow on him bursts into the air, he sinks into the ground and
-     * rises in a ring round his target with his clones ({@code fromStageLine}: at a stage line; else on his own, about
-     * every {@link TricksterTuning#FIELD_COOLDOWN} ticks).
+     * comes up in a ring round his target with his clones: the Field of Scarecrows or the Scarecrow Posts, which take
+     * turns ({@code fromStageLine}: at a stage line, which is always the Field and starts that stage's laugh; else on his
+     * own, about every {@link TricksterTuning#FIELD_COOLDOWN} ticks).
      */
     public void startField(boolean fromStageLine)
     {
         this.move = null;
         this.holdStill();
-        this.fieldRun = true;
+        this.stalkLungesLeft = 0;
+        this.lastLaughOn = false;
+        if (fromStageLine)
+        {
+            this.kind = Kind.FIELD;
+            this.postsTurn = true;
+        }
+        else
+        {
+            this.kind = this.postsTurn ? Kind.POSTS : Kind.FIELD;
+            this.postsTurn = !this.postsTurn;
+        }
         LivingEntity target = this.getTarget();
         this.fieldCenter = target != null ? target.position() : this.position();
         this.phase = Phase.LAUGH;
         // (his laugh: the rising cackle as stage 2 begins, the manic stutter as stage 3 begins; any of his three else)
-        this.laughVersion = fromStageLine ? (this.stage >= 3 ? STAGE3_LAUGH : STAGE2_LAUGH) : 0;
-        this.anim.play(TricksterAnims.LAUGH, MOVE_BLEND);
+        this.playLaugh(fromStageLine ? (this.stage >= 3 ? STAGE3_LAUGH : STAGE2_LAUGH) : 0);
         this.fieldReadyAt = this.level().getGameTime() + TricksterTuning.FIELD_COOLDOWN;
     }
 
@@ -1169,17 +1404,26 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
         if (this.anim.ended())
         {
-            this.laughVersion = 0;
-            this.startSink(true);
+            if (this.lastLaughOn)
+            {
+                // the Last Laugh: his copies are out; the clock of finding him starts now
+                this.lastLaughOn = false;
+                this.phase = Phase.FIGHT;
+                this.pause = 6;
+                this.lastLaughUntil = this.level().getGameTime() + TricksterTuning.LAST_LAUGH_TICKS;
+                return;
+            }
+            this.startSink(this.kind);
         }
     }
 
-    /** He sinks into the ground in a burst of straw ({@code field}: to rise with his clones; else near his target). */
-    private void startSink(boolean field)
+    /** He sinks into the ground in a burst of straw ({@code kind}: to rise with his clones, to come up behind his target, or
+     *  just near his target). */
+    private void startSink(Kind kind)
     {
         this.move = null;
-        this.fieldRun = field;
-        if (!field)
+        this.kind = kind;
+        if (kind != Kind.FIELD && kind != Kind.POSTS)
         {
             LivingEntity target = this.getTarget();
             this.fieldCenter = target != null ? target.position() : this.position();
@@ -1198,7 +1442,11 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             this.straw(this.position().subtract(0.0D, TricksterTuning.HOVER, 0.0D), 30);
             this.phase = Phase.UNDER;
             this.underTicks = 0;
-            this.planRing();
+            this.fakeTicks = 0;
+            if (this.kind != Kind.FAKE)
+            {
+                this.planRing();
+            }
         }
     }
 
@@ -1206,6 +1454,11 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     {
         this.holdStill();
         this.setDeltaMovement(Vec3.ZERO);
+        if (this.kind == Kind.FAKE)
+        {
+            this.fakeTick();
+            return;
+        }
         if (this.underTicks++ == 0)
         {
             Vec3 spot = this.ring.get(this.realSlot);
@@ -1226,13 +1479,16 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         LivingEntity target = this.getTarget();
         Vec3 centre = target != null ? target.position() : this.fieldCenter;
         this.fieldCenter = centre;
-        int slots = this.fieldRun ? TricksterTuning.FIELD_CLONES[Mth.clamp(this.stage, 1, 3) - 1] + 1 : 1;
+        int s = Mth.clamp(this.stage, 1, 3) - 1;
+        int slots = this.kind == Kind.POSTS ? Math.max(2, TricksterTuning.POSTS_TOTAL[s])
+                : this.kind == Kind.FIELD ? TricksterTuning.FIELD_CLONES[s] + 1 : 1;
+        double ringRadius = this.kind == Kind.POSTS ? TricksterTuning.POSTS_RING : TricksterTuning.FIELD_RING;
         double start = this.random.nextDouble() * Math.PI * 2.0D;
         for (int k = 0; k < slots; k++)
         {
             double a = start + k * Math.PI * 2.0D / slots;
             Vec3 spot = null;
-            double[] radii = this.fieldRun ? new double[] {TricksterTuning.FIELD_RING, 5.0D, 9.0D, 3.5D}
+            double[] radii = this.clonesRun() ? new double[] {ringRadius, 5.0D, 9.0D, 3.5D}
                     : new double[] {4.0D, 6.0D, 3.0D, 8.0D};
             for (double r : radii)
             {
@@ -1266,12 +1522,16 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         return this.level().noCollision(this, box) ? at : null;
     }
 
-    /** He rises out of the ground, and his clones round him (the flock landing on them only). */
+    /**
+     * He rises out of the ground, and his clones round him. His crows (the whole flock over the field) come down onto him
+     * alone: the clones are bare, so the one with crows is him. The Posts rise with them (block displays), and he and
+     * his clones hang on them.
+     */
     private void rise()
     {
         this.phase = Phase.RISE;
         this.anim.play(TricksterAnims.RISE, MOVE_BLEND);
-        if (!this.fieldRun || !(this.level() instanceof ServerLevel level))
+        if (!this.clonesRun() || !(this.level() instanceof ServerLevel level))
         {
             return;
         }
@@ -1285,38 +1545,34 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             }
         }
         Collections.shuffle(order, new java.util.Random(this.random.nextLong()));
-        int attackers = TricksterTuning.FIELD_ATTACKERS[s];
-        List<PlagueCrow> flock = new ArrayList<>(this.crowsOut().stream().filter(PlagueCrow::inFlock).toList());
+        int attackers = this.kind == Kind.FIELD ? TricksterTuning.FIELD_ATTACKERS[s] : 0;
+        for (PlagueCrow crow : this.crowsOut())
+        {
+            if (crow.inFlock())
+            {
+                crow.goHome();                               // the flock lands only on the real one
+            }
+        }
         this.clones.clear();
         for (int n = 0; n < order.size(); n++)
         {
             int k = order.get(n);
-            TricksterClone clone = TricksterClone.spawn(level, this, this.ring.get(k), this.ringYaw.get(k), n < attackers);
-            if (clone == null)
+            TricksterClone clone = this.kind == Kind.POSTS
+                    ? TricksterClone.spawnPosted(level, this, this.ring.get(k), this.ringYaw.get(k))
+                    : TricksterClone.spawn(level, this, this.ring.get(k), this.ringYaw.get(k), n < attackers);
+            if (clone != null)
             {
-                continue;
+                this.clones.add(clone.getUUID());
             }
-            this.clones.add(clone.getUUID());
-            int crows = TricksterTuning.FIELD_CROWS_MIN[s]
-                    + this.random.nextInt(TricksterTuning.FIELD_CROWS_MAX[s] - TricksterTuning.FIELD_CROWS_MIN[s] + 1);
-            List<Integer> perches = new ArrayList<>();
-            for (int i = 0; i < TricksterAnims.CROWS; i++)
+        }
+        if (this.kind == Kind.POSTS)
+        {
+            this.posts.clear();
+            for (int k = 0; k < this.ring.size(); k++)
             {
-                perches.add(i);
+                this.posts.addAll(TricksterPosts.raise(level, this.ring.get(k), this.ringYaw.get(k)));
             }
-            Collections.shuffle(perches, new java.util.Random(this.random.nextLong()));
-            for (int c = 0; c < crows && c < perches.size(); c++)
-            {
-                int perch = perches.get(c);
-                if (!flock.isEmpty())
-                {
-                    flock.remove(0).landOn(clone, perch);    // a crow of the flock flies down onto it
-                }
-                else
-                {
-                    clone.setCrow(perch, true);              // (not enough left: it rises with that one already on it)
-                }
-            }
+            TricksterNoise.boss(this, "posts_rise", 2.0F, 1.0F);
         }
     }
 
@@ -1326,7 +1582,15 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         this.setDeltaMovement(Vec3.ZERO);
         if (this.anim.ended())
         {
-            if (this.fieldRun)
+            if (this.kind == Kind.POSTS)
+            {
+                this.phase = Phase.POSTS;
+                this.fieldTicks = 0;
+                this.healed = 0.0F;
+                this.setPosted(true);
+                this.anim.play(TricksterAnims.POSTED, LOOP_BLEND);
+            }
+            else if (this.clonesRun())
             {
                 this.phase = Phase.FIELD;
                 this.fieldTicks = 0;
@@ -1341,10 +1605,15 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
     }
 
-    private void fieldTick()
+    /** True while his Posts stand (him hanging on his post among his posted clones). */
+    public boolean inPosts()
     {
-        this.holdStill();
-        this.anim.loop(TricksterAnims.REST, LOOP_BLEND);
+        return this.phase == Phase.POSTS;
+    }
+
+    /** Resting in the Field or hanging on his post, he heals (3 a second, at most {@link TricksterTuning#HEAL_MAX}). */
+    private void healAmong()
+    {
         this.fieldTicks++;
         if (this.healed < TricksterTuning.HEAL_MAX && this.getHealth() < this.getMaxHealth())
         {
@@ -1356,18 +1625,42 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             TricksterNoise.boss(this, this.healed < TricksterTuning.HEAL_MAX ? "heal" : "rest", 0.6F, 1.0F);
         }
+    }
+
+    private void fieldTick()
+    {
+        this.holdStill();
+        this.anim.loop(TricksterAnims.REST, LOOP_BLEND);
+        this.healAmong();
         if (this.fieldTicks >= TricksterTuning.FIELD_TICKS)
         {
             this.endField(false);
         }
     }
 
+    private void postsTick()
+    {
+        this.holdStill();
+        this.anim.loop(TricksterAnims.POSTED, LOOP_BLEND);
+        this.healAmong();
+        if (this.fieldTicks >= TricksterTuning.POSTS_TICKS[Mth.clamp(this.stage, 1, 3) - 1])
+        {
+            this.endField(false);
+        }
+    }
+
     /**
-     * The field ends: every clone pops, the crows come home. {@code found}: he was hit (he screeches and fights on);
-     * else nobody found him in time.
+     * The field (or the posts) ends: every clone pops, the crows come home. {@code found}: he was hit (he screeches and
+     * fights on); else nobody found him in time (the Posts: everyone springs off and lunges, the clones fighting a few
+     * seconds before they pop).
      */
     public void endField(boolean found)
     {
+        if (this.kind == Kind.POSTS && (this.phase == Phase.POSTS || this.phase == Phase.RISE))
+        {
+            this.endPosts(found);
+            return;
+        }
         if (this.phase != Phase.FIELD && this.phase != Phase.RISE)
         {
             return;
@@ -1392,6 +1685,70 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
     }
 
+    /** The posts end: he tears off his post (a shriek if he was found) and springs, his clones with him or popping. */
+    private void endPosts(boolean found)
+    {
+        this.setPosted(false);
+        for (PlagueCrow crow : this.crowsOut())
+        {
+            crow.goHome();
+        }
+        if (found)
+        {
+            this.popClones();
+            TricksterNoise.boss(this, "shriek", 2.5F, 1.0F);
+        }
+        else
+        {
+            for (TricksterClone clone : this.clones())
+            {
+                clone.unpost(TricksterTuning.POSTS_SPRING_FIGHT);
+            }
+        }
+        this.sinkPosts();
+        this.springFound = found;
+        this.phase = Phase.SPRING;
+        this.fieldReadyAt = this.level().getGameTime() + TricksterTuning.FIELD_COOLDOWN;
+        this.anim.play(TricksterAnims.SPRING, MOVE_BLEND);
+    }
+
+    /** He's free of his post: after his spring, a flinch if he was found, else straight at his target. */
+    private void springTick()
+    {
+        this.holdStill();
+        this.updateTarget();
+        if (this.getTarget() != null)
+        {
+            this.faceToward(this.getTarget().position());
+        }
+        if (this.anim.ended())
+        {
+            this.phase = Phase.FIGHT;
+            this.pause = TricksterTuning.PAUSE[Mth.clamp(this.stage, 1, 3) - 1];
+            LivingEntity target = this.getTarget();
+            if (this.springFound)
+            {
+                this.anim.play(TricksterAnims.HURT, MOVE_BLEND);
+                this.hurtAnimAt = this.tickCount;
+            }
+            else if (target != null)
+            {
+                this.pause = 0;
+                this.startMove(TricksterMove.DASH, target, this.flatDistance(target.position()));
+            }
+        }
+    }
+
+    /** The posts sink back into the ground. */
+    private void sinkPosts()
+    {
+        if (this.level() instanceof ServerLevel level && !this.posts.isEmpty())
+        {
+            TricksterPosts.sink(level, new ArrayList<>(this.posts));
+        }
+        this.posts.clear();
+    }
+
     /** Every clone of his pops. */
     private void popClones()
     {
@@ -1412,6 +1769,641 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_STRAW), 1.4F),
                     at.x, at.y + 0.6D, at.z, count / 2, 0.7D, 0.5D, 0.7D, 0.02D);
         }
+    }
+
+    /** A small cloud of spores on the ground at {@code at} (a posted clone hit, the Last Laugh's copies unfound). */
+    void sporeCloud(ServerLevel level, Vec3 at, float radius, int ticks)
+    {
+        level.addFreshEntity(PoisonCloud.at(level, at, this, radius, ticks, 0));
+        level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_SPORE), 1.5F),
+                at.x, at.y + 0.6D, at.z, 14, 0.6D, 0.4D, 0.6D, 0.02D);
+    }
+
+    // ---------------------------------------------------------------- the scythe boomerang (M1)
+
+    /** At the throw's moment the scythe leaves him as an entity, flying to just past where his target will be. */
+    private void throwScythe()
+    {
+        LivingEntity target = this.getTarget();
+        if (target == null || !(this.level() instanceof ServerLevel level))
+        {
+            return;
+        }
+        float[] p = TricksterAnims.SCYTHE_THROW_AT;
+        Vec3 from = this.modelPoint(p[0], p[1], p[2]);
+        double flight = Math.max(1.0D, from.distanceTo(target.position()) / TricksterTuning.SCYTHE_OUT_SPEED);
+        Vec3 aim = target.position().add(this.motionOf(target).scale(flight)).add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+        Vec3 d = aim.subtract(from);
+        double len = Math.min(d.length() + TricksterTuning.SCYTHE_OVERSHOOT, TricksterTuning.SCYTHE_REACH_MAX);
+        Vec3 goal = d.lengthSqr() < 1.0E-4D ? from.add(this.facing().scale(len)) : from.add(d.normalize().scale(len));
+        TricksterScythe scythe = TricksterScythe.thrown(level, this, from, goal);
+        level.addFreshEntity(scythe);
+        this.scytheId = scythe.getUUID();
+        this.scytheSince = level.getGameTime();
+        this.setScytheOut(true);
+    }
+
+    /** The scythe is home (called by it): he catches it if he's free, else it just reappears floating. */
+    void scytheBack(TricksterScythe scythe)
+    {
+        this.setScytheOut(false);
+        this.scytheId = null;
+        if (this.phase == Phase.FIGHT && this.move == null && this.isAlive() && !this.isShowcase())
+        {
+            this.anim.play(TricksterAnims.CATCH_SCYTHE, MOVE_BLEND);
+            this.pause = Math.max(this.pause, TricksterAnims.CATCH_SCYTHE.ticks() + MOVE_BLEND);
+            TricksterNoise.boss(this, "scythe_catch", 1.4F, 1.0F);
+        }
+    }
+
+    /** The scythe is gone (home or removed any other way): his own shows again. */
+    void scytheGone(TricksterScythe scythe)
+    {
+        if (this.scytheId != null && this.scytheId.equals(scythe.getUUID()))
+        {
+            this.scytheId = null;
+        }
+        if (this.scytheId == null)
+        {
+            this.setScytheOut(false);
+        }
+    }
+
+    /** A scythe whose entity has vanished (its chunk unloaded) shows on him again. */
+    private void checkScythe()
+    {
+        if (this.scytheId == null || !(this.level() instanceof ServerLevel level)
+                || !(level.getEntity(this.scytheId) instanceof TricksterScythe s && s.isAlive())
+                || this.level().getGameTime() - this.scytheSince > TricksterTuning.SCYTHE_MAX_TICKS * 3L)
+        {
+            this.setScytheOut(false);
+            this.scytheId = null;
+        }
+    }
+
+    // ---------------------------------------------------------------- the corn (M4)
+
+    /** True while a fleeting stalk of his may still stand. */
+    public boolean cornStands()
+    {
+        return this.level().getGameTime() < this.cornEndsAt;
+    }
+
+    /** The corn bursts up round his target (at {@code raise_corn}'s {@code corn} moment). */
+    private void raiseCorn()
+    {
+        LivingEntity target = this.getTarget();
+        if (!(this.level() instanceof ServerLevel level))
+        {
+            return;
+        }
+        Vec3 centre = target != null ? target.position() : this.position();
+        int life = TricksterTuning.CORN_LIFE[Mth.clamp(this.stage, 1, 3) - 1];
+        this.corn.clear();
+        this.corn.addAll(TricksterCorn.raise(level, centre, TricksterTuning.CORN_RADIUS, TricksterTuning.CORN_DENSITY, life,
+                this.random));
+        this.cornEndsAt = level.getGameTime() + life + TricksterTuning.CORN_WITHER_SPREAD;
+        level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_CORN_DUST), 1.6F),
+                centre.x, centre.y + 1.0D, centre.z, 60, 6.0D, 1.5D, 6.0D, 0.02D);
+    }
+
+    /** The corn is up: he'll stalk it, 2-3 lunges while it stands. */
+    private void beginStalk()
+    {
+        this.stalkLungesLeft = TricksterTuning.STALK_LUNGES_MIN
+                + this.random.nextInt(TricksterTuning.STALK_LUNGES_MAX - TricksterTuning.STALK_LUNGES_MIN + 1);
+        this.pause = 0;
+        this.phase = Phase.FIGHT;
+        if (this.getTarget() != null && this.cornStands())
+        {
+            this.startStalkRound();
+        }
+        else
+        {
+            this.stalkLungesLeft = 0;
+        }
+    }
+
+    /** He sinks into the corn (the start of one stalk). */
+    private void startStalkRound()
+    {
+        this.move = null;
+        this.phase = Phase.STALK;
+        this.stalkStep = Stalk.SINKING;
+        this.stalkHurt = false;
+        this.holdStill();
+        this.anim.play(TricksterAnims.SINK, MOVE_BLEND);
+    }
+
+    private void stalkTick()
+    {
+        this.updateTarget();
+        LivingEntity target = this.getTarget();
+        if (target == null || !target.isAlive())
+        {
+            this.endStalk();
+            return;
+        }
+        this.watch(target);
+        switch (this.stalkStep)
+        {
+            case SINKING ->
+            {
+                this.holdStill();
+                this.faceToward(target.position());
+                if (this.anim.at("gone") || this.anim.ended())
+                {
+                    this.straw(this.position().subtract(0.0D, TricksterTuning.HOVER, 0.0D), 24);
+                    this.stalkStep = Stalk.GLIDING;
+                    this.stalkTicks = TricksterTuning.STALK_TICKS_MIN
+                            + this.random.nextInt(TricksterTuning.STALK_TICKS_MAX - TricksterTuning.STALK_TICKS_MIN + 1);
+                    this.stalkRadius = TricksterTuning.STALK_RADIUS_MIN
+                            + this.random.nextDouble() * (TricksterTuning.STALK_RADIUS_MAX - TricksterTuning.STALK_RADIUS_MIN);
+                    this.stalkAngle = Math.atan2(this.getZ() - target.getZ(), this.getX() - target.getX());
+                    this.stalkDir = this.random.nextBoolean() ? 1 : -1;
+                    this.anim.play(TricksterAnims.STALK, MOVE_BLEND);
+                }
+            }
+            case GLIDING ->
+            {
+                if (--this.stalkTicks <= 0 || !this.cornStands())
+                {
+                    this.startLunge(false);
+                    return;
+                }
+                this.stalkAngle += this.stalkDir * TricksterTuning.STALK_TURN;
+                Vec3 goal = target.position().add(Math.cos(this.stalkAngle) * this.stalkRadius, 0.0D,
+                        Math.sin(this.stalkAngle) * this.stalkRadius);
+                this.accel = 0.35D;
+                this.steerToward(goal, TricksterTuning.STALK_SPEED, 0.3D);
+                this.faceAlongMotion();
+                this.shedCorn();
+            }
+            case OUT ->
+            {
+                this.accel = TricksterTuning.DASH_ACCEL;
+                if (this.stalkHurt)
+                {
+                    this.holdStill();
+                }
+                else
+                {
+                    this.steerToward(target.position(), TricksterTuning.STALK_LUNGE_SPEED, 1.5D);
+                    this.faceToward(target.position());
+                }
+                if (this.anim.at("out"))
+                {
+                    this.burstPuff();
+                }
+                if (this.anim.ended())
+                {
+                    this.accel = TricksterTuning.ACCEL;
+                    this.stalkLungesLeft--;
+                    if (this.stalkHurt)
+                    {
+                        this.endStalk();
+                        this.anim.play(TricksterAnims.HURT, MOVE_BLEND);
+                        this.hurtAnimAt = this.tickCount;
+                    }
+                    else if (this.isScytheOut())
+                    {
+                        this.endStalk();             // (no swipes while his scythe is out)
+                    }
+                    else
+                    {
+                        this.startMove(TricksterMove.SWIPE, target, this.flatDistance(target.position()));
+                    }
+                }
+            }
+        }
+    }
+
+    /** He bursts up out of the corn (at once from a hit: {@code hurt}). */
+    private void startLunge(boolean hurt)
+    {
+        this.stalkStep = Stalk.OUT;
+        this.stalkHurt = hurt;
+        this.anim.play(TricksterAnims.STALK_OUT, MOVE_BLEND);
+        TricksterNoise.boss(this, "corn_rustle", 1.6F, 1.0F);
+    }
+
+    private void endStalk()
+    {
+        this.accel = TricksterTuning.ACCEL;
+        if (this.stalkHurt || !this.cornStands())
+        {
+            this.stalkLungesLeft = 0;
+        }
+        this.phase = Phase.FIGHT;
+        this.pause = TricksterTuning.PAUSE[Mth.clamp(this.stage, 1, 3) - 1];
+        if (!this.anim.is(TricksterAnims.HURT))
+        {
+            this.anim.play(TricksterAnims.IDLE, MOVE_BLEND);
+        }
+    }
+
+    /** His hat cuts through the corn, shedding it; the corn rustles as he passes. */
+    private void shedCorn()
+    {
+        if (!(this.level() instanceof ServerLevel level))
+        {
+            return;
+        }
+        if (this.tickCount % TricksterTuning.STALK_SHED_EVERY == 0)
+        {
+            Vec3 hat = this.position().add(0.0D, TricksterTuning.STALK_HAT_HEIGHT - TricksterTuning.HOVER, 0.0D);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,
+                    com.reg21meme.dross.registry.ModBlocks.BLIGHT_CORN.get().defaultBlockState()),
+                    hat.x, hat.y, hat.z, 3, 0.4D, 0.3D, 0.4D, 0.05D);
+        }
+        if (this.tickCount % TricksterTuning.STALK_RUSTLE_EVERY == 0)
+        {
+            TricksterNoise.boss(this, "corn_rustle", 1.2F, 0.95F + this.random.nextFloat() * 0.1F);
+        }
+    }
+
+    /** A burst of corn and straw where he comes up. */
+    private void burstPuff()
+    {
+        if (this.level() instanceof ServerLevel level)
+        {
+            this.straw(this.position().subtract(0.0D, TricksterTuning.HOVER - 1.0D, 0.0D), 24);
+            level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_CORN_DUST), 1.6F),
+                    this.getX(), this.getY() + 0.5D, this.getZ(), 24, 0.6D, 0.8D, 0.6D, 0.04D);
+        }
+    }
+
+    /** All his corn goes at once (he died, was reset or the fight ended). */
+    private void clearCorn()
+    {
+        if (this.level() instanceof ServerLevel level && !this.corn.isEmpty())
+        {
+            TricksterCorn.clear(level, this.corn);
+        }
+        this.corn.clear();
+        this.cornEndsAt = 0L;
+        this.stalkLungesLeft = 0;
+    }
+
+    // ---------------------------------------------------------------- the fake laugh (M5)
+
+    /**
+     * Under the ground, after the fake laugh's sink: 1.2 s on, a short giggle comes from a decoy spot 5 blocks to one
+     * side of his target (a puff of straw and feathers there); 0.6 s after it he bursts up 3 blocks behind his target
+     * and swipes at once.
+     */
+    private void fakeTick()
+    {
+        LivingEntity target = this.getTarget();
+        if (target == null || !target.isAlive())
+        {
+            this.phase = Phase.FIGHT;
+            this.pause = TricksterTuning.PAUSE[Mth.clamp(this.stage, 1, 3) - 1];
+            this.anim.play(TricksterAnims.RISE, MOVE_BLEND);
+            this.kind = Kind.UNSTICK;
+            return;
+        }
+        this.updateTarget();
+        this.fakeTicks++;
+        if (this.fakeTicks == TricksterTuning.FAKE_GIGGLE_AFTER)
+        {
+            Vec3 decoy = this.sideSpot(target, TricksterTuning.FAKE_DECOY_SIDE);
+            if (this.level() instanceof ServerLevel level)
+            {
+                TricksterNoise.bossAt(level, decoy, "fake_laugh", 2.0F, 1.0F);
+                this.straw(decoy.subtract(0.0D, 0.4D, 0.0D), 26);
+                level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.PLAGUE_CROW_FEATHER), 1.1F),
+                        decoy.x, decoy.y + 0.6D, decoy.z, 14, 0.5D, 0.5D, 0.5D, 0.05D);
+            }
+        }
+        if (this.fakeTicks >= TricksterTuning.FAKE_GIGGLE_AFTER + TricksterTuning.FAKE_BURST_AFTER)
+        {
+            // up 3 blocks behind his target, a little to the other side from the decoy
+            Vec3 spot = this.behindSpot(target);
+            this.teleportTo(spot.x, spot.y, spot.z);
+            this.faceToward(target.position());
+            this.phase = Phase.BURST;
+            this.anim.play(TricksterAnims.BURST_OUT, 0);
+            this.straw(spot.subtract(0.0D, TricksterTuning.HOVER, 0.0D), 30);
+        }
+    }
+
+    /** A spot {@code side} blocks to the side of {@code target} (relative to where it looks), on the ground. */
+    private Vec3 sideSpot(LivingEntity target, double side)
+    {
+        Vec3 look = this.flatLook(target);
+        Vec3 perp = new Vec3(-look.z, 0.0D, look.x);
+        double s = this.fakeSide();
+        double x = target.getX() + perp.x * side * s;
+        double z = target.getZ() + perp.z * side * s;
+        return new Vec3(x, EmberBoss.groundUnder(this.level(), x, target.getY(), z) + 1.0D, z);
+    }
+
+    /** Which side the decoy is on (fixed by him, so the burst is on the other). */
+    private double fakeSide()
+    {
+        return (this.getId() & 1) == 0 ? 1.0D : -1.0D;
+    }
+
+    /** Where he comes up: {@link TricksterTuning#FAKE_BEHIND} blocks behind his target, with room, else the nearest. */
+    private Vec3 behindSpot(LivingEntity target)
+    {
+        Vec3 look = this.flatLook(target);
+        Vec3 perp = new Vec3(-look.z, 0.0D, look.x);
+        double s = -this.fakeSide();
+        double[][] tries = {{TricksterTuning.FAKE_BEHIND, 1.5D}, {TricksterTuning.FAKE_BEHIND, 0.0D},
+                {TricksterTuning.FAKE_BEHIND + 1.0D, -1.5D}, {TricksterTuning.FAKE_BEHIND - 1.0D, 0.0D},
+                {-TricksterTuning.FAKE_BEHIND, 0.0D}, {0.0D, TricksterTuning.FAKE_BEHIND}, {0.0D, -TricksterTuning.FAKE_BEHIND}};
+        for (double[] t : tries)
+        {
+            Vec3 spot = this.roomAt(target.getX() - look.x * t[0] + perp.x * t[1] * s, target.getY(),
+                    target.getZ() - look.z * t[0] + perp.z * t[1] * s);
+            if (spot != null)
+            {
+                return spot;
+            }
+        }
+        return target.position().add(0.0D, TricksterTuning.HOVER, 0.0D);
+    }
+
+    /** The way {@code target} faces, along the ground (the way he faces when it has no look). */
+    private Vec3 flatLook(LivingEntity target)
+    {
+        Vec3 look = target.getLookAngle();
+        Vec3 flat = new Vec3(look.x, 0.0D, look.z);
+        return flat.lengthSqr() < 1.0E-4D ? this.facing() : flat.normalize();
+    }
+
+    /** He's up behind his target: a swipe at once (not while his scythe is out). */
+    private void burstTick()
+    {
+        this.updateTarget();
+        LivingEntity target = this.getTarget();
+        this.holdStill();
+        if (target != null)
+        {
+            this.faceToward(target.position());
+            this.watch(target);
+        }
+        if (this.anim.ended())
+        {
+            if (target != null && target.isAlive() && !this.isScytheOut())
+            {
+                this.startMove(TricksterMove.SWIPE, target, this.flatDistance(target.position()));
+            }
+            else
+            {
+                this.phase = Phase.FIGHT;
+                this.pause = TricksterTuning.PAUSE[Mth.clamp(this.stage, 1, 3) - 1];
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- the crow torrent (M9)
+
+    /**
+     * From {@code pour} to {@code stop}: {@link TricksterTuning#TORRENT_PER_TICK} crows a tick burst out of his open coat
+     * in a cone, never more than {@link TricksterTuning#TORRENT_MAX_CROWS} out, and every
+     * {@link TricksterTuning#TORRENT_HIT_EVERY} ticks everything in the cone takes a heart and is pushed back.
+     */
+    private void pour()
+    {
+        if (!(this.level() instanceof ServerLevel level))
+        {
+            return;
+        }
+        float[] p = TricksterAnims.TORRENT_FROM;
+        Vec3 from = this.modelPoint(p[0], p[1], p[2]);
+        Vec3 aim = this.torrentAim(from);
+        this.torrentOut = (int) this.crowsOut().stream().filter(c -> c.mode() == PlagueCrow.Mode.TORRENT).count();
+        for (int i = 0; i < TricksterTuning.TORRENT_PER_TICK && this.torrentOut < TricksterTuning.TORRENT_MAX_CROWS; i++)
+        {
+            Vec3 dir = this.inCone(aim, TricksterTuning.TORRENT_CONE);
+            int life = TricksterTuning.TORRENT_CROW_TICKS
+                    + this.random.nextInt(TricksterTuning.TORRENT_CROW_JITTER * 2 + 1) - TricksterTuning.TORRENT_CROW_JITTER;
+            PlagueCrow crow = PlagueCrow.torrent(level, this, from, dir, life);
+            if (crow != null)
+            {
+                Rage.recruit(crow, this);
+                this.torrentOut++;
+            }
+        }
+        level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_TORRENT_SMOKE), 1.4F),
+                from.x, from.y, from.z, 3, 0.3D, 0.3D, 0.3D, 0.02D);
+        if (this.anim.playing() % TricksterTuning.TORRENT_HIT_EVERY == 0)
+        {
+            this.torrentHit(from, aim);
+        }
+    }
+
+    /** The torrent's aim: the way he faces, tipped up or down towards his target's height (at most 25 degrees). */
+    private Vec3 torrentAim(Vec3 from)
+    {
+        Vec3 face = this.facing();
+        LivingEntity target = this.getTarget();
+        double pitch = 0.0D;
+        if (target != null)
+        {
+            Vec3 to = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D).subtract(from);
+            double flat = Math.sqrt(to.x * to.x + to.z * to.z);
+            pitch = Mth.clamp(Math.atan2(to.y, Math.max(0.1D, flat)), -Math.toRadians(TricksterTuning.TORRENT_PITCH_MAX),
+                    Math.toRadians(TricksterTuning.TORRENT_PITCH_MAX));
+        }
+        return new Vec3(face.x * Math.cos(pitch), Math.sin(pitch), face.z * Math.cos(pitch)).normalize();
+    }
+
+    /** A direction within {@code degrees} of {@code axis} (more of them near its middle). */
+    private Vec3 inCone(Vec3 axis, float degrees)
+    {
+        Vec3 a = axis.normalize();
+        Vec3 up = Math.abs(a.y) > 0.95D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 u = a.cross(up).normalize();
+        Vec3 v = a.cross(u).normalize();
+        double theta = Math.toRadians(degrees) * Math.sqrt(this.random.nextDouble());
+        double phi = this.random.nextDouble() * Math.PI * 2.0D;
+        double s = Math.sin(theta);
+        return a.scale(Math.cos(theta)).add(u.scale(s * Math.cos(phi))).add(v.scale(s * Math.sin(phi))).normalize();
+    }
+
+    /** Everything in the torrent's cone (its long reach, its half-angle) takes a heart and is pushed back a little. */
+    private void torrentHit(Vec3 from, Vec3 aim)
+    {
+        double cos = Math.cos(Math.toRadians(TricksterTuning.TORRENT_CONE));
+        double reach = TricksterTuning.TORRENT_REACH;
+        AABB area = new AABB(from, from.add(aim.scale(reach)))
+                .inflate(reach * Math.sin(Math.toRadians(TricksterTuning.TORRENT_CONE)) + 1.0D);
+        for (LivingEntity e : this.level().getEntitiesOfClass(LivingEntity.class, area, this::canHit))
+        {
+            AABB box = e.getBoundingBox();
+            Vec3 mid = new Vec3(e.getX(), (box.minY + box.maxY) * 0.5D, e.getZ());
+            Vec3 d = mid.subtract(from);
+            double dist = d.length();
+            if (dist > reach + 0.5D)
+            {
+                continue;
+            }
+            // (a body this near counts if its middle is in the cone, or its middle is within half a block of the cone's axis)
+            double along = d.dot(aim);
+            double off = d.subtract(aim.scale(along)).length();
+            boolean inside = dist < 0.8D || along > 0.0D && (d.scale(1.0D / dist).dot(aim) >= cos
+                    || off <= 0.4D + box.getXsize() * 0.5D);
+            if (!inside)
+            {
+                continue;
+            }
+            if (e.hurt(this.damageSources().mobAttack(this), TricksterTuning.TORRENT_DAMAGE * this.damageScale()))
+            {
+                double resist = 1.0D - e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+                Vec3 flat = new Vec3(aim.x, 0.0D, aim.z);
+                Vec3 push = (flat.lengthSqr() < 1.0E-4D ? flat : flat.normalize())
+                        .scale(TricksterTuning.TORRENT_PUSH * Math.max(0.0D, resist));
+                e.setDeltaMovement(e.getDeltaMovement().add(push.x, 0.05D, push.z));
+                e.hurtMarked = true;
+            }
+        }
+    }
+
+    /** Turns after {@code spot} at most {@code max} degrees a tick (he pours slowly round: it can be side-stepped). */
+    private void turnLimited(Vec3 spot, float max)
+    {
+        double dx = spot.x - this.getX();
+        double dz = spot.z - this.getZ();
+        if (dx * dx + dz * dz < 1.0E-4D)
+        {
+            return;
+        }
+        float want = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+        float diff = Mth.wrapDegrees(want - this.getYRot());
+        float now = this.getYRot() + Mth.clamp(diff, -max, max);
+        this.setYRot(now);
+        this.yBodyRot = now;
+        this.yHeadRot = now;
+    }
+
+    // ---------------------------------------------------------------- the Last Laugh (M11)
+
+    /**
+     * Once, at 10% of his health: he laughs (the manic one; he can't be hurt) and at its {@code split} seven copies burst
+     * out of him; hit him within {@link TricksterTuning#LAST_LAUGH_TICKS} ticks and they all pop, else they burst into
+     * straw and spores and he heals {@link TricksterTuning#LAST_LAUGH_HEAL}.
+     */
+    private void startLastLaugh()
+    {
+        this.move = null;
+        this.holdStill();
+        this.stalkLungesLeft = 0;
+        this.kind = Kind.UNSTICK;
+        this.lastLaughOn = true;
+        this.phase = Phase.LAUGH;
+        this.anim.play(TricksterAnims.LAUGH_MANIC, MOVE_BLEND);
+        this.fieldReadyAt = this.level().getGameTime() + TricksterTuning.LAST_LAUGH_TICKS + TricksterTuning.FIELD_COOLDOWN / 2;
+    }
+
+    /** At the laugh's {@code split}: his copies burst out in a ring round him, carrying on the same laugh in time. */
+    private void spawnCopies()
+    {
+        if (!(this.level() instanceof ServerLevel level))
+        {
+            return;
+        }
+        int elapsed = Math.max(0, this.anim.playing() - this.anim.blend());
+        int life = Math.max(1, TricksterAnims.LAUGH_MANIC.ticks() - elapsed) + TricksterTuning.LAST_LAUGH_TICKS + 20;
+        int n = TricksterTuning.LAST_LAUGH_COPIES;
+        double start = this.random.nextDouble() * Math.PI * 2.0D;
+        LivingEntity target = this.getTarget();
+        this.clones.clear();
+        for (int k = 0; k < n; k++)
+        {
+            double a = start + k * Math.PI * 2.0D / n;
+            Vec3 spot = null;
+            for (double r : new double[] {TricksterTuning.LAST_LAUGH_RING, 4.5D, 8.0D, 3.0D})
+            {
+                spot = this.roomAt(this.getX() + Math.cos(a) * r, this.modelGround(), this.getZ() + Math.sin(a) * r);
+                if (spot != null)
+                {
+                    break;
+                }
+            }
+            if (spot == null)
+            {
+                spot = this.position();
+            }
+            Vec3 aimAt = target != null ? target.position() : this.position();
+            float yaw = (float) (Mth.atan2(aimAt.z - spot.z, aimAt.x - spot.x) * Mth.RAD_TO_DEG) - 90.0F;
+            TricksterClone copy = TricksterClone.spawnCopy(level, this, spot, yaw, TricksterAnims.LAUGH_MANIC, elapsed, life);
+            if (copy != null)
+            {
+                this.clones.add(copy.getUUID());
+                this.straw(spot.subtract(0.0D, TricksterTuning.HOVER, 0.0D), 18);
+            }
+        }
+    }
+
+    /** The Last Laugh is over: found (he was hit: the copies pop, he shrieks) or not (they burst, he heals 50). */
+    private void endLastLaugh(boolean found)
+    {
+        this.lastLaughUntil = 0L;
+        if (found)
+        {
+            this.popClones();
+            TricksterNoise.boss(this, "shriek", 2.5F, 1.0F);
+            this.anim.play(TricksterAnims.HURT, MOVE_BLEND);
+            this.hurtAnimAt = this.tickCount;
+            return;
+        }
+        for (TricksterClone clone : this.clones())
+        {
+            clone.popWithCloud();
+        }
+        this.clones.clear();
+        this.heal(TricksterTuning.LAST_LAUGH_HEAL);
+        TricksterNoise.boss(this, "heal", 1.2F, 0.9F);
+    }
+
+    /** True while his Last Laugh's copies are out and he can still be found. */
+    public boolean lastLaughActive()
+    {
+        return this.lastLaughUntil > 0L;
+    }
+
+    /** Whether the Last Laugh has happened this fight. */
+    public boolean lastLaughDone()
+    {
+        return this.lastLaughDone;
+    }
+
+    // ---------------------------------------------------------------- the fight ends (death, reset)
+
+    /**
+     * Everything he put in the world goes: his clones pop, his crows crumble, his posts sink away, his corn withers away at
+     * once, his scythe vanishes, the Last Laugh's clock stops. For his death and his reset.
+     */
+    private void cleanUpFight()
+    {
+        this.popClones();
+        for (PlagueCrow crow : this.crowsOut())
+        {
+            crow.crumble();
+        }
+        if (this.level() instanceof ServerLevel level)
+        {
+            if (this.scytheId != null && level.getEntity(this.scytheId) instanceof TricksterScythe scythe)
+            {
+                scythe.discard();
+            }
+            if (!this.posts.isEmpty())
+            {
+                TricksterPosts.removeNow(level, this.posts);
+            }
+        }
+        this.posts.clear();
+        this.scytheId = null;
+        this.setScytheOut(false);
+        this.setPosted(false);
+        this.clearCorn();
+        this.lastLaughUntil = 0L;
+        this.lastLaughOn = false;
+        this.kind = Kind.UNSTICK;
     }
 
     // ---------------------------------------------------------------- being hurt
@@ -1438,11 +2430,20 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             this.wake(by); // a hit only wakes him
             return false;
         }
-        if (this.phase == Phase.FIELD && !bypass && source.getEntity() != null && !this.isInvulnerableTo(source))
+        if ((this.phase == Phase.FIELD || this.phase == Phase.POSTS) && !bypass && source.getEntity() != null
+                && !this.isInvulnerableTo(source))
         {
             this.endField(true); // found: every clone pops, the heal stops
         }
+        if (this.lastLaughUntil > 0L && !bypass && source.getEntity() != null && !this.isInvulnerableTo(source))
+        {
+            this.endLastLaugh(true); // found among his copies: they all pop
+        }
         boolean hurt = super.hurt(source, amount);
+        if (hurt && this.isAlive() && this.phase == Phase.STALK && this.stalkStep == Stalk.GLIDING)
+        {
+            this.startLunge(true); // a hit throws him out of the corn
+        }
         if (hurt && this.isAlive() && this.phase == Phase.FIGHT && this.move == null
                 && this.tickCount - this.hurtAnimAt >= TricksterTuning.HURT_ANIM_COOLDOWN
                 && (this.anim.is(TricksterAnims.IDLE) || this.anim.is(TricksterAnims.GLIDE) || this.anim.is(TricksterAnims.REST)))
@@ -1492,19 +2493,27 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         if (floor > 0.0F && this.getHealth() <= floor && this.isAlive())
         {
             this.setHealth(floor);
-            this.stage = Math.min(3, this.stage + 1);
-            this.startField(true);
+            if (this.stage >= 3)
+            {
+                this.lastLaughDone = true;   // (at 10%, once: the Last Laugh)
+                this.startLastLaugh();
+            }
+            else
+            {
+                this.stage = Math.min(3, this.stage + 1);
+                this.startField(true);
+            }
         }
     }
 
-    /** The health his next hit stops at: his next stage line (0 in stage 3). */
+    /** The health his next hit stops at: his next stage line (in stage 3 the Last Laugh's, once; then 0). */
     public float stageFloor()
     {
         return switch (this.stage)
         {
             case 1 -> this.getMaxHealth() * TricksterTuning.STAGE2_SHARE;
             case 2 -> this.getMaxHealth() * TricksterTuning.STAGE3_SHARE;
-            default -> 0.0F;
+            default -> this.lastLaughDone ? 0.0F : this.getMaxHealth() * TricksterTuning.LAST_LAUGH_SHARE;
         };
     }
 
@@ -1521,11 +2530,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         this.phase = Phase.DEAD;
         this.move = null;
         this.anim.play(TricksterAnims.DEATH, MOVE_BLEND);
-        this.popClones();
-        for (PlagueCrow crow : this.crowsOut())
-        {
-            crow.crumble();
-        }
+        this.cleanUpFight();
         if (this.bossBar != null)
         {
             this.bossBar.setProgress(0.0F);
@@ -1661,6 +2666,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             this.bossBar.removeAllPlayers();
         }
+        if (!this.level().isClientSide && !this.isShowcase() && reason.shouldDestroy())
+        {
+            this.cleanUpFight();   // (his corn, posts and scythe never outlive him)
+        }
         super.remove(reason);
     }
 
@@ -1689,7 +2698,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     {
         return this.isAlive() && !this.isDeadOrDying() && this.phase != Phase.WAKING && this.phase != Phase.ARMING
                 && this.phase != Phase.OPENING && this.phase != Phase.LAUGH
-                && this.phase != Phase.SINK && this.phase != Phase.UNDER && this.phase != Phase.RISE;
+                && this.phase != Phase.SINK && this.phase != Phase.UNDER && this.phase != Phase.RISE
+                && this.phase != Phase.SPRING && this.phase != Phase.BURST;
     }
 
     /** Nobody near for 3 minutes: his clones pop, his crows go, and he hangs dormant again at full health, every perch
@@ -1697,13 +2707,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     @Override
     public void resetFight()
     {
-        this.popClones();
-        for (PlagueCrow crow : this.crowsOut())
-        {
-            crow.crumble();
-        }
+        this.cleanUpFight();
         this.move = null;
         this.stage = 1;
+        this.lastLaughDone = false;
         this.setTarget(null);
         this.setLastHurtByMob(null);
         this.setHealth(this.getMaxHealth());
@@ -1829,6 +2836,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         super.addAdditionalSaveData(tag);
         tag.putBoolean(TAG_AWAKE, this.phase != Phase.DORMANT);
         tag.putInt(TAG_STAGE, this.stage);
+        tag.putBoolean(TAG_LAST_LAUGH, this.lastLaughDone);
         if (this.home != null)
         {
             tag.putDouble(TAG_HOME + "X", this.home.x);
@@ -1844,6 +2852,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     {
         super.readAdditionalSaveData(tag);
         this.stage = Mth.clamp(tag.getInt(TAG_STAGE), 1, 3);
+        this.lastLaughDone = tag.getBoolean(TAG_LAST_LAUGH);
         if (tag.contains(TAG_HOME + "X"))
         {
             this.home = new Vec3(tag.getDouble(TAG_HOME + "X"), tag.getDouble(TAG_HOME + "Y"), tag.getDouble(TAG_HOME + "Z"));

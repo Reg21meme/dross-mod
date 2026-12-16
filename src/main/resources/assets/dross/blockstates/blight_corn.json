@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=bottom,fleeting=true": {
+      "model": "dross:block/blight_corn_bottom"
+    },
+    "part=bottom,fleeting=false": {
+      "model": "dross:block/blight_corn_bottom"
+    },
+    "part=middle,fleeting=true": {
+      "model": "dross:block/blight_corn_middle"
+    },
+    "part=middle,fleeting=false": {
+      "model": "dross:block/blight_corn_middle"
+    },
+    "part=top,fleeting=true": {
+      "model": "dross:block/blight_corn_top"
+    },
+    "part=top,fleeting=false": {
+      "model": "dross:block/blight_corn_top"
+    }
+  }
+}
