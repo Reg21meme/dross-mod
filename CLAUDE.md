@@ -4215,6 +4215,9 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   `gt_spell_1118b`) `RiftChapelGameTest.chapelIsMadeWithTheLand` failed with "the land's ground 1 block(s) round it is 8
   blocks off its floor's level (... -448, 708: stone ... air)" (and 12 blocks, 2 out): a column of its 6-block ring left
   far below the floor. Seed-dependent; not looked into yet.
+- **The portal site's spot over its time limit once** (World site, found December 16): in a full fresh run (world
+  `gt_r2_anim1`) `PortalSiteGameTest.spotComesFromTheSeed` failed with "working it out again took 6550 ms (6000 at
+  most)": a timing check on a busy machine; nothing in `world/` had changed.
 - **The portal site 4,711 blocks out on one seed** (World site, found November 18): in a full fresh run (world
   `gt_1118c`) `PortalSiteGameTest.spotComesFromTheSeed` failed with "the spot is 4711 blocks from the world spawn" (the
   test wants 3,500-4,500; one of the relaxed rungs allows 3,000-5,000). Seed-dependent; not looked into yet.
@@ -4289,7 +4292,8 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   (240 of 241 passed) `realchunksperbiome` failed with "rimefall site at 5824, 5920: only 97.5% of the top blocks are
   its own" (spruce stairs, packed ice, lanterns, skulls...) "and 309 air blocks more than 8 under the ground": the
   check's sample spot landed on a hunter village (its blocks and sunken courtyards), which it doesn't know about. The
-  check should skip a village's footprint, like it skips lakes. Not looked into yet.
+  check should skip a village's footprint, like it skips lakes. Not looked into yet. Again on December 16 (world `gt_r2_anim1`): "rimefall site at
+  6528, 6224: its own [dross:hoarfrost] covers only 4.3% ({minecraft:snow_block=15, minecraft:packed_ice=7, ...})".
 - **The stepped lair test found no room in the sky once** (Boss area, found November 19): in a full fresh run (world
   `gt_icons_1119`) `SteppedLairGameTest.steppedLairMatchesAtOnce` failed with "no room in the Dross's sky for the test
   land"; the runs before passed it. Not looked into yet.
