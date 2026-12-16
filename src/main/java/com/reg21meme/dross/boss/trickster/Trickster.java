@@ -2903,6 +2903,47 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         return true;
     }
 
+    /** Puts him in a stage at once (the tests: the stage's moves and numbers, without playing through its line). */
+    public void setStageForTests(int stage)
+    {
+        this.stage = Mth.clamp(stage, 1, 3);
+    }
+
+    /** How many columns of his corn stand (the tests). */
+    public int cornColumns()
+    {
+        return this.corn.size();
+    }
+
+    /** The bottom block of every column of his corn (the tests). */
+    public List<BlockPos> cornBottoms()
+    {
+        return new ArrayList<>(this.corn);
+    }
+
+    /** How many displays his posts have up now (the tests). */
+    public int postDisplays()
+    {
+        return this.posts.size();
+    }
+
+    /** Whether he is sunk in the corn, stalking (the tests). */
+    public boolean isStalking()
+    {
+        return this.phase == Phase.STALK;
+    }
+
+    /** How many of his torrent's crows are out (the tests). */
+    public int torrentCrows()
+    {
+        int n = 0;
+        for (PlagueCrow crow : this.crowsOut())
+        {
+            n += crow.mode() == PlagueCrow.Mode.TORRENT ? 1 : 0;
+        }
+        return n;
+    }
+
     /** His field's timer, as if it had stood this long already. */
     public void ageField(int ticks)
     {

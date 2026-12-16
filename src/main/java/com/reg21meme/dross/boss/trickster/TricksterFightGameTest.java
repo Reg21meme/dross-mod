@@ -350,6 +350,7 @@ public final class TricksterFightGameTest
                                 + line[0] + ", not " + boss.getHealth());
                         expect(boss.stage() == 2, "he should be in stage 2, not " + boss.stage());
                         expect(boss.phase() == Trickster.Phase.LAUGH, "he should laugh, not " + boss.phase());
+                        expect(boss.animSync().is(TricksterAnims.LAUGH_RISING), "stage 2's line is the rising laugh");
                         hit(boss, player, 15.0F);
                         expect(Math.abs(boss.getHealth() - line[0]) < 0.01F, "he can't be hurt while he laughs");
                     }))
@@ -377,6 +378,7 @@ public final class TricksterFightGameTest
                                 + line[0] + ", not " + boss.getHealth());
                         expect(boss.stage() == 3 && boss.phase() == Trickster.Phase.LAUGH, "stage 3 and a laugh, not stage "
                                 + boss.stage() + " " + boss.phase());
+                        expect(boss.animSync().is(TricksterAnims.LAUGH_MANIC), "stage 3's line is the manic laugh");
                     }))
                     .thenWaitUntil(run.waitFor("stage 3's field", 300, boss::inField, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
@@ -640,6 +642,303 @@ public final class TricksterFightGameTest
                         expect(run.level().getEntitiesOfClass(PlagueCrow.class, around, c -> c.belongsTo(boss)).isEmpty(),
                                 "his crows should have crumbled");
                         expect(!boss.isRemoved(), "his body should lie there");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    // ------------------------------------------------------------------ round 2 (December 16, 2026)
+
+    /** The test's wait for him to be free to start a move (the opening is over, no move running). */
+    private static Runnable waitFree(Run run, Trickster boss)
+    {
+        return run.waitFor("him to be free", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT,
+                () -> boss.phase() + " " + boss.currentMove());
+    }
+
+    /** One of his moves at a stand-in player {@code distance} blocks off, in {@code stage}. */
+    private static void start(Run run, Trickster boss, ServerPlayer player, int stage, TricksterMove move)
+    {
+        boss.setStageForTests(stage);
+        boss.setTarget(player);
+        boss.readyNow(null);
+        expect(boss.forceMove(move), "he should start " + move + " (" + boss.phase() + ")");
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_opening", timeoutTicks = TIMEOUT)
+    public static void openingIsTheWhisperLaughAndHealthIs350(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::openingIsTheWhisperLaughAndHealthIs350, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            run.join("trickster_opening", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            boolean[] whisper = {false};
+            helper.startSequence()
+                    .thenExecute(run.step(() -> expect(Math.abs(boss.getMaxHealth() - 350.0F) < 0.01F
+                            && TricksterTuning.HEALTH == 350.0F, "his health should be 350, not " + boss.getMaxHealth())))
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> {
+                        whisper[0] |= boss.phase() == Trickster.Phase.OPENING
+                                && boss.animSync().is(TricksterAnims.LAUGH_WHISPER);
+                        return boss.phase() == Trickster.Phase.FIGHT || boss.phase() == Trickster.Phase.MOVE;
+                    }, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> expect(whisper[0], "the opening should play the whisper laugh")))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_scythe", timeoutTicks = TIMEOUT)
+    public static void scytheFliesOutAndBack(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::scytheFliesOutAndBack, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_scythed", MIDDLE.offset(0, 0, 12), GameType.SURVIVAL, true);
+            float[] health = {0.0F};
+            boolean[] seen = {false, false};
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> {
+                        health[0] = player.getHealth();
+                        start(run, boss, player, 1, TricksterMove.SCYTHE);
+                    }))
+                    .thenWaitUntil(run.waitFor("his scythe out", 120, () -> {
+                        seen[0] |= !run.level().getEntitiesOfClass(TricksterScythe.class,
+                                boss.getBoundingBox().inflate(40.0D)).isEmpty();
+                        seen[1] |= boss.isScytheOut();
+                        return seen[0] && seen[1];
+                    }, () -> "scythe entity " + seen[0] + ", hidden on him " + seen[1]))
+                    .thenWaitUntil(run.waitFor("his scythe home", 320, () -> !boss.isScytheOut()
+                            && run.level().getEntitiesOfClass(TricksterScythe.class, boss.getBoundingBox().inflate(60.0D))
+                            .isEmpty(), () -> "scythe out " + boss.isScytheOut() + ", " + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(player.getHealth() < health[0], "the scythe should have cut the player standing where it went ("
+                                + health[0] + " -> " + player.getHealth() + ")");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_corn", timeoutTicks = TIMEOUT)
+    public static void cornRisesStalksAndWithers(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::cornRisesStalksAndWithers, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_corned", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, true);
+            boolean[] stalked = {false};
+            List<BlockPos> bottoms = new ArrayList<>();
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> start(run, boss, player, 2, TricksterMove.CORN)))
+                    .thenWaitUntil(run.waitFor("the corn", 200, () -> boss.cornColumns() > 0, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        bottoms.addAll(boss.cornBottoms());
+                        expect(bottoms.size() >= 8, "the corn should stand in many columns, not " + bottoms.size());
+                        int standing = 0;
+                        for (BlockPos pos : bottoms)
+                        {
+                            standing += TricksterCorn.stands(run.level(), pos) ? 1 : 0;
+                        }
+                        expect(standing >= bottoms.size() / 2, "most of the corn should stand (" + standing + " of "
+                                + bottoms.size() + ")");
+                    }))
+                    .thenWaitUntil(run.waitFor("him to stalk", 300, () -> {
+                        stalked[0] |= boss.isStalking();
+                        return stalked[0];
+                    }, () -> "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("the corn to wither away", 1200, () -> {
+                        for (BlockPos pos : bottoms)
+                        {
+                            if (TricksterCorn.stands(run.level(), pos))
+                            {
+                                return false;
+                            }
+                        }
+                        return true;
+                    }, () -> "it still stands; " + boss.phase()))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_fake", timeoutTicks = TIMEOUT)
+    public static void fakeLaughSinksAndBurstsBehind(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::fakeLaughSinksAndBurstsBehind, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_fooled", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, true);
+            boolean[] burst = {false};
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> start(run, boss, player, 2, TricksterMove.FAKE_LAUGH)))
+                    .thenWaitUntil(run.waitFor("him to burst up", 300, () -> {
+                        burst[0] |= boss.phase() == Trickster.Phase.BURST;
+                        return burst[0];
+                    }, () -> "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("him to fight again", 200, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.position().distanceTo(player.position()) < 12.0D, "he should be near his target after the "
+                                + "burst, not " + boss.position().distanceTo(player.position()) + " away");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_posts", timeoutTicks = TIMEOUT)
+    public static void postsAlternateWithTheField(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::postsAlternateWithTheField, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_posted", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> {
+                        boss.setStageForTests(2);
+                        boss.setTarget(player);
+                        boss.startField(true);     // (a stage line: always the Field)
+                    }))
+                    .thenWaitUntil(run.waitFor("the Field", 300, () -> boss.phase() == Trickster.Phase.FIELD,
+                            () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(!boss.inPosts() && boss.postDisplays() == 0 && !boss.isPosted(), "the Field has no posts");
+                        boss.endField(false);
+                    }))
+                    .thenWaitUntil(run.waitFor("him to fight again", 200, () -> boss.phase() == Trickster.Phase.FIGHT,
+                            () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        boss.setTarget(player);
+                        boss.startField(false);    // (on his own: the other one, the Posts)
+                    }))
+                    .thenWaitUntil(run.waitFor("the Posts", 300, boss::inPosts, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.isPosted(), "he should hang on his post");
+                        expect(boss.postDisplays() > 0 && TricksterPosts.standing() > 0, "the posts should stand");
+                        expect(!boss.clones().isEmpty(), "his posted clones should stand");
+                        for (TricksterClone clone : boss.clones())
+                        {
+                            expect(clone.isPosted(), "every clone should hang on its post");
+                        }
+                        boss.endField(false);
+                    }))
+                    .thenWaitUntil(run.waitFor("the posts to sink", 400, () -> TricksterPosts.standing() == 0
+                            && boss.postDisplays() == 0, () -> TricksterPosts.standing() + " displays, " + boss.phase()))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_bombs", timeoutTicks = TIMEOUT)
+    public static void stageThreeLobsThreeBombs(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::stageThreeLobsThreeBombs, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_bombed", MIDDLE.offset(0, 0, 12), GameType.SURVIVAL, true);
+            int[] most = {0};
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> start(run, boss, player, 3, TricksterMove.LOB)))
+                    .thenWaitUntil(run.waitFor("three gourds at once", 120, () -> {
+                        most[0] = Math.max(most[0], run.level().getEntitiesOfClass(RotGourd.class,
+                                boss.getBoundingBox().inflate(30.0D)).size());
+                        return most[0] >= 3;
+                    }, () -> "at most " + most[0] + " in the air"))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_torrent", timeoutTicks = TIMEOUT)
+    public static void torrentPoursAndHurts(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::torrentPoursAndHurts, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_torrented", MIDDLE.offset(0, 0, 7), GameType.SURVIVAL, true);
+            float[] health = {0.0F};
+            int[] most = {0};
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> {
+                        health[0] = player.getHealth();
+                        start(run, boss, player, 3, TricksterMove.TORRENT);
+                    }))
+                    .thenWaitUntil(run.waitFor("the crows to pour", 200, () -> {
+                        most[0] = Math.max(most[0], boss.torrentCrows());
+                        expect(boss.torrentCrows() <= TricksterTuning.TORRENT_MAX_CROWS, "never more than "
+                                + TricksterTuning.TORRENT_MAX_CROWS + " out, not " + boss.torrentCrows());
+                        return most[0] >= 10;
+                    }, () -> "at most " + most[0] + " crows out"))
+                    .thenWaitUntil(run.waitFor("him to finish", 300, () -> boss.phase() == Trickster.Phase.FIGHT,
+                            () -> boss.phase() + " " + boss.currentMove()))
+                    .thenExecute(run.step(() -> {
+                        expect(player.getHealth() < health[0], "the torrent should have hurt the player in its cone ("
+                                + health[0] + " -> " + player.getHealth() + ")");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_lastlaugh_found", timeoutTicks = TIMEOUT)
+    public static void lastLaughFoundPopsTheCopies(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::lastLaughFoundPopsTheCopies, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_finder", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            float line = boss.getMaxHealth() * TricksterTuning.LAST_LAUGH_SHARE;
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> {
+                        boss.setStageForTests(3);
+                        boss.setTarget(player);
+                        boss.setHealth(line + 2.0F);
+                        hit(boss, player, 15.0F);
+                        expect(Math.abs(boss.getHealth() - line) < 0.01F, "the health should stop at " + line + ", not "
+                                + boss.getHealth());
+                        expect(boss.phase() == Trickster.Phase.LAUGH && boss.animSync().is(TricksterAnims.LAUGH_MANIC),
+                                "he should laugh the manic laugh, not " + boss.phase());
+                    }))
+                    .thenWaitUntil(run.waitFor("the seven copies", 200, () -> boss.clones().size()
+                            == TricksterTuning.LAST_LAUGH_COPIES, () -> boss.clones().size() + " copies, " + boss.phase()))
+                    .thenWaitUntil(run.waitFor("the hunt for him", 200, boss::lastLaughActive, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        hit(boss, player, 5.0F);
+                        expect(!boss.lastLaughActive(), "being hit should end the Last Laugh");
+                        expect(boss.getHealth() <= line, "he should not heal when found (" + boss.getHealth() + ")");
+                    }))
+                    .thenIdle(30)
+                    .thenExecute(run.step(() -> {
+                        expect(boss.clones().isEmpty(), "every copy should pop when he is found");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    @GameTest(template = FIELD, batch = "dross_trickster_lastlaugh_lost", timeoutTicks = TIMEOUT)
+    public static void lastLaughUnfoundHealsFifty(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::lastLaughUnfoundHealsFifty, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_loser", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            float line = boss.getMaxHealth() * TricksterTuning.LAST_LAUGH_SHARE;
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> {
+                        boss.setStageForTests(3);
+                        boss.setTarget(player);
+                        boss.setHealth(line + 2.0F);
+                        hit(boss, player, 15.0F);
+                    }))
+                    .thenWaitUntil(run.waitFor("the hunt for him", 300, boss::lastLaughActive, () -> "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("the copies to burst", 400, () -> !boss.lastLaughActive(),
+                            () -> boss.clones().size() + " copies, " + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.getHealth() >= line + TricksterTuning.LAST_LAUGH_HEAL - 1.0F,
+                                "he should heal " + TricksterTuning.LAST_LAUGH_HEAL + " when unfound, not to "
+                                        + boss.getHealth());
+                        expect(boss.lastLaughDone(), "the Last Laugh happens once");
                         boss.discard();
                     }))
                     .thenExecute(run.finish());
