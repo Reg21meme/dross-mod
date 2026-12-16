@@ -1,6 +1,6 @@
 """
-The Lord of the Flock's arming (animation.trickster.arm), the last part of his opening (dormant, wake, laugh, arm, then
-the fight's first dash; the user, November 29, 2026: "his crows deliver him his scythe ... then he dashes with the
+The Lord of the Flock's arming (animation.trickster.arm), the last part of his opening (dormant, wake,
+laugh_whisper, arm, then the fight's first dash; the user, November 29, 2026: "his crows deliver him his scythe ... then he dashes with the
 scythe ... he twirls his scythe around"; and: "don't make him hold his scythe" when he isn't attacking):
 
   arm  (once 3.7)  from idle's first pose, the scythe not there yet (hidden until his crows bring it): he lifts his

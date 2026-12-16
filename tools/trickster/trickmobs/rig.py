@@ -36,7 +36,8 @@ The skeleton (Bedrock units, 16 a block; the front faces -z, its own left is +x)
         mist_<s><k>_a, _b  its four fingers of mist (k 0-3), two pieces each
         lantern_chain      (the left hand) the lantern's chain, top half
           lantern          its lower links and the lantern: a double pendulum
-        gourd              (the right hand) the rotten gourd prop, scaled to nothing but in `lob`
+        gourd              (the right hand) the rotten gourd prop, scaled to nothing but in `lob` and `lob3`
+        gourd_1, gourd_2   two more heaped on it, scaled to nothing but in `lob3` (gourd_cluster)
       crow_<i>             each perched crow's feet (on the bone it sits on: body, hat, fore_l, fore_r...), with its
                            own head, wings and tail bones under it (crowkit's crow_bones)
 
@@ -343,6 +344,8 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
                 knot = c
         else:
             put(c, "body")
+    # The coat's front over his chest, split into two panels that can be torn open (the crow torrent)
+    _coat_front(m, notes)
     # The sash's knot and its rags
     bone("sash_knot", np.array(knot.center()) + np.array([0.0, 1.5, 0.0]), "skirt")
     put(knot, "sash_knot")
@@ -359,6 +362,8 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
             parent = "sash_knot"
         else:
             parent = "body" if pivot[1] >= WAIST_Y else "skirt"
+            if parent == "body" and abs(pivot[0]) < FRONT_HALF_W and pivot[2] < -4.0:
+                parent = "coat_l" if pivot[0] > 0 else "coat_r"   # (tied on the rope across a front panel)
         bone(name, pivot, parent)
         for c in cs:
             put(c, name)
@@ -450,6 +455,10 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
     if with_gourd:
         bone("gourd", gourd_spot(), "hand_r")
         build_gourd(shapes.Shape(m, "gourd"), gourd_spot())
+        # (and two more beside it, for lob3's handful of three: scaled to nothing but in lob3)
+        for k, c in enumerate(gourd_cluster()[1:], start=1):
+            bone(f"gourd_{k}", c, "hand_r")
+            build_gourd(shapes.Shape(m, f"gourd_{k}"), c)
     # The scythe (trickmobs/scythe.py): in his right hand, its rag streamer on a little spring chain
     if with_scythe:
         from . import scythe as SC
@@ -469,6 +478,111 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
     return m, Rig(m, face, _order(springs, m), crows, notes)
 
 
+# ---------------------------------------------------------------- the coat's front panels (round 2: the crow torrent)
+
+# His coat's front over the chest (the front slab of the upper coat's deep box, from the waist up to the collar) is two
+# panels, `coat_l` and `coat_r` (children of `body`), each hinged at its outer front edge like a door: the torrent rips
+# them open (rotation y; nothing else moves them, so at rest the coat is exactly as designed). Behind them a plate of
+# the coat's dark inside (`void`), hidden at rest, shows where they part. What sits on a panel goes with it: its row of
+# buttons, its lapel, its half of the collar's front band, the rope's stretch across it and the bomb tied there.
+FRONT_DEPTH = 1          # units: each panel's thickness (the front slab of the box)
+FRONT_HALF_W = 7.0       # units: each panel's width (the deep box is 14 wide)
+FRONT_BONES = ("coat_l", "coat_r")
+
+
+def _sub(c, x0, x1, y0, y1, z0, z1, mat=None, paint=True):
+    """A piece of box c over its own (unturned) ranges, turned as c is (its rotation about its pivot), painted as the
+    whole of c was (paint_as) unless paint is False."""
+    piv = c.pivot if c.pivot else c.center()
+    q = geo.Cube((x0, y0, z0), (x1 - x0, y1 - y0, z1 - z0), mat or c.mat, rotation=c.rotation, pivot=piv,
+                 inflate=c.inflate, tag=c.tag)
+    if paint:
+        q.paint_as = getattr(c, "paint_as", None) or (c.center(), tuple(c.size))
+    q.part = getattr(c, "part", "")
+    return q
+
+
+def _world(c, p):
+    """A point in box c's own (unturned) frame, where it is in the model (Bedrock)."""
+    piv = c.pivot if c.pivot else c.center()
+    return rotate_point(np.asarray(p, dtype=float), np.asarray(piv, dtype=float), c.rotation or (0.0, 0.0, 0.0))
+
+
+def _coat_front(m, notes):
+    body = m["body"]
+    deep = [c for c in body.cubes if c.mat == "coat" and tuple(c.size) == (14, 18, 12)]
+    if not deep:
+        for name in FRONT_BONES:
+            m.bone(name, (0.0, 66.0, -6.0), parent="body")
+        notes.append("coat front: the upper coat's deep box (14 x 18 x 12) isn't there: the panels are empty")
+        return
+    c = deep[0]
+    ox, oy, oz = c.origin
+    w, h, d = c.size
+    # which of its own z ends faces the front (-z in the model)
+    mid = np.array([ox + w / 2.0, oy + h / 2.0, oz + d / 2.0])
+    front_low = _world(c, mid - np.array([0.0, 0.0, d / 2.0]))[2] < _world(c, mid + np.array([0.0, 0.0, d / 2.0]))[2]
+    if front_low:
+        zf = (oz, oz + FRONT_DEPTH)
+        zv = (oz + FRONT_DEPTH, oz + 2 * FRONT_DEPTH)
+        zr = (oz + 2 * FRONT_DEPTH, oz + d)
+        z_face = oz
+    else:
+        zf = (oz + d - FRONT_DEPTH, oz + d)
+        zv = (oz + d - 2 * FRONT_DEPTH, oz + d - FRONT_DEPTH)
+        zr = (oz, oz + d - 2 * FRONT_DEPTH)
+        z_face = oz + d
+    xm = ox + w / 2.0
+    body.cubes.remove(c)
+    c.bone = None
+    rest = _sub(c, ox, ox + w, oy, oy + h, zr[0], zr[1])
+    void = _sub(c, ox, ox + w, oy, oy + h, zv[0], zv[1], mat="void", paint=False)
+    for q in (rest, void):
+        q.bone = body
+        body.cubes.append(q)
+    for x0, x1 in ((ox, xm), (xm, ox + w)):
+        q = _sub(c, x0, x1, oy, oy + h, zf[0], zf[1])
+        xa = _world(c, (x0, oy + h / 2.0, z_face))
+        xb = _world(c, (x1, oy + h / 2.0, z_face))
+        side = "coat_l" if xa[0] + xb[0] > 0 else "coat_r"
+        # its hinge: its outer front edge, half way up
+        hinge = max((xa, xb), key=lambda v: v[0]) if side == "coat_l" else min((xa, xb), key=lambda v: v[0])
+        m.bone(side, tuple(float(v) for v in hinge), parent="body")
+        q.bone = m[side]
+        m[side].cubes.append(q)
+    # what sits on the panels
+    front_z = float(_world(c, (xm, oy + h / 2.0, z_face))[2])
+    top_y = float(max(_world(c, (xm, oy + h, z_face))[1], _world(c, (xm, oy, z_face))[1]))
+    for b in list(body.cubes):
+        if b in (rest, void):
+            continue
+        cc = np.array(b.center())
+        if b.rotation:
+            cc = _world(b, cc)            # (a turned box: where it's drawn)
+        tag = getattr(b, "tag", None)
+        on_front = (b.mat in ("button", "innerglow") and abs(cc[0]) < FRONT_HALF_W and cc[2] < front_z + 2.0
+                    and cc[1] < top_y + 1.0) or \
+                   (b.mat == "coat" and tag in ("flap", "brass") and abs(cc[0]) < FRONT_HALF_W and cc[2] < front_z + 1.0) or \
+                   (b.mat == "collar" and tag in ("flap", "band") and cc[2] < -2.0)
+        if on_front:
+            _move(m, b, "coat_l" if cc[0] > 0 else "coat_r")
+    # the rope's stretch over the chest (sash, on body): cut where it crosses the middle, each part on its panel
+    for b in [b for b in body.cubes if b.mat == "sash"]:
+        top, bot, _f = _ends(b)
+        if (top[0] > 0) == (bot[0] > 0):
+            _move(m, b, "coat_l" if top[0] > 0 else "coat_r")
+            continue
+        share = top[0] / (top[0] - bot[0])
+        n_top = min(max(int(round(b.size[1] * share)), 1), b.size[1] - 1)
+        a, z = split_strip_at(b, n_top)
+        body.cubes.remove(b)
+        b.bone = None
+        for q, end in ((a, top), (z, bot)):
+            name = "coat_l" if end[0] > 0 else "coat_r"
+            q.bone = m[name]
+            m[name].cubes.append(q)
+
+
 def split_strip_at(c, n_top):
     """A long box cut in two, its top piece n_top units long. [top piece, bottom piece]."""
     full = c.size[1]
@@ -484,7 +598,7 @@ def split_strip_at(c, n_top):
     for y0, y1 in rng:
         p = geo.Cube((ox, y0, oz), (w, y1 - y0, d), c.mat, rotation=c.rotation, pivot=piv, inflate=c.inflate,
                      tag=c.tag)
-        p.paint_as = (c.center(), tuple(c.size))
+        p.paint_as = getattr(c, "paint_as", None) or (c.center(), tuple(c.size))
         p.part = getattr(c, "part", "")
         out.append(p)
     return out
@@ -860,6 +974,23 @@ def gourd_spot():
     cuff = SLEEVE["cuff"] * np.array([sg, 1.0, 1.0])
     d = (cuff - el) / np.linalg.norm(cuff - el)
     return cuff + d * 7.5 + np.array([0.0, -4.5, 0.0])
+
+
+CLUSTER_GAP = 6.9        # units between the middles of lob3's three gourds in his hand (they're 0.82 of full size)
+
+
+def gourd_cluster():
+    """lob3's three gourds in the right sleeve's fingers: `gourd` where lob's sits, `gourd_1` and `gourd_2` heaped on
+    it, either side, towards the palm (a pyramid of three)."""
+    sg = -1.0
+    el = SLEEVE["el"] * np.array([sg, 1.0, 1.0])
+    cuff = SLEEVE["cuff"] * np.array([sg, 1.0, 1.0])
+    d = (cuff - el) / np.linalg.norm(cuff - el)
+    u1 = np.cross(d, np.array([0.0, 1.0, 0.0]))
+    u1 = u1 / np.linalg.norm(u1)
+    u2 = np.cross(u1, d)
+    c0 = gourd_spot()
+    return [c0, c0 + CLUSTER_GAP * (0.5 * u1 + 0.866 * u2), c0 + CLUSTER_GAP * (-0.5 * u1 + 0.866 * u2)]
 
 
 def build_gourd(s, c):

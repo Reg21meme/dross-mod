@@ -675,7 +675,7 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
       overrides   {spring kind or bone: {setting: value}} for this animation
       pinned      spring bones taken just as keyed (no spring)
       crows       a crowlife.Life (what the perched crows do); None: their everyday life, calm
-      gourd       None (hidden throughout) or a function t -> its scale (0..1)
+      gourd       None (hidden throughout) or a function t -> its scale (0..1), or (gourd, gourd_1, gourd_2)
       scythe      None (shown throughout) or a function t -> its scale (0 where he hasn't got it: dormant, wake)
       post        a function (t, pose) run on every frame after the springs and the crows (to put a bone where it
                   must be in the model's frame whatever its parents are doing: the crows carrying the scythe)
@@ -697,12 +697,14 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
     life = crows if crows is not None else crowlife.Life()
     life.apply(rig, frames, length, loop)
     for _t, p in frames:
-        s = 0.0
-        if gourd is not None:
-            s = float(gourd(_t))
-        if "gourd" in rig.m.by_name and abs(s - 1.0) > 1e-9:
-            g = p.get3("gourd")
-            g[2] = [s, s, s]
+        # (the gourds: hidden unless the animation shows them; `gourd(t)` a scale for lob's one, or a tuple of three
+        # for lob3's gourd, gourd_1 and gourd_2)
+        gs = gourd(_t) if gourd is not None else 0.0
+        gs = tuple(float(x) for x in gs) if isinstance(gs, (tuple, list)) else (float(gs), 0.0, 0.0)
+        for gname, s in zip(("gourd", "gourd_1", "gourd_2"), gs):
+            if gname in rig.m.by_name and abs(s - 1.0) > 1e-9:
+                g = p.get3(gname)
+                g[2] = [s, s, s]
         if scythe is not None and "scythe" in rig.m.by_name:
             k = float(scythe(_t))
             if abs(k - 1.0) > 1e-9:
@@ -713,6 +715,7 @@ def record(rig, name, length, frame, loop=True, start=None, end=None, settle=0.3
         if post is not None:
             post(_t, p)
     a = Animation(name, length, True if loop else "hold_on_last_frame")
+    a.start_from, a.end_on = start, end      # (the loops it begins from and ends on: the audit's join check)
     a._springs = {s.bone for s in rig.springs}
     for t, p in frames:
         a.add(t, p)

@@ -112,11 +112,10 @@ def build(s):
     # twine bindings up the snath
     for a in (15.0, 34.5):
         s.seg(snath_point(a), snath_point(a + 1.0), 3, 3, "twine", side=BLADE)
-    # the nib (the upper handle), sticking out towards him, bound to the snath with a rag
+    # the nib (the upper handle), sticking out towards him (+x at rest: against the scythe's plane's normal), bound to
+    # the snath with a rag
     base = snath_point(NIB_AT)
-    out = _unit(np.cross(BLADE, SNATH) * -1.0)       # (towards the coat's side: +x at rest)
-    if out[0] < 0:
-        out = -out
+    out = -NORMAL
     s.seg(base, base + out * 5.5, 2, 2, "snath", side=SNATH)
     s.seg(base + out * 5.0, base + out * 6.5, 3, 3, "snath_dark", side=SNATH)
     s.seg(snath_point(NIB_AT - 2.0), snath_point(NIB_AT + 2.0), 3, 3, "scythe_rag", side=NORMAL)
@@ -238,6 +237,90 @@ def held_dirs(rig, p):
     S = R @ _gk(SNATH)
     B = R @ _gk(BLADE)
     return _gk(S), _gk(B)
+
+
+# ---------------------------------------------------------------- its middle (it spins about it when he throws it)
+
+
+_MIDDLE = None
+
+
+def middle():
+    """The scythe's middle (Bedrock units, the bind pose): the middle of the box round its snath and blade in its own
+    frame (along the snath, the blade and its plane's normal; the rag streamer left out), so it's where it is however
+    the scythe is turned. It spins flat about it when he throws it (the thrown scythe's model is pivoted there)."""
+    global _MIDDLE
+    if _MIDDLE is None:
+        from kit import geo
+        from rimekit import shapes
+        tmp = geo.Model("tmp_scythe")
+        tmp.bone("scythe", (0.0, 0.0, 0.0))
+        build(shapes.Shape(tmp, "scythe"))
+        from rimekit import view as V
+        P = np.asarray(V.corners(tmp), dtype=float) - GRIP
+        A = np.column_stack([SNATH, BLADE, NORMAL])
+        Q = P @ A
+        mid = (Q.min(axis=0) + Q.max(axis=0)) / 2.0
+        _MIDDLE = GRIP + A @ mid
+    return _MIDDLE.copy()
+
+
+def offset(S, B):
+    """The middle's offset from the grip when the snath points along S and the blade along B (the model's frame)."""
+    S = _unit(S)
+    B = np.asarray(B, dtype=float)
+    B = _unit(B - np.dot(B, S) * S)
+    N = np.cross(S, B)
+    d = middle() - GRIP
+    return S * float(d @ SNATH) + B * float(d @ BLADE) + N * float(d @ NORMAL)
+
+
+def place_mid(rig, p, mid, S, B, prev=None):
+    """Keys the scythe on pose p with its middle at `mid` (the model's frame), its snath along S and blade along B."""
+    return place(rig, p, np.asarray(mid, dtype=float) - offset(S, B), S, B, prev)
+
+
+def mid_point(rig, p):
+    """Where the scythe's middle is on pose p (Bedrock units, the model's frame)."""
+    from trickmobs import tkit
+    return tkit.point(rig.m, p, "scythe", middle())
+
+
+# ---------------------------------------------------------------- the thrown scythe's own model
+
+
+FLAT_S = np.array([1.0, 0.0, 0.0])      # the thrown scythe lying flat: its snath along +x (the butt at -x),
+FLAT_B = np.array([0.0, 0.0, -1.0])     # its blade towards -z, its plane's normal straight up
+
+
+def model():
+    """The scythe alone, for the thrown scythe (dross:trickster_scythe): one bone `scythe` pivoted at its middle (at
+    the model's origin: the entity's position), the scythe lying flat (its snath along +x, its blade towards -z, its
+    edge's poison glow on the `_glow` texture), so the game spins it about its bone's y; its rag streamer on two
+    child bones (`scythe_rag_0`, `scythe_rag_1`) as on the boss."""
+    from kit import geo
+    from rimekit import shapes
+    global GRIP, SNATH, BLADE, NORMAL
+    saved = (GRIP, SNATH, BLADE, NORMAL)
+    mid = middle()
+    A = np.column_stack([SNATH, BLADE, NORMAL])            # own frame -> bind
+    F = np.column_stack([FLAT_S, FLAT_B, np.cross(FLAT_S, FLAT_B)])
+    T = F @ A.T                                            # bind -> flat
+    try:
+        GRIP = T @ (saved[0] - mid)
+        SNATH, BLADE, NORMAL = T @ saved[1], T @ saved[2], T @ saved[3]
+        m = geo.Model("trickster_scythe")
+        m.bone("scythe", (0.0, 0.0, 0.0), parent=None)
+        build(shapes.Shape(m, "scythe"))
+        a = rag_anchor()
+        d = _unit(-SNATH * 0.9 - BLADE * 0.35)
+        b = a + d * RAG_LEN[0]
+        m.bone("scythe_rag_0", tuple(a), parent="scythe")
+        m.bone("scythe_rag_1", tuple(b), parent="scythe_rag_0")
+        build_rag(shapes.Shape(m, "scythe_rag_0"), shapes.Shape(m, "scythe_rag_1"))
+    finally:
+        GRIP, SNATH, BLADE, NORMAL = saved
+    return m
 
 
 def materials():

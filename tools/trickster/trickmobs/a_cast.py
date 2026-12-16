@@ -14,11 +14,12 @@ it to attack: a_move.hover, float_scythe):
                           forward and high (release 1.25), follows through (a new bomb swells back onto the rope) and
                           settles back into his hover; the crows on his right shoulder and forearm hop off out of the
                           throwing arm's way as it winds up, and come back down onto their perches after the throw
-  laugh       (once 2.0)  a snicker (hunched, shoulders up), then the laugh bursts out of him (laugh 0.2): he rears back,
-                          head thrown back, the left sleeve clutching his middle (the lantern swinging from its wrist),
-                          the right flung up and out, everything shaking with the cackle, the hat bobbing, the crows
-                          flapping in alarm, his scythe floating beside him all the while; then he sags back into his
-                          hover. (Played in the opening too, before the crows bring the scythe: the game hides it.)
+  lob3        (once 2.0)  as lob, but his sleeve sweeps down the whole bandolier taking all three bombs one after
+                          another (reach 0.35; bomb_0, bomb_1 and bomb_2 leave the rope as his fingers close on them,
+                          heaped in his hand: gourd, gourd_1, gourd_2; all three in hand at gourds 0.9), winds up over
+                          his shoulder as the handful swells and flings them out in a fan (release 1.45; three
+                          RotGourds from LOB3_RELEASE), follows through, and the bombs swell back onto the rope
+  (his laughs, laugh_whisper, laugh_rising and laugh_manic, timed to their sounds: a_laugh.py)
 
 Every one starts and ends at idle's first pose (a_move.idle_pose(rig, 0.0)).
 """
@@ -33,11 +34,9 @@ from .tkit import Wind, curve, lean, path, ring
 
 SEND_T = 1.6
 LOB_T = 1.8
-LAUGH_T = 2.0
-LAUGH_SEED = 0          # (the perched crows' own clocks in the laugh)
 LOB_CUES = dict(reach=0.35, gourd=0.7, release=1.25)
 LOB_BODY_CROWS = (0, 2, 3, 4, 5, 6, 7, 8, 10)
-CLUTCH_AT = np.array([-7.5, 64.0, -15.5])   # (his palm, clutching his middle in the laugh)
+CLUTCH_AT = np.array([-7.5, 64.0, -15.5])   # (his palm, clutching his middle in a laugh: a_laugh.py)
 BOMB_SIZE = 0.78        # a bomb on his bandolier against the rotten gourd he throws (trickdesigns/crowcoat_base.BOMB_R)
 
 ARM_R = ("arm_r", "fore_r", "hand_r")
@@ -361,9 +360,141 @@ def lob(rig):
                            hop_off(rig, base, 1, (-30.0, 90.0, 16.0), 0.78, 1.56, ease_out=0.26)]),
                        gourd=gourd_scale,
                        meta=dict(cue, gourd_inside=gin,
-                                 allow=[("mist_r", "coat", 0.26, 0.86), ("hand_r", "coat", 0.26, 0.86)]))
+                                 allow=[("mist_r", "coat", 0.26, 0.86), ("hand_r", "coat", 0.26, 0.86),
+                                        ("mist_r", "front", 0.26, 0.86), ("hand_r", "front", 0.26, 0.86)]))
     # (every angle that ends a turn away from idle's start, the scythe's, rewritten to idle's: nothing spins in the
     # game's blend back to idle)
+    from .a_melee import land_on
+    land_on(a, tkit.STATES["idle"][1])
+    return a
+
+
+# ---------------------------------------------------------------- lob3: all three bombs at once
+
+
+LOB3_T = 2.0
+LOB3_CUES = dict(reach=0.35, gourds=0.9, release=1.45)
+LOB3_PLUCK = (0.36, 0.63, 0.88)        # when each bomb (bomb_0, _1, _2) leaves the rope for his fingers
+LOB3_SIZE = 0.82                       # the handful swells to this (of a full gourd) as he winds up
+
+
+def lob3(rig):
+    T = LOB3_T
+    base = a_move.idle_pose(rig, 0.0)
+    cue = LOB3_CUES
+    from . import rig as R
+    from trickdesigns import crowcoat_base as CB
+    slots = R.gourd_cluster()
+    # the right sleeve's path (model frame): 0 idle's, 1 coming in, 2-4 its fingers on bomb_0, bomb_1 and bomb_2 in
+    # turn (each plucked into its own place in the handful: gourd, gourd_1, gourd_2), 5 pulling out, 6 wound up over
+    # the shoulder, 7 the release (forward and high: the fan), 8 the follow-through. Keys 1-4 worked out on the model.
+    R_UP = [None] * 5 + [rdir(42.0, -16.0), rdir(-15.0, 50.0), rdir(72.0, 36.0), rdir(80.0, -14.0)]
+    R_FO = [None] * 5 + [rdir(60.0, -4.0), rdir(-35.0, 74.0), rdir(86.0, 50.0), rdir(100.0, -22.0)]
+    R_HD = [None] * 5 + [rdir(72.0, -26.0), rdir(-60.0, 56.0), rdir(94.0, 30.0), rdir(104.0, -38.0)]
+    U_KEYS = [(0.0, 0.0), (0.24, 1.0), (LOB3_PLUCK[0], 2.0), (LOB3_PLUCK[1], 3.0), (LOB3_PLUCK[2], 4.0),
+              (1.02, 5.0), (1.24, 6.0), (1.32, 6.0), (cue["release"], 7.0, "hit"), (1.62, 8.0)]
+    W_KEYS = [(0.0, 0.0), (0.2, 1.0), (1.62, 1.0), (1.84, 0.0)]
+
+    def body(t):
+        p = copy(base)
+        # leaning in and down along the bandolier as it reaches lower for each bomb, twisting back and up as it winds
+        # up, the lunge into the throw
+        turn = curve(t, [(0.0, 0.0), (0.32, 7.0), (0.62, 3.0), (0.88, -3.0), (1.02, -4.0), (1.26, -19.0),
+                         (1.32, -19.5), (cue["release"], 8.0), (1.62, 13.0), (1.92, 0.0)])
+        fwd = curve(t, [(0.0, 0.0), (0.34, 5.0), (0.62, 8.0), (0.88, 11.0), (1.02, 4.0), (1.26, -7.0),
+                        (1.32, -7.5), (1.5, 8.0), (1.64, 5.0), (1.95, 0.0)])
+        lean(p, "float", fwd=fwd * 0.75, turn_left=turn * 0.45)
+        lean(p, "body", fwd=fwd * 0.45, turn_left=turn * 0.55,
+             left=curve(t, [(0.0, 0.0), (0.36, -3.0), (0.88, -5.0), (1.28, 4.0), (1.5, -3.0), (1.9, 0.0)]))
+        p.pos("float", 0.0, curve(t, [(0.0, 0.0), (0.36, -0.6), (0.88, -1.4), (1.28, 1.0), (1.5, -0.9),
+                                      (1.9, 0.0)]), 0.0)
+        # the head: looking down at the bombs it plucks (lower and lower), then up after the throw
+        lean(p, "head", fwd=curve(t, [(0.0, 0.0), (0.32, 10.0), (0.62, 13.0), (0.88, 16.0), (1.04, 4.0),
+                                      (1.28, -6.0), (1.48, -10.0), (1.7, -4.0), (2.0, 0.0)]),
+             turn_left=curve(t, [(0.0, 0.0), (0.32, -8.0), (0.62, -11.0), (0.88, -14.0), (1.06, -2.0),
+                                 (1.28, 6.0), (1.48, -4.0), (2.0, 0.0)]))
+        return p
+
+    seed = (tkit.unit((-0.58, -0.24, -0.78)), tkit.unit((0.88, 0.36, -0.31)), tkit.unit((0.45, 0.36, 0.82)))
+    bombs = [np.array(CB.BOMBS[k][1], dtype=float) for k in range(3)]
+    keys = {}
+    pb = body(0.24)
+    keys[1] = reach_for(rig, pb, tkit.point(rig.m, pb, "bomb_0", bombs[0]) + np.array([-1.0, 2.5, -5.0]), seed,
+                        hold=slots[0])
+    prev = keys[1]
+    for k in range(3):
+        pb = body(LOB3_PLUCK[k])
+        keys[2 + k] = reach_for(rig, pb, tkit.point(rig.m, pb, f"bomb_{k}", bombs[k]), prev, hold=slots[k])
+        prev = keys[2 + k]
+    for k in range(1, 5):
+        R_UP[k], R_FO[k], R_HD[k] = keys[k]
+
+    def bomb_scale(t, k):
+        if t < LOB3_PLUCK[k]:
+            return 1.0
+        t0 = 1.6 + 0.07 * k                   # (they swell back onto the rope one after another)
+        return tkit.overshoot(tkit.smooth((t - t0) / 0.3), 0.15) if t >= t0 else 0.0
+
+    def gourd_scale(t):
+        out = []
+        for k in range(3):
+            if not LOB3_PLUCK[k] <= t < cue["release"]:
+                out.append(0.0)
+                continue
+            out.append(BOMB_SIZE + (LOB3_SIZE - BOMB_SIZE) * tkit.smooth((t - 1.0) / 0.3))
+        return tuple(out)
+
+    def frame(t):
+        p = body(t)
+        u = curve(t, U_KEYS)
+        w = curve(t, W_KEYS)
+        A = copy(p)
+        up0, fo0 = a_move_dirs(rig, base, "r")
+        hd0 = hand_dir(rig, base, "r")
+        arm(rig, A, "r", path(u, [up0] + R_UP[1:], True), path(u - 0.05, [fo0] + R_FO[1:], True))
+        aim_hand(rig, A, "r", path(u - 0.09, [hd0] + R_HD[1:], True))
+        # the left sleeve: drawn in for balance as it reaches, pointing at the target as it winds up
+        L_UP = [None, ldir(24.0, -40.0), ldir(20.0, -44.0), ldir(70.0, 8.0), ldir(4.0, -30.0)]
+        L_FO = [None, ldir(40.0, -22.0), ldir(36.0, -26.0), ldir(84.0, 14.0), ldir(20.0, -14.0)]
+        lu0, lf0 = a_move_dirs(rig, base, "l")
+        lv = curve(t, [(0.0, 0.0), (0.3, 1.0), (0.88, 2.0), (1.16, 3.0), (1.36, 3.0), (1.58, 4.0)])
+        arm(rig, A, "l", path(lv, [lu0] + L_UP[1:], True), path(lv - 0.06, [lf0] + L_FO[1:], True))
+        q = blend(p, A, w, list(ARM_R) + list(ARM_L))
+        for b, v in q.items():
+            p[b] = v
+        # the right fingers: spread to reach in, closing on each bomb in turn and gathering the handful, flung open
+        # in the release, closing again
+        gf = curve(t, [(0.0, 0.0), (0.12, -30.0), (0.3, -12.0), (LOB3_PLUCK[0], 4.0), (0.5, -4.0),
+                       (LOB3_PLUCK[1], 8.0), (0.76, 2.0), (LOB3_PLUCK[2], 12.0), (1.32, 12.0),
+                       (cue["release"], -30.0), (1.6, -16.0), (1.72, -20.0), (1.84, 0.0)])
+        for k in range(4):
+            curl(rig, p, f"mist_r{k}_a", 0.7 * gf + 3.0 * tkit.bump(t, 0.32, 0.4, 0.86, 0.96) * math.sin(k + 7 * t))
+            curl(rig, p, f"mist_r{k}_b", gf)
+        a_move.float_scythe(rig, p, t, period=T)
+        for k in range(3):
+            sk = bomb_scale(t, k)
+            if sk < 1.0 - 1e-9:
+                p.get3(f"bomb_{k}")[2] = [sk, sk, sk]
+        return p
+
+    springs = {"fore_r": dict(freq=6.5, zeta=0.75), "hand_r": dict(freq=6.0, zeta=0.6),
+               "lantern_chain": dict(zeta=0.68, limit=50.0), "lantern": dict(zeta=0.7, limit=45.0)}
+    # (the left fingers not whipped about as that sleeve swings back out of the throw's way)
+    springs.update({f"mist_l{k}_{j}": dict(inertia=0.3, freq=4.0, zeta=0.7) for k in range(4) for j in "ab"})
+    r0, r1 = LOB3_PLUCK[0] - 0.14, LOB3_PLUCK[2] + 0.12
+    a = tkit.record(rig, "lob3", T, frame, loop=False, start="idle", end="idle", settle=0.3,
+                    wind=a_move.IDLE_WIND, overrides=springs,
+                    crows=crowlife.Life("alert", react=0.55, seed=4, events=[
+                        ("flap", 1.22, 1.62, 0.5, LOB_BODY_CROWS),
+                        # (the crows on his right shoulder and forearm hop off out of the reaching and throwing arm's
+                        # way, and back once it has followed through)
+                        hop_off(rig, base, 9, (-38.0, 72.0, 8.0), 0.16, 1.78, ease_out=0.28),
+                        hop_off(rig, base, 1, (-30.0, 90.0, 16.0), 0.9, 1.76, ease_out=0.26)]),
+                    gourd=gourd_scale,
+                    meta=dict(cue, gourd_inside=(r0, r1 + 0.08), hits=[cue["release"]],
+                              # (its fingers into the bandolier's bombs as it plucks them, its cuff and sleeve against
+                              # the coat as it reaches down to the one at his hip)
+                              allow=[(g, c, r0, r1) for g in ("mist_r", "hand_r", "sleeve_r") for c in ("coat", "front")]))
     from .a_melee import land_on
     land_on(a, tkit.STATES["idle"][1])
     return a
@@ -408,96 +539,7 @@ def hop_off(rig, base, crow, spot, t_off, t_back, ease_out=0.3, bob=0.8):
     return ("carry", [crow], t_off, t_back, where, dict(ease_in=0.22, ease_out=ease_out))
 
 
-# ---------------------------------------------------------------- the laugh
-
-
-def laugh(rig):
-    T = LAUGH_T
-    base = a_move.idle_pose(rig, 0.0)
-    LAUGH = 0.2
-    # the sleeves (model frame): the snicker (drawn in, shoulders up), then the laugh: the left flung out wide and
-    # straight (the lantern swinging from it), the right clutching his middle in front of his belly (clear of the bombs
-    # on his bandolier, and well away from the floating scythe)
-    L_UP = [ldir(34.0, -36.0), ldir(-12.0, 7.0)]
-    L_FO = [ldir(44.0, -27.0), ldir(-16.0, 13.0)]
-    r_up0 = rmir(a_move.FREE_UP)
-    r_fo0 = rmir(a_move.FREE_FO)
-    R_UP0 = tkit.unit(r_up0 + np.array([0.12, 0.06, -0.10]))
-    R_FO0 = tkit.unit(r_fo0 + np.array([0.18, 0.08, -0.12]))
-    peak = copy(base)
-    lean(peak, "float", fwd=-10.0)
-    lean(peak, "body", fwd=-5.5)
-    R_CL = reach_for(rig, peak, CLUTCH_AT, (tkit.unit((-0.30, -0.86, -0.40)), tkit.unit((0.55, -0.25, -0.80)),
-                                            tkit.unit((0.75, -0.25, -0.62))))
-    U_KEYS = [(0.0, 0.0), (0.16, 0.0), (0.4, 1.0)]
-    W_KEYS = [(0.0, 0.0), (0.14, 0.55), (0.36, 1.0), (1.22, 1.0), (1.66, 0.0)]
-
-    def frame(t):
-        p = copy(base)
-        # rearing back with the laugh, settling forward as it dies
-        back = curve(t, [(0.0, 0.0), (0.14, 3.5), (0.2, 3.5), (0.38, -11.0), (0.6, -10.0), (1.0, -8.5),
-                         (1.35, -6.5), (1.75, 1.0), (2.0, 0.0)])
-        lean(p, "float", fwd=back)
-        lean(p, "body", fwd=0.55 * back + 2.0 * curve(t, [(0.0, 0.0), (0.14, 1.0), (0.24, 0.0)]))
-        p.pos("float", 0.0, curve(t, [(0.0, 0.0), (0.14, -0.7), (0.4, 1.2), (1.2, 0.8), (1.8, -0.2), (2.0, 0.0)]),
-              0.0)
-        # the cackle: shoulders and coat shaking in bursts, the head bouncing, everything a beat behind the last
-        s1 = shake(t, LAUGH, 1.55, 4.6, rise=0.08, fall=0.55)
-        s2 = shake(t, LAUGH + 0.03, 1.6, 4.6, rise=0.08, fall=0.55, phase=-0.9)
-        burst = 0.6 + 0.4 * math.cos(2.0 * math.pi * (t - LAUGH) / 0.66) ** 2
-        p.pos("float", 0.0, 0.85 * s1 * burst, 0.0)
-        lean(p, "body", fwd=1.6 * s2 * burst, left=0.9 * shake(t, LAUGH, 1.55, 2.3, 0.1, 0.55))
-        lean(p, "head", fwd=curve(t, [(0.0, 0.0), (0.12, 7.0), (0.2, 7.5), (0.4, -26.0), (0.7, -24.0),
-                                      (1.2, -19.0), (1.6, -6.0), (2.0, 0.0)]) + 3.2 * s2 * burst,
-             left=curve(t, [(0.0, 0.0), (0.4, 6.0), (1.0, 3.0), (1.5, -2.0), (2.0, 0.0)]),
-             turn_left=curve(t, [(0.0, 0.0), (0.14, -6.0), (0.4, 8.0), (1.3, 4.0), (2.0, 0.0)]))
-        # the sleeves on their paths, blended in and out of idle
-        u = curve(t, U_KEYS)
-        w = curve(t, W_KEYS)
-        A = copy(p)
-        arm(rig, A, "l", path(u, L_UP, True), path(u - 0.08, L_FO, True))
-        lean(A, "hand_l", fwd=-16.0 * tkit.smooth((u - 0.4) / 0.6))
-        arm(rig, A, "r", path(u - 0.04, [R_UP0, R_CL[0]], True), path(u - 0.1, [R_FO0, R_CL[1]], True))
-        aim_hand(rig, A, "r", path(u - 0.14, [R_FO0, R_CL[2]], True))
-        lean(A, "arm_l", fwd=1.5 * s2 * burst, left=1.2 * s1 * burst)
-        lean(A, "arm_r", left=-1.4 * s1 * burst)
-        q = blend(p, A, w, list(ARM_R) + list(ARM_L))
-        for b_, v in q.items():
-            p[b_] = v
-        # the scythe floats beside him the whole time (the user, November 29, 2026: "make his scythe float in the air
-        # when he laughs"), rattling a little with the cackle; one full bob over the laugh, so it starts and ends just
-        # where idle has it
-        a_move.float_scythe(rig, p, t, period=T, k=1.0 + 0.5 * s1 * s1 * burst)
-        # the right fingers clutching (curled tight), the left splayed wide as it flings
-        cl = curve(t, [(0.0, 0.0), (0.2, 6.0), (0.44, 40.0), (1.2, 37.0), (1.66, 0.0)])
-        sp = curve(t, [(0.0, 0.0), (0.2, 6.0), (0.44, -24.0), (0.9, -16.0), (1.4, -8.0), (1.8, 0.0)])
-        for k in range(4):
-            curl(rig, p, f"mist_r{k}_a", 0.7 * cl)
-            curl(rig, p, f"mist_r{k}_b", cl)
-            curl(rig, p, f"mist_l{k}_a", 0.6 * sp)
-            curl(rig, p, f"mist_l{k}_b", sp)
-        # the hat jolted up by each burst
-        p.pos("hat", 0.0, 0.35 * max(0.0, s1) ** 2 * burst, 0.0)
-        return p
-
-    # the crows flap in alarm; the one on his right forearm is startled off it and lands back once the arm lets go
-    # (both forearm crows spring off with only a little crouch, and the left one lands back with only a little flare
-    # and squash: crouched deep, or flared wide, its wing and belly pressed into the sleeve by its elbow)
-    events = [("flap", 0.22, 1.5, 0.55), ("launch", 9, LAUGH + 0.05, 1.5, 0.35),
-              ("launch", 8, LAUGH + 0.13, 1.45, 0.35, 0.35),
-              ("neutral", 1.55, 1.95)]
-    # (the hat damped, with room to rock with the cackle short of its cushion, which bounced it, and the crows on its
-    # brim with it; the left forearm stiffer, so it doesn't fold onto the crow on it as the snicker draws the sleeve in)
-    springs = {"fore": dict(freq=5.0, zeta=0.7), "fore_l": dict(freq=6.5, zeta=0.75),
-               "hat_rag": dict(limit=85.0, zeta=0.55), "hat": dict(limit=30.0, zeta=0.7, inertia=0.06)}
-    # (the right fingers clutching quickly, without the spring's overshoot that tipped them into a bomb on his rope)
-    springs.update({f"mist_r{k}_{j}": dict(freq=7.0, zeta=0.8) for k in range(4) for j in "ab"})
-    return tkit.record(rig, "laugh", T, frame, loop=False, start="idle", end="idle", settle=0.3,
-                       wind=a_move.IDLE_WIND, overrides=springs, crows=crowlife.Life("alert", events=events, seed=LAUGH_SEED, steady=28.0),
-                       meta=dict(laugh=LAUGH))
-
-
-NAMES = ('send_crows', 'lob', 'laugh')
+NAMES = ('send_crows', 'lob', 'lob3')
 
 
 def animations(rig):
