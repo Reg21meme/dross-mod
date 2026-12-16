@@ -503,11 +503,38 @@ def face_death(t):
     return f
 
 
+# ---------------------------------------------------------------- round 2's new moves
+
+
+POSTED_T = 3.0
+
+
+def face_posted(t):
+    # hanging on the post, awake: the eyes lit and narrowed, a sly grin that spreads and fades, the raised brow arching,
+    # a slow blink; it loops
+    g = loop_curve(t, [(0.0, 0.0), (0.4, 0.0), (1.1, 1.0), (1.7, 0.9), (2.4, 0.15), (2.8, 0.0)], POSTED_T)
+    f = lerp(SLY, mix(SLY, dict(grin_l=15.0, grin_r=12.0, brow_l=0.7, tilt_l=-6.0, eye_l=0.7, eye_r=0.62, jaw=0.25,
+                                pinch=0.85)), g)
+    return lids(f, blink(t % POSTED_T, 2.45, 0.42))
+
+
+def lerp(a, b, w):
+    """Face a eased towards face b by w (0 a, 1 b)."""
+    return {k: a.get(k, FACE[k]) + (b.get(k, FACE[k]) - a.get(k, FACE[k])) * w for k in set(a) | set(b)}
+
+
+def face_spring(t):
+    # tearing free: a shriek (eyes blazing, the mouth torn open), then a snarl as he drops into his hover, his leer
+    return track([(0.0, mix(SLY)), (0.08, mix(WIDE, dict(eye_l=1.3, eye_r=1.3))),
+                  (0.22, mix(SHOUT, dict(jaw=2.6, glow=1.3)), "hit"), (0.4, mix(SNARL, dict(jaw=1.3))),
+                  (0.58, mix((0.3, SNARL))), (0.7, NEUTRAL)])(t)
+
+
 FACES = dict(dormant=face_dormant, idle=face_idle, glide=face_glide, dash=face_dash, wake=face_wake,
              hurt=face_hurt, swipe=face_swipe, swipe3=face_swipe3, send_crows=face_send_crows, lob=face_lob,
              laugh_whisper=face_laugh_whisper, laugh_rising=face_laugh_rising, laugh_manic=face_laugh_manic,
              arm=face_arm, sink=face_sink, rise=face_rise, rest=face_rest, pop=face_pop,
-             death=face_death)
+             death=face_death, posted=face_posted, spring=face_spring)
 
 
 def for_anim(name):

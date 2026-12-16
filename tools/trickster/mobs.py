@@ -235,14 +235,39 @@ def strip_row(m, tex, a, n=8):
     return mobkit.strip(m, tex, a, n=n, yaw=yaw, el=el, scale=fit(m, STRIP_PIXELS))
 
 
+_POST = []
+
+
+def post_layer():
+    """The scarecrow post (trickmobs/post.py) as an extra model for the previews, built once."""
+    from trickmobs import post as PO
+    if not _POST:
+        pm = PO.model()
+        ptex, _info = finish_model(pm, PO.materials(), density=DENSITY)
+        _POST.append((pm, ptex))
+    return _POST[0]
+
+
 def gif(m, tex, a, path):
     yaw, el = VIEW
-    old = mobkit.GIF_STEP
-    mobkit.GIF_STEP = GIF_STEP
-    try:
-        mobkit.gif(m, tex, a, path, yaw=yaw, el=el, scale=fit(m, GIF_PIXELS))
-    finally:
-        mobkit.GIF_STEP = old
+    if not a.meta.get("post"):
+        old = mobkit.GIF_STEP
+        mobkit.GIF_STEP = GIF_STEP
+        try:
+            mobkit.gif(m, tex, a, path, yaw=yaw, el=el, scale=fit(m, GIF_PIXELS))
+        finally:
+            mobkit.GIF_STEP = old
+        return
+    # (the animations he hangs on his post in: the post drawn with him)
+    pm, ptex = post_layer()
+    times = np.arange(0.0, a.length - 1e-6 if a.loop is True else a.length + 1e-6, GIF_STEP)
+    poses = [a.sample(float(t)) for t in times]
+    b = np.array([V.window(m, yaw, el, pose=p, figure=True, extra=[pm]) for p in poses])
+    bounds = (b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max())
+    frames = [V.draw(m, tex, yaw=yaw, elevation=el, scale=fit(m, GIF_PIXELS), bounds=bounds, pose=p, figure=True,
+                     extra=[(pm, ptex)]) for p in poses]
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=int(GIF_STEP * 1000), loop=0,
+                   optimize=True)
 
 
 INDEX_STYLE = ("body{background:#121510;color:#e6ecd8;font-family:Segoe UI,Arial,sans-serif;margin:20px}"
@@ -252,7 +277,8 @@ INDEX_STYLE = ("body{background:#121510;color:#e6ecd8;font-family:Segoe UI,Arial
                "code{color:#dfe8c8}")
 
 DESCRIBE = {
-    "dormant": "hanging like an ordinary scarecrow on an unseen pole, face dark, rags stirring, crows preening",
+    "dormant": "hanging like an ordinary scarecrow on his post (drawn here), his sleeves over its crossbar, face "
+               "dark, rags stirring, crows preening",
     "wake": "a twitch, the head snaps up and the face lights, a cackle, a shudder down the coat, the crows burst up "
             "and resettle, the sleeves swing into guard, it lifts off into its hover",
     "idle": "hovering: a slow bob and sway, everything that hangs following on springs, each crow alive",

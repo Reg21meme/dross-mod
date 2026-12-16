@@ -36,7 +36,8 @@ The skeleton (Bedrock units, 16 a block; the front faces -z, its own left is +x)
         mist_<s><k>_a, _b  its four fingers of mist (k 0-3), two pieces each
         lantern_chain      (the left hand) the lantern's chain, top half
           lantern          its lower links and the lantern: a double pendulum
-        gourd              (the right hand) the rotten gourd prop, scaled to nothing but in `lob`
+        gourd              (the right hand) the rotten gourd prop, scaled to nothing but in `lob` and `lob3`
+        gourd_1, gourd_2   two more heaped on it, scaled to nothing but in `lob3` (gourd_cluster)
       crow_<i>             each perched crow's feet (on the bone it sits on: body, hat, fore_l, fore_r...), with its
                            own head, wings and tail bones under it (crowkit's crow_bones)
 
@@ -454,6 +455,10 @@ def build(face_label=DEFAULT_FACE, with_gourd=True, with_scythe=True):
     if with_gourd:
         bone("gourd", gourd_spot(), "hand_r")
         build_gourd(shapes.Shape(m, "gourd"), gourd_spot())
+        # (and two more beside it, for lob3's handful of three: scaled to nothing but in lob3)
+        for k, c in enumerate(gourd_cluster()[1:], start=1):
+            bone(f"gourd_{k}", c, "hand_r")
+            build_gourd(shapes.Shape(m, f"gourd_{k}"), c)
     # The scythe (trickmobs/scythe.py): in his right hand, its rag streamer on a little spring chain
     if with_scythe:
         from . import scythe as SC
@@ -969,6 +974,23 @@ def gourd_spot():
     cuff = SLEEVE["cuff"] * np.array([sg, 1.0, 1.0])
     d = (cuff - el) / np.linalg.norm(cuff - el)
     return cuff + d * 7.5 + np.array([0.0, -4.5, 0.0])
+
+
+CLUSTER_GAP = 6.9        # units between the middles of lob3's three gourds in his hand (they're 0.82 of full size)
+
+
+def gourd_cluster():
+    """lob3's three gourds in the right sleeve's fingers: `gourd` where lob's sits, `gourd_1` and `gourd_2` heaped on
+    it, either side, towards the palm (a pyramid of three)."""
+    sg = -1.0
+    el = SLEEVE["el"] * np.array([sg, 1.0, 1.0])
+    cuff = SLEEVE["cuff"] * np.array([sg, 1.0, 1.0])
+    d = (cuff - el) / np.linalg.norm(cuff - el)
+    u1 = np.cross(d, np.array([0.0, 1.0, 0.0]))
+    u1 = u1 / np.linalg.norm(u1)
+    u2 = np.cross(u1, d)
+    c0 = gourd_spot()
+    return [c0, c0 + CLUSTER_GAP * (0.5 * u1 + 0.866 * u2), c0 + CLUSTER_GAP * (-0.5 * u1 + 0.866 * u2)]
 
 
 def build_gourd(s, c):

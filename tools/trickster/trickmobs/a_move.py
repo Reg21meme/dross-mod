@@ -1,10 +1,11 @@
 """
 The Lord of the Flock's movement animations (animation.trickster.*):
 
-  dormant  (loop 4.0)  an ordinary scarecrow hanging on an unseen pole: arms out straight along its crossbar, its
-                       sleeves sagging, its hands and fingers limp, its head bowed and lolled to one side under its hat,
-                       its face dark (every animation's face: trickmobs/face.py); only the breeze stirs its rags,
-                       the pole creaks round a little, its crows preen
+  dormant  (loop 4.0)  an ordinary scarecrow hanging on his home's post (trickmobs/post.py: behind him, its crossbar
+                       across his back at his shoulders): his sleeves hung out over the crossbar, swept back to it and
+                       sagging over it, its hands and fingers limp past its ends, its head bowed and lolled to one
+                       side under its hat, its face dark (every animation's face: trickmobs/face.py); only the breeze
+                       stirs its rags, the post creaks round a little, its crows preen
   wake     (once 2.4)  a twitch, then its head snaps up (eyes: its face lights, 0.5 s), a cackle shakes its head, a
                        shudder rolls down the coat, its crows burst up (crows, 0.8 s) and resettle, its sleeves swing
                        down into guard, it sinks a little and lifts off into its hover (free, 1.9 s) and settles into
@@ -25,7 +26,7 @@ import math
 
 import numpy as np
 
-from . import crowlife, tkit
+from . import crowlife, post as PO, tkit
 from .tkit import Pose, Wind, curve, lean, loop_curve, ring, wave
 
 IDLE_T = 3.2
@@ -325,9 +326,9 @@ def dash(rig):
 # ---------------------------------------------------------------- dormant
 
 
-ARM_OUT = tkit.unit(np.array([1.0, -0.10, 0.06]))     # along its crossbar, a little drooped
+ARM_OUT = tkit.unit(np.array([1.0, -0.10, 0.06]))     # along an unseen crossbar, a little drooped (the field's rest)
 FORE_OUT = tkit.unit(np.array([1.0, -0.20, 0.07]))    # the sleeve sagging towards its cuff
-DORMANT_DROP = -2.2                                    # units lower than its hover: hung on its pole
+DORMANT_DROP = -2.2                                    # units lower than its hover: hung on its post
 
 
 def dormant_pose(rig, t, creak=True):
@@ -344,22 +345,29 @@ def dormant_pose(rig, t, creak=True):
     lean(p, "head", fwd=13.0, left=13.0 + (0.8 * math.sin(w + 2.2) if creak else 0.0), turn_left=6.0)
     lean(p, "hat", left=2.0)
     # (the face dark and slack: face.face_dormant, keyed by tkit.record)
-    # arms out along the crossbar, the sleeves sagging, the hands hanging limp, the fingers dangling
+    # his sleeves hung out over his post's crossbar (trickmobs/post.py: it stands behind him, the crossbar across his
+    # back at his shoulders), swept back to it and sagging over it, the hands hanging limp past its ends, the fingers
+    # dangling
     for side in ("l", "r"):
-        sleeve(rig, p, side, ARM_OUT, FORE_OUT)
+        sleeve(rig, p, side, PO.ARM_HANG, PO.FORE_HANG)
         lean(p, f"hand_{side}", fwd=0.0, left=(-26.0 if side == "l" else 26.0))
     fingers(rig, p, "l", t, amp=2.0, base=34.0, period=L)
     fingers(rig, p, "r", t, amp=2.0, base=34.0, period=L)
     return p
 
 
-DORMANT_WIND = Wind(base=(0.10, 0.0, 0.08), gust=0.2, cycles=1, period=DORMANT_T, seed=7, up=0.2)
-DORMANT_SPRINGS = {"mist": dict(g=0.5, freq=2.2), "fore": dict(g=0.0), "hand": dict(g=0.25)}
+# (the breeze from behind him and to one side: it never blows his hem back into his post; the skirt and the tails
+# hang plumb under his slump rather than swinging back with it)
+DORMANT_WIND = Wind(base=(0.10, 0.0, -0.05), gust=0.2, cycles=1, period=DORMANT_T, seed=7, up=0.2)
+DORMANT_SPRINGS = {"mist": dict(g=0.5, freq=2.2), "fore": dict(g=0.0), "hand": dict(g=0.25), "skirt": dict(g=0.6),
+                   "tail_back": dict(g=0.8), "tail_side": dict(g=0.7), "lantern_chain": dict(zeta=0.5, limit=30.0),
+                   "lantern": dict(zeta=0.55, limit=30.0)}
 
 
 def dormant(rig):
     return tkit.record(rig, "dormant", DORMANT_T, lambda t: dormant_pose(rig, t), loop=True, wind=DORMANT_WIND,
-                       overrides=DORMANT_SPRINGS, crows=crowlife.Life("calm"), scythe=lambda t: 0.0)
+                       overrides=DORMANT_SPRINGS, crows=crowlife.Life("calm"), scythe=lambda t: 0.0,
+                       meta=dict(post=True))
 
 
 # ---------------------------------------------------------------- wake
@@ -400,10 +408,18 @@ def wake(rig):
         lean(p, "float", left=shudder, fwd=ring(t, 0.6, 3.8, 4.0, 2.0))
         lean(p, "body", left=-0.6 * ring(t, 0.64, 4.5, 3.6, 3.6))
         # the sleeves swing down from the crossbar into guard, the hands and fingers following
+        # (the right sleeve's overshoot small: swinging down from the crossbar behind him, past idle's, its fingers
+        # would go into the bombs on his hip)
+        wa_r = tkit.overshoot((t - 0.85) / 0.55, 0.04) if t > 0.85 else 0.0
         for b in ("arm_l", "arm_r", "fore_l", "fore_r", "hand_l", "hand_r") + tuple(
                 f"mist_{s_}{k}_{j}" for s_ in "lr" for k in range(4) for j in "ab"):
-            q = blend(D, I, wa, [b])
+            q = blend(D, I, wa_r if b.endswith("_r") or b.startswith("mist_r") else wa, [b])
             p[b] = q[b]
+        # (the sleeves lift a little off the crossbar as the head snaps up and the shudder runs through him, before
+        # they swing down off it)
+        off = 7.0 * tkit.smooth((t - 0.36) / 0.36) * (1.0 - min(wa, 1.0))
+        lean(p, "arm_l", left=-off)
+        lean(p, "arm_r", left=off)
         twitch_f = 9.0 * tkit.bump(t, 0.18, 0.22, 0.22, 0.34)
         curl(rig, p, "mist_l2_b", -twitch_f)
         curl(rig, p, "mist_r1_b", -0.7 * twitch_f)
@@ -422,9 +438,22 @@ def wake(rig):
                        wind=Wind(base=(0.06, 0.0, 0.05), gust=0.14, cycles=1, period=T, seed=9),
                        crows=crowlife.Life("alert", events=[
                            ("burst", WAKE_CUES["crows"], 1.22, [c.i for c in rig.crows if c.i != 10]),
-                           ("flap", WAKE_CUES["crows"] - 0.02, 1.4, 0.8, [10])], react=0.5),
-                       overrides={"hat_rag": dict(zeta=0.6)},
-                       meta=dict(WAKE_CUES), scythe=lambda t: 0.0)
+                           # (the lantern's crow flutters off it as his sleeve swings down off the crossbar, and
+                           # lands back on it once he's in his hover)
+                           _hop_off(rig, dormant_pose(rig, 0.0), 10, (24.0, 46.0, -24.0), WAKE_CUES["crows"],
+                                    1.95)], react=0.5),
+                       # (the skirt and tails hanging plumb as in the dormant: they never swing back into the post
+                       # behind him as he shudders and lifts off it)
+                       overrides={"hat_rag": dict(zeta=0.6), "skirt": dict(g=0.6), "tail_back": dict(g=0.8),
+                                  "tail_side": dict(g=0.7), "fore": dict(inertia=0.08, freq=5.0, zeta=0.75),
+                                  "hand": dict(inertia=0.12), "lantern_chain": dict(zeta=0.6, limit=26.0),
+                                  "lantern": dict(zeta=0.6, limit=28.0)},
+                       meta=dict(WAKE_CUES, post=True), scythe=lambda t: 0.0)
+
+
+def _hop_off(rig, base, crow, spot, t_off, t_back):
+    from .a_cast import hop_off
+    return hop_off(rig, base, crow, spot, t_off, t_back, ease_out=0.3)
 
 
 # ---------------------------------------------------------------- hurt
