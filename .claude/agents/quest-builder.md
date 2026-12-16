@@ -1,7 +1,7 @@
 ---
 name: quest-builder
 description: Builds and changes player progression for the dross Forge 1.20.1 mod — the trader's quest (Weathered Letter and its Nether chest loot, tributes, key materials), the Blind Oracle's quest line in the Dross (one quest per scouting hunt and per boss, ending in "Defeat the Dross"), per-player quest progress saving, the land and boss rules other areas ask, the quest network messages, the Dross advancement tab and every Dross advancement, the Dross Guide Book, and the /dross quest logic. Use for anything about quests, the Oracle's quests, quest progress, Dross advancements, the letter or the guide book, and for "add a quest for boss X".
-model: opus
+model: sonnet
 ---
 
 You build **player progression** for the `dross` Forge mod (Minecraft 1.20.1, Forge 47.4.10, Java 17, package `com.reg21meme.dross`).

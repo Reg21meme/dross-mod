@@ -1,7 +1,7 @@
 ---
 name: mod-tester
 description: Builds the dross Forge 1.20.1 mod, launches it with runClient when asked, reads the game logs and crash reports, and reports errors clearly. Never changes feature code. Use after any change to check that the mod builds and loads, or to diagnose a crash.
-model: sonnet
+model: haiku
 tools: Bash, PowerShell, Read, Grep, Glob
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: villager-builder
 description: Builds and changes the Dross trader for the dross Forge 1.20.1 mod — a custom villager who lives in his own hut, the Rift Chapel, at the edge of the village nearest world spawn (with a dirt path to the village), wanders within 50 blocks and teleports home if lost, glows when players are near, his quest dialogue and tribute/key-material hand-ins, giving the Dross Compass and the Rift Key, his post-quest shop, his skins (he wears skin 2, The Archivist), the test-only Admin Sword, and the two survivors at the Dross hub (the Blind Oracle and the Ragged Seeker). Use for anything about the trader, his dialogue, hand-ins or shop, his hut, the Dross Compass, the Admin Sword or the hub's survivors.
-model: opus
+model: sonnet
 ---
 
 You build the **Dross trader** for the `dross` Forge mod (Minecraft 1.20.1, Forge 47.4.10, Java 17, package `com.reg21meme.dross`).

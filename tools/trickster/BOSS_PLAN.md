@@ -15,14 +15,14 @@ files. Change it only by asking the lead (the main session).
 
 ## The fight
 
-**300 health.** Every boss rule applies (`boss/BossRules`, `DrossBoss`: the hit cap, more players, the 3-minute reset).
+**350 health** (the user, December 16, 2026; 300 before). Every boss rule applies (`boss/BossRules`, `DrossBoss`: the hit cap, more players, the 3-minute reset).
 **Very fast and hits hard** (the user). A hit never skips a stage: the health stops at the line.
 
 | Stage | Health | What it has |
 |---|---|---|
-| 1 | 100-80% (300-240) | glide, swipe, send the crows, rotten pumpkin |
-| 2 | 80-37.5% (240-112.5) | adds the Field of Scarecrows (3 clones) |
-| 3 | 37.5-0% (112.5-0) | 5 clones, three pumpkins at once, a third swipe, faster still |
+| 1 | 100-80% (350-280) | glide, swipe, send the crows, rotten pumpkin (1 bomb), the scythe boomerang |
+| 2 | 80-37.5% (280-131.25) | adds the Field of Scarecrows (3 clones) or the Scarecrow Posts in turn, the corn rising, the fake laugh |
+| 3 | 37.5-0% (131.25-0) | 5 clones, all three bombs at once, a third swipe, the crow torrent, faster still; the Last Laugh once at 10% |
 
 At each stage line he laughs (can't be hurt while he laughs), then at once does the Field of Scarecrows.
 
@@ -44,8 +44,8 @@ Pause between moves about 8 ticks (stage 3: 5).
 4. **Field of Scarecrows** (stages 2-3; about every 25 s, and at each stage line): he laughs and every crow on him bursts
    into the air, swirling over the field as one flock; he sinks into the ground in a burst of straw; then he and his
    clones (3; stage 3: 5) rise out of the ground together in a ring about 7 blocks round his target, all looking alike.
-   The flock lands **only on the clones** (2-3 crows each), so **the real one is the one with no crows** (the user's
-   tell). Some clones attack (glide and swipe, 2.5 a hit); the others stand still in the scarecrow's rest pose, like him.
+   The flock lands **only on the real one** (back on his own perches; the clones are bare: the user, December 16, 2026,
+   "crows go only on the real one"; until then it was the other way round). Some clones attack (glide and swipe, 2.5 a hit); the others stand still in the scarecrow's rest pose, like him.
    **The real one stands still in the rest pose and heals** 3 health a second, at most 30 in one go. A clone dies to any
    one hit (it pops into straw and a flutter of crows). **Hitting the real one pops every clone at once**, stops the heal
    and ends the field (he screeches and fights on). If nobody finds him, after 20 s the clones pop by themselves, his
@@ -72,6 +72,162 @@ the boss's model by `mobs.py`).
 The user will think of extra moves later; leave room for them (a move table, not hard-wired branches).
 Rage Wand: he is a `RageLeader`; his clones and crows join his team. Boss bar: plain for now ("Lord of the Flock"), shown
 within 48 blocks; the user picks a drawn one later. Advancement and trophy: later.
+
+## Round 2 (December 16, 2026): the laughs in time, the new moves, his home
+
+The user, after playing the first fight: "why is the fight so basic", "his laugh animation needs to match the sound of
+his laugh". Their picks of my list: **M1, M4, M5, M6, M7, M9, M11** and **his home** (a dead rotting crop field that
+spawns in the world, him as the scarecrow in its centre, and a showcase); **350 health**; in the clone moves **the crows
+go only on the real one**. Everything else is my judgement (the user: "you do what is best, make your own judgement");
+each number is a labeled constant in `TricksterTuning`, easy to change. This section beats anything older above.
+
+### The laughs, in time with their sounds
+The old `laugh` (2.0 s) is gone: his laughs are 3-5 s long and his body stopped laughing while they went on. Now **one
+animation per laugh the user picked**, each exactly as long as its sound's voice (not the echo tail), every syllable a
+movement on its beat, the beats read from the shipped `.ogg` files themselves (`assets/dross/sounds/trickster/
+laugh_<n>.ogg`, so they can't drift; written to `tools/trickster/trickmobs/laugh_beats.json`):
+
+| Name | Its sound | About | Moments |
+|---|---|---|---|
+| `laugh_whisper` | `laugh.v4`, the whisper-scream | 3.1 s | `laugh` 0.0, `scream` (the scream's start) |
+| `laugh_rising` | `laugh.v1`, the rising cackle | 5.3 s | `laugh` 0.0, `peak` (the long trill's start) |
+| `laugh_manic` | `laugh.v3`, the manic stutter | 4.1 s | `laugh` 0.0, `split` (the end of its first burst, about 0.6-1.0 s) |
+
+The sound starts on the animation's first tick (`laugh` 0.0). Whispered giggles: small shakes, the jaw just parting; each
+"HA": a jolt of the shoulders and hat, the jaw snapping open on the beat and shut after; the trill and the scream: head
+thrown back, jaw wide, the coat shaking; wheezes and squeaks: doubled over, a sleeve at his middle, gasping. The opening
+plays `laugh_whisper`, stage 2's line `laugh_rising`, stage 3's line and the Last Laugh `laugh_manic`; any other laugh
+(the field's, the posts') one of the three at random, with its own sound. He can't be hurt while he laughs (as before).
+The showcase gets a button for each.
+
+### The new moves
+Damage in hearts (x1.15 in stage 2, x1.3 in stage 3, as before); cooldowns x `COOLDOWN_SCALE` by stage.
+
+**M1 The scythe boomerang** (stages 1-3; his target 6-24 blocks off; cooldown 7 s). `throw_scythe`: he snatches the
+floating scythe, winds it back over his shoulder and flings it; at `throw` it leaves him as an entity
+(`dross:trickster_scythe`, drawn with the scythe's own model, spinning flat about its middle, its blade's poison-green
+edge glowing, the rag streaming) from `SCYTHE_THROW_AT`, flying at about 1.1 blocks a tick to just past where his target
+will be (leading it; at most 26 blocks), then back to him at about 1.0 a tick, homing on wherever he is. Blocks don't
+stop it but a solid wall turns it back early; it goes through creatures, hitting each one once each way: 3 hearts, a
+small knockback, Poison I for 2 s. Never his clones, crows or team. While it's out the renderer hides his scythe's bones
+(a synced flag) and he can't swipe (the other moves go on). Back, it vanishes into his float spot and he plays
+`catch_scythe` (if he's free; else it just reappears floating). After 5 s out it comes back whatever.
+
+**M4 The corn rises** (stages 2-3; cooldown 30 s). `raise_corn`: he spreads his sleeves low and sweeps them up; at `corn`
+dead corn bursts out of the ground in a disc 12 blocks round his target: `dross:blight_corn`, three blocks tall (parts
+bottom, middle, top), on about two in three columns with room (solid ground, three blocks of air; it only replaces air
+and soft plants, never a block entity, never in water). It's **fleeting** (block state `fleeting=true`): it withers away
+from the disc's edge inwards after 20 s (stage 3: 25 s), on scheduled block ticks that are saved with the chunk (the
+Colossus's `CinderLavaBlock` way), and at once when he dies, resets or the fight ends. Drops nothing. While the corn
+stands he **stalks** it: `sink` into the corn, then the `stalk` loop (his whole body sunk into the ground so only the top
+of his hat shows over the corn, gliding fast, the corn rustling and shedding where he passes), circling his target 5-8
+blocks out for 2-4 s, then `stalk_out` (bursting up out of the corn) straight into a swipe; two or three lunges while it
+stands, nothing else meanwhile. He can be hit while stalking (swing at where the hat is): a hit throws him out of it
+(`stalk_out`, `hurt`). The corn is also the home field's crop, there with `fleeting=false` (permanent, decorative).
+
+**M5 The fake laugh** (stages 2-3; target 4-16 blocks off; cooldown 20 s). He `sink`s in a burst of straw; 1.2 s later a
+short giggle (`fake_laugh`) comes from a decoy spot 5 blocks to one side of his target, with a puff of straw and a few
+feathers there; 0.6 s after it he bursts up 3 blocks behind his target on the other side (`burst_out`: fast, from fully
+under the ground) and swipes at once. No room there: the nearest spot that has it.
+
+**M6 The scarecrow posts** (stages 2-3): the clone moves now take turns, the Field of Scarecrows and the Posts (a stage
+line is always the Field). He laughs (a random laugh), sinks, and in a ring 7 blocks round his target scarecrow posts
+come up out of the ground (block displays: a weathered post of stripped dark oak and a crossbar, the same size as his
+home's post, `POST_*` below; no blocks placed), 5 in stage 2 and 7 in stage 3, him on one, his clones on the others, all
+rising (`rise`) then hanging on them (`posted`: like the dormant scarecrow, but eyes lit and a sly grin), **their heads
+turning to follow the nearest player** (the renderer turns the `head` bone, smoothed, at most 75 degrees either way).
+**Only he has crows** (his flock lands back on him). Posted clones don't attack. He heals as in the field. A clone hit:
+it pops, and a puff of spores where it stood (a small `PoisonCloud`, 2 blocks for 3 s). Him hit: he tears off his post
+with a shriek (`spring`, `hurt`), every post and clone goes and he fights on. Nobody finds him in 12 s (stage 3: 10):
+everyone `spring`s off their posts at once and lunges at his target, the clones gliding and swiping for 4 s before they
+pop. The posts sink away after.
+
+**M7 The bombs** (the rotten pumpkin): stages 1-2 one bomb (`lob`, as now: he plucks `bomb_0` off his bandolier);
+stage 3 **all three at once**: `lob3` (his sleeve sweeps along the bandolier and takes all three, winds up and throws
+them in a fan 18 degrees apart: three `RotGourd`s from `LOB3_RELEASE`); the bombs grow back on the bandolier after.
+
+**M9 The crow torrent** (stage 3; target 3-14 blocks off; cooldown 15 s). `torrent`: he rears back, grips his lapels,
+rips his coat open wide (the dark inside), leans in; from `pour` to `stop` a stream of crows bursts out of the coat at
+his target from `TORRENT_FROM`: short-lived Plague Crows (a new `TORRENT` mode: no AI, flying straight out in a cone
+about 22 degrees round his aim at 1.2 blocks a tick, gone in a puff of feathers after about a second; two a tick, never
+more than 40 out) with feather and dark smoke particles. Every 4 ticks everything in the cone (12 blocks long) takes 1
+heart and is pushed back a little; he turns after his target at most 3 degrees a tick while he pours, so it can be
+side-stepped. The coat closes at the end.
+
+**M11 The Last Laugh** (once, at 10% health, 35 of 350: the health stops there the first time, like a stage line). He
+plays `laugh_manic` (he can't be hurt) and at `split` 7 copies of him burst out of him in a ring 6 blocks round
+(TricksterClone attackers, each in a puff of straw), all of them carrying on the same laugh in time with his one sound.
+**Only he has crows.** All 7 copies glide and swipe at his target. Hit him within 8 s: every copy pops, he shrieks, the
+fight goes on (no second Last Laugh). 8 s pass: the copies burst into straw and spores and he heals 50.
+
+### New animations (`animation.trickster.<name>`)
+Same quality rules as below (curves, anticipation, follow-through, springs, crows alive, face, no clipping, clean
+blends, the audit clear). Lengths are targets; the generated `TricksterAnims` is the truth. Every one ends where the
+game goes next (idle, or as noted).
+
+| Name | Loop | About | Moments | What happens |
+|---|---|---|---|---|
+| `throw_scythe` | once | 1.1 | `snatch`, `throw` | his right hand snatches the floating scythe, winds it back over his shoulder, flings it spinning; from `throw` the scythe is gone from his model (scaled to 0); ends in idle without it |
+| `catch_scythe` | once | 0.9 | `catch` | the scythe whirls in from in front into his raised right hand, he twirls it once and lets it float (idle's float) |
+| `raise_corn` | once | 1.6 | `corn` | sleeves spread low over the ground, then swept up (the corn bursts up at `corn`), a grin |
+| `stalk` | loop | 1.2 | | his whole body far under the ground, only the top of his hat above the corn (its top 3 blocks over his ground): gliding, the hat cutting along like a fin, a little sway |
+| `stalk_out` | once | 0.5 | `out` | from `stalk`'s depth up out of the corn into his hover, scythe snatched, ending swipe-ready (the swipe follows at once) |
+| `burst_out` | once | 0.6 | `out` | from fully under the ground (`sink`'s end) up into his hover, fast and aggressive, scythe snatched, swipe-ready |
+| `posted` | loop | 3.0 | | hanging on a post: arms out over its crossbar (`POST_CROSSBAR_Y`), head up, eyes lit, a sly grin, a slow sway; the head left free for the game's turn |
+| `spring` | once | 0.7 | `free` | tears free of the post and leaps forward into his hover |
+| `lob3` | once | 2.0 | `reach`, `gourds`, `release` | as `lob` but the sleeve sweeps the whole bandolier taking all three bombs (`bomb_0..2` shrink as he takes them, three gourds in his hand from `gourds`), a fan throw at `release`; the bombs grow back after |
+| `torrent` | once | 2.6 | `open`, `pour`, `stop` | rears back, grips his lapels, rips the coat open (the coat's front parts wide: new bones as the animator needs), leans in, shaking as the crows pour out, then closes the coat |
+
+The old `laugh` is removed (`laugh_whisper`, `laugh_rising`, `laugh_manic` above). `dormant` hangs on his home's real
+post: its arms over the crossbar at `POST_CROSSBAR_Y`, as `posted`.
+
+**Generated points** (blocks, the model's frame as `GOURD_RELEASE`): `SCYTHE_THROW_AT` (the scythe's middle at `throw`),
+`SCYTHE_FLOAT_AT` (the floating scythe's middle in `idle`, where it comes back to), `LOB3_RELEASE` (the three gourds'
+middle at `release`), `TORRENT_FROM` (the open coat's middle at `pour`), `POST_CROSSBAR_Y` (the crossbar's height over
+the ground in `posted`/`dormant`) and `POST_BEHIND` (how far behind his middle the post stands). The scythe's own model
+(`geo|textures/entity/trickmob/trickster_scythe`, its pivot at its middle, lying flat) is exported with the boss's.
+
+### His home: the Rotting Field
+**Where**: Blightwood's second boss (the boss-site planner's slot 1, as the Emberdactyl's volcano is the Cinder Wastes'):
+one in every group of 3 Blightwood patches, never the Rat King's patch, out forever (`BossSites.TRICKSTER_FIELD`; the
+other kept patch still rolls for a regular sewer). Its fit test from the noise: Blightwood all round, gentle ground.
+**What**: about 56 x 56 blocks of dead, rotting farmland (`tools/trickster/field.py` writes its template
+`data/dross/structures/trickster_field/rotting_field.nbt` and its previews `boss-previews/blightwood/trickster/home/`):
+rows of dead corn (`dross:blight_corn`, permanent) with paths between, withered patches of coarse and rooted dirt and
+Sporeloam, rotting pumpkins and hay bales, a broken fence round it with gaps, a collapsed shed, a dry well, an
+overturned cart, Blightcaps and cobwebs, **5-7 ordinary scarecrows** (fence posts, a hay bale body, a carved pumpkin
+head, crossbar arms) dotted about as decoys, and at its centre **his post** (stripped dark oak logs and a crossbar, the
+size in `POST_*`), where he hangs dormant facing the way in. Nothing floating, plants on soil, the lava and water rules
+of the other templates. Built with the land (a structure piece fitted to the ground like the knight ruins': cut and fill
+to its level, a block-a-step blend, trees that grew into it felled once).
+**Him there** (`boss/trickster/home/`): a player (not a spectator) within 96 blocks, its land loaded, not beaten, not
+Peaceful: he comes once, dormant on his post (the keeper, saved per field: beaten never again; removed without dying,
+he comes again). He wakes as always (16 blocks, or a hit) and the opening plays. His reset takes him back onto his post,
+dormant. **Locked** like the other bosses at home (`DrossBoss.lockedAs`, his own Oracle quest, below): a locked player
+doesn't wake him and can't hurt him; the field's blocks are protected until he's beaten (`BossGrounds`).
+**Commands**: `/dross showcase trickster_field` (the field built in front of you, him frozen on his post),
+`/dross boss arena trickster` (the field built at once in front of you with a real dormant Lord of the Flock on his
+post, never locked: for testing), `/dross goto lair trickster` (the nearest field's way in).
+
+### His Oracle quest
+Every boss has a quest (CLAUDE.md, step 19). **"The Lord of the Flock"** (`the_last_laugh`), a boss quest right after
+the Rat King's ("Down the Drain") and before "First Frost" (Blightwood is already scouted, so no kill quest);
+`OracleBoss.TRICKSTER`; its advancement **"The Last Laugh"** (challenge: "Silence the Lord of the Flock in his rotting
+field."), granted on his death to the player credited with it and everyone within 48 blocks (never `/kill`); his offer's
+"Stand back..." line casts the medium spell that opens his home; the Ragged Seeker's three jokes about him and his line
+once he's beaten. First drafts of every line; the user edits them.
+
+### Who builds what tonight (worktrees, merged into trickster-designs)
+- **Animator** (Opus): `tools/trickster/trickmobs/`, `mobs.py`, the generated model, animations, textures and
+  `TricksterAnims.java`, the scythe's own model, the laugh beats, the previews and GIFs.
+- **Fight** (Sonnet): `Trickster.java`, `TricksterClone.java`, `TricksterBody.java`, `TricksterTuning`, `TricksterMove`,
+  `client/`, the scythe entity, `dross:blight_corn` (block, its texture from `tools/trickster/corn.py`, its assets),
+  the posts' displays, the torrent crows, the Last Laugh, the field's crows, 350 health, the new sounds in
+  `tools/trickster/sounds.py`, the fight's GameTests.
+- **Home** (Sonnet): `tools/trickster/field.py`, the field's structure, piece, placement and planner use, `home/` (keeper,
+  data, `TricksterHome`), `BossGrounds`, the three commands, its GameTests.
+- **Quest** (Sonnet): the quest, its lines, advancement, Seeker jokes, `OracleBoss.TRICKSTER`, the quest tests.
+- **Glue** (me, at the merge): `Trickster.lockedAs()`, his reset at home and his death calling `TricksterHome`.
 
 ## Animations (the boss): `animation.trickster.<name>`
 

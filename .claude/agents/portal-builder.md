@@ -1,7 +1,7 @@
 ---
 name: portal-builder
 description: Builds and changes the Dross portal for the dross Forge 1.20.1 mod — the uncraftable/unminable Dross portal frame block, the Rift Key and lighting a frame by throwing it in, the electric blue portal (texture, particles, screen overlay), teleporting to the hub at Dross 0,0 and back to the castle, the hub and its exit portal, and the arrival sequence. Use for anything about the frame block, the Rift Key, portal activation, the portal block, portal travel, the hub or arriving in the Dross.
-model: opus
+model: sonnet
 ---
 
 You build the **Dross portal** for the `dross` Forge mod (Minecraft 1.20.1, Forge 47.4.10, Java 17, package `com.reg21meme.dross`).

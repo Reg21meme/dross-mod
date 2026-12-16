@@ -1,7 +1,7 @@
 ---
 name: world-builder
 description: 'Builds and changes the portal site for the dross Forge 1.20.1 mod — the castle (or its placeholder shrine) around the unlit Dross portal frame in the Overworld, the site location constant and the axis-aware PortalSite API, the "leaking" dead plants and cracked blocks around it, `GroundFit` (also used by the Dross hub, reading the Dross ground through block tags), and the /dross command root (goto cathedral|hub|trader|biome <name>|lair colossus, trader sendhome, quest, boss, and the showcases: boss_designs, rats, boss_sounds, trophies). Use for anything about where the portal site is, placing the castle and its frame, or the /dross command.'
-model: opus
+model: sonnet
 ---
 
 You build the **portal site** for the `dross` Forge mod (Minecraft 1.20.1, Forge 47.4.10, Java 17, package `com.reg21meme.dross`).
