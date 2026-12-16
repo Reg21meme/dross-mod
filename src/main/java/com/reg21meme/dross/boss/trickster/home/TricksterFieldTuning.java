@@ -52,8 +52,8 @@ public final class TricksterFieldTuning
     public static final int HOME_MARGIN = 120;
     /** How far past its template a tree grown into it is followed when felled. */
     public static final int TIDY_REACH = 16;
-    /** He hangs this far in front of his post (blocks along the way in): the animator's POST_BEHIND (TricksterAnims). */
-    public static final double POST_BEHIND = 0.6D;
+    /** He hangs this far in front of his post's logs (blocks along the way in): the animator's POST_BEHIND. */
+    public static final double POST_BEHIND = com.reg21meme.dross.boss.trickster.TricksterAnims.POST_BEHIND;
 
     // ---- The test and showcase builds ----
 

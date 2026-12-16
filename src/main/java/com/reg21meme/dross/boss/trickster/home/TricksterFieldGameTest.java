@@ -346,10 +346,11 @@ public final class TricksterFieldGameTest
                         + ", not a stripped dark oak log");
             }
         }
-        // the crossbar runs across the way in (the template's x): 3 fences each side at the crossbar's height
-        BlockPos bar = base.above(TricksterFieldDesigns.POST_CROSSBAR_Y);
+        // the crossbar runs across the way in (the template's x), in the row in front of the upright: its fences at the
+        // crossbar's height, its middle and CROSSBAR_HALF each side
+        BlockPos bar = base.above(TricksterFieldDesigns.POST_CROSSBAR_Y).relative(run.site.front(), TricksterFieldDesigns.CROSSBAR_DZ);
         net.minecraft.core.Direction across = run.site.front().getClockWise();
-        for (int d = 1; d <= 3; d++)
+        for (int d = 0; d <= TricksterFieldDesigns.CROSSBAR_HALF; d++)
         {
             for (int sign : new int[] {-1, 1})
             {

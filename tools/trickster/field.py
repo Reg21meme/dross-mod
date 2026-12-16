@@ -5,7 +5,8 @@ About 57 x 57 blocks of dead, rotting farmland in Blightwood: rows of dead corn 
 withered patches of coarse and rooted dirt, podzol and Sporeloam, rotting pumpkins and hay bales, a broken fence round
 it with gaps, a collapsed shed, a dry well, an overturned cart, Blightcaps and cobwebs, six ordinary scarecrows (a fence
 post, a hay bale body, a carved pumpkin head, fence arms: decoys) and, in the middle of a cleared plaza, his post: an
-upright of stripped dark oak logs and a crossbar of dark oak fences about 5 blocks over the ground, where he hangs
+upright of stripped dark oak logs and, a block in front of it, a crossbar of dark oak fences 3 blocks over the
+ground, where he hangs
 dormant facing the way in (the south).
 
   python tools/trickster/field.py            template, previews and the Java table
@@ -20,8 +21,8 @@ Built on the shrine kit (tools/shrines: Grid, mc, template, render), like the kn
 over the whole footprint (up to UP over the ground), so the game's tidy-up and the structure itself clear whatever the
 world's decoration grew there.
 
-The animator's POST_CROSSBAR_Y (blocks over the ground, from TricksterAnims) is the one constant below: the crossbar's
-layer over the ground layer. Change it, re-run, and the game follows through the generated table.
+The post is the one his animations are fitted to (trickmobs/post.py, TricksterAnims' POST_* numbers; the constants
+below): change it there, then here, re-run, and the game follows through the generated table.
 
 Checks on every build (a field that breaks one isn't written): nothing floating; every plant on soil (corn on farmland or
 dirt, cobwebs and decorations anywhere); no water or lava; the post's upright and crossbar whole; his spot (the 5 x 5 of the
@@ -52,9 +53,14 @@ G = 5                       # layers under the ground layer (the well's shaft ne
 UP = 9                      # layers over the ground layer that the template holds (air included)
 H = G + UP + 1
 CX = CZ = 28                # the post's column
-POST_CROSSBAR_Y = 5         # the crossbar's layer over the ground layer (the animator's POST_CROSSBAR_Y)
-POST_TOP_Y = POST_CROSSBAR_Y + 2    # the upright's top
-CROSSBAR_HALF = 3           # the crossbar reaches this far to each side of the upright
+# The post he's fitted to (trickmobs/post.py; TricksterAnims' POST_*): the crossbar's fences fill the block from 3 to 4
+# over his ground (POST_CROSSBAR_Y 3.5), so they're on layer 4 over the ground layer; in the row of blocks one in front
+# of the logs (towards the way in: his middle POST_BEHIND 1.8125 in front of the logs', the fences' POST_BAR_BEHIND
+# 0.8125); one fence each side of the middle one (POST_HALF 1); the logs 7 blocks tall (POST_TOP_Y), a fence on top.
+POST_CROSSBAR_Y = 4         # the crossbar's layer over the ground layer
+POST_TOP_Y = 7              # the upright's top
+CROSSBAR_HALF = 1           # the crossbar reaches this far to each side of its middle fence
+CROSSBAR_DZ = 1             # the crossbar's row: this many blocks in front of the upright (south, towards the way in)
 PLAZA_R = 9.5               # the cleared round round the post
 GATE_X = (25, 31)           # the gap in the south fence (the way in)
 FENCE_MIN, FENCE_MAX = 1, 55
@@ -253,13 +259,10 @@ def post(f):
     for y in range(1, POST_TOP_Y + 1):
         g.set(CX, y, CZ, log("y", stripped=True), force=True)
     g.set(CX, POST_TOP_Y + 1, CZ, "minecraft:dark_oak_fence")
+    # the crossbar: three fences in the row in front of the upright, the middle one joined back to it (nothing at or
+    # under its ends: his sleeves lie over them and his hands hang past them)
     for dx in range(-CROSSBAR_HALF, CROSSBAR_HALF + 1):
-        if dx:
-            g.set(CX + dx, POST_CROSSBAR_Y, CZ, "minecraft:dark_oak_fence", force=True)
-    g.set(CX - CROSSBAR_HALF, POST_CROSSBAR_Y + 1, CZ, "minecraft:cobweb")
-    # a tattered rag knotted to each end of the crossbar
-    for dx in (-CROSSBAR_HALF, CROSSBAR_HALF):
-        g.set(CX + dx, POST_CROSSBAR_Y - 1, CZ, "minecraft:cobweb")
+        g.set(CX + dx, POST_CROSSBAR_Y, CZ + CROSSBAR_DZ, "minecraft:dark_oak_fence", force=True)
 
 
 # ------------------------------------------------------------------ the fence round it
@@ -603,16 +606,17 @@ def checks(f):
         s = g.get(CX, y, CZ)
         if s is None or mc.base(s) != "stripped_dark_oak_log":
             problems.append(f"the post's upright is missing at y {y}")
-    for dx in range(-CROSSBAR_HALF, CROSSBAR_HALF + 1):
-        if dx and (g.get(CX + dx, POST_CROSSBAR_Y, CZ) is None or mc.base(g.get(CX + dx, POST_CROSSBAR_Y, CZ)) != "dark_oak_fence"):
-            problems.append(f"the crossbar is missing at dx {dx}")
-    # his spot: the 5 x 5 round the post's front and the hang under the crossbar must be clear
+    bar = {(CX + dx, POST_CROSSBAR_Y, CZ + CROSSBAR_DZ) for dx in range(-CROSSBAR_HALF, CROSSBAR_HALF + 1)}
+    for x, y, z in sorted(bar):
+        if g.get(x, y, z) is None or mc.base(g.get(x, y, z)) != "dark_oak_fence":
+            problems.append(f"the crossbar is missing at dx {x - CX}")
+    # his spot: the 5 x 5 in front of the post (but the crossbar) and the hang under the crossbar must be clear
     blocked = []
     for dx in range(-2, 3):
         for dz in range(1, 5):
             for y in range(1, UP + 1):
                 s = g.get(CX + dx, y, CZ + dz)
-                if s is not None and not mc.is_air(s):
+                if (CX + dx, y, CZ + dz) not in bar and s is not None and not mc.is_air(s):
                     blocked.append((CX + dx, y, CZ + dz, mc.base(s)))
     for dx in (-1, 0, 1):
         for dz in (-1, 0, 1):
@@ -712,6 +716,9 @@ public final class TricksterFieldDesigns
     public static final int POST_X = {CX};
     public static final int POST_Z = {CZ};
     public static final int POST_CROSSBAR_Y = {POST_CROSSBAR_Y};
+    /** The crossbar's row: this many blocks in front of the upright (towards the way in); its fences each side of its middle. */
+    public static final int CROSSBAR_DZ = {CROSSBAR_DZ};
+    public static final int CROSSBAR_HALF = {CROSSBAR_HALF};
     public static final int POST_TOP_Y = {POST_TOP_Y};
     /** The gap in the south fence (template x, both ends included) and the middle of the worn path from it. */
     public static final int GATE_FROM_X = {GATE_X[0]};

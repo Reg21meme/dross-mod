@@ -283,11 +283,7 @@ public final class TricksterTuning
     /** Nobody finds him in this long (12 s; stage 3: 10 s): everyone springs off and lunges, the clones fighting 4 s. */
     public static final int[] POSTS_TICKS = {0, 240, 200};
     public static final int POSTS_SPRING_FIGHT = 80;
-    /** A post: this tall (over the ground) and this wide; its crossbar this long and this thick. */
-    public static final float POST_HEIGHT = 5.2F;
-    public static final float POST_WIDTH = 0.42F;
-    public static final float POST_BAR_LENGTH = 3.4F;
-    public static final float POST_BAR_THICK = 0.32F;
+    /** (A post's shape is the one he's fitted to: TricksterAnims' POST_* numbers, the same blocks as his home's post.) */
     /** The posts come up (and sink away) over this many ticks. */
     public static final int POST_RISE_TICKS = 14;
     /** A clone's poison cloud when a posted one is hit: this wide, this long. */

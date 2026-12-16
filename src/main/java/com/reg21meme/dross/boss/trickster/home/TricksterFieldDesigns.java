@@ -20,7 +20,10 @@ public final class TricksterFieldDesigns
     /** The post's upright column (template x and z) and the heights of its crossbar and top over the ground layer. */
     public static final int POST_X = 28;
     public static final int POST_Z = 28;
-    public static final int POST_CROSSBAR_Y = 5;
+    public static final int POST_CROSSBAR_Y = 4;
+    /** The crossbar's row: this many blocks in front of the upright (towards the way in); its fences each side of its middle. */
+    public static final int CROSSBAR_DZ = 1;
+    public static final int CROSSBAR_HALF = 1;
     public static final int POST_TOP_Y = 7;
     /** The gap in the south fence (template x, both ends included) and the middle of the worn path from it. */
     public static final int GATE_FROM_X = 25;

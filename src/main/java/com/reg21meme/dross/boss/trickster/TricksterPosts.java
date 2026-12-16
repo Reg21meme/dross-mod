@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -27,8 +28,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The scarecrow posts of the Lord of the Flock's Posts move (BOSS_PLAN.md, move 6): a weathered post of stripped dark oak
- * and a crossbar, each a block display (nothing in the world is changed), the same size as his home's post. They come up
+ * The scarecrow posts of the Lord of the Flock's Posts move (BOSS_PLAN.md, move 6): a column of stripped dark oak logs and a
+ * crossbar of dark oak fences, each block a block display (nothing in the world is changed), the very post of his home
+ * (the one his animations are fitted to: TricksterAnims' POST_* numbers). They come up
  * out of the ground over {@link TricksterTuning#POST_RISE_TICKS} ticks and sink away again; one saved with its land
  * (the boss isn't there to take it away) doesn't come back, and every one is removed when the server stops.
  */
@@ -50,36 +52,60 @@ public final class TricksterPosts
 
     private TricksterPosts() {}
 
+    /** How far a post sinks under the ground (its whole height, the fence cap on its logs included). */
+    private static final float SINK = TricksterAnims.POST_TOP_Y + 1.0F;
+
     /**
      * A post standing behind a scarecrow whose position is {@code at} (its hover over the ground included), facing
-     * {@code yaw}: its post and its crossbar, rising out of the ground. Returns their ids.
+     * {@code yaw}, rising out of the ground: the very post he's fitted to (TricksterAnims' POST_* numbers, his home's
+     * blocks): a column of stripped dark oak logs {@code POST_TOP_Y} blocks tall with a dark oak fence on top, its middle
+     * {@code POST_BEHIND} behind him, and the crossbar, three dark oak fences in the row of blocks in front of it (their
+     * middle {@code POST_BAR_BEHIND} behind him) from 3 to 4 blocks up, the middle one joined back to the logs. Each is
+     * a block display, placed at the logs' foot and turned with him (its +z his front, its +x his left). Returns their
+     * ids.
      */
     public static List<UUID> raise(ServerLevel level, Vec3 at, float yaw)
     {
         double yawRad = Math.toRadians(yaw);
         double behind = TricksterAnims.POST_BEHIND;
         Vec3 foot = new Vec3(at.x + Math.sin(yawRad) * behind, at.y - TricksterTuning.HOVER, at.z - Math.cos(yawRad) * behind);
-        float w = TricksterTuning.POST_WIDTH;
-        float h = TricksterTuning.POST_HEIGHT;
-        float bar = TricksterTuning.POST_BAR_LENGTH;
-        float thick = TricksterTuning.POST_BAR_THICK;
-        float barY = TricksterAnims.POST_CROSSBAR_Y - thick * 0.5F;
-        List<UUID> ids = new ArrayList<>();
-        Entity post = display(level, foot, yaw, w, h, -w * 0.5F, -h, -w * 0.5F);
-        Entity cross = display(level, foot, yaw, bar, thick, -bar * 0.5F, barY - h, -thick * 0.5F, thick);
-        long now = level.getGameTime();
-        for (Entity e : new Entity[] {post, cross})
+        float top = TricksterAnims.POST_TOP_Y;
+        // the crossbar's row of blocks: one block in front of the logs; its fences' bottom 3 blocks up
+        float barZ = (float) (TricksterAnims.POST_BEHIND - TricksterAnims.POST_BAR_BEHIND) - 0.5F;
+        float barY = TricksterAnims.POST_CROSSBAR_Y - 0.5F;
+        int half = Math.round(TricksterAnims.POST_HALF);
+        BlockState log = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,
+                net.minecraft.core.Direction.Axis.Y);
+        BlockState fence = Blocks.DARK_OAK_FENCE.defaultBlockState();
+        List<BlockState> states = new ArrayList<>();
+        List<float[]> shapes = new ArrayList<>();
+        // the logs, and the fence capping them (each shape: scale x y z, translation x y z, standing)
+        states.add(log);
+        shapes.add(new float[] {1.0F, top, 1.0F, -0.5F, 0.0F, -0.5F});
+        states.add(fence);
+        shapes.add(new float[] {1.0F, 1.0F, 1.0F, -0.5F, top, -0.5F});
+        // the crossbar's fences (east is the display's +x, his left), each joined to its neighbours, the middle to the logs
+        for (int k = -half; k <= half; k++)
         {
+            states.add(fence.setValue(FenceBlock.EAST, k < half).setValue(FenceBlock.WEST, k > -half)
+                    .setValue(FenceBlock.NORTH, k == 0));
+            shapes.add(new float[] {1.0F, 1.0F, 1.0F, k - 0.5F, barY, barZ});
+        }
+        List<UUID> ids = new ArrayList<>();
+        long now = level.getGameTime();
+        for (int i = 0; i < states.size(); i++)
+        {
+            float[] standing = shapes.get(i);
+            // it starts sunk its whole height under the ground, and rises
+            Entity e = display(level, foot, yaw, states.get(i), standing[0], standing[1], standing[2], standing[3],
+                    standing[4] - SINK, standing[5]);
             if (e == null)
             {
                 continue;
             }
             ids.add(e.getUUID());
-            CompoundTag rise = new CompoundTag();
-            boolean isPost = e == post;
-            float[] standing = {isPost ? w : bar, isPost ? h : thick, isPost ? w : thick,
-                    isPost ? -w * 0.5F : -bar * 0.5F, isPost ? 0.0F : barY, isPost ? -w * 0.5F : -thick * 0.5F};
             FINAL.put(e.getUUID(), standing);
+            CompoundTag rise = new CompoundTag();
             rise.put("transformation", shape(standing[0], standing[1], standing[2], standing[3], standing[4], standing[5]));
             rise.putInt("start_interpolation", 0);
             rise.putInt("interpolation_duration", TricksterTuning.POST_RISE_TICKS);
@@ -107,7 +133,7 @@ public final class TricksterPosts
             }
             // (it sinks by the post's own height, out of sight under the ground)
             CompoundTag sunk = new CompoundTag();
-            sunk.put("transformation", shape(f[0], f[1], f[2], f[3], f[4] - TricksterTuning.POST_HEIGHT, f[5]));
+            sunk.put("transformation", shape(f[0], f[1], f[2], f[3], f[4] - SINK, f[5]));
             sunk.putInt("start_interpolation", 0);
             sunk.putInt("interpolation_duration", TricksterTuning.POST_RISE_TICKS);
             retransform(e, sunk);
@@ -128,19 +154,12 @@ public final class TricksterPosts
         }
     }
 
-    private static Entity display(ServerLevel level, Vec3 foot, float yaw, float w, float h, float tx, float ty, float tz)
+    private static Entity display(ServerLevel level, Vec3 foot, float yaw, BlockState state, float sx, float sy, float sz,
+                                  float tx, float ty, float tz)
     {
-        return display(level, foot, yaw, w, h, tx, ty, tz, w);
-    }
-
-    private static Entity display(ServerLevel level, Vec3 foot, float yaw, float sx, float sy, float tx, float ty, float tz,
-                                  float sz)
-    {
-        BlockState log = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,
-                net.minecraft.core.Direction.Axis.Y);
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:block_display");
-        tag.put("block_state", NbtUtils.writeBlockState(log));
+        tag.put("block_state", NbtUtils.writeBlockState(state));
         tag.put("transformation", shape(sx, sy, sz, tx, ty, tz));
         tag.putFloat("view_range", 2.0F);
         ListTag tags = new ListTag();
