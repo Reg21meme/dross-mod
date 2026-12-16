@@ -530,11 +530,85 @@ def face_spring(t):
                   (0.58, mix((0.3, SNARL))), (0.7, NEUTRAL)])(t)
 
 
+def face_throw_scythe(t):
+    # a sly glance as he snatches it (snatch 0.16), the eyes narrowing and the lips drawn back as he winds it back over
+    # his shoulder, a shout as he flings it (throw 0.62), then a wide, gleeful grin watching it go, his leer again
+    return track([(0.0, NEUTRAL), (0.16, mix(SLY, dict(grin_l=9.0, grin_r=6.0))),
+                  (0.42, mix(MAD, dict(eye_l=0.55, eye_r=0.5, grin_l=-6.0, grin_r=-7.0, jaw=0.3))),
+                  (0.56, mix(MAD, dict(eye_l=0.5, eye_r=0.45, grin_l=-8.0, grin_r=-8.0, jaw=0.5))),
+                  (0.66, mix(SHOUT, dict(jaw=2.4)), "hit"), (0.8, mix(GRIN, dict(jaw=1.0, eye_l=1.15, eye_r=1.12))),
+                  (0.96, mix(GRIN, dict(jaw=0.4))), (1.1, NEUTRAL)])(t)
+
+
+def face_catch_scythe(t):
+    # eyes on it as it comes whirling in, a grin spreading (the brows up); the catch (0.3) a snap of the jaw, then a
+    # gleeful grin as he twirls it, his leer as he lets it float
+    return track([(0.0, NEUTRAL), (0.2, mix(SLY, dict(eye_l=1.12, eye_r=1.1, brow_l=0.5, brow_r=0.4, grin_l=10.0,
+                                                    grin_r=9.0))),
+                  (0.33, mix(GRIN, dict(jaw=1.1, eye_l=0.8, eye_r=0.78)), "hit"),
+                  (0.52, mix(GRIN, dict(grin_l=18.0, grin_r=17.0, jaw=0.5))), (0.7, mix(SLY, dict(grin_l=8.0))),
+                  (0.9, NEUTRAL)])(t)
+
+
+def face_lob3(t):
+    # a greedy grin as he reaches for the vine (reach 0.35), glee as he plucks three (gourds 0.9), eyes narrowing in the
+    # wind-up, a cackle as he flings them (release 1.45), a wink after them, his leer
+    f = track([(0.0, NEUTRAL), (0.35, mix(SLY, dict(grin_l=11.0, grin_r=9.0, brow_l=0.6))),
+               (0.7, mix(GRIN, dict(jaw=0.5, eye_l=0.82, eye_r=0.8))),
+               (0.95, mix(GRIN, dict(jaw=0.8, grin_l=18.0, grin_r=17.0, eye_l=0.7, eye_r=0.66))),
+               (1.3, mix(MAD, dict(eye_l=0.55, eye_r=0.5, grin_l=6.0, grin_r=5.0, jaw=0.4))),
+               (1.5, mix(GLEE, dict(jaw=2.2)), "hit"), (1.66, mix(GLEE, dict(jaw=1.4))), (1.78, WINK),
+               (2.0, NEUTRAL)])(t)
+    # (a short cackle: the jaw chattering after the release)
+    k = smooth((t - 1.5) / 0.05) * (1.0 - smooth((t - 1.7) / 0.08))
+    f["jaw"] = f["jaw"] + 0.35 * k * math.sin(2.0 * math.pi * 11.0 * (t - 1.5))
+    return f
+
+
+def face_raise_corn(t):
+    # intent as he bows over the ground (eyes narrowed, lips pressed, a knowing smile creeping in), then a wide cackling
+    # grin as he sweeps it up and the corn bursts (corn 0.95), his leer again
+    f = track([(0.0, NEUTRAL), (0.2, mix(SLY, dict(eye_l=0.8, eye_r=0.75))),
+               (0.55, mix(MAD, dict(eye_l=0.5, eye_r=0.46, grin_l=6.0, grin_r=4.0, jaw=0.1))),
+               (0.98, mix(GLEE, dict(jaw=2.3, eye_l=1.05, eye_r=1.05, glow=1.25)), "hit"),
+               (1.2, mix(GRIN, dict(jaw=1.2))), (1.42, mix(SLY, dict(grin_l=9.0, grin_r=7.0))),
+               (1.6, NEUTRAL)])(t)
+    k = smooth((t - 0.98) / 0.05) * (1.0 - smooth((t - 1.2) / 0.1))
+    f["jaw"] = f["jaw"] + 0.32 * k * math.sin(2.0 * math.pi * 10.0 * (t - 0.98))
+    return f
+
+
+STALK_T = 1.2
+
+
+def face_stalk(t):
+    # under the corn: eyes narrowed, a hungry grin (nobody sees it; it's his face as he bursts out of it)
+    g = loop_curve(t, [(0.0, 0.0), (0.6, 1.0)], STALK_T)
+    return lerp(mix(SLY, dict(eye_l=0.6, eye_r=0.55, grin_l=12.0, grin_r=10.0)),
+                mix(SLY, dict(eye_l=0.55, eye_r=0.5, grin_l=14.0, grin_r=12.0, jaw=0.2)), g)
+
+
+def face_stalk_out(t):
+    # the stalk's hungry grin torn open into a snarl as he bursts out (out 0.16), mad as he drops into his hover, his
+    # leer for the swipe's start
+    return track([(0.0, mix(SLY, dict(eye_l=0.6, eye_r=0.55, grin_l=12.0, grin_r=10.0))),
+                  (0.18, mix(SNARL, dict(jaw=2.2, eye_l=1.2, eye_r=1.2)), "hit"), (0.32, mix(MAD, dict(jaw=0.8))),
+                  (0.5, NEUTRAL)])(t)
+
+
+def face_burst_out(t):
+    # a roar as he bursts out of the ground (out 0.16), a snarl as he lands, his leer for the swipe's start
+    return track([(0.0, mix(SNARL, dict(jaw=0.6))), (0.18, mix(ROAR, dict(jaw=2.5)), "hit"),
+                  (0.36, mix(SNARL, dict(jaw=1.0))), (0.6, NEUTRAL)])(t)
+
+
 FACES = dict(dormant=face_dormant, idle=face_idle, glide=face_glide, dash=face_dash, wake=face_wake,
              hurt=face_hurt, swipe=face_swipe, swipe3=face_swipe3, send_crows=face_send_crows, lob=face_lob,
              laugh_whisper=face_laugh_whisper, laugh_rising=face_laugh_rising, laugh_manic=face_laugh_manic,
              arm=face_arm, sink=face_sink, rise=face_rise, rest=face_rest, pop=face_pop,
-             death=face_death, posted=face_posted, spring=face_spring)
+             death=face_death, posted=face_posted, spring=face_spring, throw_scythe=face_throw_scythe,
+             catch_scythe=face_catch_scythe, lob3=face_lob3,
+             raise_corn=face_raise_corn, stalk=face_stalk, stalk_out=face_stalk_out, burst_out=face_burst_out)
 
 
 def for_anim(name):
