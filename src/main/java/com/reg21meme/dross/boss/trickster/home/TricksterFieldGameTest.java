@@ -500,7 +500,9 @@ public final class TricksterFieldGameTest
         UUID first;
         ChunkPos middle;
         boolean held;
-        static final int RADIUS = 4;
+        // (a region ticket keeps entities ticking only RADIUS - 2 chunks out from its middle: the field and its 16-block
+        // margin reach 3 chunks out from its start chunk, so 6 leaves room; 4 left the outer ring loaded but asleep)
+        static final int RADIUS = 6;
 
         Run(ServerLevel level)
         {
