@@ -34,7 +34,7 @@ public final class TricksterFieldBuilder
         Direction look = Direction.fromYRot(yaw);
         int x = Mth.floor(from.x) + look.getStepX() * TricksterFieldTuning.SHOW_AHEAD;
         int z = Mth.floor(from.z) + look.getStepZ() * TricksterFieldTuning.SHOW_AHEAD;
-        int ground = Mth.floor(from.y - 1.0E-3D) - 1;
+        int ground = Mth.floor(from.y + 1.0E-3D) - 1;
         return build(level, new TricksterFieldSite(x, z, ground, look.getOpposite()));
     }
 

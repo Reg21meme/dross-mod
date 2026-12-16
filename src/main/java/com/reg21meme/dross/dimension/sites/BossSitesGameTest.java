@@ -3,6 +3,7 @@ package com.reg21meme.dross.dimension.sites;
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.DrossColors;
+import com.reg21meme.dross.boss.trickster.home.TricksterFields;
 import com.reg21meme.dross.dimension.DrossBiomes;
 import com.reg21meme.dross.dimension.ModDimensions;
 import com.reg21meme.dross.dimension.sewer.SewerSites;
@@ -65,8 +66,8 @@ import org.slf4j.Logger;
  *       furthest first: every answer (each place's patch, the numbered patches, the first groups' plans and their site
  *       chunks) is the same. Also: the quick biome sampler is in use and agrees with Minecraft's on 20,000 columns.</li>
  *   <li>{@link #sewersStartAtTheirPlannedSites}: in this world, every planned sewer of Blightwood's first two groups
- *       starts in its planned chunk, as the right kind (dross:rat_cave or dross:sewers), and none starts in the deepest
- *       chunk of a kept patch without one.</li>
+ *       starts in its planned chunk, as the right kind (dross:rat_cave or dross:sewers), the Rotting Field (the second boss,
+ *       slot 1) starts in its own with no sewer, and none starts in the deepest chunk of a kept patch without one.</li>
  *   <li>{@link #bossSitesMap}: with {@code DROSS_SEWER_PREVIEWS=1} or {@code DROSS_TERRAIN_PREVIEWS=1}, draws
  *       {@code terrain-previews/boss_sites.png}: this world's land round the hub, its Cinder Wastes and Blightwood patches
  *       numbered by distance, their groups of 3, and what each holds.</li>
@@ -271,16 +272,30 @@ public final class BossSitesGameTest
                 {
                     problems.add("seed " + seed + " " + name + " group " + (g + 1) + ": slots " + group.slots() + " (0, 1 and 2 expected)");
                 }
+                if (b.second() != null && group.secondSite().isPresent())
+                {
+                    // the second boss (Blightwood's Rotting Field, the Cinder Wastes' volcano): in slot 1, never in the boss's patch
+                    Site second = group.secondSite().get();
+                    if (second.use() != b.second() || group.slotOf(second.patch()) != 1
+                            || group.bossSite().isPresent() && group.bossSite().get().patch().id() == second.patch().id())
+                    {
+                        problems.add("seed " + seed + " " + name + " group " + (g + 1) + ": the second boss is in slot " + group.slotOf(second.patch())
+                                + (second.use() != b.second() ? " and isn't " + b.second() : ""));
+                    }
+                    checkInside(problems, seed, name, g, second, a);
+                }
                 for (int k = 0; k < group.patches().size(); k++)
                 {
                     Patch p = group.patches().get(k);
                     boolean boss = group.slots().get(k) == 0;
+                    boolean second = group.secondSite().isPresent() && group.secondSite().get().patch().id() == p.id();
                     Optional<Site> filler = group.fillers().get(k);
-                    if (boss && (filler.isPresent() || group.rolled().get(k)))
+                    if ((boss || second) && (filler.isPresent() || group.rolled().get(k)))
                     {
-                        problems.add("seed " + seed + " " + name + " group " + (g + 1) + ": the boss's patch " + p.number() + " also has a filler");
+                        problems.add("seed " + seed + " " + name + " group " + (g + 1) + ": the " + (boss ? "boss's" : "second boss's") + " patch "
+                                + p.number() + " also has a filler");
                     }
-                    if (!boss && b.filler() != null)
+                    if (!boss && !second && b.filler() != null)
                     {
                         kept++;
                         if (group.rolled().get(k))
@@ -357,6 +372,8 @@ public final class BossSitesGameTest
             s.append(']');
         }
         g.bossSite().ifPresent(b -> s.append(" boss ").append(b.patch().number()).append(" at ").append(b.pos().toShortString())
+                .append(b.relaxed() ? " (smallest form)" : ""));
+        g.secondSite().ifPresent(b -> s.append(" second ").append(b.patch().number()).append(" at ").append(b.pos().toShortString())
                 .append(b.relaxed() ? " (smallest form)" : ""));
         return s.toString();
     }
@@ -566,10 +583,21 @@ public final class BossSitesGameTest
                         for (int k = 0; k < group.patches().size(); k++)
                         {
                             Patch p = group.patches().get(k);
-                            Optional<Site> site = group.slots().get(k) == 0 ? group.bossSite() : group.fillers().get(k);
+                            boolean second = group.secondSite().isPresent() && group.secondSite().get().patch().id() == p.id();
+                            Optional<Site> site = group.slots().get(k) == 0 ? group.bossSite() : second ? group.secondSite() : group.fillers().get(k);
                             if (site.isPresent())
                             {
                                 sites++;
+                                if (second)
+                                {
+                                    // the Lord of the Flock's Rotting Field: its structure starts here, and no sewer does
+                                    if (start(dross, TricksterFields.STRUCTURE, site.get().chunk()) == null || start(dross, Sewers.SEWERS, site.get().chunk()) != null
+                                            || start(dross, Sewers.RAT_CAVE, site.get().chunk()) != null)
+                                    {
+                                        problems.add("no " + TricksterFields.STRUCTURE.location() + " (alone) starts in its planned chunk " + site.get().chunk() + " (patch " + p.number() + ")");
+                                    }
+                                    continue;
+                                }
                                 ResourceKey<Structure> want = site.get().use() == BossSites.RAT_KING_SEWER ? Sewers.RAT_CAVE : Sewers.SEWERS;
                                 ResourceKey<Structure> other = want == Sewers.RAT_CAVE ? Sewers.SEWERS : Sewers.RAT_CAVE;
                                 if (start(dross, want, site.get().chunk()) == null || start(dross, other, site.get().chunk()) != null)
