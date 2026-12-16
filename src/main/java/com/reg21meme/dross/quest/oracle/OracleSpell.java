@@ -214,6 +214,9 @@ public final class OracleSpell
             case RAT_KING -> BossSites.RAT_KING_SEWER;
             case HUNTSMAN -> BossSites.HUNTSMAN_VILLAGE;
             case EMBERDACTYL -> BossSites.EMBER_VOLCANO;
+            // The Lord of the Flock's rotting field: the home helper's planner use is wired here at the merge; until then
+            // the spell strikes the way the Oracle faces.
+            case TRICKSTER -> null;
         };
     }
 }

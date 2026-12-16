@@ -314,7 +314,7 @@ public final class OracleQuestGameTest
             List<OracleQuest> casting = OracleQuests.ALL.stream().filter(OracleQuests::castsSpell).toList();
             expect(casting.equals(List.of(OracleQuests.GIANT_SLAYER)), "the quests whose hand-in casts the spell are " + casting);
             java.util.Map<OracleQuest, Integer> spells = java.util.Map.of(OracleQuests.SET_IN_STONE, 4, OracleQuests.BENEATH_THE_ROT, 2,
-                    OracleQuests.DOWN_THE_DRAIN, 3, OracleQuests.FIRST_FROST, 3, OracleQuests.THE_HUNTER_HUNTED, 3,
+                    OracleQuests.DOWN_THE_DRAIN, 3, OracleQuests.THE_LAST_LAUGH, 3, OracleQuests.FIRST_FROST, 3, OracleQuests.THE_HUNTER_HUNTED, 3,
                     OracleQuests.WINGS_CLIPPED, 3);
             for (OracleQuest quest : OracleQuests.ALL)
             {
@@ -479,6 +479,21 @@ public final class OracleQuestGameTest
             DrossAdvancements.grant(fighter, DrossAdvancements.DOWN_THE_DRAIN);
             expectAt(fighter, OracleQuests.DOWN_THE_DRAIN, OracleState.DONE, "once Down the Drain is earned");
 
+            // The Lord of the Flock's quest ends with his advancement, and First Frost comes next.
+            ServerPlayer laugher = join(h, players, "oracle_last_laugher", GameType.CREATIVE);
+            OracleProgress.setQuest(laugher, OracleQuests.THE_LAST_LAUGH);
+            hearOffer(laugher);
+            expectAt(laugher, OracleQuests.THE_LAST_LAUGH, OracleState.ACTIVE, "without The Last Laugh, after its offer");
+            String laughRemind = click(laugher);
+            expect(laughRemind.equals(OracleQuests.THE_LAST_LAUGH.key("remind")), "a going boss quest should remind, not " + laughRemind);
+            DrossAdvancements.grant(laugher, DrossAdvancements.THE_LAST_LAUGH);
+            expectAt(laugher, OracleQuests.THE_LAST_LAUGH, OracleState.DONE, "once The Last Laugh is earned");
+            for (int i = 0; i < OracleQuests.THE_LAST_LAUGH.doneLines(); i++)
+            {
+                click(laugher);
+            }
+            expectAt(laugher, OracleQuests.FIRST_FROST, OracleState.AVAILABLE, "after the Lord of the Flock's thanks");
+
             // A boss advancement that isn't this quest's changes nothing.
             ServerPlayer other = join(h, players, "oracle_wrong_boss", GameType.CREATIVE);
             OracleProgress.setQuest(other, OracleQuests.THE_HUNTER_HUNTED);
@@ -509,6 +524,9 @@ public final class OracleQuestGameTest
             expect(BossGrounds.hasBeaten(digger, OracleBoss.RAT_KING),
                     "with Down the Drain held, the Rat King's home should be open, his quest only waiting to be given");
             expect(!BossGrounds.hasBeaten(digger, OracleBoss.HUNTSMAN), "Down the Drain doesn't open the Huntsman's village");
+            expect(!BossGrounds.hasBeaten(digger, OracleBoss.TRICKSTER), "Down the Drain doesn't open the Lord of the Flock's field");
+            DrossAdvancements.grant(digger, DrossAdvancements.THE_LAST_LAUGH);
+            expect(BossGrounds.hasBeaten(digger, OracleBoss.TRICKSTER), "The Last Laugh should open the Lord of the Flock's field");
 
             ServerPlayer early = join(h, players, "grounds_early", GameType.SURVIVAL);
             DrossAdvancements.grant(early, DrossAdvancements.WINGS_CLIPPED);
@@ -647,6 +665,12 @@ public final class OracleQuestGameTest
             hearOffer(player);
             expectBosses(player, "the Rat King's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
 
+            // The Lord of the Flock: his field opens on his offer, with no land of its own to open.
+            OracleProgress.setQuest(player, OracleQuests.THE_LAST_LAUGH);
+            expectBosses(player, "the Lord of the Flock's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
+            hearOffer(player);
+            expectBosses(player, "the Lord of the Flock's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER);
+
             // First Frost: Rimefall opens on its offer's spell line.
             OracleProgress.setQuest(player, OracleQuests.FIRST_FROST);
             expectLands(player, "First Frost waiting", forest, DrossBiomes.GRAVECRAGS, DrossBiomes.CINDER_WASTES,
@@ -654,15 +678,15 @@ public final class OracleQuestGameTest
             hearOffer(player);
             expectLands(player, "First Frost's offer heard", forest, DrossBiomes.GRAVECRAGS, DrossBiomes.CINDER_WASTES,
                     DrossBiomes.BLIGHTWOOD, DrossBiomes.SEWERS, DrossBiomes.RIMEFALL);
-            expectBosses(player, "First Frost going", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
+            expectBosses(player, "First Frost going", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER);
 
             OracleProgress.setQuest(player, OracleQuests.THE_HUNTER_HUNTED);
-            expectBosses(player, "the Huntsman's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
+            expectBosses(player, "the Huntsman's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER);
             hearOffer(player);
-            expectBosses(player, "the Huntsman's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.HUNTSMAN);
+            expectBosses(player, "the Huntsman's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER, OracleBoss.HUNTSMAN);
 
             OracleProgress.setQuest(player, OracleQuests.WINGS_CLIPPED);
-            expectBosses(player, "the Emberdactyl's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.HUNTSMAN);
+            expectBosses(player, "the Emberdactyl's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER, OracleBoss.HUNTSMAN);
             hearOffer(player);
             expectBosses(player, "the Emberdactyl's offer heard", OracleBoss.values());
 
@@ -720,7 +744,7 @@ public final class OracleQuestGameTest
                 expect(OracleSpell.lastCast().quest().equals(giants.id()), "the giants' hand-in should cast their spell");
 
                 // Every other spell: on its quest's offer line, not before or after, and none at its hand-in.
-                for (OracleQuest quest : List.of(OracleQuests.SET_IN_STONE, OracleQuests.BENEATH_THE_ROT, OracleQuests.WINGS_CLIPPED))
+                for (OracleQuest quest : List.of(OracleQuests.SET_IN_STONE, OracleQuests.BENEATH_THE_ROT, OracleQuests.THE_LAST_LAUGH, OracleQuests.WINGS_CLIPPED))
                 {
                     OracleProgress.setQuest(player, quest);
                     before = OracleSpell.lastCast();
@@ -878,6 +902,12 @@ public final class OracleQuestGameTest
             expectAt(player, OracleQuests.BENEATH_THE_ROT, OracleState.DONE, "after three rats");
             QuestCommands.skip(source, player);
             expectAt(player, OracleQuests.DOWN_THE_DRAIN, OracleState.AVAILABLE, "after skipping the thanks");
+            QuestCommands.skip(source, player);
+            expectAt(player, OracleQuests.THE_LAST_LAUGH, OracleState.AVAILABLE, "after skipping the Rat King");
+            expect(QuestCommands.set(source, player, OracleQuests.THE_LAST_LAUGH.id()) == 1, "set the_last_laugh failed");
+            QuestCommands.skip(source, player);
+            expect(!DrossAdvancements.has(player, DrossAdvancements.THE_LAST_LAUGH), "skipping a boss quest mustn't grant the boss's advancement");
+            expectAt(player, OracleQuests.FIRST_FROST, OracleState.AVAILABLE, "after skipping the Lord of the Flock");
 
             QuestCommands.set(source, player, OracleQuests.DEFEAT_THE_DROSS.id());
             QuestCommands.skip(source, player);
@@ -887,13 +917,15 @@ public final class OracleQuestGameTest
             QuestCommands.status(source, player);
 
             DrossAdvancements.grant(player, DrossAdvancements.SET_IN_STONE);
+            DrossAdvancements.grant(player, DrossAdvancements.THE_LAST_LAUGH);
             QuestCommands.reset(source, player);
             expectAt(player, OracleQuests.ORACLE_PLEA, OracleState.AVAILABLE, "after reset");
             for (String id : OracleQuests.ownAdvancements())
             {
                 expect(!DrossAdvancements.has(player, id), "reset should take away dross:" + id);
             }
-            expect(DrossAdvancements.has(player, DrossAdvancements.SET_IN_STONE), "reset leaves the bosses' advancements alone");
+            expect(DrossAdvancements.has(player, DrossAdvancements.SET_IN_STONE) && DrossAdvancements.has(player, DrossAdvancements.THE_LAST_LAUGH),
+                    "reset leaves the bosses' advancements alone");
             expect(OracleProgress.kills(player) == 0, "reset clears the kills");
         });
     }

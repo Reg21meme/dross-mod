@@ -14,7 +14,9 @@ public enum OracleBoss
     /** The Huntsman and his Alpha Moose (quest "the_hunter_hunted"). */
     HUNTSMAN,
     /** The Emberdactyl and its young (quest "wings_clipped"). */
-    EMBERDACTYL;
+    EMBERDACTYL,
+    /** The Lord of the Flock, the Blightwood trickster in his rotting field (quest "the_last_laugh"). */
+    TRICKSTER;
 
     /** The quest that has to be reached before this boss fights the player. */
     public OracleQuest quest()
