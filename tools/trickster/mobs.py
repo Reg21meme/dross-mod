@@ -41,7 +41,8 @@ from kit import anims as KA  # noqa: E402
 from kit.previews import font  # noqa: E402
 from rimekit import mobkit, texture, uvpack, view as V, zfight  # noqa: E402
 
-from trickmobs import a_arm, a_cast, a_death, a_field, a_laugh, a_melee, a_move, audit, rig as R, tkit  # noqa: E402
+from trickmobs import a_arm, a_cast, a_corn, a_death, a_field, a_laugh, a_melee, a_move, a_post, a_scythe  # noqa: E402
+from trickmobs import a_torrent, audit, post as PO, rig as R, scythe as SC, tkit  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "dross")
 GEO = os.path.join(ASSETS, "geo", "entity", "trickmob")
@@ -53,8 +54,12 @@ CROW_TABLE = os.path.join(HERE, "trickmobs", "plague_crow.json")
 MODEL = "trickster"
 TEX_KEYS = (("glow", "_glow"), ("ice", "_clear"), ("iceglow", "_clearglow"))
 ORDER = ("dormant", "wake", "idle", "glide", "dash", "swipe", "swipe3", "send_crows", "lob", "laugh_whisper",
-         "laugh_rising", "laugh_manic", "arm", "sink", "rise", "rest", "hurt", "pop", "death")
-MODULES = (a_move, a_arm, a_field, a_melee, a_cast, a_laugh, a_death)   # (a_move first: the others start from its loops)
+         "laugh_rising", "laugh_manic", "arm", "sink", "rise", "rest", "hurt", "pop", "death",
+         # (round 2's new moves)
+         "throw_scythe", "catch_scythe", "raise_corn", "stalk", "stalk_out", "burst_out", "posted", "spring", "lob3",
+         "torrent")
+# (a_move first: the others start from its loops; a_field before a_corn: burst_out starts from sink's end)
+MODULES = (a_move, a_arm, a_field, a_melee, a_cast, a_laugh, a_death, a_post, a_scythe, a_corn, a_torrent)
 VIEW = (32.0, 10.0)
 DENSITY = 2.0               # texels a unit: the Plague Crow mob's, so the perched crows look exactly like it
 GIF_STEP = 0.05
@@ -176,6 +181,48 @@ def gourd_release(m, anims):
     return p / 16.0
 
 
+def _unscaled(pose, bones):
+    """A sampled pose with these bones' scales put back to 1 (the scythe after its throw, the gourds)."""
+    pose = dict(pose)
+    for b in bones:
+        if b in pose:
+            pose[b] = (pose[b][0], pose[b][1], (1.0, 1.0, 1.0))
+    return pose
+
+
+def round2_points(m, rig, anims):
+    """Round 2's generated points (blocks, the model's frame as GOURD_RELEASE): (doc, constant, value)."""
+    out = []
+    a = anims["throw_scythe"]
+    pose = _unscaled(a.sample(float(a.meta["throw"])), ["scythe"])
+    out.append(("Where the scythe's middle is at the throw's {@code throw} moment (blocks, the same frame).",
+                "SCYTHE_THROW_AT", tuple(SC.mid_point(rig, pose) / 16.0)))
+    pose = anims["idle"].sample(0.0)
+    out.append(("Where the floating scythe's middle is in idle (its first pose), where a thrown one comes back to.",
+                "SCYTHE_FLOAT_AT", tuple(SC.mid_point(rig, pose) / 16.0)))
+    a = anims["lob3"]
+    pose = _unscaled(a.sample(float(a.meta["release"])), ["gourd", "gourd_1", "gourd_2"])
+    mids = [tkit.point(m, pose, g, c) for g, c in zip(("gourd", "gourd_1", "gourd_2"), R.gourd_cluster())]
+    out.append(("Where the three gourds' middle is at lob3's {@code release} (blocks, the same frame).",
+                "LOB3_RELEASE", tuple(np.mean(mids, axis=0) / 16.0)))
+    out.append(("Where the crows pour out of the open coat: its dark inside's middle at the torrent's {@code pour}.",
+                "TORRENT_FROM", tuple(a_torrent.torrent_from(rig, anims["torrent"]))))
+    pb = PO.blocks()
+    lo, hi = pb["POST_CROSSBAR_Y"] - 0.5, pb["POST_CROSSBAR_Y"] + 0.5
+    out.append(("The post he hangs on in posted and dormant (trickmobs/post.py: a column of stripped dark oak logs "
+                "behind him, a dark oak fence on top, and a crossbar of three dark oak fences in the row of blocks in "
+                f"front of it): its fence blocks' middle over his ground (they fill {lo:.0f} to {hi:.0f} blocks over "
+                "it).", "POST_CROSSBAR_Y", float(pb["POST_CROSSBAR_Y"])))
+    out.append(("How far behind his middle the post's logs stand (their middle).", "POST_BEHIND",
+                float(pb["POST_BEHIND"])))
+    out.append(("How far behind his middle the crossbar's fences stand (their middle: the row of blocks in front of "
+                "the logs).", "POST_BAR_BEHIND", float(pb["POST_BAR_BEHIND"])))
+    out.append(("Fence blocks of the crossbar each side of its middle one.", "POST_HALF", float(pb["POST_HALF"])))
+    out.append(("The post's logs' top over his ground (a dark oak fence on top of them).", "POST_TOP_Y",
+                float(pb["POST_TOP_Y"])))
+    return out
+
+
 def write_java(m, rig, anims):
     crows, crow_model = crow_table()
     perches = [np.asarray(c.feet) / 16.0 for c in rig.crows]
@@ -205,7 +252,14 @@ def write_java(m, rig, anims):
     lines.append(f"    public static final float[] GOURD_RELEASE = {{{_f(g[0])}, {_f(g[1])}, {_f(g[2])}}};\n")
     pa = anims["arm"].meta.get("puff_at", (0.0, 0.0, 0.0)) if "arm" in anims else (0.0, 0.0, 0.0)
     lines.append("    /** Where the scythe appears in its puff of green smoke in the opening's arm (blocks, the same frame). */\n")
-    lines.append(f"    public static final float[] PUFF_AT = {{{_f(pa[0])}, {_f(pa[1])}, {_f(pa[2])}}};\n\n")
+    lines.append(f"    public static final float[] PUFF_AT = {{{_f(pa[0])}, {_f(pa[1])}, {_f(pa[2])}}};\n")
+    for doc, const, v in round2_points(m, rig, anims):
+        lines.append(f"    /** {doc} */\n")
+        if isinstance(v, float):
+            lines.append(f"    public static final float {const} = {_f(v)};\n")
+        else:
+            lines.append(f"    public static final float[] {const} = {{{_f(v[0])}, {_f(v[1])}, {_f(v[2])}}};\n")
+    lines.append("\n")
     for name in ORDER:
         a = anims[name]
         lines.append(_anim_java(name.upper(), name, a.length, a.loop is True, name == "death", cues_of(a)))
@@ -291,6 +345,20 @@ DESCRIBE = {
                     "his middle, then doubled over wheezing and straightening on the last creak",
     "laugh_manic": "laugh.v3 in time: stuttering bursts, the head snapping to a new crazed tilt each burst, the "
                    "sleeves flung wide at split, the shaking eeeee, three hee's doubling him over, the wheeze in",
+    "throw_scythe": "snatches the floating scythe, winds it back over his right shoulder and flings it (gone from "
+                    "him at throw), following through without it",
+    "catch_scythe": "the scythe whirls in flat into his raised sleeve, he twirls it once and lets it float",
+    "raise_corn": "bowed low, his sleeves spread over the ground, then swept up over his head as the corn bursts up, "
+                  "grinning",
+    "stalk": "under the corn: his glide sunk out of sight, only his hat's crown over the corn line, cutting along "
+             "like a fin",
+    "stalk_out": "bursting up out of the corn, unscrewing a turn, the scythe brandished, landing ready to swipe",
+    "burst_out": "out of the ground from the sink's end, fast and hard, landing ready to swipe",
+    "posted": "hanging on a post of the Scarecrow Posts (drawn here), awake: eyes lit, a sly grin, a slow sway",
+    "spring": "tears free of the post with a shriek and drops forward into his hover",
+    "lob3": "sweeps his bandolier and plucks all three gourds, winds up and flings them in a fan",
+    "torrent": "grips his lapels and rips his coat open, leaning in, shaking as the crows pour out of him, then "
+               "hauls it shut",
 }
 
 
@@ -351,6 +419,14 @@ def main(argv):
     gtex, _gi = finish_model(gm, R.gourd_materials(), density=DENSITY)
     write_json(os.path.join(GEO, "rot_gourd.geo.json"), uvpack.to_json(gm, (1.0, 1.0, 0.25)))
     save_textures(gtex, "rot_gourd")
+    # the thrown scythe's own model (dross:trickster_scythe): pivoted at its middle, lying flat
+    sm = SC.model()
+    stex, _si = finish_model(sm, SC.materials(), density=DENSITY)
+    sp = V.corners(sm) / 16.0
+    write_json(os.path.join(GEO, "trickster_scythe.geo.json"),
+               uvpack.to_json(sm, (float(np.abs(sp[:, [0, 2]]).max() * 2.0 + 1.0), float(np.ptp(sp[:, 1]) + 1.0),
+                                   0.0)))
+    save_textures(stex, "trickster_scythe")
     write_json(os.path.join(ANIM, f"{MODEL}.animation.json"), KA.to_json(anims, prefix=f"animation.{MODEL}."),
                compact=True)
     size = os.path.getsize(os.path.join(ANIM, f"{MODEL}.animation.json"))
