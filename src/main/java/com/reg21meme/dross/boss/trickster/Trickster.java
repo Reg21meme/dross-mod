@@ -1374,6 +1374,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     public void startField(boolean fromStageLine)
     {
         this.move = null;
+        this.accel = TricksterTuning.ACCEL; // (a stage line or the Last Laugh can land mid-stalk)
         this.holdStill();
         this.stalkLungesLeft = 0;
         this.lastLaughOn = false;
@@ -1862,7 +1863,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         this.corn.clear();
         this.corn.addAll(TricksterCorn.raise(level, centre, TricksterTuning.CORN_RADIUS, TricksterTuning.CORN_DENSITY, life,
                 this.random));
-        this.cornEndsAt = level.getGameTime() + life + TricksterTuning.CORN_WITHER_SPREAD;
+        // (no room for any corn, a target on stone or a roof: no stalking over bare ground)
+        this.cornEndsAt = this.corn.isEmpty() ? 0L : level.getGameTime() + life + TricksterTuning.CORN_WITHER_SPREAD;
         level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_CORN_DUST), 1.6F),
                 centre.x, centre.y + 1.0D, centre.z, 60, 6.0D, 1.5D, 6.0D, 0.02D);
     }
@@ -2290,6 +2292,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     private void startLastLaugh()
     {
         this.move = null;
+        this.accel = TricksterTuning.ACCEL; // (a stage line or the Last Laugh can land mid-stalk)
         this.holdStill();
         this.stalkLungesLeft = 0;
         this.kind = Kind.UNSTICK;

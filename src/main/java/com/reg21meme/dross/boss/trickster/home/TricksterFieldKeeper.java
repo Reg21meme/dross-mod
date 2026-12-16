@@ -97,7 +97,18 @@ public final class TricksterFieldKeeper
         if (it.hasNext())
         {
             Map.Entry<Long, TricksterFieldTidy> next = it.next();
-            if (next.getValue().step())
+            boolean done;
+            try
+            {
+                done = next.getValue().step();
+            }
+            catch (RuntimeException e)
+            {
+                // (one field's tidy-up failing mustn't hold up every other field, or keep its boss away for good)
+                LOGGER.error("Rotting Field {}: its tidy-up failed; it's left as it is.", next.getKey(), e);
+                done = true;
+            }
+            if (done)
             {
                 TricksterFieldData.get(server).setTidied(next.getKey());
                 it.remove();

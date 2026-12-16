@@ -210,10 +210,10 @@ public final class BossGrounds
                 && !hasBeatenTrickster(player);
     }
 
-    /** True if this player has beaten the Lord of the Flock: they hold "The Last Laugh". */
+    /** True if this player has beaten the Lord of the Flock (as every other boss: "The Last Laugh", or past his quest). */
     public static boolean hasBeatenTrickster(ServerPlayer player)
     {
-        return DrossAdvancements.has(player, TRICKSTER_ADVANCEMENT);
+        return hasBeaten(player, OracleBoss.TRICKSTER);
     }
 
     /** The boss whose home keeps this player from breaking this block, or null if they may. */
