@@ -328,7 +328,8 @@ def dash(rig):
 
 ARM_OUT = tkit.unit(np.array([1.0, -0.10, 0.06]))     # along an unseen crossbar, a little drooped (the field's rest)
 FORE_OUT = tkit.unit(np.array([1.0, -0.20, 0.07]))    # the sleeve sagging towards its cuff
-DORMANT_DROP = -2.2                                    # units lower than its hover: hung on its post
+DORMANT_DROP = -3.6                                    # units lower than its hover: hung on its post (his
+#                                                       sleeves resting on the crossbar's end posts, trickmobs/post.py)
 
 
 def dormant_pose(rig, t, creak=True):

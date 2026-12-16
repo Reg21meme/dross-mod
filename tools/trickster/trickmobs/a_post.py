@@ -138,8 +138,8 @@ def spring(rig):
                        crows=crowlife.Life("alert", events=[
                            # (the crows on his forearms and lantern spring off out of the heaving sleeves' way and
                            # come back down once he's in his hover; the shoulders' burst up over their perches)
-                           hop_off(rig, P0, 8, (40.0, 80.0, 18.0), 0.0, 0.64, ease_out=0.24),
-                           hop_off(rig, P0, 9, (-40.0, 80.0, 18.0), 0.0, 0.64, ease_out=0.24),
+                           hop_off(rig, P0, 8, (36.0, 84.0, 8.0), 0.0, 0.66, ease_out=0.3),
+                           hop_off(rig, P0, 9, (-36.0, 84.0, 8.0), 0.0, 0.66, ease_out=0.3),
                            hop_off(rig, P0, 10, CROW10_OFF, 0.0, 0.66, ease_out=0.24),
                            ("burst", 0.06, 0.6, [0, 1]), ("flap", 0.08, 0.5, 0.8, [2, 3, 4, 5, 6, 7]),
                            ("neutral", 0.45, 0.68)],
