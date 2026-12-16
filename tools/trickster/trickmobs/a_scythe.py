@@ -83,8 +83,8 @@ def throw_scythe(rig):
     # floats, laid flat as it's wound back over the shoulder (its blade trailing), whipped round flat across his front
     # (the snath snapping round past his hand in the last tenth of a second: the spin he gives it)
     hand = [(0.0, (-30.0, 62.0, -12.0)), (0.16, (-31.0, 62.0, -12.0)), (0.3, (-26.0, 76.0, 3.0)),
-            (0.44, (-20.0, 80.0, 9.0)), (TH - 0.04, (-15.0, 73.0, -20.0)),
-            (TH, (-8.0, 72.0, -29.0), "hit"), (0.76, (-1.0, 70.0, -35.0)), (0.9, (-13.0, 66.0, -30.0)),
+            (0.44, (-20.0, 80.0, 9.0)), (TH - 0.04, (-19.0, 73.0, -21.0)),
+            (TH, (-16.0, 72.0, -31.0), "hit"), (0.76, (-17.0, 70.0, -37.0)), (0.9, (-22.0, 66.0, -31.0)),
             (1.1, (-30.0, 62.0, -12.0))]
     phi = [(0.0, phi0), (0.16, phi0), (0.32, -70.0), (0.46, -100.0), (TH - 0.06, -60.0), (TH, 95.0, "hit"),
            (1.1, 120.0)]
@@ -139,7 +139,7 @@ def throw_scythe(rig):
     crows = crowlife.Life("alert", react=0.55, seed=8, events=[
         ("flap", TH - 0.12, TH + 0.25, 0.5, MEL.BODY_CROWS),
         # (the crows on his right forearm and shoulder hop off out of the winding arm's way and back after the throw)
-        _hop(rig, base, 9, (-40.0, 78.0, 22.0), 0.06, 1.08), _hop(rig, base, 1, (-30.0, 92.0, 20.0), 0.08, 1.0)])
+        _hop(rig, base, 9, (-14.0, 106.0, 28.0), 0.1, 1.08), _hop(rig, base, 1, (-32.0, 90.0, 18.0), 0.0, 1.0)])
     springs = dict(MEL.SPRINGS)
     springs.update({f"mist_l{k}_{j}": dict(inertia=0.3, freq=4.0, zeta=0.7) for k in range(4) for j in "ab"})
     springs.update({"lantern_chain": dict(zeta=0.65, limit=50.0), "lantern": dict(zeta=0.7, limit=45.0)})
