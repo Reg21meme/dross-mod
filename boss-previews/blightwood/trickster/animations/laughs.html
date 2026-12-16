@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lord of the Flock: his laughs with their sounds</title>
+<style>
+  body { background: #121510; color: #e6ecd8; font-family: Segoe UI, Arial, sans-serif; margin: 20px }
+  h1 { color: #b0de5c }
+  p { color: #aeb6a0; max-width: 900px }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px }
+  figure { margin: 0; background: #1e231a; padding: 10px; border-radius: 6px }
+  figcaption { font-size: 14px; margin-top: 6px; max-width: 440px }
+  img { display: block; min-height: 200px }
+  button { font-size: 16px; padding: 6px 16px; margin-top: 8px; background: #2c3a1c; color: #e6ecd8;
+           border: 1px solid #6b8a3a; border-radius: 4px; cursor: pointer }
+  button:hover { background: #3b4d25 }
+</style>
+<h1>His three laughs, with their sounds</h1>
+<p>Press Play under a laugh: the GIF starts again from its first frame and the very sound the game plays with it
+starts at the same moment, so you can see whether his body moves on each syllable. In the game the animation and the
+sound start on the same tick. (The GIF runs at 20 frames a second; your browser may run it a hair slower.)</p>
+<div class="grid" id="grid"></div>
+<script>
+  const SOUNDS = '../../../../src/main/resources/assets/dross/sounds/trickster/';
+  const LAUGHS = [
+    ['laugh_whisper', 'laugh_4.ogg', 'the opening laugh (3.10 s): nine giggles behind his sleeve, a gasp, then the scream at 1.74 s'],
+    ['laugh_rising', 'laugh_1.ogg', 'stage 2 (5.35 s): tittering, then harsh HAs climbing to the peak at 2.17 s'],
+    ['laugh_manic', 'laugh_3.ogg', 'stage 3 (4.10 s): a manic burst, the split on the second squeak at 0.96 s'],
+  ];
+  const grid = document.getElementById('grid');
+  for (const [name, sound, text] of LAUGHS) {
+    const fig = document.createElement('figure');
+    const img = document.createElement('img');
+    const gif = 'trickster_' + name + '.gif';
+    img.src = gif;
+    const audio = new Audio(SOUNDS + sound);
+    audio.preload = 'auto';
+    const button = document.createElement('button');
+    button.textContent = 'Play ' + name + ' with its sound';
+    button.onclick = () => {
+      audio.pause();
+      audio.currentTime = 0;
+      img.onload = () => { img.onload = null; audio.play(); };
+      img.src = gif + '?t=' + Date.now();
+    };
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = '<b>' + name + '</b> (sound: ' + sound + ')<br>' + text;
+    fig.append(img, button, cap);
+    grid.append(fig);
+  }
+</script>

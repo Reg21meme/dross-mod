@@ -368,7 +368,8 @@ def write_index(anims, done_gifs):
              "<p>Each GIF plays one animation on the spot (in the game it moves along as it glides and dashes), 20 "
              "frames a second, sampled from the keyframes the game reads. The dark figure is a player, for size. "
              "Made by tools/trickster/mobs.py; the contract is tools/trickster/BOSS_PLAN.md. "
-             "<a href='trickster_animations.png'>every animation as a filmstrip</a>.</p>", "<div class='grid'>"]
+             "<a href='trickster_animations.png'>every animation as a filmstrip</a>; "
+             "<a href='laughs.html'>his three laughs played with their sounds</a>.</p>", "<div class='grid'>"]
     for name in ORDER:
         a = anims[name]
         ph = getattr(a, "placeholder", False)

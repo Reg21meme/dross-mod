@@ -3404,6 +3404,33 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       gallery's groups are now "The boss" and "Regular mobs" (a module's `LABEL`, `5B`; its `NUMBER` its place, 5.1).
       Round 1's other fourteen are archived: `tools/trickster/trickdesigns/round1/`,
       `boss-previews/blightwood/trickster/round1/`.
+    - **The boss: the Lord of the Flock** (code id `trickster`; his whole design, fight and numbers are
+      `tools/trickster/BOSS_PLAN.md`, the source of truth: read it before changing him). **His fight's round 2**
+      [built December 16, 2026, overnight, on the branch `trickster-designs`; headless tests pass; not yet tested
+      in-game] (the user's picks of December 16 from twelve ideas, M1-M12: "M1 and M4 M5 M6 M7 ... 1 bomb when he is in
+      stage 1 and 2 and stage 3 all 3 ... M11 M9"; "maybe 350 health and crows go only on the real one"): **350
+      health** (300 before); **his three laughs in time with their sounds** (the user: "his laugh animation needs to
+      match the sound of his laugh"): `laugh_whisper` with laugh 4 (his opening), `laugh_rising` with laugh 1 (stage 2),
+      `laugh_manic` with laugh 3 (stage 3), each syllable read from the shipped sound file
+      (`tools/trickster/trickmobs/laugh_beats.py`); in the clone moves **the crows sit only on the real one**; new moves:
+      **M1** the scythe boomerang (`dross:trickster_scythe`, `TricksterScythe`, its own model), **M4** dead corn rising
+      round him and him stalking through it (`dross:blight_corn`, `BlightCornBlock`, `TricksterCorn`), **M5** a fake
+      laugh, **M6** scarecrow posts (him and his clones hanging on posts, `TricksterPosts`: block displays of his home's
+      post), **M7** his gourd bombs (one in stages 1-2, all three at once in stage 3, `lob3`), **M9** the crow torrent
+      (his coat ripped open, crows pouring out), **M11** the Last Laugh; nine new sounds (2 versions each, version 1
+      playing until the user picks). **His home, the Rotting Field** (the user: "a dead rotting crop field ... the
+      scarecrow in the center ... make a showcase"; `boss/trickster/home/`, `tools/trickster/field.py`, template
+      `data/dross/structures/trickster_field/rotting_field.nbt`, previews `boss-previews/blightwood/trickster/home/`): a
+      57 x 57 field of dead corn, a broken fence, a collapsed shed, a dry well, six decoy scarecrows and his post in the
+      middle (stripped dark oak logs, a crossbar of three dark oak fences a block in front of them, 3 blocks up: the post
+      his animations are fitted to), Blightwood's second boss on the boss-site planner (`BossSites.TRICKSTER_FIELD`, one
+      in every group of 3 Blightwood patches, never the Rat King's), built with the land; he hangs dormant on his post,
+      locked behind his Oracle quest at home like every boss (`lockedAs`, `BossGrounds`), back on his post at his reset,
+      beaten for good. **His quest**: "The Lord of the Flock" (`the_last_laugh`) after the Rat King, its challenge
+      advancement **The Last Laugh**, First Frost after it. Commands: `/dross showcase trickster_field`, `/dross boss arena
+      trickster`, `/dross goto lair trickster`, `/dross showcase boss_animations trickster` (every animation). His
+      animations' page: `boss-previews/blightwood/trickster/animations/index.html`, and `laughs.html` there plays each
+      laugh with its sound.
 
 ## Terrain v1 [built, branch `terrain-v1`]
 The user's request and answers (October 2026), kept as a record. Built in stages on branch `terrain-v1`, each checked headlessly and committed; the user play-tested it twice and their feedback is built in. The full report, every choice made and the in-game checklist are in `TERRAIN_REPORT.md`; the design now lives in The plan (steps 1, 4, 5 and 8) and the Areas table.
@@ -3648,6 +3675,16 @@ Run the agents **one at a time** (never in parallel). They add to the same share
 
 ## Verify over time
 Built and passing the headless check, but not yet tested in-game. Check these during future play tests and remove each line once confirmed.
+- **The Lord of the Flock's round 2** (December 16, 2026; a superflat world, survival, cheats on): `/dross boss arena
+  trickster` builds his Rotting Field round you with him hanging on his post (his feet on the ground, his sleeves over the
+  crossbar's ends, nothing of him through the post); hit him: he wakes with laugh 4, the animation moving on each giggle
+  and the scream; 350 health; at stage 2 and 3 his laughs match laugh 1 and laugh 3; his scythe flies out and comes back
+  to his hand; dead corn rises round him and only his hat shows as he stalks through it, then he bursts out; a fake
+  laugh; posts rise round you (a log column and three fences, like his home's) with him and his clones hanging on them,
+  crows only on the real one; one gourd bomb in stages 1-2, three in stage 3; his coat rips open and crows pour out;
+  the Last Laugh; beaten: "The Last Laugh". `/dross showcase boss_sounds trickster`: pick the nine new sounds. In a new
+  world `/dross goto lair trickster` lands at a Rotting Field in Blightwood; before his quest you're kept out, after
+  `/dross quest set the_last_laugh` and the Oracle's offer it's open.
 - **The trickster candidates** (November 26, 2026): in a superflat world (cheats on) `/dross showcase boss_designs trickster` builds a dead field with a dirt path and wheat along its edges, round 2's ten candidates either side in two groups (the boss: the Empty Coat 5A and its versions 5B-5G; the regular mobs 13, 16, 18) behind their hay-bale signs, each matching its sheet in `boss-previews/blightwood/trickster/index.html`; at night the collars, eyes, mist fingers and lanterns glow green; the hovering coats float a block up, nothing between their collars and hats but the glowing wisps; [go] stands you by each and its hover gives the idea; right-click one: its name on the action bar, its title and idea in the chat; nothing flickers.
 - **The cathedral's siege** (November 24, 2026; a new world, survival, cheats on): `/dross goto cathedral` (you're bounced out to its great door: it says the siege holds) or walk there: a curtain of blue streaks and runes along its edge as you come near; walking in pushes you back out with a flash and a chime; five knights roam round it, each on its own spot, spread apart, a mix of elements (`/dross siege status` lists them); killing one shows "The cathedral's knights fallen: 1 / 5"; throwing the Portal Orb into the frame now pops it back out with "A spell holds this frame shut while its knights stand."; the fifth: the curtain stands up bright, cracks and shatters, "Siege Broken" (also for a friend within 64 blocks), and you can walk in and light the frame; leave and rejoin: still open, no knights back; `/dross siege reset` brings them back next time, `/dross siege break` opens it at once. In creative you pass through and see no curtain.
 - **The trader's new quest** (November 24, 2026; a new world, survival, cheats on): `/dross goto trader`: a red ? floats over him (only you see it); each right-click is one line of his story, then you say "Yes, of course.", he gives 3 golden apples and the ? turns to a yellow ...; the next click names the nearest knight ruin a moment later (rounded to 10). Clear three ruins (`/dross goto ruin`): "Knight ruins cleared: 1 / 3" over the hotbar each time, a ruin cleared again doesn't count, the third gives "Knightfall" and a green ! over him. Back to him: a line a click, a puff of blue and the Portal Orb in your inventory ("The Portal Orb"), the cathedral's spot rounded to 100 (compare `/dross goto cathedral`), "Go on. I believe in you.", no marker after; the orb (a glass ball with a swirl) lights the cathedral's frame. Throw the orb away before lighting: he offers a new one for three more new ruins. After "Enter the Dross" he says his three old-friend lines in turn and his shop shows the Guide Book. No join message names the cathedral or his chapel. The Dross tab: A Weathered Letter, Knightfall, The Portal Orb, Enter the Dross.
