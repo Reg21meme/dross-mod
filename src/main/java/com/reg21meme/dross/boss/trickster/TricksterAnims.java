@@ -66,7 +66,9 @@ public final class TricksterAnims
     public static final Anim SWIPE3 = new Anim("swipe3", 1.900F, false, false, Map.of("hit1", 0.420F, "hit2", 0.780F, "hit3", 1.180F));
     public static final Anim SEND_CROWS = new Anim("send_crows", 1.600F, false, false, Map.ofEntries(Map.entry("crows", 0.600F), Map.entry("crow_0", 0.710F), Map.entry("crow_1", 0.740F), Map.entry("crow_2", 0.790F), Map.entry("crow_3", 0.820F), Map.entry("crow_4", 0.860F), Map.entry("crow_5", 0.900F), Map.entry("crow_6", 0.940F), Map.entry("crow_7", 1.000F), Map.entry("crow_8", 0.600F), Map.entry("crow_9", 0.660F), Map.entry("crow_10", 0.630F)));
     public static final Anim LOB = new Anim("lob", 1.800F, false, false, Map.of("reach", 0.350F, "gourd", 0.700F, "release", 1.250F));
-    public static final Anim LAUGH = new Anim("laugh", 2.000F, false, false, Map.of("laugh", 0.200F));
+    public static final Anim LAUGH_WHISPER = new Anim("laugh_whisper", 3.100F, false, false, Map.of("laugh", 0.000F, "scream", 1.742F));
+    public static final Anim LAUGH_RISING = new Anim("laugh_rising", 5.350F, false, false, Map.of("laugh", 0.000F, "peak", 2.175F));
+    public static final Anim LAUGH_MANIC = new Anim("laugh_manic", 4.100F, false, false, Map.of("laugh", 0.000F, "split", 0.959F));
     public static final Anim ARM = new Anim("arm", 3.700F, false, false, Map.ofEntries(Map.entry("crows", 0.300F), Map.entry("puff", 1.160F), Map.entry("deliver", 1.780F), Map.entry("catch", 1.860F), Map.entry("twirl", 2.340F), Map.entry("release", 2.960F), Map.entry("ready", 3.300F), Map.entry("crow_9", 0.280F), Map.entry("crow_1", 0.320F), Map.entry("crow_3", 0.360F), Map.entry("crow_4", 0.420F), Map.entry("crow_7", 0.390F)));
     public static final Anim SINK = new Anim("sink", 0.900F, false, false, Map.of("gone", 0.850F));
     public static final Anim RISE = new Anim("rise", 1.000F, false, false, Map.of());
@@ -86,7 +88,9 @@ public final class TricksterAnims
             Map.entry("swipe3", SWIPE3),
             Map.entry("send_crows", SEND_CROWS),
             Map.entry("lob", LOB),
-            Map.entry("laugh", LAUGH),
+            Map.entry("laugh_whisper", LAUGH_WHISPER),
+            Map.entry("laugh_rising", LAUGH_RISING),
+            Map.entry("laugh_manic", LAUGH_MANIC),
             Map.entry("arm", ARM),
             Map.entry("sink", SINK),
             Map.entry("rise", RISE),

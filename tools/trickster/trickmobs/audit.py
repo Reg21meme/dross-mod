@@ -35,6 +35,8 @@ FROM = ("idle", "glide", "rest")     # what the once-animations blend from and b
 def group_of(name):
     if name in ("body", "skirt", "sash_knot") or name.startswith("bomb_"):
         return "coat"
+    if name in ("coat_l", "coat_r"):
+        return "front"        # (the coat's front panels over the chest, torn open in the torrent: rig._coat_front)
     if name == "head" or name.startswith(("brow_", "eye_", "glow_", "mouth_", "jaw")):
         return "head"         # (the face rig's bones: rig.FACE_BONES)
     if name == "hat":
@@ -64,12 +66,16 @@ def pairs(crows):
     out += [("lantern", "coat"), ("lantern", "sleeve_r"), ("lantern", "hand_r"), ("lantern", "mist_r"),
             ("lantern", "cloth"), ("lantern", "head"), ("hat", "head"), ("hat", "coat"), ("head", "hat"),
             ("gourd", "coat"), ("gourd", "head"), ("gourd", "sleeve_r"), ("gourd", "cloth")]
+    # the coat's front panels: whatever mustn't go into the coat mustn't go into them either; and they never into the
+    # coat, the head, the hat or the cloth as they swing open
+    out += [(a, "front") for a, b in list(out) if b == "coat"]
+    out += [("front", x) for x in ("coat", "hat", "cloth", "lantern")]
     # the scythe: never through him (but the fingers of mist that hold it), the lantern, the cloth or a crow
-    out += [("scythe", x) for x in ("coat", "head", "hat", "sleeve_l", "hand_l", "mist_l", "lantern", "sleeve_r",
-                                     "hand_r", "cloth", "gourd")]
+    out += [("scythe", x) for x in ("coat", "front", "head", "hat", "sleeve_l", "hand_l", "mist_l", "lantern",
+                                     "sleeve_r", "hand_r", "cloth", "gourd")]
     groups = [f"crow{c.i}" for c in crows]
     for g in groups:
-        out += [(g, x) for x in ("coat", "head", "hat", "sleeve_l", "sleeve_r", "hand_l", "hand_r", "mist_l",
+        out += [(g, x) for x in ("coat", "front", "head", "hat", "sleeve_l", "sleeve_r", "hand_l", "hand_r", "mist_l",
                                  "mist_r", "lantern", "cloth", "scythe")]
         out += [(g, h) for h in groups if h != g]
     return out
@@ -196,7 +202,7 @@ def check_clip(m, rig, anims, step=0.05):
             for a, b in prs:
                 if a not in pts or b not in grp:
                     continue
-                if a == "gourd" and gin and gin[0] <= t <= gin[1] and b in ("coat", "sleeve_r", "hand_r"):
+                if a == "gourd" and gin and gin[0] <= t <= gin[1] and b in ("coat", "front", "sleeve_r", "hand_r"):
                     continue
                 if any((a, b) == (w[0], w[1]) and w[2] <= t <= w[3] for w in allow):
                     continue
