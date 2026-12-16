@@ -2531,6 +2531,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         this.move = null;
         this.anim.play(TricksterAnims.DEATH, MOVE_BLEND);
         this.cleanUpFight();
+        com.reg21meme.dross.boss.trickster.home.TricksterHome.onDeath(this, source); // (his field beaten; "The Last Laugh")
         if (this.bossBar != null)
         {
             this.bossBar.setProgress(0.0F);
@@ -2722,6 +2723,16 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             this.bossBar.removeAllPlayers();
         }
+        com.reg21meme.dross.boss.trickster.home.TricksterHome.onReset(this); // (at home: back onto his post)
+    }
+
+    /** At home (a Rotting Field's) he's locked behind his Oracle quest; anywhere else (an egg's, a summoned one) never. */
+    @Override
+    @Nullable
+    public com.reg21meme.dross.quest.oracle.OracleBoss lockedAs()
+    {
+        return com.reg21meme.dross.boss.trickster.home.TricksterHome.atHome(this)
+                ? com.reg21meme.dross.quest.oracle.OracleBoss.TRICKSTER : null;
     }
 
     // ---------------------------------------------------------------- the Rage Wand
