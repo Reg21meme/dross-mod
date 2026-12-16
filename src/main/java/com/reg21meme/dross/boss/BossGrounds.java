@@ -62,6 +62,8 @@ import java.util.UUID;
  *   <li>the Rat King's sewer: every piece of the network that holds his rat cave, its grand entrance, royal road,
  *       tunnels and the cave with his nest and hoard (the structure {@code dross:rat_cave}; the regular sewers aren't);</li>
  *   <li>the Huntsman's villages (the structure {@code dross:huntsman_village}; the regular Frostfolk villages aren't);</li>
+ *   <li>the Lord of the Flock's Rotting Fields (the structure {@code dross:trickster_field}; beaten = holding "The Last Laugh",
+ *       {@code dross:the_last_laugh}, whatever the Oracle quest says: see {@link #TRICKSTER_ADVANCEMENT});</li>
  *   <li>the Emberdactyl's volcanoes: the cone, its crater and nest, the pools and crust at its foot
  *       ({@link CraterWard#protects}).</li>
  * </ul>
@@ -118,6 +120,12 @@ public final class BossGrounds
     /** The Huntsman's villages' structure (the boss area's {@code HunterVillageStructure}). */
     public static final ResourceKey<Structure> HUNTSMAN_VILLAGE = ResourceKey.create(Registries.STRUCTURE,
             new ResourceLocation(Dross.MODID, "huntsman_village"));
+
+    /** The Lord of the Flock's Rotting Fields' structure (the boss area's {@code TricksterFieldStructure}). */
+    public static final ResourceKey<Structure> TRICKSTER_FIELD = ResourceKey.create(Registries.STRUCTURE,
+            new ResourceLocation(Dross.MODID, "trickster_field"));
+    /** A player has beaten the Lord of the Flock once they hold this advancement ("The Last Laugh"); until then his field's blocks are protected. */
+    public static final String TRICKSTER_ADVANCEMENT = "the_last_laugh";
 
     /** When each player last got the line (server tick). */
     private static final Map<UUID, Long> LAST_MESSAGE = new HashMap<>();
@@ -191,7 +199,21 @@ public final class BossGrounds
         {
             return false;
         }
-        return isHub(player.serverLevel(), pos) || protectedFor(player, pos) != null;
+        return isHub(player.serverLevel(), pos) || protectedFor(player, pos) != null || tricksterBlocked(player, pos);
+    }
+
+    /** True if this block is part of a Rotting Field and this player hasn't beaten the Lord of the Flock (the field's blocks, creative and spectator players aside: the caller checks). */
+    private static boolean tricksterBlocked(ServerPlayer player, BlockPos pos)
+    {
+        ServerLevel level = player.serverLevel();
+        return level.dimension().equals(ModDimensions.DROSS_LEVEL) && inStructure(level, pos, TRICKSTER_FIELD)
+                && !hasBeatenTrickster(player);
+    }
+
+    /** True if this player has beaten the Lord of the Flock: they hold "The Last Laugh". */
+    public static boolean hasBeatenTrickster(ServerPlayer player)
+    {
+        return DrossAdvancements.has(player, TRICKSTER_ADVANCEMENT);
     }
 
     /** The boss whose home keeps this player from breaking this block, or null if they may. */
@@ -260,6 +282,10 @@ public final class BossGrounds
         if (!hasBeaten(player, OracleBoss.HUNTSMAN))
         {
             structureShapes(level, HUNTSMAN_VILLAGE, x, z, radius, out);
+        }
+        if (!hasBeatenTrickster(player))
+        {
+            structureShapes(level, TRICKSTER_FIELD, x, z, radius, out);
         }
         return out;
     }
@@ -425,7 +451,11 @@ public final class BossGrounds
                 return true;
             }
             OracleBoss boss = protectorAt(server, pos);
-            return boss != null && (player == null || !hasBeaten(player, boss));
+            if (boss != null && (player == null || !hasBeaten(player, boss)))
+            {
+                return true;
+            }
+            return (player == null || !hasBeatenTrickster(player)) && inStructure(server, pos, TRICKSTER_FIELD);
         });
     }
 

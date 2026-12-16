@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "dross:trickster_field",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "dross:boss_site",
+    "use": "dross:trickster_field",
+    "salt": 1216202601
+  }
+}

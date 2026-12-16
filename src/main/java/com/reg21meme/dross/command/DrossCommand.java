@@ -213,7 +213,9 @@ public final class DrossCommand
                                 // the nearest Emberdactyl volcano, its home in the Cinder Wastes (GotoVolcano)
                                 .then(Commands.literal("emberdactyl").executes(context -> GotoVolcano.emberdactyl(context.getSource())))
                                 // the nearest Huntsman's village, his home in Rimefall (GotoVillage)
-                                .then(Commands.literal("huntsman").executes(context -> GotoVillage.huntsman(context.getSource()))))
+                                .then(Commands.literal("huntsman").executes(context -> GotoVillage.huntsman(context.getSource())))
+                                // the nearest Rotting Field, the Lord of the Flock's home in Blightwood (TricksterFieldCommands)
+                                .then(Commands.literal("trickster").executes(context -> TricksterFieldCommands.gotoLair(context.getSource()))))
                         // The nearest hunter village in Rimefall, either kind; with x z, the one nearest that spot
                         // (the locate list's [go] buttons). The logic lives in GotoVillage.
                         .then(Commands.literal("village").executes(context -> GotoVillage.nearest(context.getSource()))
@@ -307,6 +309,9 @@ public final class DrossCommand
                         .then(frostfolkShowcase())
                         // Boss area's hermit crab caves, the Cinder Hermit's dens (HermitCaveShowcase).
                         .then(Commands.literal("hermit_caves").executes(HermitCaveShowcase::run))
+                        // The Lord of the Flock's Rotting Field built in front of you, him frozen on his post
+                        // (TricksterFieldCommands; the boss area's boss/trickster/home).
+                        .then(Commands.literal("trickster_field").executes(context -> TricksterFieldCommands.showcase(context.getSource())))
                         // The survivors' camp designs at the Shattered Spire's steps (HubCampShowcase).
                         .then(Commands.literal("hub_camps").executes(HubCampShowcase::run))
                         // The Blind Oracle's spell and a barrier falling, on show (OracleSpellShowcase; quest area's
@@ -367,7 +372,10 @@ public final class DrossCommand
                                         .then(Commands.literal("team_up")
                                                 .executes(context -> BossCommands.bedrockTeamUp(context.getSource()))))
                                 .then(Commands.literal("emberdactyl")
-                                        .executes(context -> EmberCommands.buildArena(context.getSource())))))
+                                        .executes(context -> EmberCommands.buildArena(context.getSource())))
+                                // the Rotting Field with a real dormant Lord of the Flock on his post (never locked)
+                                .then(Commands.literal("trickster")
+                                        .executes(context -> TricksterFieldCommands.arena(context.getSource())))))
                 // The Rage Wand's teams by command: rage team <targets> <team>, rage clear <targets> (the logic lives in
                 // the boss area's RageCommands).
                 .then(Commands.literal("rage")

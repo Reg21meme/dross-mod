@@ -1,0 +1,7 @@
+{
+  "type": "dross:trickster_field",
+  "biomes": "#dross:has_structure/trickster_field",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

@@ -948,5 +948,16 @@
   "subtitles.dross.plague_crow.death": "Plague Crow dies",
   "subtitles.dross.plague_crow.flap": "Wings flap",
   "subtitles.dross.plague_crow.takeoff": "Plague Crow takes off",
-  "subtitles.dross.plague_crow.peck": "Plague Crow pecks"
+  "subtitles.dross.plague_crow.peck": "Plague Crow pecks",
+  "commands.dross.showcase.trickster_field.success": "Built the Lord of the Flock's Rotting Field in front of you, with him hanging frozen on his post at %s, %s, %s.",
+  "commands.dross.boss.arena.trickster.success": "Built the Rotting Field in front of you with the Lord of the Flock hanging dormant on his post at %s, %s, %s. He wakes when you come within 16 blocks, or when you hit him.",
+  "commands.dross.boss.arena.trickster.peaceful": "The Rotting Field is built, but the Lord of the Flock doesn't come on Peaceful.",
+  "commands.dross.goto.lair.trickster.no_dross": "The Dross dimension isn't loaded, so there's no field to go to.",
+  "commands.dross.goto.lair.trickster.not_found": "Found no Rotting Field in Blightwood (one in every group of three Blightwood areas, within 12,000 blocks).",
+  "commands.dross.goto.lair.trickster.stopped": "Something stopped you from going to the Dross.",
+  "commands.dross.goto.lair.trickster.success": "Teleported to the way into the Lord of the Flock's Rotting Field at %s, %s, %s. %s",
+  "commands.dross.goto.lair.trickster.waiting": "He hangs dormant on his post in the middle of the field (he comes when you're near, and wakes within 16 blocks).",
+  "commands.dross.goto.lair.trickster.awake": "He has been woken and is still about.",
+  "commands.dross.goto.lair.trickster.beaten": "He has been beaten: this field stays empty for good.",
+  "commands.dross.goto.lair.trickster.peaceful": "He never appears on Peaceful."
 }
