@@ -602,13 +602,28 @@ def face_burst_out(t):
                   (0.36, mix(SNARL, dict(jaw=1.0))), (0.6, NEUTRAL)])(t)
 
 
+def face_torrent(t):
+    # a wide, gleeful grin as he rears back and grips his coat, a roar as he rips it open (open 0.6), screaming
+    # with his mouth torn wide, eyes blazing, as the crows pour out of him (pour 0.9 to stop 2.0), the jaw shaking
+    # with it; a satisfied grin as he hauls the coat shut, his leer
+    f = track([(0.0, NEUTRAL), (0.3, mix(GRIN, dict(eye_l=1.1, eye_r=1.08, jaw=0.4))),
+               (0.48, mix(GRIN, dict(eye_l=1.2, eye_r=1.18, jaw=0.6, grin_l=19.0, grin_r=18.0))),
+               (0.63, mix(ROAR, dict(jaw=2.4)), "hit"), (0.84, mix(SCREAM, dict(jaw=2.5, glow=1.35))),
+               (1.95, mix(SCREAM, dict(jaw=2.45, glow=1.35))), (2.2, mix(GRIN, dict(jaw=0.8))),
+               (2.42, mix(SLY, dict(grin_l=9.0, grin_r=7.0))), (2.6, NEUTRAL)])(t)
+    s = smooth((t - 0.8) / 0.2) * (1.0 - smooth((t - 1.96) / 0.16))
+    f["jaw"] = f["jaw"] + 0.16 * s * math.sin(2.0 * math.pi * 9.0 * t)
+    return f
+
+
 FACES = dict(dormant=face_dormant, idle=face_idle, glide=face_glide, dash=face_dash, wake=face_wake,
              hurt=face_hurt, swipe=face_swipe, swipe3=face_swipe3, send_crows=face_send_crows, lob=face_lob,
              laugh_whisper=face_laugh_whisper, laugh_rising=face_laugh_rising, laugh_manic=face_laugh_manic,
              arm=face_arm, sink=face_sink, rise=face_rise, rest=face_rest, pop=face_pop,
              death=face_death, posted=face_posted, spring=face_spring, throw_scythe=face_throw_scythe,
              catch_scythe=face_catch_scythe, lob3=face_lob3,
-             raise_corn=face_raise_corn, stalk=face_stalk, stalk_out=face_stalk_out, burst_out=face_burst_out)
+             raise_corn=face_raise_corn, stalk=face_stalk, stalk_out=face_stalk_out, burst_out=face_burst_out,
+             torrent=face_torrent)
 
 
 def for_anim(name):
