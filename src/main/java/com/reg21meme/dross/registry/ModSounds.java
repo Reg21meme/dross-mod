@@ -205,8 +205,9 @@ public final class ModSounds
 
     // Boss area: the Lord of the Flock (the Blightwood trickster) and his Plague Crows (all original, made by
     // tools/trickster/sounds.py): every event in the generated TricksterSounds.ALL, by its id (entity.trickster.<name>,
-    // entity.plague_crow.<name>); the fight looks them up by name. (Each version's own event, <event>.v<n>, is only for
-    // the showcase's /playsound buttons and needs no registering.)
+    // entity.plague_crow.<name>); the fight looks them up by name. Each version's own event, <event>.v<n>, too: the fight
+    // plays some by version (his three laughs, each in time with its own animation: laugh.v4, .v1, .v3; unregistered,
+    // TricksterNoise skipped them and the laughs were silent, the user, December 17, 2026).
     public static final java.util.Map<String, RegistryObject<SoundEvent>> TRICKSTER_SOUNDS = registerTricksterSounds();
 
     private static java.util.Map<String, RegistryObject<SoundEvent>> registerTricksterSounds()
@@ -216,6 +217,13 @@ public final class ModSounds
                 : com.reg21meme.dross.boss.trickster.TricksterSounds.ALL)
         {
             out.put(sound.event(), register(sound.event()));
+            for (String version : sound.plays())
+            {
+                if (!out.containsKey(version))
+                {
+                    out.put(version, register(version));
+                }
+            }
         }
         return java.util.Collections.unmodifiableMap(out);
     }

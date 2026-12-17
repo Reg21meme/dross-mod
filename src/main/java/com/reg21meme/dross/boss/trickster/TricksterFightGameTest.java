@@ -257,6 +257,46 @@ public final class TricksterFightGameTest
         return n;
     }
 
+    // ------------------------------------------------------------------ his sounds
+
+    /**
+     * Every sound he and his crows play by name is registered, each version's own event too: the fight plays his three
+     * laughs by version (laugh.v4, .v1, .v3, each in time with its animation), and unregistered they were silent
+     * (TricksterNoise skips a name it can't find; the user, December 17, 2026: "no sound for the laughs").
+     */
+    @GameTest(template = FIELD, batch = "dross_trickster_sounds")
+    public static void everySoundHeNamesIsRegistered(GameTestHelper helper)
+    {
+        List<String> missing = new ArrayList<>();
+        for (TricksterSounds.Sound sound : TricksterSounds.ALL)
+        {
+            if (TricksterNoise.get(sound.event()) == null)
+            {
+                missing.add(sound.event());
+            }
+            for (String version : sound.plays())
+            {
+                if (TricksterNoise.get(version) == null)
+                {
+                    missing.add(version);
+                }
+            }
+        }
+        for (TricksterAnims.Anim laugh : List.of(TricksterAnims.LAUGH_WHISPER, TricksterAnims.LAUGH_RISING, TricksterAnims.LAUGH_MANIC))
+        {
+            String name = TricksterNoise.BOSS + "laugh.v" + Trickster.laughVersionOf(laugh);
+            if (TricksterNoise.get(name) == null)
+            {
+                missing.add(name);
+            }
+        }
+        if (!missing.isEmpty())
+        {
+            throw new GameTestAssertException("these sounds aren't registered, so the fight plays nothing for them: " + missing);
+        }
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ waking
 
     @GameTest(template = FIELD, batch = "dross_trickster_wake", timeoutTicks = TIMEOUT)
