@@ -35,6 +35,11 @@ import java.util.List;
  *       animations ({@link TricksterBody#ANIMS}) with its sounds on every showcase one within {@link #RADIUS} blocks
  *       (sending his crows hides each at its moment; dying, they scatter). Right-click: his next animation; sneak +
  *       right-click: his death.</li>
+ *   <li>{@code /dross showcase boss_animations trickster row} (the user, December 17, 2026: "in a row is all of his
+ *       animations being played on a loop"): a copy of him for every animation, in rows of {@link #ROW_SIZE} in front
+ *       of you facing you, each with a hay bale and a sign naming its animation, each playing its own animation over
+ *       and over (quietly: right-click one to see it again with its sounds). The animation buttons still play on all of
+ *       them, then each goes back to its own.</li>
  *   <li>{@code /dross showcase crows}: three Plague Crows frozen on hay bales in front of you, facing you, a sign
  *       before them; {@code ... crows <animation>} plays one of the crow's animations ({@link PlagueCrow#ANIMS}) on every
  *       showcase crow near; right-click one: its next.</li>
@@ -55,6 +60,10 @@ public final class TricksterAnimShowcase
     private static final int CLEAR_HEIGHT = 10;
     private static final int MAX_FILL = 4;
     static final int RADIUS = 64;
+    /** The animation row: copies a row, blocks between copies across, blocks between rows. */
+    private static final int ROW_SIZE = 10;
+    private static final int ROW_ACROSS = 7;
+    private static final int ROW_DEPTH = 12;
 
     private TricksterAnimShowcase() {}
 
@@ -62,7 +71,8 @@ public final class TricksterAnimShowcase
     public static LiteralArgumentBuilder<CommandSourceStack> bossCommand()
     {
         LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("trickster")
-                .executes(c -> spawnBoss(c.getSource()));
+                .executes(c -> spawnBoss(c.getSource()))
+                .then(Commands.literal("row").executes(c -> spawnRow(c.getSource())));
         for (TricksterAnims.Anim a : TricksterBody.ANIMS)
         {
             node.then(Commands.literal(a.name()).executes(c -> playBoss(c.getSource(), a.name())));
@@ -109,6 +119,58 @@ public final class TricksterAnimShowcase
         source.sendSuccess(() -> buttons(BOSS_COMMAND, TricksterBody.ANIMS), false);
         source.sendSuccess(() -> Component.literal("Or right-click him for his next animation (sneak: his death)."), false);
         return 1;
+    }
+
+    /** Every animation at once: a copy of him for each, in rows, each playing its own animation over and over. */
+    public static int spawnRow(CommandSourceStack source)
+    {
+        ServerLevel level = source.getLevel();
+        Vec3 position = source.getPosition();
+        Direction look = Direction.fromYRot(source.getRotation().y);
+        Direction right = look.getClockWise();
+        BlockPos origin = new BlockPos(Mth.floor(position.x), Showcases.groundY(level, position), Mth.floor(position.z));
+        int removed = remove(level, position, true);
+        List<TricksterAnims.Anim> anims = TricksterBody.ANIMS;
+        int rows = (anims.size() + ROW_SIZE - 1) / ROW_SIZE;
+        int halfWidth = (ROW_SIZE - 1) * ROW_ACROSS / 2 + FLOOR_SIDE;
+        int depth = AHEAD + (rows - 1) * ROW_DEPTH + FLOOR_BEHIND;
+        Showcases.clearFloor(level, origin, look, right, -halfWidth, halfWidth, depth, CLEAR_HEIGHT, MAX_FILL);
+        BlockState loam = ModBlocks.SPORELOAM.get().defaultBlockState();
+        for (int across = -halfWidth; across <= halfWidth; across++)
+        {
+            for (int along = 1; along <= depth; along++)
+            {
+                level.setBlock(origin.relative(look, along).relative(right, across), loam, Block.UPDATE_CLIENTS);
+            }
+        }
+        int spawned = 0;
+        for (int n = 0; n < anims.size(); n++)
+        {
+            TricksterAnims.Anim a = anims.get(n);
+            int row = n / ROW_SIZE;
+            int inRow = Math.min(ROW_SIZE, anims.size() - row * ROW_SIZE);
+            int across = (int) Math.round(((n % ROW_SIZE) - (inRow - 1) / 2.0D) * ROW_ACROSS);
+            BlockPos ground = origin.relative(look, AHEAD + row * ROW_DEPTH).relative(right, across);
+            BlockPos bale = ground.relative(look.getOpposite(), 4).above();
+            level.setBlock(bale, Blocks.HAY_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+            Showcases.placeWallSign(level, bale.relative(look.getOpposite()), look.getOpposite(), "No. " + (n + 1),
+                    a.name().replace('_', ' '), String.format(java.util.Locale.ROOT, "%.1f s", a.seconds()),
+                    a.loop() ? "(loops)" : "");
+            Trickster boss = Trickster.spawnShowcase(level, Vec3.atBottomCenterOf(ground.above()), look.getOpposite().toYRot());
+            if (boss != null)
+            {
+                boss.loopShowcase(a.name());
+                spawned++;
+            }
+        }
+        int count = spawned;
+        LOGGER.info("Lord of the Flock animation row for {}: {} copies (removed {} old)", source.getTextName(), count, removed);
+        source.sendSuccess(() -> Component.literal("The Lord of the Flock's " + count + " animations in rows in front of you,"
+                + " each playing over and over" + (removed == 0 ? "" : " (removed the old ones)")
+                + ". They're quiet: right-click one to see its animation again with its sounds."), true);
+        source.sendSuccess(() -> Component.literal("These buttons play on all of them, then each goes back to its own:"), false);
+        source.sendSuccess(() -> buttons(BOSS_COMMAND, anims), false);
+        return count;
     }
 
     public static int playBoss(CommandSourceStack source, String animation)

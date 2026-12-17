@@ -90,7 +90,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** What it's doing. */
     public enum Mode
     {
-        WILD, ATTACK, FLOCK, RETURN, LAND_ON, FLEE, TORRENT
+        WILD, ATTACK, FLOCK, RETURN, LAND_ON, FLEE, TORRENT, LINE
     }
 
     private static final EntityDataAccessor<String> DATA_ANIM = SynchedEntityData.defineId(PlagueCrow.class,
@@ -222,6 +222,12 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     private int showcaseHold = -1;
     /** A torrent crow: how many ticks it flies before it bursts. */
     private int torrentLife;
+    /** A crow of his crow line (Mode.LINE): its way out, how far it has still to go, back to him yet, what it has
+     *  touched. */
+    private Vec3 lineDir = Vec3.ZERO;
+    private double lineLeft;
+    private boolean lineBack;
+    private final java.util.Set<UUID> lineTouched = new java.util.HashSet<>();
 
     public PlagueCrow(EntityType<? extends PlagueCrow> type, Level level)
     {
@@ -333,6 +339,36 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         return crow;
     }
 
+    /**
+     * One of the crows of his crow line: it flies straight along {@code dir} at {@link TricksterTuning#CROW_LINE_SPEED}
+     * for {@code reach} blocks, pushing back what it touches, then flies back into him.
+     */
+    @Nullable
+    public static PlagueCrow line(ServerLevel level, Trickster master, Vec3 from, Vec3 dir, double reach)
+    {
+        PlagueCrow crow = ModEntities.PLAGUE_CROW.get().create(level);
+        if (crow == null)
+        {
+            return null;
+        }
+        crow.master = master.getUUID();
+        crow.mode = Mode.LINE;
+        crow.lineDir = dir.normalize();
+        crow.lineLeft = reach;
+        crow.setBlight(true);
+        crow.setNoGravity(true);
+        crow.setPersistenceRequired();
+        crow.setSilent(true);
+        float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0F;
+        crow.moveTo(from.x, from.y, from.z, yaw, 0.0F);
+        crow.setYBodyRot(yaw);
+        crow.setYHeadRot(yaw);
+        crow.setDeltaMovement(crow.lineDir.scale(TricksterTuning.CROW_LINE_SPEED));
+        crow.anim.play(TricksterAnims.CROW_GLIDE, 0);
+        level.addFreshEntity(crow);
+        return crow;
+    }
+
     /** One on show, with the eyes of a crow from anywhere but Blightwood (glowing purple). */
     @Nullable
     public static PlagueCrow spawnShowcase(ServerLevel level, Vec3 feet, float yaw)
@@ -438,7 +474,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** Joins the flock swirling over his field (from wherever it is). */
     public void joinFlock(Vec3 centre)
     {
-        if (this.mode == Mode.FLEE || this.mode == Mode.WILD || this.mode == Mode.TORRENT)
+        if (this.mode == Mode.FLEE || this.mode == Mode.WILD || this.mode == Mode.TORRENT || this.mode == Mode.LINE)
         {
             return;
         }
@@ -457,7 +493,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** Flies home to its perch on him. */
     public void goHome()
     {
-        if (this.mode == Mode.FLEE || this.mode == Mode.WILD || this.mode == Mode.TORRENT)
+        if (this.mode == Mode.FLEE || this.mode == Mode.WILD || this.mode == Mode.TORRENT || this.mode == Mode.LINE)
         {
             return;
         }
@@ -575,6 +611,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             case RETURN, LAND_ON -> this.homeTick();
             case FLEE -> this.fleeTick();
             case TORRENT -> this.torrentTick();
+            case LINE -> this.lineTick();
             default -> this.wildTick();
         }
         if (!this.isRemoved())
@@ -795,6 +832,72 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             }
             this.discard();
         }
+    }
+
+    /** A crow of his crow line: straight out, pushing back what it touches, then back into him (a wall turns it back;
+     *  back at him, or blocked on its way back, it goes in a puff). */
+    private void lineTick()
+    {
+        Trickster boss = this.master();
+        if (boss == null || this.modeTicks > TricksterTuning.CROW_LINE_MAX_TICKS)
+        {
+            this.linePuff();
+            return;
+        }
+        if (!this.lineBack)
+        {
+            this.setDeltaMovement(this.lineDir.scale(TricksterTuning.CROW_LINE_SPEED));
+            this.faceAlong(this.lineDir);
+            this.lineLeft -= TricksterTuning.CROW_LINE_SPEED;
+            this.lineShove(boss);
+            if (this.lineLeft <= 0.0D || this.horizontalCollision || this.verticalCollision)
+            {
+                this.lineBack = true;
+            }
+            return;
+        }
+        Vec3 home = boss.position().add(0.0D, TricksterTuning.CROW_LINE_HOME_UP, 0.0D);
+        Vec3 d = home.subtract(this.position());
+        double dist = d.length();
+        if (dist <= TricksterTuning.CROW_LINE_HOME_REACH || this.horizontalCollision && this.modeTicks > 4)
+        {
+            this.linePuff();
+            return;
+        }
+        Vec3 dir = d.scale(1.0D / dist);
+        this.setDeltaMovement(dir.scale(Math.min(TricksterTuning.CROW_LINE_BACK_SPEED, dist)));
+        this.faceAlong(dir);
+    }
+
+    /** What a crow of the line touches on its way out: pushed along the line (and up a little) once by each crow, hurt if
+     *  it can be just then. */
+    private void lineShove(Trickster boss)
+    {
+        AABB area = this.getBoundingBox().inflate(TricksterTuning.CROW_LINE_REACH);
+        Vec3 flat = new Vec3(this.lineDir.x, 0.0D, this.lineDir.z);
+        flat = flat.lengthSqr() < 1.0E-4D ? Vec3.ZERO : flat.normalize();
+        for (LivingEntity e : this.level().getEntitiesOfClass(LivingEntity.class, area, boss::canHit))
+        {
+            if (!this.lineTouched.add(e.getUUID()))
+            {
+                continue;
+            }
+            e.hurt(this.damageSources().mobAttack(boss), TricksterTuning.CROW_LINE_DAMAGE * boss.damageScale());
+            double keep = 1.0D - Mth.clamp(e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.0D, 1.0D);
+            e.push(flat.x * TricksterTuning.CROW_LINE_PUSH * keep, TricksterTuning.CROW_LINE_LIFT * keep,
+                    flat.z * TricksterTuning.CROW_LINE_PUSH * keep);
+            e.hurtMarked = true;
+        }
+    }
+
+    private void linePuff()
+    {
+        if (this.level() instanceof ServerLevel level)
+        {
+            level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.PLAGUE_CROW_FEATHER), 1.1F),
+                    this.getX(), this.getY() + 0.2D, this.getZ(), 4, 0.2D, 0.15D, 0.2D, 0.04D);
+        }
+        this.discard();
     }
 
     private void fleeTick()
@@ -1827,7 +1930,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             this.anim.loop(TricksterAnims.CROW_GLIDE, BLEND);
         }
         if (this.tickCount % 12 == 0 && this.anim.is(TricksterAnims.CROW_FLY) && this.random.nextInt(3) == 0
-                && this.mode != Mode.TORRENT)
+                && this.mode != Mode.TORRENT && this.mode != Mode.LINE)
         {
             TricksterNoise.crow(this, "flap", 0.4F, 0.9F + this.random.nextFloat() * 0.2F);
         }
@@ -1844,7 +1947,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             return false;
         }
         boolean bypass = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        if ((this.isShowcase() || this.mode == Mode.TORRENT) && !bypass)
+        if ((this.isShowcase() || this.mode == Mode.TORRENT || this.mode == Mode.LINE) && !bypass)
         {
             return false;
         }

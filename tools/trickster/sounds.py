@@ -1505,7 +1505,7 @@ EVENTS = [
     Event(BOSS, "ambient", tr_ambient, ("a dry, rasping breath in and out",
                                         "straw rustling as his coat settles, the pole creaking, a crow muttering",
                                         "a low giggle to himself: hm-hm-hm, hh-heh"),
-          "Lord of the Flock rasps", VOICE, "Idle", picks=(1, 2, 3)),
+          "Lord of the Flock rasps", VOICE, "Idle", picks=(1, 2)),   # (no giggle: he laughs only at his stages, the user, December 17, 2026)
     Event(BOSS, "wake", tr_wake, ("a breath as his eyes light, his crows bursting up, hhhaaAH into a cackle",
                                   "a low chuckle waking in his throat, his crows bursting up, ha-ha-HAAA"),
           "Lord of the Flock wakes", VOICE, "Waking (timed with his wake: play it at its start)", reach=FAR,

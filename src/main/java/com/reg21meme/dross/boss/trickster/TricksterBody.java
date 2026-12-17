@@ -72,8 +72,8 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
             TricksterAnims.LAUGH_RISING, TricksterAnims.LAUGH_MANIC, TricksterAnims.ARM, TricksterAnims.THROW_SCYTHE,
             TricksterAnims.CATCH_SCYTHE, TricksterAnims.RAISE_CORN, TricksterAnims.STALK, TricksterAnims.STALK_OUT,
             TricksterAnims.SINK, TricksterAnims.BURST_OUT, TricksterAnims.RISE, TricksterAnims.POSTED,
-            TricksterAnims.SPRING, TricksterAnims.TORRENT, TricksterAnims.REST, TricksterAnims.HURT, TricksterAnims.POP,
-            TricksterAnims.DEATH);
+            TricksterAnims.SPRING, TricksterAnims.TORRENT, TricksterAnims.CROW_LINE, TricksterAnims.REST,
+            TricksterAnims.HURT, TricksterAnims.POP, TricksterAnims.DEATH);
     /** Every perch holds a crow. */
     public static final int ALL_CROWS = (1 << TricksterAnims.CROWS) - 1;
     /** Ticks a once-animation (a move) blends in, and a loop (idle, glide, rest). */

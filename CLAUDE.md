@@ -3438,6 +3438,15 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       half a block during his laugh: measured with the animator's post check); and the thrown scythe ends at most 0.4
       blocks under its target's middle (`SCYTHE_OVERSHOOT_DIP`; thrown from 4 blocks up, it carried on down its line into
       the ground just past its target).
+      **Round 3** [built December 17, 2026, not yet tested in-game] (the user's look at round 2, the fight only: the quest
+      and the field's spawning left as they are, "don't spend time on them"; BOSS_PLAN.md, "Round 3"): his clones never
+      attack (`CLONES_ATTACK`; the Last Laugh's copies still do); in the Field, once he has healed 24 (or after 8 s), or
+      the moment a clone is hit, every clone bursts into a cloud of poison on the ground (`Trickster.poisonField`);
+      a new stage 2-3 move, the line of crows (`CROW_LINE`, `crow_line`: a straight stream of crows out of his sleeve
+      that knocks you back and flies back into his coat, `PlagueCrow.Mode.LINE`); he laughs only at the stage lines (no
+      laugh starting the Field or the Posts on his own, no giggle in his idle sounds); the Posts without wooden posts
+      (they hang in the air, `POSTS_WOOD`), 4 clones in stage 2 and 8 in stage 3; and `/dross showcase boss_animations
+      trickster row` (a copy for every animation in rows, each playing its own over and over, `Trickster.loopShowcase`).
 
 ## Terrain v1 [built, branch `terrain-v1`]
 The user's request and answers (October 2026), kept as a record. Built in stages on branch `terrain-v1`, each checked headlessly and committed; the user play-tested it twice and their feedback is built in. The full report, every choice made and the in-game checklist are in `TERRAIN_REPORT.md`; the design now lives in The plan (steps 1, 4, 5 and 8) and the Areas table.
@@ -3682,6 +3691,14 @@ Run the agents **one at a time** (never in parallel). They add to the same share
 
 ## Verify over time
 Built and passing the headless check, but not yet tested in-game. Check these during future play tests and remove each line once confirmed.
+- **The Lord of the Flock's round 3** (December 17, 2026; the fight only, `/dross boss arena trickster`, survival):
+  in the Field and the Posts no clone ever comes at you; in the Field wait about 8 s, or hit a clone: every clone bursts
+  into a green poison cloud on the ground (Poison I), while hitting him pops them harmlessly; in stages 2-3 he flings a
+  straight line of crows out of his sleeve that knocks you back, and they fly back into his coat; he laughs only as the
+  fight starts and at stages 2 and 3 (a different laugh each), never as he starts a Field or the Posts, and his idle
+  sounds have no giggle; the Posts have no wood, everyone just hangs in the air; 4 copies in stage 2, 8 in stage 3.
+  `/dross showcase boss_animations trickster row`: rows of him, each playing one animation over and over with its sign,
+  quiet; right-click one to hear it.
 - **The Lord of the Flock's round 2** (December 16, 2026; a superflat world, survival, cheats on): `/dross boss arena
   trickster` builds his Rotting Field round you with him hanging on his post (his feet on the ground, his sleeves over the
   crossbar's ends, nothing of him through the post); hit him: he wakes with laugh 4, the animation moving on each giggle

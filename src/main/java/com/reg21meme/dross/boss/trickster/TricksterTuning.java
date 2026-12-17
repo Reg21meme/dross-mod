@@ -100,6 +100,9 @@ public final class TricksterTuning
     public static final int[][] CORN_WEIGHTS = {{0, 0, 0, 0}, {15, 20, 20, 0}, {15, 20, 20, 0}};
     public static final int[][] FAKE_LAUGH_WEIGHTS = {{0, 0, 0, 0}, {20, 25, 0, 0}, {20, 25, 0, 0}};
     public static final int[][] TORRENT_WEIGHTS = {{0, 0, 0, 0}, {0, 0, 0, 0}, {35, 35, 0, 0}};
+    /** The crow line (stages 2-3; the user, December 17, 2026: "a later stage attack where he sends a line of crows that
+     *  knock you back and go back to him"): mid and far. */
+    public static final int[][] CROW_LINE_WEIGHTS = {{0, 0, 0, 0}, {0, 25, 25, 0}, {0, 25, 25, 0}};
 
     // ---------------------------------------------------------------- the swipe
 
@@ -181,8 +184,15 @@ public final class TricksterTuning
     public static final double FIELD_RANGE = 32.0D;
     /** His clones by stage (none in stage 1) and how many of them attack. The flock lands only on the real one (the user,
      *  December 16, 2026: "crows go only on the real one"): the clones are bare. */
-    public static final int[] FIELD_CLONES = {0, 3, 5};
+    /** (Stage 3 a lot, stage 2 half as many: the user, December 17, 2026, "stage 3 is a lot, stage 2 is less, maybe
+     *  half"; 3 and 5 before.) */
+    public static final int[] FIELD_CLONES = {0, 4, 8};
     public static final int[] FIELD_ATTACKERS = {0, 1, 2};
+    /** His clones and copies never attack (the user, December 17, 2026: "sometimes the clones attack me, fix that"): in
+     *  his Field of Scarecrows they all stand still, his posts' clones just pop when nobody found him (no fighting off
+     *  their posts), and the Last Laugh's copies only laugh until they burst. True brings the attackers back
+     *  (FIELD_ATTACKERS, POSTS_SPRING_FIGHT, the copies). */
+    public static final boolean CLONES_ATTACK = false;
     /** They rise in a ring this far round his target. */
     public static final double FIELD_RING = 7.0D;
     /** Ticks he stays under the ground between sinking and rising (he moves to his spot at the first). */
@@ -192,6 +202,15 @@ public final class TricksterTuning
     /** Resting in it he heals this much a tick (3 a second), at most {@link #HEAL_MAX} in one field. */
     public static final float HEAL_PER_TICK = 0.15F;
     public static final float HEAL_MAX = 30.0F;
+    /** His Field of Scarecrows goes bad (the user, December 17, 2026: "make it a timer where once he heals back a certain
+     *  amount of health his clones explode into poison floor effect, or even if you hit the regular one"): once he's
+     *  healed this much in it (or rested as long as that takes, when he's at full health), or a clone is hit, every
+     *  clone explodes into a poison cloud on the ground and he fights on. Hit the real one first and they only pop. */
+    public static final float FIELD_POISON_HEAL = 24.0F;
+    public static final int FIELD_POISON_AFTER_TICKS = Math.round(FIELD_POISON_HEAL / HEAL_PER_TICK);
+    /** Each clone's poison floor: how far it reaches (blocks) and how long it lies (ticks; Poison I in it). */
+    public static final float FIELD_POISON_RADIUS = 3.0F;
+    public static final int FIELD_POISON_CLOUD_TICKS = 120;
     /** His heal and rest sounds every this many ticks while he rests. */
     public static final int HEAL_SOUND_EVERY = 40;
     /** The flock circles this high over the field, this wide. */
@@ -285,7 +304,11 @@ public final class TricksterTuning
 
     /** The posts in a ring this far round his target; how many in all (him on one, clones on the others), by stage. */
     public static final double POSTS_RING = 7.0D;
-    public static final int[] POSTS_TOTAL = {0, 5, 7};
+    public static final int[] POSTS_TOTAL = {0, 5, 9};
+    /** The wooden posts under them (a log column and a crossbar of fences, block displays): off since the user's "they
+     *  spawn in with the bar in the back, the wood bar, which I don't like, remove that, just they hang in the air"
+     *  (December 17, 2026); he and his clones hang in the air in their posted pose. */
+    public static final boolean POSTS_WOOD = false;
     /** Nobody finds him in this long (12 s; stage 3: 10 s): everyone springs off and lunges, the clones fighting 4 s. */
     public static final int[] POSTS_TICKS = {0, 240, 200};
     public static final int POSTS_SPRING_FIGHT = 80;
@@ -311,6 +334,32 @@ public final class TricksterTuning
     public static final double TORRENT_MIN = 3.0D;
     public static final double TORRENT_MAX = 14.0D;
     public static final int TORRENT_COOLDOWN = 300;
+
+    // ---------------------------------------------------------------- the crow line (stages 2-3)
+
+    /** From this far to this far; then not again for this long (ticks). */
+    public static final double CROW_LINE_MIN = 6.0D;
+    public static final double CROW_LINE_MAX = 22.0D;
+    public static final int CROW_LINE_COOLDOWN = 260;
+    /** One crow a tick from the animation's launch to its stop, out of his sleeve (TricksterAnims.CROW_LINE_FROM), flying
+     *  this fast (blocks a tick) straight at where his target will be, this far past it (never more than
+     *  {@link #SCYTHE_OVERSHOOT_DIP} under its middle), then back into him at this speed. */
+    public static final double CROW_LINE_SPEED = 1.5D;
+    public static final double CROW_LINE_PAST = 6.0D;
+    public static final double CROW_LINE_BACK_SPEED = 1.1D;
+    /** How far a crow of the line stays off the line (blocks, at random): a tight line. */
+    public static final double CROW_LINE_JITTER = 0.15D;
+    /** Each crow touches what's within this much of it once: pushed along the line and up a little (its knockback
+     *  resistance counts; a whole line, about 8 crows, throws a player about 6 blocks), and hurt if it can be then. */
+    public static final double CROW_LINE_REACH = 0.8D;
+    public static final double CROW_LINE_PUSH = 0.3D;
+    public static final double CROW_LINE_LIFT = 0.12D;
+    public static final float CROW_LINE_DAMAGE = 3.0F;
+    /** Back, it flies at his middle this high over his feet and goes into his coat this near it; one out this long is
+     *  gone whatever (ticks). */
+    public static final double CROW_LINE_HOME_UP = 2.5D;
+    public static final double CROW_LINE_HOME_REACH = 1.5D;
+    public static final int CROW_LINE_MAX_TICKS = 80;
     /** Two crows a tick from {@code pour} to {@code stop}, never more than 40 out, flying straight out at 1.2 blocks a
      *  tick in a cone of this half-angle (degrees), gone in a puff after about a second (this many ticks, +- jitter). */
     public static final int TORRENT_PER_TICK = 2;

@@ -37,7 +37,11 @@ public enum TricksterMove
             TricksterTuning.FAKE_LAUGH_COOLDOWN),
     /** Stage 3: he rips his coat open and a torrent of crows pours out at his target. */
     TORRENT(3, TricksterTuning.TORRENT_MIN, TricksterTuning.TORRENT_MAX, TricksterTuning.TORRENT_WEIGHTS,
-            TricksterTuning.TORRENT_COOLDOWN);
+            TricksterTuning.TORRENT_COOLDOWN),
+    /** Stages 2-3: a tight line of crows flung out of his sleeve straight through his target, knocking it back, then
+     *  back into him (the user, December 17, 2026). */
+    CROW_LINE(2, TricksterTuning.CROW_LINE_MIN, TricksterTuning.CROW_LINE_MAX, TricksterTuning.CROW_LINE_WEIGHTS,
+            TricksterTuning.CROW_LINE_COOLDOWN);
 
     public final int minStage;
     public final double minRange;

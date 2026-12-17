@@ -89,7 +89,7 @@ public final class TricksterSounds
                     List.of("entity.trickster.ambient.v1", "entity.trickster.ambient.v2", "entity.trickster.ambient.v3"),
                     List.of("a dry, rasping breath in and out", "straw rustling as his coat settles, the pole creaking, a crow muttering", "a low giggle to himself: hm-hm-hm, hh-heh"),
                     List.of("sounds/trickster/ambient_1.ogg", "sounds/trickster/ambient_2.ogg", "sounds/trickster/ambient_3.ogg"),
-                    List.of(1, 2, 3)),
+                    List.of(1, 2)),
             new Sound("Lord of the Flock: his voice", "entity.trickster.wake", "Waking (timed with his wake: play it at its start)",
                     List.of("entity.trickster.wake.v1", "entity.trickster.wake.v2"),
                     List.of("a breath as his eyes light, his crows bursting up, hhhaaAH into a cackle", "a low chuckle waking in his throat, his crows bursting up, ha-ha-HAAA"),

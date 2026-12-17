@@ -3341,8 +3341,7 @@
     "subtitle": "subtitles.dross.trickster.ambient",
     "sounds": [
       {"name": "dross:trickster/ambient_1"},
-      {"name": "dross:trickster/ambient_2"},
-      {"name": "dross:trickster/ambient_3"}
+      {"name": "dross:trickster/ambient_2"}
     ]
   },
   "entity.trickster.ambient.v1": {

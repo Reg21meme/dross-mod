@@ -21,8 +21,8 @@ files. Change it only by asking the lead (the main session).
 | Stage | Health | What it has |
 |---|---|---|
 | 1 | 100-80% (350-280) | glide, swipe, send the crows, rotten pumpkin (1 bomb), the scythe boomerang |
-| 2 | 80-37.5% (280-131.25) | adds the Field of Scarecrows (3 clones) or the Scarecrow Posts in turn, the corn rising, the fake laugh |
-| 3 | 37.5-0% (131.25-0) | 5 clones, all three bombs at once, a third swipe, the crow torrent, faster still; the Last Laugh once at 10% |
+| 2 | 80-37.5% (280-131.25) | adds the Field of Scarecrows (4 clones; 3 before round 3) or the Scarecrow Posts in turn, the corn rising, the fake laugh, the line of crows |
+| 3 | 37.5-0% (131.25-0) | 8 clones (5 before round 3), all three bombs at once, a third swipe, the crow torrent, faster still; the Last Laugh once at 10% |
 
 At each stage line he laughs (can't be hurt while he laughs), then at once does the Field of Scarecrows.
 
@@ -233,6 +233,37 @@ the Rat King's ("Down the Drain") and before "First Frost" (Blightwood is alread
 field."), granted on his death to the player credited with it and everyone within 48 blocks (never `/kill`); his offer's
 "Stand back..." line casts the medium spell that opens his home; the Ragged Seeker's three jokes about him and his line
 once he's beaten. First drafts of every line; the user edits them.
+
+### Round 3 (December 17, 2026): the user's look at round 2
+The user, after playing round 2 (fight only: "don't spend time on" the quest and the field's spawning in the world):
+- **Clones never attack** ("sometimes the clones attack me fix that"; `TricksterTuning.CLONES_ATTACK` false): in the
+  Field they stand in the rest pose; in the Posts they stay on their posts, and when nobody finds him they pop
+  (`TricksterClone.pop`) instead of springing off at you. The Last Laugh's 7 copies still attack (a picked move, M11:
+  they're copies bursting out of him, not the field's clones).
+- **The Field's poison** ("once he heals back a certain amount of health his clones explode into a poison floor ... or
+  even if you hit the regular one"): once he has healed `FIELD_POISON_HEAL` (24) in the Field, or after
+  `FIELD_POISON_AFTER_TICKS` (the time that takes, 8 s), every clone bursts into a poison cloud on the ground
+  (`FIELD_POISON_RADIUS` 3 blocks, `FIELD_POISON_CLOUD_TICKS` 6 s, the Rat King's `PoisonCloud`, Poison I) and the
+  field ends; **hitting a clone does the same to all of them** (`Trickster.wrongOneHit`, `poisonField`). Hitting him
+  still pops them all harmlessly, as before.
+- **The line of crows** (new, `CROW_LINE`, stages 2-3, target 6-22 blocks off, cooldown 13 s; "a later stage attack
+  where he sends a line of crows that knock you back and go back to him"): `crow_line`: he flings his sleeve out and
+  from `launch` to `stop` a straight line of crows streams out of it at his target's spot (locked at the first crow, led
+  like the scythe), 1.5 blocks a tick, out to 6 blocks past it; each crow hurts what it touches once (1.5 hearts) and
+  pushes it back and a little up, then turns round and flies back to him and goes into his coat in a puff of feathers
+  (`PlagueCrow.Mode.LINE`, `TricksterTuning.CROW_LINE_*`). The 2-3 crows he sends to peck you stay as they were.
+- **He laughs only at the stage lines** ("make sure he doesn't laugh randomly, he only laughs when he reaches a stage,
+  each has its own laugh"): the whisper-scream as the fight starts, the rising cackle at stage 2, the manic stutter at
+  stage 3. The Field and the Posts started on his own have no laugh (his crows burst off and he sinks at once), and his
+  idle sounds lost their giggle (`sounds.py`, ambient picks 1 and 2). Kept: the Last Laugh's manic laugh (M11) and the
+  fake laugh's decoy giggle (M5), both picked moves.
+- **No wooden posts** ("they spawn in with the wood bar in the back, which I don't like, remove that, they just hang in
+  the air"; `POSTS_WOOD` false): in the Posts he and his clones hang in the air in the `posted` pose; no post or
+  crossbar rises. **More of them** ("stage 3 is a lot, stage 2 is less, maybe half"): the Field 4 clones in stage 2, 8
+  in stage 3 (`FIELD_CLONES`); the Posts 5 and 9 in all with him (`POSTS_TOTAL`).
+- **The animation row** ("in a row all of his animations being played on a loop"): `/dross showcase boss_animations
+  trickster row`: a copy of him for every animation, in rows of 10 in front of you, each with a hay bale and a sign, each
+  playing its own over and over (quietly; right-click one to see it again with its sounds; `Trickster.loopShowcase`).
 
 ### Who builds what tonight (worktrees, merged into trickster-designs)
 - **Animator** (Opus): `tools/trickster/trickmobs/`, `mobs.py`, the generated model, animations, textures and

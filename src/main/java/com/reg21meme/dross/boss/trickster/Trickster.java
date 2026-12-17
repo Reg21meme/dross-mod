@@ -104,6 +104,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
 
     /** A once-animation on show holds its last pose this long before he stands idle again. */
     private static final int SHOWCASE_HOLD = 20;
+    /** In the animation row, an animation that ends in a pose it keeps (his death) holds it this long before it plays
+     *  again. */
+    private static final int SHOWCASE_HOLD_LAST = 40;
+    private static final String TAG_SHOWCASE_LOOP = "ShowcaseLoop";
     private static final String TAG_AWAKE = "Awake";
     private static final String TAG_STAGE = "Stage";
     private static final String TAG_HOME = "Home";
@@ -153,6 +157,12 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     /** Spawned by an egg or a command: he wakes on his first tick. */
     private boolean wakeAtOnce;
     private int showcaseHold = -1;
+    /** In the animation row ({@code /dross showcase boss_animations trickster row}): the animation this copy plays over
+     *  and over, quietly; null for the single showcase one. */
+    @Nullable
+    private String showcaseLoop;
+    /** True while a row copy plays an animation you asked for (a button, a right-click): its sounds play. */
+    private boolean showcaseLoud;
     /** His laughs (the user's picks, November 30, 2026): the whisper-scream starts the fight, the rising cackle begins
      *  stage 2, the manic stutter stage 3 (each laugh is its own animation, in time with its own sound version,
      *  tools/trickster/sounds.py's laugh.v4, .v1, .v3); any other laugh is one of the three at random. */
@@ -187,6 +197,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     private boolean springFound;
     /** Torrent crows out now (counted once a tick while he pours). */
     private int torrentOut;
+    /** The crow line's way (locked as its first crow leaves) and how far its crows fly. */
+    @Nullable
+    private Vec3 lineDir;
+    private double lineReach;
 
     public Trickster(EntityType<? extends Trickster> type, Level level)
     {
@@ -768,7 +782,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             case SWIPE -> !this.isScytheOut();                  // (no swipes while his scythe is out)
             case SCYTHE -> !this.isScytheOut() && this.hasLineOfSight(target);
             case CORN -> !this.cornStands();
-            case TORRENT -> this.hasLineOfSight(target);
+            case TORRENT, CROW_LINE -> this.hasLineOfSight(target);
             default -> true;
         };
     }
@@ -820,6 +834,11 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             {
                 this.torrentOut = 0;
                 this.anim.play(TricksterAnims.TORRENT, MOVE_BLEND);
+            }
+            case CROW_LINE ->
+            {
+                this.lineDir = null;
+                this.anim.play(TricksterAnims.CROW_LINE, MOVE_BLEND);
             }
             case FAKE_LAUGH -> this.startSink(Kind.FAKE);
             case DASH ->
@@ -926,6 +945,24 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             case FAKE_LAUGH ->
             {
                 this.endMove(); // (his sink took over: startSink)
+            }
+            case CROW_LINE ->
+            {
+                this.holdStill();
+                int launch = this.anim.blend() + playing.cueTick("launch");
+                int stop = this.anim.blend() + playing.cueTick("stop");
+                if (this.anim.playing() < launch)
+                {
+                    this.faceToward(target.position());
+                }
+                else if (this.anim.playing() <= stop)
+                {
+                    this.sendLineCrow(target);
+                }
+                if (this.anim.ended())
+                {
+                    this.endMove();
+                }
             }
             case DASH ->
             {
@@ -1441,10 +1478,21 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
         LivingEntity target = this.getTarget();
         this.fieldCenter = target != null ? target.position() : this.position();
-        this.phase = Phase.LAUGH;
-        // (his laugh: the rising cackle as stage 2 begins, the manic stutter as stage 3 begins; any of his three else)
-        this.playLaugh(fromStageLine ? (this.stage >= 3 ? STAGE3_LAUGH : STAGE2_LAUGH) : 0);
         this.fieldReadyAt = this.level().getGameTime() + TricksterTuning.FIELD_COOLDOWN;
+        if (fromStageLine)
+        {
+            // (his laugh: the rising cackle as stage 2 begins, the manic stutter as stage 3 begins; his crows burst off
+            // at its first beat)
+            this.phase = Phase.LAUGH;
+            this.playLaugh(this.stage >= 3 ? STAGE3_LAUGH : STAGE2_LAUGH);
+        }
+        else
+        {
+            // (on his own he doesn't laugh, the user, December 17, 2026: "make sure he doesn't laugh randomly, he only
+            // laughs when he reaches a stage, each its own": his crows burst off and he sinks at once)
+            this.burstCrows();
+            this.startSink(this.kind);
+        }
     }
 
     private void laughTick()
@@ -1611,7 +1659,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             int k = order.get(n);
             TricksterClone clone = this.kind == Kind.POSTS
                     ? TricksterClone.spawnPosted(level, this, this.ring.get(k), this.ringYaw.get(k))
-                    : TricksterClone.spawn(level, this, this.ring.get(k), this.ringYaw.get(k), n < attackers);
+                    : TricksterClone.spawn(level, this, this.ring.get(k), this.ringYaw.get(k), TricksterTuning.CLONES_ATTACK && n < attackers);
             if (clone != null)
             {
                 this.clones.add(clone.getUUID());
@@ -1620,11 +1668,14 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         if (this.kind == Kind.POSTS)
         {
             this.posts.clear();
-            for (int k = 0; k < this.ring.size(); k++)
+            if (TricksterTuning.POSTS_WOOD)
             {
-                this.posts.addAll(TricksterPosts.raise(level, this.ring.get(k), this.ringYaw.get(k)));
+                for (int k = 0; k < this.ring.size(); k++)
+                {
+                    this.posts.addAll(TricksterPosts.raise(level, this.ring.get(k), this.ringYaw.get(k)));
+                }
+                TricksterNoise.boss(this, "posts_rise", 2.0F, 1.0F);
             }
-            TricksterNoise.boss(this, "posts_rise", 2.0F, 1.0F);
         }
     }
 
@@ -1684,10 +1735,38 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         this.holdStill();
         this.anim.loop(TricksterAnims.REST, LOOP_BLEND);
         this.healAmong();
+        if (this.kind == Kind.FIELD && (this.healed >= TricksterTuning.FIELD_POISON_HEAL
+                || this.fieldTicks >= TricksterTuning.FIELD_POISON_AFTER_TICKS))
+        {
+            this.poisonField();
+            return;
+        }
         if (this.fieldTicks >= TricksterTuning.FIELD_TICKS)
         {
             this.endField(false);
         }
+    }
+
+    /** A clone of his Field of Scarecrows was hit, not him: the field goes bad (true; else false, an ordinary pop). */
+    public boolean wrongOneHit(TricksterClone clone)
+    {
+        if (this.kind != Kind.FIELD || this.phase != Phase.FIELD || !this.clones.contains(clone.getUUID()))
+        {
+            return false;
+        }
+        this.poisonField();
+        return true;
+    }
+
+    /** His Field of Scarecrows goes bad (he healed enough in it, or a clone was hit): every clone explodes into a poison
+     *  cloud on the ground, and he fights on. */
+    private void poisonField()
+    {
+        for (TricksterClone clone : this.clones())
+        {
+            clone.popPoison();
+        }
+        this.endField(false);
     }
 
     private void postsTick()
@@ -1754,7 +1833,14 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             for (TricksterClone clone : this.clones())
             {
-                clone.unpost(TricksterTuning.POSTS_SPRING_FIGHT);
+                if (TricksterTuning.CLONES_ATTACK)
+                {
+                    clone.unpost(TricksterTuning.POSTS_SPRING_FIGHT);
+                }
+                else
+                {
+                    clone.pop();                    // (they never fight: they tear and burst into straw)
+                }
             }
         }
         this.sinkPosts();
@@ -1829,6 +1915,47 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         level.addFreshEntity(PoisonCloud.at(level, at, this, radius, ticks, 0));
         level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_SPORE), 1.5F),
                 at.x, at.y + 0.6D, at.z, 14, 0.6D, 0.4D, 0.6D, 0.02D);
+    }
+
+    // ---------------------------------------------------------------- the crow line (stages 2-3)
+
+    /** One crow of the crow line out of his sleeve; its way locked as the first leaves (at where his target will be,
+     *  past it, never down into the ground beyond: like the scythe's). */
+    private void sendLineCrow(LivingEntity target)
+    {
+        if (!(this.level() instanceof ServerLevel level))
+        {
+            return;
+        }
+        float[] p = TricksterAnims.CROW_LINE_FROM;
+        Vec3 from = this.modelPoint(p[0], p[1], p[2]);
+        if (this.lineDir == null)
+        {
+            double flight = from.distanceTo(target.position()) / TricksterTuning.CROW_LINE_SPEED;
+            Vec3 aim = target.position().add(this.motionOf(target).scale(flight)).add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+            Vec3 d = aim.subtract(from);
+            Vec3 dir = d.lengthSqr() < 1.0E-4D ? this.facing() : d.normalize();
+            Vec3 goal = from.add(dir.scale(d.length() + TricksterTuning.CROW_LINE_PAST));
+            if (goal.y < aim.y - TricksterTuning.SCYTHE_OVERSHOOT_DIP)
+            {
+                goal = new Vec3(goal.x, aim.y - TricksterTuning.SCYTHE_OVERSHOOT_DIP, goal.z);
+            }
+            Vec3 way = goal.subtract(from);
+            this.lineDir = way.lengthSqr() < 1.0E-4D ? this.facing() : way.normalize();
+            this.lineReach = way.length();
+            TricksterNoise.boss(this, "send_crows", 1.6F, 0.85F);
+        }
+        Vec3 jitter = new Vec3(this.random.nextGaussian(), this.random.nextGaussian(), this.random.nextGaussian())
+                .scale(TricksterTuning.CROW_LINE_JITTER);
+        PlagueCrow crow = PlagueCrow.line(level, this, from.add(jitter), this.lineDir, this.lineReach);
+        if (crow != null)
+        {
+            Rage.recruit(crow, this);
+            if (this.random.nextInt(3) == 0)
+            {
+                TricksterNoise.crow(crow, "ambient", 0.9F, 0.9F + this.random.nextFloat() * 0.25F);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- the scythe boomerang (M1)
@@ -2825,11 +2952,48 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         this.setCrowBits(ALL_CROWS);
         this.anim.play(a, a.loop() ? LOOP_BLEND : MOVE_BLEND);
         this.showcaseHold = -1;
+        this.showcaseLoud = true;
+    }
+
+    /** A copy in the animation row: plays this animation over and over (quietly; a right-click plays it with its
+     *  sounds). */
+    public void loopShowcase(String name)
+    {
+        if (this.anim.named(name) == null)
+        {
+            return;
+        }
+        this.showcaseLoop = name;
+        this.replayShowcaseLoop();
+    }
+
+    @Nullable
+    public String showcaseLoop()
+    {
+        return this.showcaseLoop;
+    }
+
+    private void replayShowcaseLoop()
+    {
+        TricksterAnims.Anim a = this.anim.named(this.showcaseLoop);
+        if (a == null)
+        {
+            this.showcaseLoop = null;
+            this.anim.play(TricksterAnims.IDLE, LOOP_BLEND);
+            return;
+        }
+        this.setCrowBits(ALL_CROWS);
+        this.anim.play(a, a.loop() ? LOOP_BLEND : MOVE_BLEND);
+        this.showcaseHold = -1;
+        this.showcaseLoud = false;
     }
 
     private void showcaseTick(TricksterAnims.Anim playing)
     {
-        this.cueSounds(playing);
+        if (this.showcaseLoop == null || this.showcaseLoud)
+        {
+            this.cueSounds(playing);
+        }
         if (playing.name().equals("send_crows"))
         {
             for (int i = 0; i < TricksterAnims.CROWS; i++)
@@ -2848,22 +3012,32 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             this.scythePuff();
         }
-        if (!playing.loop() && !playing.holdLast() && this.anim.ended())
+        // a once-animation over: a moment's pause, then (in the row) it plays again, else he stands idle; one that keeps
+        // its last pose (his death) keeps it, but in the row it too plays again after a longer pause
+        if (!playing.loop() && this.anim.ended() && (!playing.holdLast() || this.showcaseLoop != null))
         {
             if (this.showcaseHold < 0)
             {
-                this.showcaseHold = SHOWCASE_HOLD;
+                this.showcaseHold = playing.holdLast() ? SHOWCASE_HOLD_LAST : SHOWCASE_HOLD;
             }
             else if (--this.showcaseHold <= 0)
             {
                 this.showcaseHold = -1;
-                this.setCrowBits(ALL_CROWS);
-                this.anim.play(TricksterAnims.IDLE, LOOP_BLEND);
+                if (this.showcaseLoop != null)
+                {
+                    this.replayShowcaseLoop();
+                }
+                else
+                {
+                    this.setCrowBits(ALL_CROWS);
+                    this.anim.play(TricksterAnims.IDLE, LOOP_BLEND);
+                }
             }
         }
     }
 
-    /** Right-click on show: his next animation; sneak + right-click: his death. */
+    /** Right-click on show: his next animation; sneak + right-click: his death. A copy in the animation row: its own
+     *  animation again, with its sounds. */
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand)
     {
@@ -2873,7 +3047,11 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
         if (!this.level().isClientSide)
         {
-            if (player.isShiftKeyDown())
+            if (this.showcaseLoop != null)
+            {
+                this.playShowcase(this.showcaseLoop);
+            }
+            else if (player.isShiftKeyDown())
             {
                 this.playShowcase(TricksterAnims.DEATH.name());
             }
@@ -2909,6 +3087,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         tag.putBoolean(TAG_AWAKE, this.phase != Phase.DORMANT);
         tag.putInt(TAG_STAGE, this.stage);
         tag.putBoolean(TAG_LAST_LAUGH, this.lastLaughDone);
+        if (this.showcaseLoop != null)
+        {
+            tag.putString(TAG_SHOWCASE_LOOP, this.showcaseLoop);
+        }
         if (this.home != null)
         {
             tag.putDouble(TAG_HOME + "X", this.home.x);
@@ -2934,6 +3116,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             this.phase = Phase.FIGHT;
             this.anim.play(TricksterAnims.IDLE, 0);
+            if (tag.contains(TAG_SHOWCASE_LOOP))
+            {
+                this.loopShowcase(tag.getString(TAG_SHOWCASE_LOOP));
+            }
         }
         else if (tag.getBoolean(TAG_AWAKE))
         {

@@ -21,13 +21,14 @@ import java.util.UUID;
  * One of the Lord of the Flock's clones ({@code dross:trickster_clone}; tools/trickster/BOSS_PLAN.md, moves 4, 6 and
  * 11): his own model, but never with a crow on it (only he has crows: the tell). Three kinds:
  * <ul>
- *   <li>in his Field of Scarecrows, rising out of the ground with him in a ring round his target: some attack (glide
- *       and swipe, 2.5 hearts a rake), the others stand still in the scarecrow's rest pose, like him;</li>
+ *   <li>in his Field of Scarecrows, rising out of the ground with him in a ring round his target, standing still in the
+ *       scarecrow's rest pose, like him (with {@link TricksterTuning#CLONES_ATTACK} some attack: glide and swipe, 2.5
+ *       hearts a rake; off since the user's "sometimes the clones attack me, fix that", December 17, 2026);</li>
  *   <li>on his Scarecrow Posts: hanging on a post ({@code posted}, its head following the nearest player), never
- *       attacking; hit, it pops and leaves a small cloud of spores; when the move runs out they spring off their posts
- *       and fight a few seconds ({@link #unpost});</li>
+ *       attacking; hit, it pops and leaves a small cloud of spores; when the move runs out they pop (with
+ *       CLONES_ATTACK they spring off their posts and fight a few seconds, {@link #unpost});</li>
  *   <li>the Last Laugh's copies: bursting out of him partway through his manic laugh and carrying on the same laugh in
- *       time with it, then gliding and swiping.</li>
+ *       time with it, then standing (with CLONES_ATTACK, gliding and swiping).</li>
  * </ul>
  * Any one hit pops it (it crumples and bursts into straw); they all pop when he's hit, when he's gone or after their time.
  * Never saved (a field doesn't outlive its land).
@@ -46,6 +47,9 @@ public class TricksterClone extends TricksterBody
     private int lifeLimit = TricksterTuning.FIELD_TICKS + 60;
     /** A posted one that's hit leaves a small poison cloud as it pops. */
     private boolean cloudOnPop;
+    /** Its poison floor when the Field of Scarecrows goes bad (popPoison; 0: an ordinary pop). */
+    private float poisonRadius;
+    private int poisonTicks;
 
     public TricksterClone(EntityType<? extends TricksterClone> type, Level level)
     {
@@ -97,7 +101,7 @@ public class TricksterClone extends TricksterBody
     public static TricksterClone spawnCopy(ServerLevel level, Trickster master, Vec3 at, float yaw,
                                            TricksterAnims.Anim laugh, int elapsed, int life)
     {
-        TricksterClone clone = make(level, master, at, yaw, true);
+        TricksterClone clone = make(level, master, at, yaw, TricksterTuning.CLONES_ATTACK);
         if (clone != null)
         {
             clone.lifeLimit = life;
@@ -151,6 +155,20 @@ public class TricksterClone extends TricksterBody
     public void popHit()
     {
         this.cloudOnPop = this.posting || this.isPosted() || this.cloudOnPop;
+        this.pop();
+    }
+
+    /** Explodes it into a poison floor (the Field of Scarecrows gone bad: Trickster.poisonField). */
+    public void popPoison()
+    {
+        if (this.popping)
+        {
+            return;
+        }
+        this.cloudOnPop = true;
+        this.poisonRadius = TricksterTuning.FIELD_POISON_RADIUS;
+        this.poisonTicks = TricksterTuning.FIELD_POISON_CLOUD_TICKS;
+        TricksterNoise.boss(this, "gourd_burst", 1.2F, 0.9F + this.random.nextFloat() * 0.2F);
         this.pop();
     }
 
@@ -308,11 +326,12 @@ public class TricksterClone extends TricksterBody
             boss.releaseCrows(this);
             if (this.cloudOnPop && this.level() instanceof ServerLevel level)
             {
+                boolean posted = this.isPosted() || this.posting;
                 boss.sporeCloud(level, this.position().subtract(0.0D, TricksterTuning.HOVER, 0.0D),
-                        this.isPosted() || this.posting ? TricksterTuning.POST_POP_CLOUD_RADIUS
-                                : TricksterTuning.LAST_LAUGH_CLOUD_RADIUS,
-                        this.isPosted() || this.posting ? TricksterTuning.POST_POP_CLOUD_TICKS
-                                : TricksterTuning.LAST_LAUGH_CLOUD_TICKS);
+                        this.poisonRadius > 0.0F ? this.poisonRadius
+                                : posted ? TricksterTuning.POST_POP_CLOUD_RADIUS : TricksterTuning.LAST_LAUGH_CLOUD_RADIUS,
+                        this.poisonRadius > 0.0F ? this.poisonTicks
+                                : posted ? TricksterTuning.POST_POP_CLOUD_TICKS : TricksterTuning.LAST_LAUGH_CLOUD_TICKS);
             }
         }
         this.discard();
@@ -333,6 +352,11 @@ public class TricksterClone extends TricksterBody
         if (this.popping || this.isInvulnerableTo(source) || this.anim.is(TricksterAnims.RISE) && !this.anim.ended())
         {
             return false;
+        }
+        Trickster boss = this.master();
+        if (boss != null && boss.wrongOneHit(this))
+        {
+            return true;                                   // (the wrong one: the whole field goes bad)
         }
         this.popHit();
         return true;

@@ -297,6 +297,40 @@ public final class TricksterFightGameTest
         helper.succeed();
     }
 
+    /**
+     * The animation row ({@code /dross showcase boss_animations trickster row}; the user, December 17, 2026): a copy
+     * playing a once-animation (his hurt) plays it again and again, and one playing an animation that keeps its last
+     * pose (his death) does too, after a longer pause; neither goes back to standing idle.
+     */
+    @GameTest(template = FIELD, batch = "dross_trickster_row", timeoutTicks = TIMEOUT)
+    public static void theRowLoopsItsAnimations(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::theRowLoopsItsAnimations, run -> {
+            Trickster hurt = Trickster.spawnShowcase(helper.getLevel(), run.at(MIDDLE.offset(-4, 0, 0)), YAW_SOUTH);
+            Trickster death = Trickster.spawnShowcase(helper.getLevel(), run.at(MIDDLE.offset(4, 0, 0)), YAW_SOUTH);
+            expect(hurt != null && death != null, "the showcase copies didn't spawn");
+            hurt.loopShowcase(TricksterAnims.HURT.name());
+            death.loopShowcase(TricksterAnims.DEATH.name());
+            int hurtStart = hurt.anim.count();
+            int deathStart = death.anim.count();
+            int wait = 3 * (TricksterAnims.DEATH.ticks() + 60) + 200;
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("both to play their animations twice more", wait,
+                            () -> hurt.anim.count() >= hurtStart + 2 && death.anim.count() >= deathStart + 2,
+                            () -> "hurt played " + (hurt.anim.count() - hurtStart) + " more times (now "
+                                    + hurt.anim.current().name() + "), death " + (death.anim.count() - deathStart)
+                                    + " (now " + death.anim.current().name() + ")"))
+                    .thenExecute(run.step(() -> {
+                        expect(hurt.anim.is(TricksterAnims.HURT), "the hurt copy should still play hurt, not "
+                                + hurt.anim.current().name());
+                        expect(death.anim.is(TricksterAnims.DEATH), "the death copy should still play death, not "
+                                + death.anim.current().name());
+                        expect(TricksterAnims.HURT.name().equals(hurt.showcaseLoop()), "its loop should be kept");
+                    }))
+                    .thenSucceed();
+        });
+    }
+
     // ------------------------------------------------------------------ waking
 
     @GameTest(template = FIELD, batch = "dross_trickster_wake", timeoutTicks = TIMEOUT)
@@ -482,13 +516,16 @@ public final class TricksterFightGameTest
         });
     }
 
+    /**
+     * Hitting a clone (not him) in his Field of Scarecrows sets the field off: every clone explodes into a poison floor
+     * and the field ends (the user, December 17, 2026).
+     */
     @GameTest(template = FIELD, batch = "dross_trickster_clonehit", timeoutTicks = TIMEOUT)
-    public static void aCloneDiesToOneHit(GameTestHelper helper)
+    public static void hittingACloneExplodesThemAll(GameTestHelper helper)
     {
-        run(helper, TricksterFightGameTest::aCloneDiesToOneHit, run -> {
+        run(helper, TricksterFightGameTest::hittingACloneExplodesThemAll, run -> {
             Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
             ServerPlayer player = run.join("trickster_swatter", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
-            TricksterClone[] hitOne = new TricksterClone[1];
             helper.startSequence()
                     .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
@@ -496,24 +533,64 @@ public final class TricksterFightGameTest
                         boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);
                         hit(boss, player, 10.0F);
                     }))
-                    .thenWaitUntil(run.waitFor("the field", 300, boss::inField, () -> "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("the field", 300, () -> boss.phase() == Trickster.Phase.FIELD, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
-                        hitOne[0] = boss.clones().get(0);
-                        hitOne[0].invulnerableTime = 0;
-                        expect(hitOne[0].hurt(player.damageSources().playerAttack(player), 1.0F), "a clone should take the hit");
-                        expect(hitOne[0].isPopping(), "one hit should pop a clone");
-                        expect(boss.inField(), "a clone popping shouldn't end the field");
+                        List<TricksterClone> all = boss.clones();
+                        expect(all.size() == TricksterTuning.FIELD_CLONES[1], "stage 2's field should have "
+                                + TricksterTuning.FIELD_CLONES[1] + " clones, not " + all.size());
+                        all.get(0).invulnerableTime = 0;
+                        expect(all.get(0).hurt(player.damageSources().playerAttack(player), 1.0F), "a clone should take the hit");
+                        for (TricksterClone clone : all)
+                        {
+                            expect(clone.isPopping(), "hitting one clone should explode every clone");
+                        }
+                        expect(!boss.inField(), "hitting a clone should end the field (" + boss.phase() + ")");
                     }))
-                    .thenWaitUntil(run.waitFor("the clone to burst", 30, () -> hitOne[0].isRemoved(), () -> "still there"))
-                    .thenExecute(run.step(() -> {
-                        expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1] - 1, "the other clones should stand ("
-                                + boss.clones().size() + ")");
-                        expect(boss.inField(), "the field should go on");
-                        boss.endField(false);
-                        boss.discard();
-                    }))
+                    .thenWaitUntil(run.waitFor("the clones' poison floor", 60, () -> boss.clones().isEmpty()
+                            && poisonFloors(run, boss) >= TricksterTuning.FIELD_CLONES[1],
+                            () -> boss.clones().size() + " clones, " + poisonFloors(run, boss) + " clouds"))
+                    .thenExecute(run.step(boss::discard))
                     .thenExecute(run.finish());
         });
+    }
+
+    /**
+     * Left alone in his Field of Scarecrows he heals, and once he's healed {@link TricksterTuning#FIELD_POISON_HEAL} the
+     * clones explode into a poison floor by themselves and he fights on (the user, December 17, 2026).
+     */
+    @GameTest(template = FIELD, batch = "dross_trickster_fieldtimer", timeoutTicks = TIMEOUT)
+    public static void theFieldExplodesOnItsTimer(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::theFieldExplodesOnItsTimer, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_waiter", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            float[] before = new float[1];
+            helper.startSequence()
+                    .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
+                            || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        boss.setHealth(boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE + 1.0F);
+                        hit(boss, player, 10.0F);
+                    }))
+                    .thenWaitUntil(run.waitFor("the field", 300, () -> boss.phase() == Trickster.Phase.FIELD, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> before[0] = boss.getHealth()))
+                    .thenWaitUntil(run.waitFor("the field to go bad", TricksterTuning.FIELD_POISON_AFTER_TICKS + 40,
+                            () -> boss.phase() != Trickster.Phase.FIELD, () -> boss.phase() + ", health " + boss.getHealth()))
+                    .thenExecute(run.step(() -> expect(boss.getHealth() >= before[0] + TricksterTuning.FIELD_POISON_HEAL - 1.0F,
+                            "he should have healed about " + TricksterTuning.FIELD_POISON_HEAL + " (from " + before[0] + " to "
+                                    + boss.getHealth() + ")")))
+                    .thenWaitUntil(run.waitFor("the clones' poison floor", 60, () -> boss.clones().isEmpty()
+                            && poisonFloors(run, boss) >= TricksterTuning.FIELD_CLONES[1],
+                            () -> boss.clones().size() + " clones, " + poisonFloors(run, boss) + " clouds"))
+                    .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    /** The poison clouds round him (his clones' poison floors). */
+    private static int poisonFloors(Run run, Trickster boss)
+    {
+        return run.level().getEntitiesOfClass(PoisonCloud.class, boss.getBoundingBox().inflate(TricksterTuning.FIELD_RING + 8.0D)).size();
     }
 
     // ------------------------------------------------------------------ his moves
@@ -853,12 +930,14 @@ public final class TricksterFightGameTest
                     }))
                     .thenWaitUntil(run.waitFor("the Posts", 300, boss::inPosts, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
-                        expect(boss.isPosted(), "he should hang on his post");
-                        expect(boss.postDisplays() > 0 && TricksterPosts.standing() > 0, "the posts should stand");
-                        expect(!boss.clones().isEmpty(), "his posted clones should stand");
+                        expect(boss.isPosted(), "he should hang in his posted pose");
+                        expect(TricksterTuning.POSTS_WOOD == boss.postDisplays() > 0,
+                                "the wooden posts should stand only with POSTS_WOOD (" + boss.postDisplays() + " displays)");
+                        expect(boss.clones().size() == TricksterTuning.POSTS_TOTAL[1] - 1, "stage 2's posts should have "
+                                + (TricksterTuning.POSTS_TOTAL[1] - 1) + " clones, not " + boss.clones().size());
                         for (TricksterClone clone : boss.clones())
                         {
-                            expect(clone.isPosted(), "every clone should hang on its post");
+                            expect(clone.isPosted(), "every clone should hang in its posted pose");
                         }
                         boss.endField(false);
                     }))

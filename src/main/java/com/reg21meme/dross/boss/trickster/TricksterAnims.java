@@ -104,6 +104,9 @@ public final class TricksterAnims
     public static final Anim SPRING = new Anim("spring", 0.700F, false, false, Map.of("free", 0.240F));
     public static final Anim LOB3 = new Anim("lob3", 2.000F, false, false, Map.of("reach", 0.350F, "gourds", 0.900F, "release", 1.450F));
     public static final Anim TORRENT = new Anim("torrent", 2.600F, false, false, Map.of("open", 0.600F, "pour", 0.900F, "stop", 2.000F));
+    // PLACEHOLDER until tools/trickster/mobs.py writes the crow line's real animation (its length, moments and point)
+    public static final Anim CROW_LINE = new Anim("crow_line", 1.500F, false, false, Map.of("launch", 0.550F, "stop", 0.950F));
+    public static final float[] CROW_LINE_FROM = {0.600F, 3.300F, -1.200F};
 
     /** The boss's animations by name. */
     public static final Map<String, Anim> BY_NAME = Map.ofEntries(
@@ -135,7 +138,8 @@ public final class TricksterAnims
             Map.entry("posted", POSTED),
             Map.entry("spring", SPRING),
             Map.entry("lob3", LOB3),
-            Map.entry("torrent", TORRENT));
+            Map.entry("torrent", TORRENT),
+            Map.entry("crow_line", CROW_LINE));
 
     /** geo/entity/trickmob/plague_crow.geo.json */
     public static final String CROW_MODEL = "plague_crow";
