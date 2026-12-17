@@ -18,6 +18,7 @@ length, moments, and the bones the game reads) is `tools/trickster/BOSS_PLAN.md`
 | `a_cast.py` | send_crows, lob, laugh (placeholders) |
 | `a_field.py` | sink, rise, rest, pop (placeholders) |
 | `a_death.py` | death (placeholder) |
+| `a_torrent.py`, `a_crowline.py` | torrent; crow_line (the crow line: a fling and a point, the crows out of his right cuff; `CROW_LINE_FROM`) |
 
 A placeholder holds idle's first pose for the contract's length, with the right moments, so the game always finds it.
 Replace one by writing the function (same name) and deleting `PLACEHOLDER = True` once the module has no placeholders

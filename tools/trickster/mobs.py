@@ -42,7 +42,7 @@ from kit.previews import font  # noqa: E402
 from rimekit import mobkit, texture, uvpack, view as V, zfight  # noqa: E402
 
 from trickmobs import a_arm, a_cast, a_corn, a_death, a_field, a_laugh, a_melee, a_move, a_post, a_scythe  # noqa: E402
-from trickmobs import a_torrent, audit, post as PO, rig as R, scythe as SC, tkit  # noqa: E402
+from trickmobs import a_crowline, a_torrent, audit, post as PO, rig as R, scythe as SC, tkit  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "dross")
 GEO = os.path.join(ASSETS, "geo", "entity", "trickmob")
@@ -57,9 +57,9 @@ ORDER = ("dormant", "wake", "idle", "glide", "dash", "swipe", "swipe3", "send_cr
          "laugh_rising", "laugh_manic", "arm", "sink", "rise", "rest", "hurt", "pop", "death",
          # (round 2's new moves)
          "throw_scythe", "catch_scythe", "raise_corn", "stalk", "stalk_out", "burst_out", "posted", "spring", "lob3",
-         "torrent")
+         "torrent", "crow_line")
 # (a_move first: the others start from its loops; a_field before a_corn: burst_out starts from sink's end)
-MODULES = (a_move, a_arm, a_field, a_melee, a_cast, a_laugh, a_death, a_post, a_scythe, a_corn, a_torrent)
+MODULES = (a_move, a_arm, a_field, a_melee, a_cast, a_laugh, a_death, a_post, a_scythe, a_corn, a_torrent, a_crowline)
 VIEW = (32.0, 10.0)
 DENSITY = 2.0               # texels a unit: the Plague Crow mob's, so the perched crows look exactly like it
 GIF_STEP = 0.05
@@ -207,6 +207,8 @@ def round2_points(m, rig, anims):
                 "LOB3_RELEASE", tuple(np.mean(mids, axis=0) / 16.0)))
     out.append(("Where the crows pour out of the open coat: its dark inside's middle at the torrent's {@code pour}.",
                 "TORRENT_FROM", tuple(a_torrent.torrent_from(rig, anims["torrent"]))))
+    out.append(("Where the crow line's crows come out of him: his right cuff's mouth at crow_line's {@code launch} "
+                "(blocks, the same frame).", "CROW_LINE_FROM", tuple(a_crowline.crow_line_from(rig, anims["crow_line"]))))
     pb = PO.blocks()
     lo, hi = pb["POST_CROSSBAR_Y"] - 0.5, pb["POST_CROSSBAR_Y"] + 0.5
     out.append(("The post he hangs on in posted and dormant (trickmobs/post.py: a column of stripped dark oak logs "
@@ -359,6 +361,8 @@ DESCRIBE = {
     "lob3": "sweeps his bandolier and plucks all three gourds, winds up and flings them in a fan",
     "torrent": "grips his lapels and rips his coat open, leaning in, shaking as the crows pour out of him, then "
                "hauls it shut",
+    "crow_line": "draws his free sleeve back across his chest as he coils, whips it out to point at his prey and holds "
+                 "it, shaking, as the line of crows pours out of the cuff, then lowers it",
 }
 
 
