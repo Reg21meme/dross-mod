@@ -17,6 +17,10 @@ public final class TricksterTuning
     /** A coat on the wind, but it never gets knocked about. */
     public static final double KNOCKBACK_RESISTANCE = 1.0D;
     public static final double FOLLOW_RANGE = 48.0D;
+    /** Woken on his post, he floats this many blocks away from it (from his wake's free moment), over this many ticks,
+     *  so taking his scythe and his opening laugh clear it (Trickster.tickPostDrift). */
+    public static final double POST_DRIFT = 1.0D;
+    public static final int POST_DRIFT_TICKS = 12;
     public static final int XP = 50;
     /** His hitbox (the coat, from its hem to the top of its hat), and how far over the model's ground his position is:
      *  the model hovers a block over its own ground, so the hitbox starts there and low things pass under the hem. */
@@ -214,6 +218,8 @@ public final class TricksterTuning
     public static final double SCYTHE_OUT_SPEED = 1.1D;
     public static final double SCYTHE_BACK_SPEED = 1.0D;
     public static final double SCYTHE_OVERSHOOT = 2.0D;
+    /** Past its target it goes at most this far under the target's middle (never down its line into the ground). */
+    public static final double SCYTHE_OVERSHOOT_DIP = 0.4D;
     public static final double SCYTHE_REACH_MAX = 26.0D;
     /** It comes back whatever after this long (5 s). It's home within this of its float spot. */
     public static final int SCYTHE_MAX_TICKS = 100;

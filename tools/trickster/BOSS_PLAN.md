@@ -107,7 +107,8 @@ Damage in hearts (x1.15 in stage 2, x1.3 in stage 3, as before); cooldowns x `CO
 floating scythe, winds it back over his shoulder and flings it; at `throw` it leaves him as an entity
 (`dross:trickster_scythe`, drawn with the scythe's own model, spinning flat about its middle, its blade's poison-green
 edge glowing, the rag streaming) from `SCYTHE_THROW_AT`, flying at about 1.1 blocks a tick to just past where his target
-will be (leading it; at most 26 blocks), then back to him at about 1.0 a tick, homing on wherever he is. Blocks don't
+will be (leading it; at most 26 blocks; past it never more than `SCYTHE_OVERSHOOT_DIP`, 0.4 blocks, under its middle:
+December 17, 2026, it carried on down its line into the ground), then back to him at about 1.0 a tick, homing on wherever he is. Blocks don't
 stop it but a solid wall turns it back early; it goes through creatures, hitting each one once each way: 3 hearts, a
 small knockback, Poison I for 2 s. Never his clones, crows or team. While it's out the renderer hides his scythe's bones
 (a synced flag) and he can't swipe (the other moves go on). Back, it vanishes into his float spot and he plays
@@ -215,7 +216,10 @@ of the other templates. Built with the land (a structure piece fitted to the gro
 to its level, a block-a-step blend, trees that grew into it felled once).
 **Him there** (`boss/trickster/home/`): a player (not a spectator) within 96 blocks, its land loaded, not beaten, not
 Peaceful: he comes once, dormant on his post (the keeper, saved per field: beaten never again; removed without dying,
-he comes again). He wakes as always (16 blocks, or a hit) and the opening plays. His reset takes him back onto his post,
+he comes again). He wakes as always (16 blocks, or a hit) and the opening plays: hooked on his post (not turning) until
+his wake's `free` moment, then he floats `POST_DRIFT` (1 block) off it over 12 ticks, so `arm` and his laugh clear it
+(December 17, 2026: at the post his hat went 5.4 units into its logs during `arm`, a crow 8 during `laugh_whisper`;
+`Trickster.tickPostDrift`, only when a log stands where his post should be behind him). His reset takes him back onto his post,
 dormant. **Locked** like the other bosses at home (`DrossBoss.lockedAs`, his own Oracle quest, below): a locked player
 doesn't wake him and can't hurt him; the field's blocks are protected until he's beaten (`BossGrounds`).
 **Commands**: `/dross showcase trickster_field` (the field built in front of you, him frozen on his post),

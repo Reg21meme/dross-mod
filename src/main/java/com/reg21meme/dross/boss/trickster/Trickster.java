@@ -11,6 +11,7 @@ import com.reg21meme.dross.boss.rage.RageLeader;
 import com.reg21meme.dross.boss.ratking.PoisonCloud;
 import com.reg21meme.dross.registry.ModEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -142,6 +143,12 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     private ServerBossEvent bossBar;
     @Nullable
     private Vec3 home;
+    /** Woken on his post: he floats off it from his wake's free moment (tickPostDrift). */
+    private boolean wokeOnPost;
+    @Nullable
+    private Vec3 driftFrom;
+    private Vec3 driftTo = Vec3.ZERO;
+    private int driftTick;
     private int hurtAnimAt = -1000;
     /** Spawned by an egg or a command: he wakes on his first tick. */
     private boolean wakeAtOnce;
@@ -427,19 +434,62 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         this.phase = Phase.WAKING;
         this.setTarget(by);
         this.anim.play(TricksterAnims.WAKE, MOVE_BLEND);
+        this.wokeOnPost = this.postBehind();
         if (this.home == null)
         {
             this.home = this.position();
         }
     }
 
+    /** True if his scarecrow post (its logs) stands behind him, where he hangs on it at home. */
+    private boolean postBehind()
+    {
+        double yaw = Math.toRadians(this.getYRot());
+        double behind = TricksterAnims.POST_BEHIND;
+        BlockPos at = BlockPos.containing(this.getX() + Math.sin(yaw) * behind, this.getY() - TricksterTuning.HOVER + 0.5D,
+                this.getZ() - Math.cos(yaw) * behind);
+        return this.level().getBlockState(at).is(BlockTags.LOGS);
+    }
+
+    /**
+     * Woken on his post, from his wake's {@code free} moment he floats {@link TricksterTuning#POST_DRIFT} blocks away from
+     * it (eased over {@link TricksterTuning#POST_DRIFT_TICKS} ticks), so taking his scythe and his laugh, which reach
+     * behind him, clear it (measured: at the post his hat went 5.4 units into its logs as he took his scythe, a crow 8
+     * during his laugh; a block out, nothing).
+     */
+    private void tickPostDrift()
+    {
+        if (this.wokeOnPost && this.driftFrom == null && this.anim.playing() >= this.anim.blend() + TricksterAnims.WAKE.cueTick("free"))
+        {
+            double yaw = Math.toRadians(this.getYRot());
+            this.driftFrom = this.position();
+            this.driftTo = this.driftFrom.add(-Math.sin(yaw) * TricksterTuning.POST_DRIFT, 0.0D, Math.cos(yaw) * TricksterTuning.POST_DRIFT);
+            this.driftTick = 0;
+            this.wokeOnPost = false;
+        }
+        if (this.driftFrom != null && this.driftTick < TricksterTuning.POST_DRIFT_TICKS)
+        {
+            this.driftTick++;
+            float s = (float) this.driftTick / TricksterTuning.POST_DRIFT_TICKS;
+            Vec3 at = this.driftFrom.lerp(this.driftTo, s * s * (3.0F - 2.0F * s));
+            this.setPos(at.x, at.y, at.z);
+            if (this.driftTick >= TricksterTuning.POST_DRIFT_TICKS)
+            {
+                this.driftFrom = null;
+            }
+        }
+    }
+
     private void wakingTick()
     {
         this.holdStill();
-        if (this.getTarget() != null)
+        // (hooked on his post until his wake's free moment: he turns only once he's off it)
+        boolean hooked = this.wokeOnPost && this.anim.playing() < this.anim.blend() + TricksterAnims.WAKE.cueTick("free");
+        if (this.getTarget() != null && !hooked)
         {
             this.faceToward(this.getTarget().position());
         }
+        this.tickPostDrift();
         if (this.anim.ended())
         {
             // (the opening, the user, November 30, 2026: "he wakes up, then gets his scythe, then does his laugh and
@@ -453,6 +503,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     private void armingTick()
     {
         this.holdStill();
+        this.tickPostDrift();
         if (this.getTarget() != null)
         {
             this.faceToward(this.getTarget().position());
@@ -1797,6 +1848,13 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         Vec3 d = aim.subtract(from);
         double len = Math.min(d.length() + TricksterTuning.SCYTHE_OVERSHOOT, TricksterTuning.SCYTHE_REACH_MAX);
         Vec3 goal = d.lengthSqr() < 1.0E-4D ? from.add(this.facing().scale(len)) : from.add(d.normalize().scale(len));
+        // (thrown from his hand 4 blocks up, on down its line past a target's middle it dug into the ground just beyond
+        // and the ground turned it back there: it ends at most this far under the middle, its flight still through the
+        // target's box)
+        if (goal.y < aim.y - TricksterTuning.SCYTHE_OVERSHOOT_DIP)
+        {
+            goal = new Vec3(goal.x, aim.y - TricksterTuning.SCYTHE_OVERSHOOT_DIP, goal.z);
+        }
         TricksterScythe scythe = TricksterScythe.thrown(level, this, from, goal);
         level.addFreshEntity(scythe);
         this.scytheId = scythe.getUUID();

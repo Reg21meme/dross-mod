@@ -3412,7 +3412,8 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       health** (300 before); **his three laughs in time with their sounds** (the user: "his laugh animation needs to
       match the sound of his laugh"): `laugh_whisper` with laugh 4 (his opening), `laugh_rising` with laugh 1 (stage 2),
       `laugh_manic` with laugh 3 (stage 3), each syllable read from the shipped sound file
-      (`tools/trickster/trickmobs/laugh_beats.py`); in the clone moves **the crows sit only on the real one**; new moves:
+      (`tools/trickster/trickmobs/laugh_beats.py`; the user, December 16, on `laughs.html`: "all 3 sounds are good with their
+      animations"); in the clone moves **the crows sit only on the real one**; new moves:
       **M1** the scythe boomerang (`dross:trickster_scythe`, `TricksterScythe`, its own model), **M4** dead corn rising
       round him and him stalking through it (`dross:blight_corn`, `BlightCornBlock`, `TricksterCorn`), **M5** a fake
       laugh, **M6** scarecrow posts (him and his clones hanging on posts, `TricksterPosts`: block displays of his home's
@@ -3430,7 +3431,13 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       advancement **The Last Laugh**, First Frost after it. Commands: `/dross showcase trickster_field`, `/dross boss arena
       trickster`, `/dross goto lair trickster`, `/dross showcase boss_animations trickster` (every animation). His
       animations' page: `boss-previews/blightwood/trickster/animations/index.html`, and `laughs.html` there plays each
-      laugh with its sound.
+      laugh with its sound. **Checked in the game by a camera script** (December 17, 2026: every new move driven at a
+      dummy golem and photographed; all of them work), and two fixes from it: woken on his post he stays hooked on it
+      until his wake's `free` moment, then floats a block off it (`Trickster.tickPostDrift`, `TricksterTuning.POST_DRIFT`)
+      before his crows bring his scythe (at the post his hat went a third of a block into its logs as he took it, a crow
+      half a block during his laugh: measured with the animator's post check); and the thrown scythe ends at most 0.4
+      blocks under its target's middle (`SCYTHE_OVERSHOOT_DIP`; thrown from 4 blocks up, it carried on down its line into
+      the ground just past its target).
 
 ## Terrain v1 [built, branch `terrain-v1`]
 The user's request and answers (October 2026), kept as a record. Built in stages on branch `terrain-v1`, each checked headlessly and committed; the user play-tested it twice and their feedback is built in. The full report, every choice made and the in-game checklist are in `TERRAIN_REPORT.md`; the design now lives in The plan (steps 1, 4, 5 and 8) and the Areas table.
@@ -3680,7 +3687,9 @@ Built and passing the headless check, but not yet tested in-game. Check these du
   crossbar's ends, nothing of him through the post); hit him: he wakes with laugh 4, the animation moving on each giggle
   and the scream; 350 health; at stage 2 and 3 his laughs match laugh 1 and laugh 3; his scythe flies out and comes back
   to his hand; dead corn rises round him and only his hat shows as he stalks through it, then he bursts out; a fake
-  laugh; posts rise round you (a log column and three fences, like his home's) with him and his clones hanging on them,
+  laugh; as he wakes on his post he floats a block off it before his crows bring his scythe (nothing of him or his crows
+  through the post); his thrown scythe flies at your middle's height, never along the ground; posts rise round you (a
+  log column and three fences, like his home's) with him and his clones hanging on them,
   crows only on the real one; one gourd bomb in stages 1-2, three in stage 3; his coat rips open and crows pour out;
   the Last Laugh; beaten: "The Last Laugh". `/dross showcase boss_sounds trickster`: pick the nine new sounds. In a new
   world `/dross goto lair trickster` lands at a Rotting Field in Blightwood; before his quest you're kept out, after
