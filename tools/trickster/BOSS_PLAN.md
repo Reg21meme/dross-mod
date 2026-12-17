@@ -178,13 +178,15 @@ game goes next (idle, or as noted).
 | `spring` | once | 0.7 | `free` 0.24 | tears free of the post and leaps forward into his hover |
 | `lob3` | once | 2.0 | `reach` 0.35, `gourds` 0.9, `release` 1.45 | as `lob` but the sleeve sweeps the whole bandolier taking all three bombs (`bomb_0..2` shrink as he takes them, three gourds in his hand from `gourds`), a fan throw at `release`; the bombs grow back after |
 | `torrent` | once | 2.6 | `open` 0.6, `pour` 0.9, `stop` 2.0 | rears back, grips his lapels, rips the coat open (the coat's front parts wide: new bones as the animator needs), leans in, shaking as the crows pour out, then closes the coat |
+| `crow_line` | once | 1.5 | `launch` 0.56, `stop` 0.96 | (the user, December 17, 2026: a later stage's line of crows that knock you back and fly back to him) his free right sleeve (the left carries the lantern) draws back across his chest as the coat coils to its left and leans back, his head held on his prey; the coat uncoils and the sleeve whips out to point straight ahead, the cuff flicking up, the fingers of mist flung open; he holds the point, the sleeve shaking a little, while the game sends one crow a tick from `launch` to `stop` out of the cuff's mouth (`CROW_LINE_FROM`), his head leaning in after it and the hat's brim tipping; then he lowers it into his hover. The scythe floats beside him throughout; his perched crows only ruffle (none leaves) |
 
 The old `laugh` is removed (`laugh_whisper`, `laugh_rising`, `laugh_manic` above). `dormant` hangs on his home's real
 post: its arms over the crossbar at `POST_CROSSBAR_Y`, as `posted`.
 
 **Generated points** (blocks, the model's frame as `GOURD_RELEASE`): `SCYTHE_THROW_AT` (the scythe's middle at `throw`),
 `SCYTHE_FLOAT_AT` (the floating scythe's middle in `idle`, where it comes back to), `LOB3_RELEASE` (the three gourds'
-middle at `release`), `TORRENT_FROM` (the open coat's middle at `pour`), `POST_CROSSBAR_Y` (the crossbar's height over
+middle at `release`), `TORRENT_FROM` (the open coat's middle at `pour`), `CROW_LINE_FROM` (his right cuff's
+mouth at `crow_line`'s `launch`), `POST_CROSSBAR_Y` (the crossbar's height over
 the ground in `posted`/`dormant`) and `POST_BEHIND` (how far behind his middle the post stands). The scythe's own model
 (`geo|textures/entity/trickmob/trickster_scythe`, its pivot at its middle, lying flat) is exported with the boss's.
 As built: `SCYTHE_THROW_AT` (-1.658, 4.003, -2.472), `SCYTHE_FLOAT_AT` (-1.616, 4.933, -2.022), `LOB3_RELEASE`

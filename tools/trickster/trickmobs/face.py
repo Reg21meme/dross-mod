@@ -616,6 +616,22 @@ def face_torrent(t):
     return f
 
 
+def face_crow_line(t):
+    # eyes narrowed on his prey, the lips drawn back, as he draws his sleeve back across his chest; a shout as he
+    # flings it out to point (the command: launch 0.56), then a fierce grin, eyes blazing, the jaw working, while the
+    # line pours out of his cuff (to stop 0.96); a sly grin as he lowers it, his leer
+    f = track([(0.0, NEUTRAL), (0.28, mix(MAD, dict(eye_l=0.6, eye_r=0.56, grin_l=-6.0, grin_r=-7.0))),
+               (0.42, mix(MAD, dict(eye_l=0.5, eye_r=0.46, grin_l=-8.0, grin_r=-8.0, jaw=0.25))),
+               (0.55, mix(SHOUT, dict(jaw=2.45)), "hit"), (0.68, mix(GRIN, dict(jaw=1.3, eye_l=1.2, eye_r=1.18,
+                                                                                   glow=1.25))),
+               (0.94, mix(GRIN, dict(jaw=1.2, eye_l=1.16, eye_r=1.14, glow=1.25))),
+               (1.12, mix(SLY, dict(grin_l=10.0, grin_r=8.0, jaw=0.3))), (1.32, mix((0.4, SLY))), (1.5, NEUTRAL)])(t)
+    # (a growl through the grin while the crows pour out)
+    s = smooth((t - 0.64) / 0.08) * (1.0 - smooth((t - 0.9) / 0.1))
+    f["jaw"] = f["jaw"] + 0.22 * s * math.sin(2.0 * math.pi * 6.0 * (t - 0.64))
+    return f
+
+
 FACES = dict(dormant=face_dormant, idle=face_idle, glide=face_glide, dash=face_dash, wake=face_wake,
              hurt=face_hurt, swipe=face_swipe, swipe3=face_swipe3, send_crows=face_send_crows, lob=face_lob,
              laugh_whisper=face_laugh_whisper, laugh_rising=face_laugh_rising, laugh_manic=face_laugh_manic,
@@ -623,7 +639,7 @@ FACES = dict(dormant=face_dormant, idle=face_idle, glide=face_glide, dash=face_d
              death=face_death, posted=face_posted, spring=face_spring, throw_scythe=face_throw_scythe,
              catch_scythe=face_catch_scythe, lob3=face_lob3,
              raise_corn=face_raise_corn, stalk=face_stalk, stalk_out=face_stalk_out, burst_out=face_burst_out,
-             torrent=face_torrent)
+             torrent=face_torrent, crow_line=face_crow_line)
 
 
 def for_anim(name):

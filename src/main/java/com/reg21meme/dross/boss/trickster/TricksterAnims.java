@@ -64,6 +64,8 @@ public final class TricksterAnims
     public static final float[] LOB3_RELEASE = {-0.872F, 5.572F, -1.464F};
     /** Where the crows pour out of the open coat: its dark inside's middle at the torrent's {@code pour}. */
     public static final float[] TORRENT_FROM = {0.010F, 3.941F, -0.433F};
+    /** Where the crow line's crows come out of him: his right cuff's mouth at crow_line's {@code launch} (blocks, the same frame). */
+    public static final float[] CROW_LINE_FROM = {-0.674F, 4.214F, -1.443F};
     /** The post he hangs on in posted and dormant (trickmobs/post.py: a column of stripped dark oak logs behind him, a dark oak fence on top, and a crossbar of three dark oak fences in the row of blocks in front of it): its fence blocks' middle over his ground (they fill 3 to 4 blocks over it). */
     public static final float POST_CROSSBAR_Y = 3.500F;
     /** How far behind his middle the post's logs stand (their middle). */
@@ -104,6 +106,7 @@ public final class TricksterAnims
     public static final Anim SPRING = new Anim("spring", 0.700F, false, false, Map.of("free", 0.240F));
     public static final Anim LOB3 = new Anim("lob3", 2.000F, false, false, Map.of("reach", 0.350F, "gourds", 0.900F, "release", 1.450F));
     public static final Anim TORRENT = new Anim("torrent", 2.600F, false, false, Map.of("open", 0.600F, "pour", 0.900F, "stop", 2.000F));
+    public static final Anim CROW_LINE = new Anim("crow_line", 1.500F, false, false, Map.of("launch", 0.560F, "stop", 0.960F));
 
     /** The boss's animations by name. */
     public static final Map<String, Anim> BY_NAME = Map.ofEntries(
@@ -135,7 +138,8 @@ public final class TricksterAnims
             Map.entry("posted", POSTED),
             Map.entry("spring", SPRING),
             Map.entry("lob3", LOB3),
-            Map.entry("torrent", TORRENT));
+            Map.entry("torrent", TORRENT),
+            Map.entry("crow_line", CROW_LINE));
 
     /** geo/entity/trickmob/plague_crow.geo.json */
     public static final String CROW_MODEL = "plague_crow";
