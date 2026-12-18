@@ -342,10 +342,13 @@ public final class TricksterTuning
     public static final double CROW_LINE_MAX = 22.0D;
     public static final int CROW_LINE_COOLDOWN = 260;
     /** One crow a tick from the animation's launch to its stop, out of his sleeve (TricksterAnims.CROW_LINE_FROM), flying
-     *  this fast (blocks a tick) straight at where his target will be, this far past it (never more than
-     *  {@link #SCYTHE_OVERSHOOT_DIP} under its middle), then back into him at this speed. */
+     *  this fast (blocks a tick) straight through where his target's middle will be, this far past it (but, coming
+     *  down, it ends where a crow would be {@link #CROW_LINE_LOW} over the target's feet: the line is never tilted up,
+     *  December 18, 2026: from his cuff 4 blocks up, tilted to stay out of the ground beyond, it flew over a crouching
+     *  player or a cow 6-7 blocks off), then back into him at this speed. */
     public static final double CROW_LINE_SPEED = 1.5D;
     public static final double CROW_LINE_PAST = 6.0D;
+    public static final double CROW_LINE_LOW = 0.3D;
     public static final double CROW_LINE_BACK_SPEED = 1.1D;
     /** How far a crow of the line stays off the line (blocks, at random): a tight line. */
     public static final double CROW_LINE_JITTER = 0.15D;

@@ -1932,17 +1932,19 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         if (this.lineDir == null)
         {
             double flight = from.distanceTo(target.position()) / TricksterTuning.CROW_LINE_SPEED;
-            Vec3 aim = target.position().add(this.motionOf(target).scale(flight)).add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+            Vec3 feet = target.position().add(this.motionOf(target).scale(flight));
+            // (a crow's feet ride the line: its middle meets the target's middle)
+            Vec3 aim = feet.add(0.0D, (target.getBbHeight() - TricksterTuning.CROW_HEIGHT) * 0.5D, 0.0D);
             Vec3 d = aim.subtract(from);
-            Vec3 dir = d.lengthSqr() < 1.0E-4D ? this.facing() : d.normalize();
-            Vec3 goal = from.add(dir.scale(d.length() + TricksterTuning.CROW_LINE_PAST));
-            if (goal.y < aim.y - TricksterTuning.SCYTHE_OVERSHOOT_DIP)
+            this.lineDir = d.lengthSqr() < 1.0E-4D ? this.facing() : d.normalize();
+            this.lineReach = d.length() + TricksterTuning.CROW_LINE_PAST;
+            // (coming down, past the target it ends just over the target's feet, never tilted up: from his cuff 4
+            // blocks up a line tilted to stay out of the ground beyond flew over a target 6-7 blocks off)
+            double low = aim.y - (feet.y + TricksterTuning.CROW_LINE_LOW);
+            if (this.lineDir.y < -1.0E-3D)
             {
-                goal = new Vec3(goal.x, aim.y - TricksterTuning.SCYTHE_OVERSHOOT_DIP, goal.z);
+                this.lineReach = Math.min(this.lineReach, d.length() + Math.max(0.0D, low) / -this.lineDir.y);
             }
-            Vec3 way = goal.subtract(from);
-            this.lineDir = way.lengthSqr() < 1.0E-4D ? this.facing() : way.normalize();
-            this.lineReach = way.length();
             TricksterNoise.boss(this, "send_crows", 1.6F, 0.85F);
         }
         Vec3 jitter = new Vec3(this.random.nextGaussian(), this.random.nextGaussian(), this.random.nextGaussian())

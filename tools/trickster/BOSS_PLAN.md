@@ -251,9 +251,13 @@ The user, after playing round 2 (fight only: "don't spend time on" the quest and
 - **The line of crows** (new, `CROW_LINE`, stages 2-3, target 6-22 blocks off, cooldown 13 s; "a later stage attack
   where he sends a line of crows that knock you back and go back to him"): `crow_line`: he flings his sleeve out and
   from `launch` to `stop` a straight line of crows streams out of it at his target's spot (locked at the first crow, led
-  like the scythe), 1.5 blocks a tick, out to 6 blocks past it; each crow hurts what it touches once (1.5 hearts) and
-  pushes it back and a little up, then turns round and flies back to him and goes into his coat in a puff of feathers
-  (`PlagueCrow.Mode.LINE`, `TricksterTuning.CROW_LINE_*`). The 2-3 crows he sends to peck you stay as they were.
+  like the scythe), 1.5 blocks a tick, straight through his target's middle and on past it (6 blocks at most; coming
+  down from his cuff, it ends where a crow would be 0.3 over the target's feet, `CROW_LINE_LOW`: the line is never
+  tilted up, December 18, 2026, as tilted it flew over a crouching player or a cow 6-7 blocks off); each crow hurts
+  what it touches once (1.5 hearts) and pushes it back and a little up, then turns round and flies back to him and goes
+  into his coat in a puff of feathers (`PlagueCrow.Mode.LINE`, `TricksterTuning.CROW_LINE_*`; tests
+  `crowLineHitsPushesAndComesHome` at 12 blocks and `crowLineHitsCloseIn` at 6). The 2-3 crows he sends to peck you
+  stay as they were.
 - **He laughs only at the stage lines** ("make sure he doesn't laugh randomly, he only laughs when he reaches a stage,
   each has its own laugh"): the whisper-scream as the fight starts, the rising cackle at stage 2, the manic stutter at
   stage 3. The Field and the Posts started on his own have no laugh (his crows burst off and he sinks at once), and his

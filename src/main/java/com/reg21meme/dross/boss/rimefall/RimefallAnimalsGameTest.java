@@ -439,6 +439,11 @@ public final class RimefallAnimalsGameTest
         probe.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, 0.0F, 0.0F);
         boolean animalRule = probe.checkSpawnRules(level, MobSpawnType.NATURAL);
         boolean alone = RimefallAnimals.checkMooseSpawn(ModEntities.MOOSE.get(), level, MobSpawnType.NATURAL, spot, level.getRandom());
+        // (what the rule saw, for the message: the test once failed here in a full run, December 18, 2026, and passed in
+        // the one before with the same code)
+        String saw = "under it " + level.getBlockState(spot.below()) + ", at it " + level.getBlockState(spot)
+                + ", moose within " + range + ": " + level.getEntitiesOfClass(Moose.class,
+                new AABB(spot).inflate(range, 64.0D, range)).size() + ", at " + spot.toShortString();
         Moose other = ModEntities.MOOSE.get().create(level);
         other.moveTo(otherSpot.getX() + 0.5D, otherSpot.getY(), otherSpot.getZ() + 0.5D, 0.0F, 0.0F);
         other.setNoAi(true);
@@ -456,7 +461,7 @@ public final class RimefallAnimalsGameTest
         }
         else if (!alone)
         {
-            helper.fail("on Silvermoss with no moose near, a moose should spawn");
+            helper.fail("on Silvermoss with no moose near, a moose should spawn (" + saw + ")");
         }
         else if (crowded)
         {

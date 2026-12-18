@@ -3443,7 +3443,8 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       attack (`CLONES_ATTACK`; the Last Laugh's copies still do); in the Field, once he has healed 24 (or after 8 s), or
       the moment a clone is hit, every clone bursts into a cloud of poison on the ground (`Trickster.poisonField`);
       a new stage 2-3 move, the line of crows (`CROW_LINE`, `crow_line`: a straight stream of crows out of his sleeve
-      that knocks you back and flies back into his coat, `PlagueCrow.Mode.LINE`); he laughs only at the stage lines (no
+      that knocks you back and flies back into his coat, `PlagueCrow.Mode.LINE`; since December 18 straight through
+      your middle, never tilted up over someone close in, `CROW_LINE_LOW`); he laughs only at the stage lines (no
       laugh starting the Field or the Posts on his own, no giggle in his idle sounds); the Posts without wooden posts
       (they hang in the air, `POSTS_WOOD`), 4 clones in stage 2 and 8 in stage 3; and `/dross showcase boss_animations
       trickster row` (a copy for every animation in rows, each playing its own over and over, `Trickster.loopShowcase`).

@@ -95,6 +95,9 @@ public final class TricksterFightGameTest
     {
         final GameTestHelper helper;
         final List<ServerPlayer> players = new ArrayList<>();
+        /** What the test made that must go when it ends, failed or not (a boss left behind after a failure went on
+         *  fighting and hurt the next test's players, December 18, 2026). */
+        final List<net.minecraft.world.entity.Entity> made = new ArrayList<>();
         RuntimeException failure;
         int waited;
 
@@ -110,8 +113,26 @@ public final class TricksterFightGameTest
                     })
                     .thenExecute(() -> {
                         ColossusGameTest.leaveAll(this.players);
+                        this.clearUp();
                         throw this.failure;
                     });
+        }
+
+        <T extends net.minecraft.world.entity.Entity> T made(T entity)
+        {
+            this.made.add(entity);
+            return entity;
+        }
+
+        void clearUp()
+        {
+            for (net.minecraft.world.entity.Entity e : this.made)
+            {
+                if (!e.isRemoved())
+                {
+                    e.discard();
+                }
+            }
         }
 
         ServerLevel level()
@@ -197,6 +218,7 @@ public final class TricksterFightGameTest
                 if (this.failure == null)
                 {
                     ColossusGameTest.leaveAll(this.players);
+                    this.clearUp();
                     this.helper.succeed();
                 }
             };
@@ -237,7 +259,7 @@ public final class TricksterFightGameTest
             throw new GameTestAssertException("couldn't make a Lord of the Flock");
         }
         boss.holdOffField(1_000_000);
-        return boss;
+        return run.made(boss);
     }
 
     /** A hit from a player (the same every time: within his hit cap). */
@@ -993,6 +1015,130 @@ public final class TricksterFightGameTest
                     .thenExecute(run.step(() -> {
                         expect(player.getHealth() < health[0], "the torrent should have hurt the player in its cone ("
                                 + health[0] + " -> " + player.getHealth() + ")");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    /**
+     * The crow line (stages 2-3; round 3, the user, December 17, 2026: "a line of crows that knock you back and go back
+     * to him"): a stream of crows out of his sleeve along one line, hurting what's on it and pushing it away from him,
+     * then flying back into his coat. A cow stands in for a player (a test player never moves on the server, so its
+     * push can't be measured): tough, and too slow to walk off by itself.
+     */
+    @GameTest(template = FIELD, batch = "dross_trickster_crowline", timeoutTicks = TIMEOUT)
+    public static void crowLineHitsPushesAndComesHome(GameTestHelper helper)
+    {
+        crowLine(helper, TricksterFightGameTest::crowLineHitsPushesAndComesHome, 12);
+    }
+
+    /** The crow line close in (6 blocks, its nearest: from his cuff 4 blocks up, the line comes down steeply): it still
+     *  meets the cow (a line tilted up to stay out of the ground beyond flew over a cow or a crouching player this
+     *  close). */
+    @GameTest(template = FIELD, batch = "dross_trickster_crowline_close", timeoutTicks = TIMEOUT)
+    public static void crowLineHitsCloseIn(GameTestHelper helper)
+    {
+        crowLine(helper, TricksterFightGameTest::crowLineHitsCloseIn, 6);
+    }
+
+    private static void crowLine(GameTestHelper helper, Consumer<GameTestHelper> self, int distance)
+    {
+        run(helper, self, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            // (no player near: he'd turn from the cow to the nearest player in his fight)
+            net.minecraft.world.entity.animal.Cow cow = net.minecraft.world.entity.EntityType.COW.create(run.level());
+            expect(cow != null, "couldn't make the cow");
+            Vec3 cowAt = run.at(MIDDLE.offset(0, 0, distance));
+            cow.moveTo(cowAt.x, cowAt.y, cowAt.z, 180.0F, 0.0F);
+            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200.0D);
+            cow.setHealth(200.0F);
+            cow.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0D);
+            cow.setPersistenceRequired();
+            run.level().addFreshEntity(run.made(cow));
+            float[] health = {0.0F};
+            Vec3[] from = {null};
+            Vec3[] away = {null};
+            double[] pushed = {0.0D};
+            int[] most = {0};
+            int[] gone = {0};
+            int[] home = {0};
+            // (the line's height over the cow's first spot: each crow's middle where it crosses it on its way out, off
+            // the cow's middle there; measured on the line, as the crows' pushes lift the cow up into the later ones)
+            double[] off = {0.0D};
+            int[] crossed = {0};
+            java.util.Map<java.util.UUID, Vec3> last = new java.util.HashMap<>();
+            Runnable watch = () -> {
+                java.util.Map<java.util.UUID, Vec3> now = new java.util.HashMap<>();
+                for (PlagueCrow crow : run.level().getEntitiesOfClass(PlagueCrow.class, boss.getBoundingBox().inflate(48.0D),
+                        c -> c.mode() == PlagueCrow.Mode.LINE && c.isAlive()))
+                {
+                    now.put(crow.getUUID(), crow.position());
+                    Vec3 was = last.get(crow.getUUID());
+                    if (was != null && away[0] != null)
+                    {
+                        double a0 = was.subtract(from[0]).dot(away[0]);
+                        double a1 = crow.position().subtract(from[0]).dot(away[0]);
+                        if (a0 < 0.0D && a1 >= 0.0D)
+                        {
+                            double y = was.y + (crow.getY() - was.y) * (-a0) / (a1 - a0);
+                            off[0] += Math.abs(y + crow.getBbHeight() * 0.5D - (from[0].y + cow.getBbHeight() * 0.5D));
+                            crossed[0]++;
+                        }
+                    }
+                }
+                for (java.util.Map.Entry<java.util.UUID, Vec3> e : last.entrySet())
+                {
+                    if (!now.containsKey(e.getKey()))
+                    {
+                        gone[0]++;
+                        Vec3 coat = boss.position().add(0.0D, TricksterTuning.CROW_LINE_HOME_UP, 0.0D);
+                        home[0] += e.getValue().distanceTo(coat) <= TricksterTuning.CROW_LINE_HOME_REACH
+                                + TricksterTuning.CROW_LINE_BACK_SPEED + 0.5D ? 1 : 0;
+                    }
+                }
+                last.clear();
+                last.putAll(now);
+                most[0] = Math.max(most[0], now.size());
+                if (away[0] != null)
+                {
+                    pushed[0] = Math.max(pushed[0], cow.position().subtract(from[0]).dot(away[0]));
+                }
+            };
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> {
+                        health[0] = cow.getHealth();
+                        from[0] = cow.position();
+                        Vec3 d = cow.position().subtract(boss.position());
+                        away[0] = new Vec3(d.x, 0.0D, d.z).normalize();
+                        boss.setStageForTests(2);
+                        boss.setTarget(cow);
+                        boss.readyNow(null);
+                        expect(boss.forceMove(TricksterMove.CROW_LINE), "he should start the crow line (" + boss.phase() + ")");
+                    }))
+                    .thenWaitUntil(run.waitFor("the line to leave his sleeve and hit", 160, () -> {
+                        watch.run();
+                        return most[0] >= 5 && cow.getHealth() < health[0];
+                    }, () -> "at most " + most[0] + " line crows out, the cow at " + cow.getHealth() + " / " + health[0]))
+                    .thenWaitUntil(run.waitFor("every crow of the line to be gone", TricksterTuning.CROW_LINE_MAX_TICKS + 60,
+                            () -> {
+                                watch.run();
+                                return last.isEmpty() && boss.phase() == Trickster.Phase.FIGHT;
+                            }, () -> last.size() + " still out, he's " + boss.phase() + " " + boss.currentMove()))
+                    .thenExecute(run.step(() -> {
+                        expect(most[0] <= 16, "one crow a tick from launch to stop: no more than 16 out, not " + most[0]);
+                        expect(crossed[0] >= 3, "the line's crows should cross the cow's spot on their way out ("
+                                + crossed[0] + " did)");
+                        double mean = off[0] / Math.max(1, crossed[0]);
+                        expect(mean <= 0.4D, "the line should fly through the cow's middle, not over or under it: its "
+                                + "crows crossed the cow's spot " + String.format(java.util.Locale.ROOT, "%.2f", mean)
+                                + " blocks off its middle on average");
+                        expect(pushed[0] >= 1.0D, "the line should push the cow away from him at least a block, not "
+                                + String.format(java.util.Locale.ROOT, "%.2f", pushed[0]));
+                        expect(home[0] * 10 >= gone[0] * 8, "most of the line's crows should fly back into his coat: "
+                                + home[0] + " of " + gone[0] + " did");
+                        cow.discard();
                         boss.discard();
                     }))
                     .thenExecute(run.finish());
