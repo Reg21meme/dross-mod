@@ -15,7 +15,7 @@ length, moments, and the bones the game reads) is `tools/trickster/BOSS_PLAN.md`
 | `audit.py` | the checks run on every build (clipping, the floor, snaps, loop seams, spins in blends) |
 | `a_move.py` | dormant, wake, idle, glide, dash, hurt (done) and the shared poses `idle_pose`, `dormant_pose`, `glide_pose` |
 | `a_melee.py` | swipe, swipe3 (placeholders) |
-| `a_cast.py` | send_crows, lob, laugh (placeholders) |
+| `a_cast.py` | send_crows, lob, lob2, lob3 |
 | `a_field.py` | sink, rise, rest, pop (placeholders) |
 | `a_death.py` | death (placeholder) |
 | `a_torrent.py`, `a_crowline.py` | torrent; crow_line (the crow line: a fling and a point, the crows out of his right cuff; `CROW_LINE_FROM`) |

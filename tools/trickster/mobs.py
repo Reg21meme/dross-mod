@@ -57,7 +57,9 @@ ORDER = ("dormant", "wake", "idle", "glide", "dash", "swipe", "swipe3", "send_cr
          "laugh_rising", "laugh_manic", "arm", "sink", "rise", "rest", "hurt", "pop", "death",
          # (round 2's new moves)
          "throw_scythe", "catch_scythe", "raise_corn", "stalk", "stalk_out", "burst_out", "posted", "spring", "lob3",
-         "torrent", "crow_line")
+         "torrent", "crow_line",
+         # (round 4: stage 2's pair of bombs)
+         "lob2")
 # (a_move first: the others start from its loops; a_field before a_corn: burst_out starts from sink's end)
 MODULES = (a_move, a_arm, a_field, a_melee, a_cast, a_laugh, a_death, a_post, a_scythe, a_corn, a_torrent, a_crowline)
 VIEW = (32.0, 10.0)
@@ -205,6 +207,11 @@ def round2_points(m, rig, anims):
     mids = [tkit.point(m, pose, g, c) for g, c in zip(("gourd", "gourd_1", "gourd_2"), R.gourd_cluster())]
     out.append(("Where the three gourds' middle is at lob3's {@code release} (blocks, the same frame).",
                 "LOB3_RELEASE", tuple(np.mean(mids, axis=0) / 16.0)))
+    a = anims["lob2"]
+    pose = _unscaled(a.sample(float(a.meta["release"])), ["gourd", "gourd_1"])
+    mids = [tkit.point(m, pose, g, c) for g, c in zip(("gourd", "gourd_1"), R.gourd_cluster()[:2])]
+    out.append(("Where the two gourds' middle is at lob2's {@code release} (blocks, the same frame).",
+                "LOB2_RELEASE", tuple(np.mean(mids, axis=0) / 16.0)))
     out.append(("Where the crows pour out of the open coat: its dark inside's middle at the torrent's {@code pour}.",
                 "TORRENT_FROM", tuple(a_torrent.torrent_from(rig, anims["torrent"]))))
     out.append(("Where the crow line's crows come out of him: his right cuff's mouth at crow_line's {@code launch} "
@@ -359,6 +366,8 @@ DESCRIBE = {
     "posted": "hanging on a post of the Scarecrow Posts (drawn here), awake: eyes lit, a sly grin, a slow sway",
     "spring": "tears free of the post with a shriek and drops forward into his hover",
     "lob3": "sweeps his bandolier and plucks all three gourds, winds up and flings them in a fan",
+    "lob2": "plucks two gourds off his bandolier one after the other (the third stays on it), winds up and flings "
+            "the pair",
     "torrent": "grips his lapels and rips his coat open, leaning in, shaking as the crows pour out of him, then "
                "hauls it shut",
     "crow_line": "draws his free sleeve back across his chest as he coils, whips it out to point at his prey and holds "
