@@ -813,6 +813,8 @@ public final class TricksterFightGameTest
                     }, () -> "" + player.getEffect(MobEffects.POISON)))
                     .thenExecute(run.step(() -> {
                         expect(boss.getEffect(MobEffects.POISON) == null, "his own cloud never poisons him");
+                        boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
+                        expect(boss.getEffect(MobEffects.POISON) == null, "no poison ever takes hold of him");
                         boss.setNoAi(false);
                         boss.setTarget(target);
                         boss.readyNow(TricksterMove.LOB);

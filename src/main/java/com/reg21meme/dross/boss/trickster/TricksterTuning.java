@@ -106,20 +106,21 @@ public final class TricksterTuning
     public static final double BAND_MID = 14.0D;
     public static final double BAND_FAR = 24.0D;
     /** Each move's chance by stage ({stage 1, 2, 3}) and band ({close, mid, far, very far}); a move that can't be made
-     *  now drops out and the rest share its chance. */
-    public static final int[][] SWIPE_WEIGHTS = {{80, 0, 0, 0}, {70, 0, 0, 0}, {75, 0, 0, 0}};
+     *  now drops out and the rest share its chance. Close up each stage's weights add to 100 (the user's shares,
+     *  December 19, 2026). */
+    public static final int[][] SWIPE_WEIGHTS = {{55, 0, 0, 0}, {44, 0, 0, 0}, {37, 0, 0, 0}};
     public static final int[][] DASH_WEIGHTS = {{0, 50, 40, 0}, {0, 45, 40, 0}, {0, 50, 45, 0}};
-    public static final int[][] SEND_CROWS_WEIGHTS = {{15, 30, 30, 45}, {15, 25, 25, 40}, {10, 25, 25, 40}};
-    public static final int[][] LOB_WEIGHTS = {{5, 20, 30, 45}, {15, 30, 35, 50}, {15, 25, 30, 50}};
+    public static final int[][] SEND_CROWS_WEIGHTS = {{25, 30, 30, 45}, {15, 25, 25, 40}, {10, 25, 25, 40}};
+    public static final int[][] LOB_WEIGHTS = {{10, 20, 30, 45}, {11, 30, 35, 50}, {9, 25, 30, 50}};
     /** The round 2 moves (BOSS_PLAN.md): the scythe boomerang (all stages), the corn, the fake laugh (stages 2-3), the crow
      *  torrent (stage 3). The Field of Scarecrows and the Posts aren't rolled: they come on a timer and at the stage lines. */
-    public static final int[][] SCYTHE_WEIGHTS = {{0, 25, 25, 0}, {0, 20, 20, 0}, {0, 20, 20, 0}};
-    public static final int[][] CORN_WEIGHTS = {{0, 0, 0, 0}, {15, 20, 20, 0}, {15, 20, 20, 0}};
-    public static final int[][] FAKE_LAUGH_WEIGHTS = {{0, 0, 0, 0}, {20, 25, 0, 0}, {20, 25, 0, 0}};
-    public static final int[][] TORRENT_WEIGHTS = {{0, 0, 0, 0}, {0, 0, 0, 0}, {35, 35, 0, 0}};
+    public static final int[][] SCYTHE_WEIGHTS = {{10, 25, 25, 0}, {0, 20, 20, 0}, {0, 20, 20, 0}};
+    public static final int[][] CORN_WEIGHTS = {{0, 0, 0, 0}, {10, 20, 20, 0}, {9, 20, 20, 0}};
+    public static final int[][] FAKE_LAUGH_WEIGHTS = {{0, 0, 0, 0}, {10, 25, 0, 0}, {10, 25, 0, 0}};
+    public static final int[][] TORRENT_WEIGHTS = {{0, 0, 0, 0}, {0, 0, 0, 0}, {25, 35, 0, 0}};
     /** The crow line (stages 2-3; the user, December 17, 2026: "a later stage attack where he sends a line of crows that
      *  knock you back and go back to him"): mid and far. */
-    public static final int[][] CROW_LINE_WEIGHTS = {{0, 0, 0, 0}, {0, 25, 25, 0}, {0, 25, 25, 0}};
+    public static final int[][] CROW_LINE_WEIGHTS = {{0, 0, 0, 0}, {10, 25, 25, 0}, {0, 25, 25, 0}};
 
     // ---------------------------------------------------------------- the swipe
 
@@ -251,7 +252,7 @@ public final class TricksterTuning
     // ---------------------------------------------------------------- the scythe boomerang (M1)
 
     /** He throws it at a target this far (6-24 blocks), at most every 7 s (140 ticks). */
-    public static final double SCYTHE_MIN = 6.0D;
+    public static final double SCYTHE_MIN = 3.0D;
     public static final double SCYTHE_MAX = 24.0D;
     public static final int SCYTHE_COOLDOWN = 140;
     /** It flies out at 1.1 blocks a tick to this far past where its target will be (at most {@link #SCYTHE_REACH_MAX}
@@ -372,7 +373,7 @@ public final class TricksterTuning
     // ---------------------------------------------------------------- the crow line (stages 2-3)
 
     /** From this far to this far; then not again for this long (ticks). */
-    public static final double CROW_LINE_MIN = 6.0D;
+    public static final double CROW_LINE_MIN = 3.0D;
     public static final double CROW_LINE_MAX = 22.0D;
     public static final int CROW_LINE_COOLDOWN = 260;
     /** One crow a tick from the animation's launch to its stop, out of his sleeve (TricksterAnims.CROW_LINE_FROM), flying

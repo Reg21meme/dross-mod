@@ -2764,6 +2764,13 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         return super.isInvulnerableTo(source);
     }
 
+    /** Poison never takes hold of him (the user, December 19, 2026): his own clouds, a witch's potion, anyone's. */
+    @Override
+    public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect)
+    {
+        return effect.getEffect() != net.minecraft.world.effect.MobEffects.POISON && super.canBeAffected(effect);
+    }
+
     /** Under the ground nothing can find him. */
     @Override
     public boolean isPickable()
