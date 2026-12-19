@@ -62,6 +62,8 @@ public final class TricksterAnims
     public static final float[] SCYTHE_FLOAT_AT = {-1.616F, 4.933F, -2.022F};
     /** Where the three gourds' middle is at lob3's {@code release} (blocks, the same frame). */
     public static final float[] LOB3_RELEASE = {-0.872F, 5.572F, -1.464F};
+    /** Where the two gourds' middle is at lob2's {@code release} (blocks, the same frame). */
+    public static final float[] LOB2_RELEASE = {-0.797F, 5.490F, -1.520F};
     /** Where the crows pour out of the open coat: its dark inside's middle at the torrent's {@code pour}. */
     public static final float[] TORRENT_FROM = {0.010F, 3.941F, -0.433F};
     /** Where the crow line's crows come out of him: his right cuff's mouth at crow_line's {@code launch} (blocks, the same frame). */
@@ -107,6 +109,7 @@ public final class TricksterAnims
     public static final Anim LOB3 = new Anim("lob3", 2.000F, false, false, Map.of("reach", 0.350F, "gourds", 0.900F, "release", 1.450F));
     public static final Anim TORRENT = new Anim("torrent", 2.600F, false, false, Map.of("open", 0.600F, "pour", 0.900F, "stop", 2.000F));
     public static final Anim CROW_LINE = new Anim("crow_line", 1.500F, false, false, Map.of("launch", 0.560F, "stop", 0.960F));
+    public static final Anim LOB2 = new Anim("lob2", 1.900F, false, false, Map.of("reach", 0.350F, "gourds", 0.660F, "release", 1.300F));
 
     /** The boss's animations by name. */
     public static final Map<String, Anim> BY_NAME = Map.ofEntries(
@@ -139,7 +142,8 @@ public final class TricksterAnims
             Map.entry("spring", SPRING),
             Map.entry("lob3", LOB3),
             Map.entry("torrent", TORRENT),
-            Map.entry("crow_line", CROW_LINE));
+            Map.entry("crow_line", CROW_LINE),
+            Map.entry("lob2", LOB2));
 
     /** geo/entity/trickmob/plague_crow.geo.json */
     public static final String CROW_MODEL = "plague_crow";

@@ -19,6 +19,10 @@ it to attack: a_move.hover, float_scythe):
                           heaped in his hand: gourd, gourd_1, gourd_2; all three in hand at gourds 0.9), winds up over
                           his shoulder as the handful swells and flings them out in a fan (release 1.45; three
                           RotGourds from LOB3_RELEASE), follows through, and the bombs swell back onto the rope
+  lob2        (once 1.9)  stage 2's: as lob3, but his sleeve takes only two of them, bomb_0 then bomb_1 (reach 0.35;
+                          bomb_2 stays on the rope; both in hand, gourd and gourd_1, at gourds 0.66), winds up as the
+                          handful swells and flings the pair (release 1.3; two RotGourds from LOB2_RELEASE), follows
+                          through, and the two swell back onto the rope
   (his laughs, laugh_whisper, laugh_rising and laugh_manic, timed to their sounds: a_laugh.py)
 
 Every one starts and ends at idle's first pose (a_move.idle_pose(rig, 0.0)).
@@ -500,6 +504,135 @@ def lob3(rig):
     return a
 
 
+# ---------------------------------------------------------------- lob2: two bombs at once (stage 2)
+
+
+LOB2_T = 1.9
+LOB2_CUES = dict(reach=0.35, gourds=0.66, release=1.3)
+LOB2_PLUCK = (0.36, 0.64)              # when bomb_0 and bomb_1 leave the rope for his fingers (bomb_2 stays on it)
+
+
+def lob2(rig):
+    """lob3's sweep along the bandolier cut short after the second bomb: the pair in his fist, the third left on the
+    rope, a quicker wind-up and the throw (stage 2)."""
+    T = LOB2_T
+    base = a_move.idle_pose(rig, 0.0)
+    cue = LOB2_CUES
+    P = LOB2_PLUCK
+    from . import rig as R
+    from trickdesigns import crowcoat_base as CB
+    slots = R.gourd_cluster()
+    # the right sleeve's path (model frame): 0 idle's, 1 coming in, 2-3 its fingers on bomb_0 then bomb_1 (each
+    # plucked into its own place in the handful: gourd, gourd_1), 4 pulling out, 5 wound up over the shoulder, 6 the
+    # release (forward and high), 7 the follow-through. Keys 1-3 worked out on the model.
+    R_UP = [None] * 4 + [rdir(42.0, -16.0), rdir(-15.0, 50.0), rdir(72.0, 36.0), rdir(80.0, -14.0)]
+    R_FO = [None] * 4 + [rdir(60.0, -4.0), rdir(-35.0, 74.0), rdir(86.0, 50.0), rdir(100.0, -22.0)]
+    R_HD = [None] * 4 + [rdir(72.0, -26.0), rdir(-60.0, 56.0), rdir(94.0, 30.0), rdir(104.0, -38.0)]
+    U_KEYS = [(0.0, 0.0), (0.24, 1.0), (P[0], 2.0), (P[1], 3.0), (0.87, 4.0), (1.09, 5.0), (1.17, 5.0),
+              (cue["release"], 6.0, "hit"), (1.47, 7.0)]
+    W_KEYS = [(0.0, 0.0), (0.2, 1.0), (1.47, 1.0), (1.69, 0.0)]
+
+    def body(t):
+        p = copy(base)
+        # leaning in and down along the bandolier as it reaches for the second bomb, twisting back and up as it winds
+        # up, the lunge into the throw
+        turn = curve(t, [(0.0, 0.0), (0.32, 7.0), (P[1], 3.0), (0.87, -4.0), (1.11, -19.0), (1.17, -19.5),
+                         (cue["release"], 8.0), (1.47, 13.0), (1.78, 0.0)])
+        fwd = curve(t, [(0.0, 0.0), (0.34, 5.0), (P[1], 8.0), (0.87, 3.0), (1.11, -7.0), (1.17, -7.5),
+                        (1.35, 8.0), (1.49, 5.0), (1.82, 0.0)])
+        lean(p, "float", fwd=fwd * 0.75, turn_left=turn * 0.45)
+        lean(p, "body", fwd=fwd * 0.45, turn_left=turn * 0.55,
+             left=curve(t, [(0.0, 0.0), (0.36, -3.0), (P[1], -4.5), (1.13, 4.0), (1.35, -3.0), (1.78, 0.0)]))
+        p.pos("float", 0.0, curve(t, [(0.0, 0.0), (0.36, -0.6), (P[1], -1.1), (1.13, 1.0), (1.35, -0.9),
+                                      (1.78, 0.0)]), 0.0)
+        # the head: looking down at the bombs it plucks, then up after the throw
+        lean(p, "head", fwd=curve(t, [(0.0, 0.0), (0.32, 10.0), (P[1], 14.0), (0.89, 4.0), (1.13, -6.0),
+                                      (1.33, -10.0), (1.55, -4.0), (1.88, 0.0)]),
+             turn_left=curve(t, [(0.0, 0.0), (0.32, -8.0), (P[1], -12.0), (0.91, -2.0), (1.13, 6.0),
+                                 (1.33, -4.0), (1.88, 0.0)]))
+        return p
+
+    seed = (tkit.unit((-0.58, -0.24, -0.78)), tkit.unit((0.88, 0.36, -0.31)), tkit.unit((0.45, 0.36, 0.82)))
+    bombs = [np.array(CB.BOMBS[k][1], dtype=float) for k in range(2)]
+    keys = {}
+    pb = body(0.24)
+    keys[1] = reach_for(rig, pb, tkit.point(rig.m, pb, "bomb_0", bombs[0]) + np.array([-1.0, 2.5, -5.0]), seed,
+                        hold=slots[0])
+    prev = keys[1]
+    for k in range(2):
+        pb = body(P[k])
+        keys[2 + k] = reach_for(rig, pb, tkit.point(rig.m, pb, f"bomb_{k}", bombs[k]), prev, hold=slots[k])
+        prev = keys[2 + k]
+    for k in range(1, 4):
+        R_UP[k], R_FO[k], R_HD[k] = keys[k]
+
+    def bomb_scale(t, k):
+        if t < P[k]:
+            return 1.0
+        t0 = cue["release"] + 0.15 + 0.07 * k     # (they swell back onto the rope one after the other)
+        return tkit.overshoot(tkit.smooth((t - t0) / 0.3), 0.15) if t >= t0 else 0.0
+
+    def gourd_scale(t):
+        out = []
+        for k in range(2):
+            if not P[k] <= t < cue["release"]:
+                out.append(0.0)
+                continue
+            out.append(BOMB_SIZE + (LOB3_SIZE - BOMB_SIZE) * tkit.smooth((t - 0.85) / 0.3))
+        return (out[0], out[1], 0.0)
+
+    def frame(t):
+        p = body(t)
+        u = curve(t, U_KEYS)
+        w = curve(t, W_KEYS)
+        A = copy(p)
+        up0, fo0 = a_move_dirs(rig, base, "r")
+        hd0 = hand_dir(rig, base, "r")
+        arm(rig, A, "r", path(u, [up0] + R_UP[1:], True), path(u - 0.05, [fo0] + R_FO[1:], True))
+        aim_hand(rig, A, "r", path(u - 0.09, [hd0] + R_HD[1:], True))
+        # the left sleeve: drawn in for balance as it reaches, pointing at the target as it winds up
+        L_UP = [None, ldir(24.0, -40.0), ldir(20.0, -44.0), ldir(70.0, 8.0), ldir(4.0, -30.0)]
+        L_FO = [None, ldir(40.0, -22.0), ldir(36.0, -26.0), ldir(84.0, 14.0), ldir(20.0, -14.0)]
+        lu0, lf0 = a_move_dirs(rig, base, "l")
+        lv = curve(t, [(0.0, 0.0), (0.3, 1.0), (P[1], 2.0), (1.01, 3.0), (1.21, 3.0), (1.43, 4.0)])
+        arm(rig, A, "l", path(lv, [lu0] + L_UP[1:], True), path(lv - 0.06, [lf0] + L_FO[1:], True))
+        q = blend(p, A, w, list(ARM_R) + list(ARM_L))
+        for b, v in q.items():
+            p[b] = v
+        # the right fingers: spread to reach in, closing on each bomb in turn and gathering the pair, flung open in
+        # the release, closing again
+        gf = curve(t, [(0.0, 0.0), (0.12, -30.0), (0.3, -12.0), (P[0], 4.0), (0.5, -4.0), (P[1], 10.0),
+                       (1.17, 10.0), (cue["release"], -30.0), (1.45, -16.0), (1.57, -20.0), (1.69, 0.0)])
+        for k in range(4):
+            curl(rig, p, f"mist_r{k}_a", 0.7 * gf + 3.0 * tkit.bump(t, 0.32, 0.4, 0.62, 0.72) * math.sin(k + 7 * t))
+            curl(rig, p, f"mist_r{k}_b", gf)
+        a_move.float_scythe(rig, p, t, period=T)
+        for k in range(2):
+            sk = bomb_scale(t, k)
+            if sk < 1.0 - 1e-9:
+                p.get3(f"bomb_{k}")[2] = [sk, sk, sk]
+        return p
+
+    springs = {"fore_r": dict(freq=6.5, zeta=0.75), "hand_r": dict(freq=6.0, zeta=0.6),
+               "lantern_chain": dict(zeta=0.68, limit=50.0), "lantern": dict(zeta=0.7, limit=45.0)}
+    springs.update({f"mist_l{k}_{j}": dict(inertia=0.3, freq=4.0, zeta=0.7) for k in range(4) for j in "ab"})
+    r0, r1 = P[0] - 0.14, P[1] + 0.12
+    a = tkit.record(rig, "lob2", T, frame, loop=False, start="idle", end="idle", settle=0.3,
+                    wind=a_move.IDLE_WIND, overrides=springs,
+                    crows=crowlife.Life("alert", react=0.55, seed=5, events=[
+                        ("flap", 1.07, 1.47, 0.5, LOB_BODY_CROWS),
+                        # (the crows on his right shoulder and forearm hop off out of the reaching and throwing arm's
+                        # way, and back once it has followed through)
+                        hop_off(rig, base, 9, (-38.0, 72.0, 8.0), 0.16, 1.63, ease_out=0.28),
+                        hop_off(rig, base, 1, (-30.0, 90.0, 16.0), 0.75, 1.61, ease_out=0.26)]),
+                    gourd=gourd_scale,
+                    meta=dict(cue, gourd_inside=(r0, r1 + 0.08), hits=[cue["release"]],
+                              allow=[(g, c, r0, r1) for g in ("mist_r", "hand_r", "sleeve_r") for c in ("coat", "front")]))
+    from .a_melee import land_on
+    land_on(a, tkit.STATES["idle"][1])
+    return a
+
+
 def a_move_dirs(rig, p, side):
     """(upper, fore) directions (model frame) a sleeve has on pose p."""
     sg = 1.0 if side == "l" else -1.0
@@ -539,7 +672,7 @@ def hop_off(rig, base, crow, spot, t_off, t_back, ease_out=0.3, bob=0.8):
     return ("carry", [crow], t_off, t_back, where, dict(ease_in=0.22, ease_out=ease_out))
 
 
-NAMES = ('send_crows', 'lob', 'lob3')
+NAMES = ('send_crows', 'lob', 'lob3', 'lob2')
 
 
 def animations(rig):

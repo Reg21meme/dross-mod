@@ -565,6 +565,20 @@ def face_lob3(t):
     return f
 
 
+def face_lob2(t):
+    # lob3's, quicker (stage 2's pair): a greedy grin as he reaches (reach 0.35), glee with the pair in his fist (gourds
+    # 0.66), eyes narrowing in the wind-up, a cackle as he flings them (release 1.3), a wink after them, his leer
+    f = track([(0.0, NEUTRAL), (0.35, mix(SLY, dict(grin_l=11.0, grin_r=9.0, brow_l=0.6))),
+               (0.55, mix(GRIN, dict(jaw=0.5, eye_l=0.82, eye_r=0.8))),
+               (0.72, mix(GRIN, dict(jaw=0.8, grin_l=18.0, grin_r=17.0, eye_l=0.7, eye_r=0.66))),
+               (1.15, mix(MAD, dict(eye_l=0.55, eye_r=0.5, grin_l=6.0, grin_r=5.0, jaw=0.4))),
+               (1.35, mix(GLEE, dict(jaw=2.2)), "hit"), (1.51, mix(GLEE, dict(jaw=1.4))), (1.63, WINK),
+               (1.9, NEUTRAL)])(t)
+    k = smooth((t - 1.35) / 0.05) * (1.0 - smooth((t - 1.55) / 0.08))
+    f["jaw"] = f["jaw"] + 0.35 * k * math.sin(2.0 * math.pi * 11.0 * (t - 1.35))
+    return f
+
+
 def face_raise_corn(t):
     # intent as he bows over the ground (eyes narrowed, lips pressed, a knowing smile creeping in), then a wide cackling
     # grin as he sweeps it up and the corn bursts (corn 0.95), his leer again
@@ -637,7 +651,7 @@ FACES = dict(dormant=face_dormant, idle=face_idle, glide=face_glide, dash=face_d
              laugh_whisper=face_laugh_whisper, laugh_rising=face_laugh_rising, laugh_manic=face_laugh_manic,
              arm=face_arm, sink=face_sink, rise=face_rise, rest=face_rest, pop=face_pop,
              death=face_death, posted=face_posted, spring=face_spring, throw_scythe=face_throw_scythe,
-             catch_scythe=face_catch_scythe, lob3=face_lob3,
+             catch_scythe=face_catch_scythe, lob3=face_lob3, lob2=face_lob2,
              raise_corn=face_raise_corn, stalk=face_stalk, stalk_out=face_stalk_out, burst_out=face_burst_out,
              torrent=face_torrent, crow_line=face_crow_line)
 
