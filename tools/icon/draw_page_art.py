@@ -78,10 +78,11 @@ THANKS_FIGURE_H = 400     # the tallest boss on the ground is this many pixels t
                           # smaller", November 6, 2026)...
 THANKS_FIGURE_W = 400     # ...and the widest this many pixels wide; each gets its figure's width of ground and an
                           # equal share of the rest
-THANKS_BEHIND = (1130, 487)  # a boss flying behind the others (the Emberdactyl) fits in this box (its wings reach up
-                             # behind the title; 1300 x 560 until the user's "make the Emberdactyl smaller by like
-                             # 10-15%", December 19, 2026)...
-THANKS_BEHIND_LIFT = 60      # ...its foot this far over the ground, its middle over the boss it flies behind (`over`)
+THANKS_BEHIND = (1300, 560)  # a boss flying behind the others (the Emberdactyl) fits in this box (its wings reach up
+                             # behind the title; the user, December 19, 2026: "make the Emberdactyl bigger, he can be a
+                             # little hidden [behind] the thank you", after trying it 13% smaller)...
+THANKS_BEHIND_LIFT = 70      # ...its foot this far over the ground (60 until then), its middle over the boss it flies
+                             # behind (`over`)
 # The ground is split into equal stretches, one a biome, each boss on the ground in the middle of its biome's (the
 # user, December 19, 2026: "the land should be divided equal on the ground, make the Colossus centre on the ember land,
 # then have the Emberdactyl hovering behind the Colossus ... have him to the right hovering behind the Rat King").
