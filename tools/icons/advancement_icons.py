@@ -826,6 +826,50 @@ CROW_ON_JACK = [
     ".keNNzzzzzzNnnk.",
     "..kknNNgGNNnkk..",
     "....kkkkkkkk...."]
+# L13-L16: his face made scary, his eyes hollow and black (the user, December 19, 2026: "focus on making his face
+# kinda scary with his black eyes and stuff")
+# L13: his leer under his hat's brim, the eyes black hollows slanting in to a scowl, a wide grin of teeth
+BLACK_EYED = [
+    "....kkkkkkkk....",
+    "....k344441k....",
+    "....kxXXXXxk....",
+    ".kk1444444441kk.",
+    "k11111111111111k",
+    ".kkbbbbbbbbbbkk.",
+    "..kzzzbBBbzzzk..",
+    "..kBzzzCCzzzBk..",
+    "..kBCzzCCzzCBk..",
+    "..kBCCCCCCCCBk..",
+    "..kzBCCCCCCBzk..",
+    "..kBzCzCzCzCzk..",
+    "..kBzzzzzzzzBk..",
+    "...kBzCzzCzBk...",
+    "....kBBBBBBk....",
+    ".....kkkkkk....."]
+# L14: the same face lost in the brim's shadow: only the black eyes, a green pinprick deep in each, and the teeth
+IN_THE_DARK = put([row.replace("C", "2").replace("B", "1").replace("b", "1") for row in BLACK_EYED],
+                  {(6, 8): "h", (9, 8): "h", (5, 11): "c", (7, 11): "c", (9, 11): "c", (11, 11): "c", (6, 13): "c",
+                   (9, 13): "c"})
+# L15: black tears running from the hollow eyes down his cheeks
+BLACK_TEARS = put(BLACK_EYED, {(5, 9): "z", (5, 10): "z", (10, 9): "z", (10, 10): "z", (6, 9): "z", (9, 9): "z"})
+# L16: no hat, the sack face filling the icon: straw out of its top, great black eyes, a stitched grin
+SACK_GRIN = [
+    ".s............s.",
+    "..s..........s..",
+    "..skkkkkkkkkks..",
+    "kBCCCCCCCCCCCCBk",
+    "kBzzzCCCCCCzzzBk",
+    "kBCzzzCCCCzzzCBk",
+    "kBCCzzzCCzzzCCBk",
+    "kBCCCzzCCzzCCCBk",
+    "kBCCCCCCCCCCCCBk",
+    "kzxCCCCCCCCCCxzk",
+    "kBzzCzCzCzCzzzBk",
+    "kBzzzzzzzzzzzzBk",
+    "kBCxzCzzCzCzxCBk",
+    ".kBCCzzzzzzCCBk.",
+    "..kkBBCCCCBBkk..",
+    "....kkkkkkkk...."]
 
 LAST_LAUGH = [
     ("L1", "The hat and the scythe", "his brimmed hat left lying, his scythe driven through its crown from above", LAUGH,
@@ -847,6 +891,13 @@ LAST_LAUGH = [
      LAST_FLICKER),
     ("L11", "Jack in his hat", "the dead jack-o'-lantern wearing his brimmed hat", LAUGH, JACK_IN_HAT),
     ("L12", "Crow's perch", "a crow perched on the dead jack-o'-lantern, mould on its rind", LAUGH, CROW_ON_JACK),
+    ("L13", "Black-eyed leer", "his face under his hat's brim, the eyes black hollows slanting into a scowl, a wide grin "
+     "of teeth", LAUGH, BLACK_EYED),
+    ("L14", "In the dark", "his face lost in the brim's shadow: only the black eyes, a green pinprick deep in each, and "
+     "the teeth", LAUGH, IN_THE_DARK),
+    ("L15", "Black tears", "his black-eyed leer, black tears running down his cheeks", LAUGH, BLACK_TEARS),
+    ("L16", "Sack grin", "no hat: his sack face filling the icon, straw out of its top, great black eyes, a stitched "
+     "grin", LAUGH, SACK_GRIN),
 ]
 # Fine pixels drawn over an option at 32 x 32 (its 16 x 16 rows doubled first), by its label: {(x, y): letter}
 FINE = {"H3": MOUNTED_FINE_X}
@@ -933,9 +984,14 @@ def font(size):
     return ImageFont.load_default()
 
 
+SHEET_PER_ROW = 8   # options a row on a sheet (more wrap onto the next row)
+
+
 def sheet(name, designs):
     big, cell = 14, 16 * 14 + 130
-    w, h = len(designs) * cell + 40, 16 * big + 470
+    row_h = 16 * big + 418
+    rows = -(-len(designs) // SHEET_PER_ROW)
+    w, h = min(len(designs), SHEET_PER_ROW) * cell + 40, 52 + rows * row_h
     out = Image.new("RGBA", (w, h), (30, 33, 40, 255))
     d = ImageDraw.Draw(out)
     d.text((20, 14), f"{TITLES[name]}: advancement icon options", font=font(22), fill=(235, 238, 245))
@@ -943,14 +999,16 @@ def sheet(name, designs):
     for i, design in enumerate(designs):
         label, title, note, _pal, _rows = design
         im = draw(design)
-        x0 = 20 + i * cell
+        x0 = 20 + (i % SHEET_PER_ROW) * cell
+        top = (i // SHEET_PER_ROW) * row_h                 # (its row's offset)
+        bottom = 52 + top + row_h                         # (its row's bottom)
         back = Image.new("RGBA", (16 * big + 16, 16 * big + 16), (62, 66, 76, 255))
         back.alpha_composite(im.resize((16 * big, 16 * big), Image.NEAREST), (8, 8))
-        out.alpha_composite(back, (x0, 52))
-        y = 52 + 16 * big + 26
+        out.alpha_composite(back, (x0, 52 + top))
+        y = 52 + top + 16 * big + 26
         d.text((x0, y), f"{label}  {title}", font=font(17), fill=(240, 240, 240))
         if PICKS.get(name) == label:
-            d.text((x0 + 16 * big + 24, 60), "in the game\nnow", font=font(14), fill=(120, 220, 130))
+            d.text((x0 + 16 * big + 24, 60 + top), "in the game\nnow", font=font(14), fill=(120, 220, 130))
         line, ly = "", y + 24
         for wd in note.split():
             if d.textlength(line + " " + wd, font=font(13)) > cell - 40:
@@ -958,7 +1016,7 @@ def sheet(name, designs):
                 line, ly = "", ly + 17
             line += " " + wd
         d.text((x0, ly), line.strip(), font=font(13), fill=(170, 176, 188))
-        ry = h - 34 * 3 - 18 - 18 * 3 - 30
+        ry = bottom - 34 * 3 - 18 - 18 * 3 - 30
         sx = x0                                   # in its challenge frame, got and not yet, at 1x, 2x and 3x
         for sc in (1, 2, 3):
             out.alpha_composite(in_frame(im, got, sc), (sx, ry))
@@ -966,7 +1024,7 @@ def sheet(name, designs):
         out.alpha_composite(in_frame(im, not_got, 2), (sx, ry))
         sx = x0                                   # in an inventory slot at 1x, 2x and 3x
         for sc in (1, 2, 3):
-            out.alpha_composite(slot(im, sc), (sx, h - 18 * 3 - 18))
+            out.alpha_composite(slot(im, sc), (sx, bottom - 18 * 3 - 18))
             sx += 18 * sc + 12
     return out
 
