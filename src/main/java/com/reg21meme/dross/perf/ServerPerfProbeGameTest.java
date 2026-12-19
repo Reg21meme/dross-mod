@@ -57,8 +57,9 @@ import java.util.function.Supplier;
  * scenario fails if the fight's mean tick goes over {@value #MAX_MEAN_MS} ms or its 95th percentile over
  * {@value #MAX_P95_MS} ms (a server has 50 ms a tick before the game slows down). The scenarios run one after another
  * (each its own batch): nothing but the floor, the Silverwood Giants, the Cinder Wastes' mobs, Rimefall's animals and
- * the Frostfolk, three bosses at once (the Cinder Colossus, the Rat King, the Huntsman and his Alpha Moose), and the
- * Emberdactyl and its young fighting in the air. A tick over {@value #SLOW_MS} ms is a slow tick: a catcher thread
+ * the Frostfolk, three bosses at once (the Cinder Colossus, the Rat King, the Huntsman and his Alpha Moose), the
+ * Emberdactyl and its young fighting in the air, and the Lord of the Flock in his stage 3 against six iron golems (his
+ * crows, clones, corn and poison; December 18, 2026: fighting mean 1.00 ms, 95% 2.21 ms). A tick over {@value #SLOW_MS} ms is a slow tick: a catcher thread
  * writes down what the server thread was doing in it (its stack) and how much of it was Java's memory clean-up (GC).
  *
  * <p>Its own GameTest namespace, so the normal run leaves it out:
@@ -222,7 +223,14 @@ public final class ServerPerfProbeGameTest
     // ---------------------------------------------------------------- the scenarios
 
     /** One fighter to put in the pit: what it is, its team, and where (blocks from the middle, round a circle). */
-    private record Fighter(Supplier<? extends EntityType<? extends Mob>> type, RageTeam team) {}
+    private record Fighter(Supplier<? extends EntityType<? extends Mob>> type, RageTeam team,
+                           java.util.function.Consumer<Mob> setup)
+    {
+        Fighter(Supplier<? extends EntityType<? extends Mob>> type, RageTeam team)
+        {
+            this(type, team, mob -> {});
+        }
+    }
 
     @GameTest(template = EMPTY, batch = "dross_perf_a", timeoutTicks = TIMEOUT)
     public static void a_emptyFloor(GameTestHelper helper)
@@ -316,6 +324,21 @@ public final class ServerPerfProbeGameTest
         run(helper, "the Emberdactyl v its young, 4 iron golems under them", 44, f, List.of(), true);
     }
 
+    /** The Lord of the Flock in his third stage (where he does the most: 8 clones in his Field and on his Posts, three
+     *  gourds at once, the line of crows, the torrent) against 6 iron golems (December 18, 2026). */
+    @GameTest(template = EMPTY, batch = "dross_perf_g", timeoutTicks = TIMEOUT)
+    public static void g_lordOfTheFlock(GameTestHelper helper)
+    {
+        List<Fighter> f = new ArrayList<>();
+        f.add(new Fighter(ModEntities.TRICKSTER, RageTeam.BLUE,
+                mob -> ((com.reg21meme.dross.boss.trickster.Trickster) mob).setStageForTests(3)));
+        for (int i = 0; i < 6; i++)
+        {
+            f.add(new Fighter(() -> EntityType.IRON_GOLEM, RageTeam.RED));
+        }
+        run(helper, "the Lord of the Flock in stage 3 v 6 iron golems", 30, f, List.of(), false);
+    }
+
     // ---------------------------------------------------------------- one scenario
 
     /**
@@ -370,6 +393,7 @@ public final class ServerPerfProbeGameTest
                 boss.makeHostile();
             }
             prepare(mob);
+            fighter.setup().accept(mob);
             level.addFreshEntity(mob);
             mobs.add(mob);
             teams.add(fighter.team());
