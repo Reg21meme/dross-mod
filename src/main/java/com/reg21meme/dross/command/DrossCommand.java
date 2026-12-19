@@ -299,7 +299,8 @@ public final class DrossCommand
                                 .then(Commands.literal("colossus").executes(TrophyShowcase::placeColossusTrophies))
                                 .then(Commands.literal("ratking").executes(TrophyShowcase::placeRatKingTrophies))
                                 .then(Commands.literal("huntsman").executes(TrophyShowcase::placeHuntsmanTrophies))
-                                .then(Commands.literal("emberdactyl").executes(TrophyShowcase::placeEmberdactylTrophies)))
+                                .then(Commands.literal("emberdactyl").executes(TrophyShowcase::placeEmberdactylTrophies))
+                                .then(Commands.literal("trickster").executes(TrophyShowcase::placeTricksterTrophies)))
                         // Boss area's boss bars, one literal per boss (HuntsmanBarShowcase).
                         .then(Commands.literal("bossbars")
                                 .then(huntsmanBarShowcase())

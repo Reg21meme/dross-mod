@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dross:trickster_trophy",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "dross:trickster_trophy",
+              "properties": [ "design" ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

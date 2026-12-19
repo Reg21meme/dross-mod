@@ -127,6 +127,9 @@ public final class TricksterHome
         for (ServerPlayer player : victors(boss, level, source))
         {
             DrossAdvancements.grant(player, LAST_LAUGH);
+            // his trophy, like the other bosses' (the shared TrophyRewards)
+            com.reg21meme.dross.boss.trickster.trophy.TricksterTrophies.giveTo(player,
+                    com.reg21meme.dross.boss.trickster.trophy.TricksterTrophies.DROP_DESIGN);
         }
     }
 

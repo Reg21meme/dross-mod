@@ -33,6 +33,10 @@ public final class ModBlockEntities
     public static final RegistryObject<BlockEntityType<com.reg21meme.dross.boss.emberdactyl.trophy.EmberTrophyBlockEntity>> EMBERDACTYL_TROPHY =
             BLOCK_ENTITIES.register("emberdactyl_trophy", () -> BlockEntityType.Builder.of(
                     com.reg21meme.dross.boss.emberdactyl.trophy.EmberTrophyBlockEntity::new, ModBlocks.EMBERDACTYL_TROPHY.get()).build(null));
+    // Boss area: the Lord of the Flock trophy's block entity (GeckoLib draws its baked figure)
+    public static final RegistryObject<BlockEntityType<com.reg21meme.dross.boss.trickster.trophy.TricksterTrophyBlockEntity>> TRICKSTER_TROPHY =
+            BLOCK_ENTITIES.register("trickster_trophy", () -> BlockEntityType.Builder.of(
+                    com.reg21meme.dross.boss.trickster.trophy.TricksterTrophyBlockEntity::new, ModBlocks.TRICKSTER_TROPHY.get()).build(null));
 
     private ModBlockEntities() {}
 }

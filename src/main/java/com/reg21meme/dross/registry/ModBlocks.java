@@ -43,6 +43,9 @@ public final class ModBlocks
     // Boss area: the Emberdactyl trophy (a miniature of it in one of five poses, the user's picks; boss/emberdactyl/trophy/)
     public static final RegistryObject<Block> EMBERDACTYL_TROPHY = BLOCKS.register("emberdactyl_trophy",
             com.reg21meme.dross.boss.emberdactyl.trophy.EmberTrophyBlock::new);
+    // Boss area: the Lord of the Flock trophy (five designs, baked still: boss/trickster/trophy/)
+    public static final RegistryObject<Block> TRICKSTER_TROPHY = BLOCKS.register("trickster_trophy",
+            com.reg21meme.dross.boss.trickster.trophy.TricksterTrophyBlock::new);
 
     // Dimension area: Duskstone, the Dross's base stone (properties in dimension/block/TerrainBlocks)
     public static final RegistryObject<Block> DUSKSTONE = BLOCKS.register("duskstone", TerrainBlocks::duskstone);

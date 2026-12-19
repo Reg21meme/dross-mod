@@ -145,6 +145,19 @@ public final class TrophyShowcase
                 state -> state.is(ModBlocks.EMBERDACTYL_TROPHY.get()));
     }
 
+    /** Runs {@code /dross showcase trophies trickster}: the 5 Lord of the Flock trophy designs. */
+    public static int placeTricksterTrophies(CommandContext<CommandSourceStack> context)
+    {
+        List<Trophy> trophies = new ArrayList<>();
+        for (com.reg21meme.dross.boss.trickster.trophy.TricksterTrophies.Design design
+                : com.reg21meme.dross.boss.trickster.trophy.TricksterTrophies.DESIGNS)
+        {
+            trophies.add(new Trophy(design.number(), design.displayName(), design.look(), design::blockState));
+        }
+        return placeRow(context.getSource(), "Lord of the Flock", trophies,
+                state -> state.is(ModBlocks.TRICKSTER_TROPHY.get()));
+    }
+
     /** The sign's word for a Colossus trophy's look. */
     private static String lookOf(TrophyStyle style)
     {

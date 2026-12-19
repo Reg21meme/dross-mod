@@ -128,6 +128,12 @@ public final class ModCreativeTabs
                         {
                             output.accept(design.stack());
                         }
+                        // Boss area: the Lord of the Flock trophy, every design (the fight gives TricksterTrophies.DROP_DESIGN)
+                        for (com.reg21meme.dross.boss.trickster.trophy.TricksterTrophies.Design design
+                                : com.reg21meme.dross.boss.trickster.trophy.TricksterTrophies.DESIGNS)
+                        {
+                            output.accept(design.stack());
+                        }
 
                         // 4. Spawn eggs
                         // Villager area: the Dross Trader

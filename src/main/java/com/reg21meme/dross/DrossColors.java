@@ -627,6 +627,18 @@ public final class DrossColors {
     /** Emberdactyl trophy: an ember drifting down from a wing tip now and then. Used in boss/emberdactyl/trophy/client/EmberTrophyParticles. */
     public static final int EMBERDACTYL_TROPHY_EMBER = 0xFF9A3C;
 
+    /** Lord of the Flock trophy: its name, in his green. Used in boss/trickster/trophy/TricksterTrophyItem. */
+    public static final int TRICKSTER_TROPHY_NAME = 0x9BE04A;   // (his green, TRICKSTER_GLOW)
+
+    /** Lord of the Flock trophy: the tooltip line naming its design. Used in boss/trickster/trophy/TricksterTrophyItem. */
+    public static final ChatFormatting TRICKSTER_TROPHY_TOOLTIP = ChatFormatting.GRAY;
+
+    /** Lord of the Flock trophy: the tooltip hint "Right-click to change its pose". Used in boss/trickster/trophy/TricksterTrophyItem. */
+    public static final ChatFormatting TRICKSTER_TROPHY_HINT = ChatFormatting.GRAY;
+
+    /** Lord of the Flock trophy: the specks of his green puffed out when it's turned to a new pose. Used in boss/trickster/trophy/TricksterTrophyBlock. */
+    public static final int TRICKSTER_TROPHY_CYCLE_DUST = 0x9BE04A;   // (his green, TRICKSTER_GLOW)
+
     /**
      * Rage Wand teams (the user's request, October 16): each team's colour, for the dust over its raged mobs, the burst
      * when one is raged or switches team, and the team's name on the action bar and in the wand's tooltip. Used in

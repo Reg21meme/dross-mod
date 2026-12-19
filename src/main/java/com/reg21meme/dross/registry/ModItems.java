@@ -160,6 +160,9 @@ public final class ModItems
     // Boss area: the Emberdactyl trophy (its design is in the item; the 3D figure in the hand)
     public static final RegistryObject<Item> EMBERDACTYL_TROPHY = ITEMS.register("emberdactyl_trophy",
             () -> new com.reg21meme.dross.boss.emberdactyl.trophy.EmberTrophyItem(ModBlocks.EMBERDACTYL_TROPHY.get()));
+    // Boss area: the Lord of the Flock trophy (its design in the item, like the other trophies)
+    public static final RegistryObject<Item> TRICKSTER_TROPHY = ITEMS.register("trickster_trophy",
+            () -> new com.reg21meme.dross.boss.trickster.trophy.TricksterTrophyItem(ModBlocks.TRICKSTER_TROPHY.get()));
 
     // Boss area: the Rage Wand, a creative-only test tool (no recipe): hit mobs and they fight each other
     public static final RegistryObject<Item> RAGE_WAND = ITEMS.register("rage_wand", RageWandItem::new);
