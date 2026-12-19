@@ -78,8 +78,9 @@ THANKS_FIGURE_H = 400     # the tallest boss on the ground is this many pixels t
                           # smaller", November 6, 2026)...
 THANKS_FIGURE_W = 400     # ...and the widest this many pixels wide; each gets its figure's width of ground and an
                           # equal share of the rest
-THANKS_BEHIND = (1300, 560)  # a boss flying behind the others (the Emberdactyl) fits in this box (its wings reach up
-                             # behind the title)...
+THANKS_BEHIND = (1130, 487)  # a boss flying behind the others (the Emberdactyl) fits in this box (its wings reach up
+                             # behind the title; 1300 x 560 until the user's "make the Emberdactyl smaller by like
+                             # 10-15%", December 19, 2026)...
 THANKS_BEHIND_LIFT = 60      # ...its foot this far over the ground, its middle over the boss it flies behind (`over`)
 # The ground is split into equal stretches, one a biome, each boss on the ground in the middle of its biome's (the
 # user, December 19, 2026: "the land should be divided equal on the ground, make the Colossus centre on the ember land,
@@ -999,7 +1000,9 @@ def thanks(bosses):
         image.alpha_composite(layer)
     place(image, stone_title(THANKS_TITLE, TITLE_PIXEL, TITLE_DEPTH), w / 2, top=TITLE_TOP - 40)
     room = (THANKS_FIGURE_W, THANKS_FIGURE_H)
-    scale = min(fitted(boss, "HAPPY", room) for boss in standing + hovering if not boss.own_scale)
+    # (the bosses standing on the ground set the scale; one hovering behind them is drawn at it whatever its size: the
+    # Lord of the Flock fitted in too shrank them all, the user, December 19, 2026: "keep the original aspects")
+    scale = min(fitted(boss, "HAPPY", room) for boss in standing if not boss.own_scale)
     figure = {type(boss): boss.picture("HAPPY", fitted(boss, "HAPPY", room) if boss.own_scale else scale)
               for boss in standing + hovering}
     for boss in hovering:
