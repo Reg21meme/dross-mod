@@ -619,7 +619,8 @@ LAUGH = {"k": (12, 10, 10), "z": (6, 6, 8),
          "r": (18, 20, 28), "R": (42, 46, 60), "T": (78, 84, 102),                            # crows
          "x": (150, 36, 34), "X": (210, 64, 50),                                              # red thread
          "o": (120, 62, 16), "O": (196, 108, 26), "P": (236, 152, 44),                        # the rotten gourd
-         "a": (110, 112, 118), "A": (168, 170, 176), "u": (240, 240, 230)}                    # smoke, seeds
+         "a": (110, 112, 118), "A": (168, 170, 176), "u": (240, 240, 230),                    # smoke, seeds
+         "n": (66, 44, 22), "N": (104, 72, 34), "e": (140, 100, 46), "E": (172, 128, 62)}     # a dead gourd's rind
 
 # L1: his brimmed hat, a scythe driven through its crown from above
 HAT_SCYTHE = [
@@ -766,6 +767,66 @@ CROW_HAT = [
     "..kkkkkkkkkkk...",
     "................"]
 
+# L9-L12: a dead jack-o'-lantern (the user, December 19, 2026: "have a dead jack-o'-lantern instead, do that aspect"):
+# one of his rotten gourds carved with his leer, its light gone out
+# L9: dark inside, a thread of smoke rising off it
+DEAD_JACK = [
+    "......A..a......",
+    ".......a.A......",
+    "......A.a.......",
+    ".......kwk......",
+    "....kkkWkkkk....",
+    "..kkEEeNNeNnkk..",
+    ".kEEeNNeNNNNnnk.",
+    "kEEzzNNeNNNzznnk",
+    "kEezzzNeNNzzznnk",
+    "keNNzzNeNNNzzNnk",
+    "kezNNNNeNNNNNznk",
+    "keNzzzzzzzzzzNnk",
+    "keNNzNzzzzNzNnnk",
+    ".keNNNzzzzNNnnk.",
+    "..kknNNNNNNnkk..",
+    "....kkkkkkkk...."]
+# L10: the last flicker, a speck of his poison green dying in one eye
+LAST_FLICKER = put(DEAD_JACK, {(3, 8): "g", (4, 7): "G", (5, 0): ".", (6, 0): ".", (9, 0): ".", (7, 1): ".",
+                               (8, 1): ".", (9, 1): ".", (6, 2): ".", (8, 2): "."})
+# L11: the dead jack-o'-lantern wearing his brimmed hat
+JACK_IN_HAT = [
+    "....kkkkkk......",
+    "...k344441k.....",
+    "...k334441k.....",
+    "...kxXXXXxk.....",
+    ".kk34444444kk...",
+    "k11111111111kk..",
+    ".kkkkkkkkkkkkk..",
+    ".kEEeNNeNNNNnnk.",
+    "kEEzzNNeNNNzznnk",
+    "kEezzzNeNNzzznnk",
+    "keNNzzNeNNNzzNnk",
+    "kezNNNNeNNNNNznk",
+    "keNzzzzzzzzzzNnk",
+    ".keNNzzzzzzNnnk.",
+    "..kknNNNNNNnkk..",
+    "....kkkkkkkk...."]
+# L12: a crow perched on the dead jack-o'-lantern, mould on its rind
+CROW_ON_JACK = [
+    "......rr........",
+    ".....rRTr.......",
+    ".....rRRrr......",
+    "......rRRRr.....",
+    ".......rrr.y....",
+    "....kkkkkkkk....",
+    "..kkEEeNNeNnkk..",
+    ".kEgGNNeNNNNnnk.",
+    "kEEzzgNeNNNzznnk",
+    "kEezzzNeNNzzznnk",
+    "keNNzzNeNNNzzNnk",
+    "kezNNNNeNgNNNznk",
+    "keNzzzzzzzzzzNnk",
+    ".keNNzzzzzzNnnk.",
+    "..kknNNgGNNnkk..",
+    "....kkkkkkkk...."]
+
 LAST_LAUGH = [
     ("L1", "The hat and the scythe", "his brimmed hat left lying, his scythe driven through its crown from above", LAUGH,
      HAT_SCYTHE),
@@ -780,6 +841,12 @@ LAST_LAUGH = [
      BURST_GOURD),
     ("L7", "The empty coat", "his coat slumped on its crossbar, nothing left in the collar", LAUGH, EMPTY_COAT),
     ("L8", "The crow's prize", "a crow flying off with his hat in its claws", LAUGH, CROW_HAT),
+    ("L9", "Dead jack-o'-lantern", "one of his rotten gourds carved with his leer, its light gone out, a thread of "
+     "smoke rising off it", LAUGH, DEAD_JACK),
+    ("L10", "The last flicker", "the dead jack-o'-lantern, a speck of his poison green dying in one eye", LAUGH,
+     LAST_FLICKER),
+    ("L11", "Jack in his hat", "the dead jack-o'-lantern wearing his brimmed hat", LAUGH, JACK_IN_HAT),
+    ("L12", "Crow's perch", "a crow perched on the dead jack-o'-lantern, mould on its rind", LAUGH, CROW_ON_JACK),
 ]
 # Fine pixels drawn over an option at 32 x 32 (its 16 x 16 rows doubled first), by its label: {(x, y): letter}
 FINE = {"H3": MOUNTED_FINE_X}
