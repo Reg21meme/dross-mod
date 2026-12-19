@@ -18,6 +18,7 @@ Writes boss-previews/blightwood/trickster/trophies/candidates/: trophy_<nn>_<key
 import importlib.util
 import math
 import os
+import random
 import sys
 import zlib
 
@@ -204,6 +205,7 @@ class Scene:
         self.kit = kit
         self.look = look
         self.layers = []
+        self.fit_from = None    # another scene whose block this one is drawn in (None: its own)
 
     def add(self, model, tex, pose=None):
         self.layers.append((model, tex, pose or {}))
@@ -242,7 +244,8 @@ def draw_scene(scene, views, middle=False):
     block's floor at the scene's lowest point)."""
     models = [(m, t) for m, t, _p in scene.layers]
     poses = [p for _m, _t, p in scene.layers]
-    points = HT.world_points(models, poses)
+    frame = scene.fit_from or scene
+    points = HT.world_points([(m, t) for m, t, _p in frame.layers], [p for _m, _t, p in frame.layers])
     turn, side, cube = HT.fit(points)
     if middle:
         lo, hi = points[:, 1].min(), points[:, 1].max()
@@ -422,27 +425,97 @@ def s_waking(kit):
     return sc
 
 
+SPLIT_MOVES = (("laugh_manic", 1.1, True), ("laugh_rising", 2.5, True), ("swipe", 0.35, False),
+               ("laugh_whisper", 1.6, True), ("send_crows", 0.6, True), ("lob", 0.45, True),
+               ("hurt", 0.15, True), ("idle", 0.0, True))
+SPLIT_RADIUS = 68.0     # the ring's radius in model units (16 to a block, before the scene is scaled into its block)
+SPLIT_SPREAD = 0.25     # each copy's middle at the block's middle, up or down a random 0 to this much of the block
+SPLIT_SEED = 12         # the roll of those heights (the same picture every build)
+SPLIT_PUSH = 0.01       # two copies that touch: moved apart this much of the block a step, one up and one down
+SPLIT_VOXEL = 1.0       # the overlap test's cells (model units)
+SPLIT_TOUCH = 3         # copies sharing this many cells or more touch
+
+
+def _figure_cells(model, pose):
+    """The cells (SPLIT_VOXEL a side) the boxes of one figure fill."""
+    pts = HT._corners(model, pose).reshape(-1, 8, 3)
+    cells = set()
+    for c in pts:
+        # (a box's corners in order: x outer, then y, then z; the box filled by points no further apart than a cell)
+        ex = [np.linalg.norm(c[4] - c[0]), np.linalg.norm(c[2] - c[0]), np.linalg.norm(c[1] - c[0])]
+        n = [max(2, int(math.ceil(e / SPLIT_VOXEL)) + 1) for e in ex]
+        u, v, w = np.meshgrid(*(np.linspace(0.0, 1.0, k) for k in n), indexing="ij")
+        u, v, w = u.ravel()[:, None], v.ravel()[:, None], w.ravel()[:, None]
+        q = (c[0] * (1 - u) * (1 - v) * (1 - w) + c[4] * u * (1 - v) * (1 - w) + c[2] * (1 - u) * v * (1 - w)
+             + c[6] * u * v * (1 - w) + c[1] * (1 - u) * (1 - v) * w + c[5] * u * (1 - v) * w
+             + c[3] * (1 - u) * v * w + c[7] * u * v * w)
+        cells.update(map(tuple, np.floor(q / SPLIT_VOXEL).astype(int)))
+    return cells
+
+
 def s_split(kit):
     """The Last Laugh's split, eight of him (the user, December 19, 2026: "do all 8 of him doing different animations";
-    then, after scattered tries, "start simple, just make them in a circle ... all 8 in a circle at the same height",
-    "they need to be outwards facing"): one even ring, each in another of his moves, each turned to face straight out
-    from the ring's middle."""
-    sc = Scene(kit)
-    moves = (("laugh_manic", 1.1, True), ("laugh_rising", 2.5, True), ("swipe", 0.35, False),
-             ("laugh_whisper", 1.6, True), ("send_crows", 0.6, True), ("lob", 0.45, True),
-             ("hurt", 0.15, True), ("idle", 0.0, True))
-    radius = SPLIT_RADIUS
-    for i, (anim, second, no_scythe) in enumerate(moves):
-        a = math.radians(i * 360.0 / len(moves))
-        x, z = radius * math.sin(a), -radius * math.cos(a)
+    after scattered tries, "start simple, just make them in a circle", "they need to be outwards facing", "make their
+    height at the middle of the box's height"; then "for each [copy] pick a random direction up or down, then a random
+    amount ... if the middle is .5 then the max you can go up to is .75 and down is .25 ... if there are collisions then
+    you can [move] the two in opposite directions until the collision is fixed"): one even ring, each copy in another of
+    his moves, facing straight out from the middle; the block fitted to the ring at one height, then each copy's middle
+    put at 0.5 of the block, up or down a random 0 to 0.25; two that touch moved apart, the higher up and the lower
+    down, until they don't."""
+    places = []
+    for i, (anim, second, no_scythe) in enumerate(SPLIT_MOVES):
+        a = math.radians(i * 360.0 / len(SPLIT_MOVES))
+        x, z = SPLIT_RADIUS * math.sin(a), -SPLIT_RADIUS * math.cos(a)
         # (his front is -z at no turn; this turn points it along (x, z), straight out from the middle: checked with four
         # of him round a ring, the near one showing his grin to the camera and the far one his back)
-        yaw = math.degrees(math.atan2(-x, -z))
-        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, 0, z), rot=(0, yaw, 0), scale=0.7)
+        places.append((anim, second, no_scythe, x, z, math.degrees(math.atan2(-x, -z))))
+
+    def scene(heights):
+        sc = Scene(kit)
+        for (anim, second, no_scythe, x, z, yaw), y in zip(places, heights):
+            sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, y, z), rot=(0, yaw, 0), scale=0.7)
+        return sc
+
+    # the block: the ring at one height, halfway up it (draw_scene's `middle`)
+    ring = scene([0.0] * len(places))
+    pts = HT.world_points([(m, t) for m, t, _p in ring.layers], [p for _m, _t, p in ring.layers])
+    _turn, side, _cube = HT.fit(pts)
+    block = side * 16.0                                         # its side in model units
+    bottom = (pts[:, 1].min() + pts[:, 1].max()) / 2.0 * 16.0 - block / 2.0
+    spans = []                                                  # each copy's own lowest and highest point, unmoved
+    for model, _t, pose in ring.layers:
+        ys = HT._corners(model, pose)[:, 1]
+        spans.append((ys.min(), ys.max()))
+
+    rng = random.Random(SPLIT_SEED)
+    fractions = [0.5 + rng.choice((-1.0, 1.0)) * rng.uniform(0.0, SPLIT_SPREAD) for _ in places]
+
+    def lifts(fr):
+        # (each copy moved so its own middle sits at its fraction of the block, kept inside the block)
+        out = []
+        for (lo, hi), f in zip(spans, fr):
+            y = bottom + f * block - (lo + hi) / 2.0
+            y = min(max(y, bottom - lo), bottom + block - hi)
+            out.append(y)
+        return out
+
+    for _round in range(200):
+        sc = scene(lifts(fractions))
+        cells = [_figure_cells(m, p) for m, _t, p in sc.layers]
+        touching = [(i, j) for i in range(len(cells)) for j in range(i + 1, len(cells))
+                    if len(cells[i] & cells[j]) >= SPLIT_TOUCH]
+        if not touching:
+            break
+        for i, j in touching:
+            up, down = (i, j) if fractions[i] >= fractions[j] else (j, i)
+            fractions[up] += SPLIT_PUSH
+            fractions[down] -= SPLIT_PUSH
+    else:
+        print("  The Split: copies still touching after 200 steps:", touching)
+    print("  The Split: heights", ", ".join(f"{a} {f:.2f}" for (a, _s, _n), f in zip(SPLIT_MOVES, fractions)),
+          f"({_round} pushes)")
+    sc.fit_from = ring
     return sc
-
-
-SPLIT_RADIUS = 68.0     # the ring's radius in model units (16 to a block, before the scene is scaled into its block)
 
 
 ROPE = (150, 120, 72)
