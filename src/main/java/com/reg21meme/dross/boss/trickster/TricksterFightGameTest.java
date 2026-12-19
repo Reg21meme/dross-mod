@@ -790,6 +790,8 @@ public final class TricksterFightGameTest
                     .thenExecute(run.step(() -> boss.setNoAi(true))) // (nothing of his meanwhile)
                     .thenIdle(65) // (a player that's just joined can't be hurt for 60 ticks)
                     .thenExecute(run.step(() -> {
+                        // (a hit just before, his or a neighbour's, leaves the player half-proof for a moment)
+                        player.invulnerableTime = 0;
                         float before = player.getHealth();
                         RotGourd gourd = RotGourd.thrown(run.level(), boss, player.position().add(0.0D, 2.0D, 0.0D));
                         run.level().addFreshEntity(gourd);
