@@ -237,11 +237,17 @@ class Scene:
 import hunt_trophies as HT  # noqa: E402  (its fit and picture: a figure turned and scaled into a block's outline)
 
 
-def draw_scene(scene, views):
+def draw_scene(scene, views, middle=False):
+    """Its pictures from these views. `middle`: the scene halfway up its block, not on its floor (the fit puts the
+    block's floor at the scene's lowest point)."""
     models = [(m, t) for m, t, _p in scene.layers]
     poses = [p for _m, _t, p in scene.layers]
     points = HT.world_points(models, poses)
     turn, side, cube = HT.fit(points)
+    if middle:
+        lo, hi = points[:, 1].min(), points[:, 1].max()
+        cube = cube.copy()
+        cube[:, 1] -= side / 2.0 - (hi - lo) / 2.0
     ims = [HT.picture(models, poses, cube, side, yaw, el) for yaw, el in views]
     return ims, turn, side
 
@@ -417,30 +423,26 @@ def s_waking(kit):
 
 
 def s_split(kit):
-    """The Last Laugh's split, eight of him (the user, December 19, 2026: "do all 8 of him doing different animations,
-    laughing and stuff, facing all different directions at different heights"; then "not in a continuous circle ... one
-    at the top and one at the bottom, not in a uniform way ... two might be only a small difference in height while
-    other two might have a bigger difference"): scattered through the block, each in another of his moves, turned his
-    own way; some pairs close in height (the swipe and the crows, the two high laughs), some far apart (the manic laugh
-    at the bottom, the flinch at the top)."""
+    """The Last Laugh's split, eight of him (the user, December 19, 2026: "do all 8 of him doing different animations";
+    then, after scattered tries, "start simple, just make them in a circle ... all 8 in a circle at the same height",
+    "they need to be outwards facing"): one even ring, each in another of his moves, each turned to face straight out
+    from the ring's middle."""
     sc = Scene(kit)
-    # (then "make them face outwards ... the heights need to be random": uneven heights, most low, two in the middle, one
-    # far above the rest; each turned to face straight out from the middle of the block)
-    #           move,            second, no scythe, (x,   y,  z)
-    # (and then "still uniform": a height no longer follows where he stands, front low and back high; the highest and
-    # the lowest swapped and the rest shuffled, so each corner and side has its own)
-    figures = (("laugh_manic",   1.1,   True,  (0, 74, -14)),
-               ("laugh_rising",  2.5,   True,  (-44, 33, 16)),
-               ("swipe",         0.35,  False, (42, 47, -30)),
-               ("laugh_whisper", 1.6,   True,  (36, 6, 24)),
-               ("send_crows",    0.6,   True,  (-42, 18, -24)),
-               ("lob",           0.45,  True,  (6, 0, 30)),
-               ("hurt",          0.15,  True,  (-54, 2, 0)),
-               ("idle",          0.0,   True,  (56, 58, 4)))
-    for anim, second, no_scythe, (x, y, z) in figures:
-        yaw = math.degrees(math.atan2(-x, -z))      # (his front, -z at no turn, pointed out from the middle)
-        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, y, z), rot=(0, yaw, 0), scale=0.7)
+    moves = (("laugh_manic", 1.1, True), ("laugh_rising", 2.5, True), ("swipe", 0.35, False),
+             ("laugh_whisper", 1.6, True), ("send_crows", 0.6, True), ("lob", 0.45, True),
+             ("hurt", 0.15, True), ("idle", 0.0, True))
+    radius = SPLIT_RADIUS
+    for i, (anim, second, no_scythe) in enumerate(moves):
+        a = math.radians(i * 360.0 / len(moves))
+        x, z = radius * math.sin(a), -radius * math.cos(a)
+        # (his front is -z at no turn; this turn points it along (x, z), straight out from the middle: checked with four
+        # of him round a ring, the near one showing his grin to the camera and the far one his back)
+        yaw = math.degrees(math.atan2(-x, -z))
+        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, 0, z), rot=(0, yaw, 0), scale=0.7)
     return sc
+
+
+SPLIT_RADIUS = 68.0     # the ring's radius in model units (16 to a block, before the scene is scaled into its block)
 
 
 ROPE = (150, 120, 72)
@@ -560,8 +562,8 @@ CANDIDATES = (
          blurb="One straight stream of crows flung out of his sleeve"),
     dict(number=11, key="waking_up", name="Waking Up", build=s_waking,
          blurb="On his post as he wakes, his bony fingers stretching, his startled crows taking off"),
-    dict(number=12, key="the_split", name="The Split", build=s_split,
-         blurb="The Last Laugh: eight of him, each in another move, facing his own way at his own height"),
+    dict(number=12, key="the_split", name="The Split", build=s_split, views=((24.0, 34.0), (0.0, 68.0)), middle=True,
+         blurb="The Last Laugh: eight of him in a ring, each in another move, all facing out"),
     dict(number=13, key="fallen_coat", name="The Fallen Coat", build=s_fallen_coat,
          blurb="His death: the coat in a heap in the corn with the crows pecking at it"),
     dict(number=14, key="harvest_pile", name="The Harvest", build=s_harvest_pile,
@@ -585,7 +587,7 @@ def main():
         if only and cand["number"] not in only:
             continue
         sc = cand["build"](kit)
-        ims, turn, side = draw_scene(sc, cand.get("views", VIEWS))
+        ims, turn, side = draw_scene(sc, cand.get("views", VIEWS), cand.get("middle", False))
         card = HT.card(cand, ims)
         name = f"trophy_{cand['number']:02d}_{cand['key']}.png"
         card.save(os.path.join(OUT, name))
