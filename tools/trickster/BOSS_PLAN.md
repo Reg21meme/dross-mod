@@ -541,3 +541,7 @@ The user's shares for his moves close up (under 6.5 blocks; mid, far and very fa
   its mid share went to the crow line too, which is 50 there).
 For this the scythe throw and the crow line can start from 3 blocks (`SCYTHE_MIN`, `CROW_LINE_MIN`; 6 before).
 Poison never takes hold of it (`Trickster.canBeAffected`).
+Very far (over 24 blocks; the user, December 19, 2026): he dashes in from there too, so a player who keeps back isn't only
+rained on with bombs: stage 1 send crows 40, gourd bomb 40, dash 20; stage 2 send crows 40, gourd bombs 45, dash 15;
+stage 3 send crows 35, gourd bombs 40, dash 25. The dash reaches 40 blocks now (`DASH_MAX`; 20 before) and lasts up to
+3 s (`DASH_MAX_TICKS` 60; 2 s before), about 40 blocks at its speed.

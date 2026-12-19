@@ -109,9 +109,9 @@ public final class TricksterTuning
      *  now drops out and the rest share its chance. Close up each stage's weights add to 100 (the user's shares,
      *  December 19, 2026). */
     public static final int[][] SWIPE_WEIGHTS = {{55, 0, 0, 0}, {44, 0, 0, 0}, {37, 0, 0, 0}};
-    public static final int[][] DASH_WEIGHTS = {{0, 50, 40, 0}, {0, 45, 40, 0}, {0, 50, 45, 0}};
-    public static final int[][] SEND_CROWS_WEIGHTS = {{25, 30, 30, 45}, {15, 25, 25, 40}, {0, 0, 25, 40}};
-    public static final int[][] LOB_WEIGHTS = {{10, 20, 30, 45}, {11, 30, 35, 50}, {9, 25, 30, 50}};
+    public static final int[][] DASH_WEIGHTS = {{0, 50, 40, 20}, {0, 45, 40, 15}, {0, 50, 45, 25}};
+    public static final int[][] SEND_CROWS_WEIGHTS = {{25, 30, 30, 40}, {15, 25, 25, 40}, {0, 0, 25, 35}};
+    public static final int[][] LOB_WEIGHTS = {{10, 20, 30, 40}, {11, 30, 35, 45}, {9, 25, 30, 40}};
     /** The round 2 moves (BOSS_PLAN.md): the scythe boomerang (all stages), the corn, the fake laugh (stages 2-3), the crow
      *  torrent (stage 3). The Field of Scarecrows and the Posts aren't rolled: they come on a timer and at the stage lines. */
     public static final int[][] SCYTHE_WEIGHTS = {{10, 25, 25, 0}, {0, 20, 20, 0}, {0, 20, 20, 0}};
@@ -146,12 +146,12 @@ public final class TricksterTuning
 
     /** A fast lunge in from this far (with a clear line to them), about 14 blocks a second. */
     public static final double DASH_MIN = 8.0D;
-    public static final double DASH_MAX = 20.0D;
+    public static final double DASH_MAX = 40.0D;
     public static final double DASH_SPEED = 0.7D;
     /** In a dash his speed eases in this much quicker (share of the gap a tick): a lunge, not a glide. */
     public static final double DASH_ACCEL = 0.45D;
     /** At most this long; it aims this far past where they'll be (blocks of their movement, at most {@link #DASH_LEAD_MAX}). */
-    public static final int DASH_MAX_TICKS = 40;
+    public static final int DASH_MAX_TICKS = 60;
     public static final double DASH_LEAD_MAX = 4.0D;
     /** Within this of his target at the end of a dash, he goes straight into a swipe. */
     public static final double DASH_INTO_SWIPE = 4.2D;
