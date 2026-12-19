@@ -80,10 +80,10 @@ THANKS_FIGURE_W = 400     # ...and the widest this many pixels wide; each gets i
                           # equal share of the rest
 THANKS_BEHIND = (1300, 560)  # a boss flying behind the others (the Emberdactyl) fits in this box (its wings reach up
                              # behind the title)...
-THANKS_BEHIND_LIFT = 60      # ...its foot this far over the ground...
-THANKS_BEHIND_X = 0.31       # ...the middle of its picture this far across the banner (a share of its width): over the
-                             # Colossus's stretch, the Cinder Wastes' (0.5, the middle, until the user's "move the
-                             # Emberdactyl towards the Colossus' 1/3", December 19, 2026, as the Lord of the Flock came)
+THANKS_BEHIND_LIFT = 60      # ...its foot this far over the ground, its middle over the boss it flies behind (`over`)
+# The ground is split into equal stretches, one a biome, each boss on the ground in the middle of its biome's (the
+# user, December 19, 2026: "the land should be divided equal on the ground, make the Colossus centre on the ember land,
+# then have the Emberdactyl hovering behind the Colossus ... have him to the right hovering behind the Rat King").
 THANKS_BLOCK = 64         # a block of the ground (16 texels of 4 pixels): each boss's biome's block over Duskstone
 THANKS_FEET = 10          # the bosses stand this far into the ground's top row (it's seen from a little above)
 THANKS_PLANTS = 0.5       # a plant of its biome grows either side of each biome's stretch of ground, this far across the
@@ -187,7 +187,11 @@ class Boss:
                    # same room either side of its figures and between them, whatever their widths)
     card_box = CARD_BOX  # each of its poses fits in this box on its picture
     own_scale = False  # True: too big to stand at the others' scale on the thank-you banner (it's fitted on its own)
-    behind = False     # True: on the thank-you banner it flies behind the others, with no ground of its own
+    behind = False     # True: on the thank-you banner it flies behind the others, with no ground of its own...
+    over = None        # ...over this boss (its class)
+    hovers_by = None   # on the thank-you banner it hovers behind this boss (its class), on its ground...
+    hover_dx = 0.0     # ...this many pixels to its right...
+    hover_lift = 0.0   # ...and this far over the ground
 
     def __init__(self):
         self._built = False
@@ -517,6 +521,7 @@ class Emberdactyl(Boss):
     centres = EVEN_GAPS                # (the user, November 6, 2026: "even or centered")
     own_scale = True                   # (33 blocks across its wings: at the others' scale it would fill the banner)
     behind = True                      # (on the thank-you banner it flies behind the others: the user, November 6, 2026)
+    over = CinderColossus              # (behind the Colossus: the user, December 19, 2026)
     happy_yaw = -30.0                  # (on the thank-you banner: turned a little towards you)
     STEP = 16                          # its pictures' scale counts sixteenths of a pixel a texture pixel (a giant: at a
                                        # whole pixel a texel it's already 528 pixels across its wings)
@@ -690,9 +695,12 @@ class LordOfTheFlock(Boss):
     biome = "blightwood"
     ground = RatKing.ground            # (on the thank-you banner he shares Blightwood's stretch with the Rat King)
     poses = ()                         # (no picture of his own yet: the banner's box and the thank-you banner only)
-    happy_yaw = 15.0                   # (on the thank-you banner: right of the middle, turned a little towards it)
+    happy_yaw = 15.0                   # (on the thank-you banner: turned a little towards the middle)
+    hovers_by = RatKing                # (on the thank-you banner: hovering behind the Rat King, to his right)
+    hover_dx = 95.0
+    hover_lift = 30.0
     # his happy pose on the thank-you banner: a moment of his stage 3 laugh (laugh_manic, 1.1 s in: rearing back, his
-    # mouth open), his face still towards you
+    # mouth open), his face still towards you, without his scythe (the user, December 19, 2026)
     HAPPY = ("laugh_manic", 1.1)
     HEAD_POSE = ("idle", 0.0)          # his head on the banner: his idle's sly leer, his eyes lit (as designed)
     LAYERS = (("base", ""), ("glow", "_glow"), ("ice", "_clear"), ("iceglow", "_clearglow"))
@@ -741,7 +749,8 @@ class LordOfTheFlock(Boss):
     def render(self, kind, scale, angle=None):
         if kind == "head":
             return self._draw(self.head, self._pose(*self.HEAD_POSE), scale, *(angle or (HEAD_YAW, HEAD_ELEVATION)))
-        return self._draw(self.model, self._pose(*self.HAPPY), scale, self.happy_yaw, CARD_ELEVATION, to_ground=True)
+        unarmed = keeping(self.model, lambda bone: not any(a.name.startswith("scythe") for a in bone.ancestors()))
+        return self._draw(unarmed, self._pose(*self.HAPPY), scale, self.happy_yaw, CARD_ELEVATION, to_ground=True)
 
     def box_colours(self):
         """The Rat King's colours, its biome's (like the Emberdactyl's box: the same background as the other boss of
@@ -752,8 +761,8 @@ class LordOfTheFlock(Boss):
 
 # The bosses in the game, in the order their boxes come on the banner (a new boss: add its class here).
 BOSSES = [CinderColossus, RatKing, Huntsman, Emberdactyl, LordOfTheFlock]
-# Their order on the thank-you banner, left to right (the Emberdactyl flies behind them all, over the Colossus's
-# stretch; the bosses of one biome share its stretch of ground: the Rat King and the Lord of the Flock, Blightwood's).
+# Their order on the thank-you banner, left to right: its biomes' stretches come in this order (the Emberdactyl flies
+# behind the Colossus, the Lord of the Flock hovers behind the Rat King on Blightwood's).
 THANKS_ORDER = [Emberdactyl, CinderColossus, RatKing, LordOfTheFlock, Huntsman]
 
 
@@ -961,55 +970,69 @@ def block_texture(name, size):
 def thanks(bosses):
     """The thank-you banner (the user's request, October 24, 2026): THANK YOU! in the portal frame's stone, and the
     bosses happy (the Colossus's eyes upside-down U's, the Rat King and the Huntsman waving, the Emberdactyl's wings
-    flung up and its eyes upside-down U's), each on its own biome's ground: its block over a row of Duskstone, a plant
-    of its biome either side. They stand at one scale, the tallest THANKS_FIGURE_H tall; a boss too big for that
-    (`own_scale`) is fitted on its own, and one that flies (`behind`: the Emberdactyl) flies behind them, in the
-    middle, with no ground of its own."""
+    flung up and its eyes upside-down U's, the Lord of the Flock laughing), each on its own biome's ground: its block
+    over a row of Duskstone, a plant of its biome either side. The ground is split into equal stretches, one a biome,
+    each boss on the ground in the middle of its biome's. They stand at one scale, the tallest THANKS_FIGURE_H tall; a
+    boss too big for that (`own_scale`) is fitted on its own; one that flies (`behind`: the Emberdactyl) flies behind
+    them all over the boss it's `over`, and one that hovers (`hovers_by`: the Lord of the Flock) hovers behind the boss
+    it's by, at the others' scale."""
     w, b = BANNER_W, THANKS_BLOCK
     top = THANKS_TOP + THANKS_ROOM_H             # the ground's top
     image = night(w, top + 2 * b)
+    standing = [boss for boss in bosses if not boss.behind and not boss.hovers_by]
+    hovering = [boss for boss in bosses if boss.hovers_by]
+    biomes = []
+    for boss in standing:
+        if boss.ground not in biomes:
+            biomes.append(boss.ground)
+    stretch = w / len(biomes)
+    centre = {}
+    for k, ground in enumerate(biomes):
+        here = [boss for boss in standing if boss.ground == ground]
+        for j, boss in enumerate(here):
+            centre[type(boss)] = stretch * (k + (j + 0.5) / len(here))
     for boss in (boss for boss in bosses if boss.behind):
         layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-        place(layer, boss.picture("HAPPY", fitted(boss, "HAPPY", THANKS_BEHIND)), w * THANKS_BEHIND_X,
+        place(layer, boss.picture("HAPPY", fitted(boss, "HAPPY", THANKS_BEHIND)), centre.get(boss.over, w / 2),
               bottom=top - THANKS_BEHIND_LIFT)
         image.alpha_composite(glow(layer, colour(boss.glow), 26, 0.55))
         image.alpha_composite(layer)
     place(image, stone_title(THANKS_TITLE, TITLE_PIXEL, TITLE_DEPTH), w / 2, top=TITLE_TOP - 40)
-    bosses = [boss for boss in bosses if not boss.behind]
     room = (THANKS_FIGURE_W, THANKS_FIGURE_H)
-    scale = min(fitted(boss, "HAPPY", room) for boss in bosses if not boss.own_scale)
-    figures = [boss.picture("HAPPY", fitted(boss, "HAPPY", room) if boss.own_scale else scale) for boss in bosses]
-    # each boss's stretch of ground: its figure's width and an equal share of what's left
-    spare = (w - sum(f.width for f in figures)) / len(bosses)
-    edges = np.cumsum([0.0] + [f.width + spare for f in figures])
+    scale = min(fitted(boss, "HAPPY", room) for boss in standing + hovering if not boss.own_scale)
+    figure = {type(boss): boss.picture("HAPPY", fitted(boss, "HAPPY", room) if boss.own_scale else scale)
+              for boss in standing + hovering}
+    for boss in hovering:
+        centre[type(boss)] = centre[boss.hovers_by] + boss.hover_dx
     stone = block_texture("duskstone", b)
     for x in range(0, w, b):
-        boss = bosses[min(len(bosses) - 1, int(np.searchsorted(edges, x + b / 2, side="right")) - 1)]
+        ground = biomes[min(len(biomes) - 1, int((x + b / 2) // stretch))]
         width = min(b, w - x)
-        image.alpha_composite(block_texture(boss.ground[0], b).crop((0, 0, width, b)), (x, top))
+        image.alpha_composite(block_texture(ground[0], b).crop((0, 0, width, b)), (x, top))
         image.alpha_composite(stone.crop((0, 0, width, b)), (x, top + b))
-    # a biome's plants: one either side of its stretch (the bosses next to each other on the same ground share one, the
-    # Rat King's and the Lord of the Flock's Blightwood), in the room between the stretch's ends and its bosses
-    first = 0
-    for i, boss in enumerate(bosses):
-        if i + 1 < len(bosses) and bosses[i + 1].ground == boss.ground:
-            continue
-        left, right = edges[first], edges[i + 1]
-        inside = ((edges[first] + edges[first + 1] - figures[first].width) / 2,
-                  (edges[i] + edges[i + 1] + figures[i].width) / 2)
-        for end, figure_edge in ((left, inside[0]), (right, inside[1])):
-            place(image, block_texture(boss.ground[1], b), end + (figure_edge - end) * THANKS_PLANTS, bottom=top + 2)
-        first = i + 1
-    for i, (boss, figure) in enumerate(zip(bosses, figures)):
-        cx = (edges[i] + edges[i + 1]) / 2
+    # a biome's plants: one either side of its stretch, half way between its end and the nearest of its bosses
+    for k, ground in enumerate(biomes):
+        here = [boss for boss in standing + hovering if boss.ground == ground]
+        inner = (min(centre[type(boss)] - figure[type(boss)].width / 2 for boss in here),
+                 max(centre[type(boss)] + figure[type(boss)].width / 2 for boss in here))
+        for end, edge in ((k * stretch, inner[0]), ((k + 1) * stretch, inner[1])):
+            place(image, block_texture(ground[1], b), end + (edge - end) * THANKS_PLANTS, bottom=top + 2)
+
+    def stand(boss, lift, shadow_alpha):
+        cx, pic = centre[type(boss)], figure[type(boss)]
         shadow = Image.new("RGBA", image.size, (0, 0, 0, 0))
-        ImageDraw.Draw(shadow).ellipse((cx - figure.width * 0.4, top + THANKS_FEET - 14,
-                                        cx + figure.width * 0.4, top + THANKS_FEET + 10), fill=(0, 0, 0, 150))
+        ImageDraw.Draw(shadow).ellipse((cx - pic.width * 0.4, top + THANKS_FEET - 14,
+                                        cx + pic.width * 0.4, top + THANKS_FEET + 10), fill=(0, 0, 0, shadow_alpha))
         image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(8)))
         layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-        place(layer, figure, cx, bottom=top + THANKS_FEET)
+        place(layer, pic, cx, bottom=top + THANKS_FEET - lift)
         image.alpha_composite(glow(layer, colour(boss.glow), 26, 0.55))
         image.alpha_composite(layer)
+
+    for boss in hovering:                        # (behind the bosses on the ground: drawn first)
+        stand(boss, boss.hover_lift, 90)
+    for boss in standing:
+        stand(boss, 0, 150)
     return image
 
 
