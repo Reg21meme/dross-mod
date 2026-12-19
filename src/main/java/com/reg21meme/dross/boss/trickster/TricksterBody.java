@@ -74,7 +74,7 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
     /** Every animation of his, idle first (what plays when the name is unknown). */
     public static final List<TricksterAnims.Anim> ANIMS = List.of(TricksterAnims.IDLE, TricksterAnims.DORMANT,
             TricksterAnims.WAKE, TricksterAnims.GLIDE, TricksterAnims.DASH, TricksterAnims.SWIPE, TricksterAnims.SWIPE3,
-            TricksterAnims.SEND_CROWS, TricksterAnims.LOB, TricksterAnims.LOB3, TricksterAnims.LAUGH_WHISPER,
+            TricksterAnims.SEND_CROWS, TricksterAnims.LOB, TricksterAnims.LOB2, TricksterAnims.LOB3, TricksterAnims.LAUGH_WHISPER,
             TricksterAnims.LAUGH_RISING, TricksterAnims.LAUGH_MANIC, TricksterAnims.ARM, TricksterAnims.THROW_SCYTHE,
             TricksterAnims.CATCH_SCYTHE, TricksterAnims.RAISE_CORN, TricksterAnims.STALK, TricksterAnims.STALK_OUT,
             TricksterAnims.SINK, TricksterAnims.BURST_OUT, TricksterAnims.RISE, TricksterAnims.POSTED,

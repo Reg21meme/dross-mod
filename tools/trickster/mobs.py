@@ -13,6 +13,7 @@ animations (trickmobs/a_*.py on the kit trickmobs/tkit.py; how to add one: trick
 Writes:
   src/main/resources/assets/dross/geo/entity/trickmob/trickster.geo.json           the boss
   src/main/resources/assets/dross/textures/entity/trickmob/trickster.png           (+ _glow, _clear, _clearglow)
+                                                                                   (+ his other looks: looks.py)
   src/main/resources/assets/dross/animations/entity/trickmob/trickster.animation.json   animation.trickster.<name>
   src/main/resources/assets/dross/geo/entity/trickmob/rot_gourd.geo.json           the thrown gourd (bone "gourd",
   src/main/resources/assets/dross/textures/entity/trickmob/rot_gourd.png            its middle; bottom on y 0)
@@ -441,6 +442,8 @@ def main(argv):
                uvpack.to_json(sm, (float(np.abs(sp[:, [0, 2]]).max() * 2.0 + 1.0), float(np.ptp(sp[:, 1]) + 1.0),
                                    0.0)))
     save_textures(stex, "trickster_scythe")
+    import looks  # (his other looks, asleep or dead and stage 3's red, made from the textures just written)
+    looks.write()
     write_json(os.path.join(ANIM, f"{MODEL}.animation.json"), KA.to_json(anims, prefix=f"animation.{MODEL}."),
                compact=True)
     size = os.path.getsize(os.path.join(ANIM, f"{MODEL}.animation.json"))

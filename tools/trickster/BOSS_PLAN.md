@@ -147,7 +147,8 @@ with a shriek (`spring`, `hurt`), every post and clone goes and he fights on. No
 everyone `spring`s off their posts at once and lunges at his target, the clones gliding and swiping for 4 s before they
 pop. The posts sink away after.
 
-**M7 The bombs** (the rotten pumpkin): stages 1-2 one bomb (`lob`, as now: he plucks `bomb_0` off his bandolier);
+**M7 The bombs** (the rotten pumpkin): stage 1 one bomb (`lob`, as now: he plucks `bomb_0` off his bandolier);
+stage 2 two (`lob2`, round 4, December 18, 2026: `bomb_0` and `bomb_1`, a fan 18 degrees apart from `LOB2_RELEASE`);
 stage 3 **all three at once**: `lob3` (his sleeve sweeps along the bandolier and takes all three, winds up and throws
 them in a fan 18 degrees apart: three `RotGourd`s from `LOB3_RELEASE`); the bombs grow back on the bandolier after.
 

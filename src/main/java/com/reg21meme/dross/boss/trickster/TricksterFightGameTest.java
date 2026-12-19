@@ -1156,22 +1156,35 @@ public final class TricksterFightGameTest
         });
     }
 
+    /** His lob throws one bomb in stage 1, two in stage 2 ({@code lob2}), three in stage 3 (round 4, December 18, 2026). */
     @GameTest(template = FIELD, batch = "dross_trickster_bombs", timeoutTicks = TIMEOUT)
-    public static void stageThreeLobsThreeBombs(GameTestHelper helper)
+    public static void lobsOneTwoThreeBombsByStage(GameTestHelper helper)
     {
-        run(helper, TricksterFightGameTest::stageThreeLobsThreeBombs, run -> {
+        run(helper, TricksterFightGameTest::lobsOneTwoThreeBombsByStage, run -> {
             Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
             ServerPlayer player = run.join("trickster_bombed", MIDDLE.offset(0, 0, 12), GameType.SURVIVAL, true);
             int[] most = {0};
-            helper.startSequence()
-                    .thenWaitUntil(waitFree(run, boss))
-                    .thenExecute(run.step(() -> start(run, boss, player, 3, TricksterMove.LOB)))
-                    .thenWaitUntil(run.waitFor("three gourds at once", 120, () -> {
-                        most[0] = Math.max(most[0], run.level().getEntitiesOfClass(RotGourd.class,
-                                boss.getBoundingBox().inflate(30.0D)).size());
-                        return most[0] >= 3;
-                    }, () -> "at most " + most[0] + " in the air"))
-                    .thenExecute(run.step(boss::discard))
+            var seq = helper.startSequence();
+            for (int stage = 1; stage <= 3; stage++)
+            {
+                int n = stage;
+                TricksterAnims.Anim lob = n == 1 ? TricksterAnims.LOB : n == 2 ? TricksterAnims.LOB2 : TricksterAnims.LOB3;
+                seq = seq.thenWaitUntil(run.waitFor("him to be free", 900, () -> boss.phase() == Trickster.Phase.FIGHT,
+                                () -> boss.phase() + " " + boss.currentMove()))
+                        .thenExecute(run.step(() -> {
+                            most[0] = 0;
+                            start(run, boss, player, n, TricksterMove.LOB);
+                            expect(boss.animSync().is(lob), "stage " + n + "'s lob should be " + lob.name());
+                        }))
+                        .thenWaitUntil(run.waitFor("stage " + n + "'s gourds to land", 200, () -> {
+                            int now = run.level().getEntitiesOfClass(RotGourd.class, boss.getBoundingBox().inflate(30.0D)).size();
+                            most[0] = Math.max(most[0], now);
+                            return most[0] > 0 && now == 0;
+                        }, () -> "at most " + most[0] + " in the air"))
+                        .thenExecute(run.step(() -> expect(most[0] == n, "stage " + n + " should throw " + n
+                                + " at once, not " + most[0])));
+            }
+            seq.thenExecute(run.step(boss::discard))
                     .thenExecute(run.finish());
         });
     }

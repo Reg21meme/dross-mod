@@ -870,7 +870,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                 Collections.sort(this.sending);
                 this.anim.play(TricksterAnims.SEND_CROWS, MOVE_BLEND);
             }
-            case LOB -> this.anim.play(this.stage >= 3 ? TricksterAnims.LOB3 : TricksterAnims.LOB, MOVE_BLEND);
+            case LOB -> this.anim.play(this.stage >= 3 ? TricksterAnims.LOB3
+                    : this.stage == 2 ? TricksterAnims.LOB2 : TricksterAnims.LOB, MOVE_BLEND);
             case SCYTHE -> this.anim.play(TricksterAnims.THROW_SCYTHE, MOVE_BLEND);
             case CORN -> this.anim.play(TricksterAnims.RAISE_CORN, MOVE_BLEND);
             case TORRENT ->
@@ -1099,7 +1100,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                 }
             }
         }
-        else if ((name.equals("lob") || name.equals("lob3")) && this.move == TricksterMove.LOB && this.anim.at("release"))
+        else if ((name.equals("lob") || name.equals("lob2") || name.equals("lob3")) && this.move == TricksterMove.LOB
+                && this.anim.at("release"))
         {
             this.throwGourds();
         }
@@ -1207,7 +1209,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                     TricksterNoise.boss(this, "send_crows", 1.6F, pitch);
                 }
             }
-            case "lob", "lob3" ->
+            case "lob", "lob2", "lob3" ->
             {
                 if (this.anim.at("reach"))
                 {
@@ -1339,7 +1341,9 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
                 TricksterTuning.SWIPE_LIFT);
     }
 
-    /** The rotten pumpkin (stage 3: a fan of three) out of his sleeve at the lob's release, leading his target. */
+    /** The rotten pumpkins out of his sleeve at the lob's release, leading his target: one in stage 1, a fan of two in
+     *  stage 2, of three in stage 3 (round 4, the user, December 18, 2026: "stage 1 he can throw 1 bomb, stage 2 he
+     *  throws 2 and 3 he throws 3"). */
     private void throwGourds()
     {
         LivingEntity target = this.getTarget();
@@ -1347,7 +1351,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         {
             return;
         }
-        float[] r = this.stage >= 3 ? TricksterAnims.LOB3_RELEASE : TricksterAnims.GOURD_RELEASE;
+        float[] r = this.stage >= 3 ? TricksterAnims.LOB3_RELEASE
+                : this.stage == 2 ? TricksterAnims.LOB2_RELEASE : TricksterAnims.GOURD_RELEASE;
         Vec3 from = this.modelPoint(r[0], r[1], r[2]);
         double dist = this.flatDistance(target.position());
         int flight = Mth.clamp((int) Math.round(TricksterTuning.LOB_FLIGHT_BASE + dist * TricksterTuning.LOB_FLIGHT_PER_BLOCK),
@@ -1358,10 +1363,10 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
             lead = lead.normalize().scale(TricksterTuning.LOB_LEAD_MAX);
         }
         Vec3 aim = target.position().add(lead);
-        int count = this.stage >= 3 ? 3 : 1;
+        int count = Mth.clamp(this.stage, 1, 3);
         for (int i = 0; i < count; i++)
         {
-            float turn = count == 1 ? 0.0F : (i - 1) * TricksterTuning.LOB3_FAN;
+            float turn = (i - (count - 1) * 0.5F) * TricksterTuning.LOB3_FAN;
             Vec3 spot = turnAbout(aim, this.position(), turn);
             RotGourd gourd = RotGourd.thrown(level, this, from);
             gourd.aim(spot, flight);

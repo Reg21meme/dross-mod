@@ -358,7 +358,8 @@ public final class TricksterTuning
 
     // ---------------------------------------------------------------- the bombs, all three (M7)
 
-    /** Stage 3's lob throws all three, in a fan this many degrees apart (BOSS_PLAN: 18). */
+    /** His lob's bombs fan out this many degrees apart: stage 2 two ({@code lob2}), stage 3 all three ({@code lob3};
+     *  BOSS_PLAN: 18). */
     public static final float LOB3_FAN = 18.0F;
 
     // ---------------------------------------------------------------- the crow torrent (M9)
