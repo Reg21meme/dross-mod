@@ -80,10 +80,14 @@ THANKS_FIGURE_W = 400     # ...and the widest this many pixels wide; each gets i
                           # equal share of the rest
 THANKS_BEHIND = (1300, 560)  # a boss flying behind the others (the Emberdactyl) fits in this box (its wings reach up
                              # behind the title)...
-THANKS_BEHIND_LIFT = 60      # ...its foot this far over the ground
+THANKS_BEHIND_LIFT = 60      # ...its foot this far over the ground...
+THANKS_BEHIND_X = 0.31       # ...the middle of its picture this far across the banner (a share of its width): over the
+                             # Colossus's stretch, the Cinder Wastes' (0.5, the middle, until the user's "move the
+                             # Emberdactyl towards the Colossus' 1/3", December 19, 2026, as the Lord of the Flock came)
 THANKS_BLOCK = 64         # a block of the ground (16 texels of 4 pixels): each boss's biome's block over Duskstone
 THANKS_FEET = 10          # the bosses stand this far into the ground's top row (it's seen from a little above)
-THANKS_PLANTS = (0.13, 0.87)  # where a plant of its biome grows, in each boss's stretch of ground (shares of it)
+THANKS_PLANTS = 0.5       # a plant of its biome grows either side of each biome's stretch of ground, this far across the
+                          # room between the stretch's end and its nearest boss (a share of that room)
 BLOCKS = ROOT / "src/main/resources/assets/dross/textures/block"
 # Little blue dust drifting about the night background.
 DUST = 90
@@ -670,10 +674,87 @@ class Emberdactyl(Boss):
         return mix(edge, NIGHT, 0.25), mix(edge, colour(CinderColossus.glow), 0.5)
 
 
+TRICK = ROOT / "src/main/resources/assets/dross"   # (the Lord of the Flock's game files: <kind>/entity/trickmob/)
+
+
+class LordOfTheFlock(Boss):
+    """
+    The Lord of the Flock (code id trickster: Blightwood's second boss, the Plague Necromancer's trickster), from the
+    game's own model, textures and animations (geo|textures|animations/entity/trickmob/trickster, made by
+    tools/trickster/mobs.py), read back the way tools/fire/trophies.py reads the fire mobs and drawn by tools/rimefall's
+    renderer. His normal look, the green one (not his beige asleep and dead one, `_dead`, or his stage 3 red, `_red`).
+    His model floats a block over the ground, as in the game: his pictures keep the room down to the ground under him.
+    """
+    name = "LORD OF THE FLOCK"
+    glow = "TRICKSTER_EGG_SPOTS"       # (the light in his collar: his face's glowing green, his eyes' glow colour)
+    biome = "blightwood"
+    ground = RatKing.ground            # (on the thank-you banner he shares Blightwood's stretch with the Rat King)
+    poses = ()                         # (no picture of his own yet: the banner's box and the thank-you banner only)
+    happy_yaw = 15.0                   # (on the thank-you banner: right of the middle, turned a little towards it)
+    # his happy pose on the thank-you banner: a moment of his stage 3 laugh (laugh_manic, 1.1 s in: rearing back, his
+    # mouth open), his face still towards you
+    HAPPY = ("laugh_manic", 1.1)
+    HEAD_POSE = ("idle", 0.0)          # his head on the banner: his idle's sly leer, his eyes lit (as designed)
+    LAYERS = (("base", ""), ("glow", "_glow"), ("ice", "_clear"), ("iceglow", "_clearglow"))
+
+    def build(self):
+        spec = importlib.util.spec_from_file_location("fire_trophies", ROOT / "tools" / "fire" / "trophies.py")
+        trophies = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(trophies)  # (its loaders read a GeckoLib model and animations the kit wrote)
+        from rimekit import view
+        self.view = view
+        self.model = trophies.load_geo(str(TRICK / "geo/entity/trickmob/trickster.geo.json"), "trickster")
+        self.anims = trophies.load_anims(str(TRICK / "animations/entity/trickmob/trickster.animation.json"),
+                                         "animation.trickster.")
+        base = np.asarray(Image.open(TRICK / "textures/entity/trickmob/trickster.png").convert("RGBA")).copy()
+        self.textures = {}
+        for key, suffix in self.LAYERS:
+            path = TRICK / f"textures/entity/trickmob/trickster{suffix}.png"
+            self.textures[key] = (np.asarray(Image.open(path).convert("RGBA")).copy() if path.exists()
+                                  else np.zeros_like(base))
+        # his head alone: the sack face, its hat and the crows perched on the hat
+        self.head = keeping(self.model, of("head"))
+
+    def _draw(self, model, pose, scale, yaw, elevation, to_ground=False):
+        """Drawn once on black and once on white (so the see-through glass of his lantern keeps its own
+        see-through-ness), cropped; with `to_ground` the picture runs on down to the ground under him (he floats)."""
+        x0, y0, x1, y1 = self.view.window(model, yaw, elevation, figure=False, ground=False, pose=pose)
+        bounds = (x0, y0, x1, max(y1, 0.5) if to_ground else y1)
+
+        def on(background):
+            return np.asarray(self.view.draw(model, self.textures, yaw=yaw, elevation=elevation, scale=scale,
+                                             bounds=bounds, background=background, grid=False, figure=False,
+                                             pose=pose), dtype=float)
+
+        black, white = on((0, 0, 0)), on((255, 255, 255))
+        alpha = np.clip(1.0 - (white - black).mean(axis=2) / 255.0, 0.0, 1.0)
+        rgb = np.clip(black / np.maximum(alpha, 1e-3)[..., None], 0, 255)
+        image = Image.fromarray(np.dstack([rgb, alpha * 255.0]).round().astype(np.uint8), "RGBA")
+        left, top, right, bottom = image.getbbox()
+        if to_ground:
+            bottom = int(round((0.0 - bounds[1]) * scale * 16.0))   # (the ground under him: view y 0)
+        return image.crop((left, top, right, bottom))
+
+    def _pose(self, animation, second):
+        return dict(self.anims[animation].sample(second))
+
+    def render(self, kind, scale, angle=None):
+        if kind == "head":
+            return self._draw(self.head, self._pose(*self.HEAD_POSE), scale, *(angle or (HEAD_YAW, HEAD_ELEVATION)))
+        return self._draw(self.model, self._pose(*self.HAPPY), scale, self.happy_yaw, CARD_ELEVATION, to_ground=True)
+
+    def box_colours(self):
+        """The Rat King's colours, its biome's (like the Emberdactyl's box: the same background as the other boss of
+        Blightwood); the border and the glow round it his own green."""
+        edge = biome_colour(self.biome, "fog_color")
+        return mix(edge, NIGHT, 0.25), mix(edge, colour(RatKing.glow), 0.5)
+
+
 # The bosses in the game, in the order their boxes come on the banner (a new boss: add its class here).
-BOSSES = [CinderColossus, RatKing, Huntsman, Emberdactyl]
-# Their order on the thank-you banner, left to right (the Emberdactyl flies behind them all, in the middle).
-THANKS_ORDER = [Emberdactyl, CinderColossus, RatKing, Huntsman]
+BOSSES = [CinderColossus, RatKing, Huntsman, Emberdactyl, LordOfTheFlock]
+# Their order on the thank-you banner, left to right (the Emberdactyl flies behind them all, over the Colossus's
+# stretch; the bosses of one biome share its stretch of ground: the Rat King and the Lord of the Flock, Blightwood's).
+THANKS_ORDER = [Emberdactyl, CinderColossus, RatKing, LordOfTheFlock, Huntsman]
 
 
 def fitted(boss, kind, box, probe=4, angle=None):
@@ -889,7 +970,7 @@ def thanks(bosses):
     image = night(w, top + 2 * b)
     for boss in (boss for boss in bosses if boss.behind):
         layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-        place(layer, boss.picture("HAPPY", fitted(boss, "HAPPY", THANKS_BEHIND)), w / 2,
+        place(layer, boss.picture("HAPPY", fitted(boss, "HAPPY", THANKS_BEHIND)), w * THANKS_BEHIND_X,
               bottom=top - THANKS_BEHIND_LIFT)
         image.alpha_composite(glow(layer, colour(boss.glow), 26, 0.55))
         image.alpha_composite(layer)
@@ -907,9 +988,18 @@ def thanks(bosses):
         width = min(b, w - x)
         image.alpha_composite(block_texture(boss.ground[0], b).crop((0, 0, width, b)), (x, top))
         image.alpha_composite(stone.crop((0, 0, width, b)), (x, top + b))
+    # a biome's plants: one either side of its stretch (the bosses next to each other on the same ground share one, the
+    # Rat King's and the Lord of the Flock's Blightwood), in the room between the stretch's ends and its bosses
+    first = 0
     for i, boss in enumerate(bosses):
-        for share in THANKS_PLANTS:
-            place(image, block_texture(boss.ground[1], b), edges[i] + (edges[i + 1] - edges[i]) * share, bottom=top + 2)
+        if i + 1 < len(bosses) and bosses[i + 1].ground == boss.ground:
+            continue
+        left, right = edges[first], edges[i + 1]
+        inside = ((edges[first] + edges[first + 1] - figures[first].width) / 2,
+                  (edges[i] + edges[i + 1] + figures[i].width) / 2)
+        for end, figure_edge in ((left, inside[0]), (right, inside[1])):
+            place(image, block_texture(boss.ground[1], b), end + (figure_edge - end) * THANKS_PLANTS, bottom=top + 2)
+        first = i + 1
     for i, (boss, figure) in enumerate(zip(bosses, figures)):
         cx = (edges[i] + edges[i + 1]) / 2
         shadow = Image.new("RGBA", image.size, (0, 0, 0, 0))
@@ -930,7 +1020,7 @@ def main(argv):
     bosses = [cls() for cls in BOSSES]
     banner(bosses).convert("RGB").save(OUT / "dross_banner.png")
     print(f"draw_page_art: {OUT / 'dross_banner.png'}")
-    for boss in bosses:
+    for boss in (boss for boss in bosses if boss.poses):   # (a boss with no poses has no picture of its own yet)
         path = OUT / ("boss_" + boss.name.lower().replace(" ", "_") + ".png")
         card(boss).convert("RGB").save(path)
         print(f"draw_page_art: {path}")
