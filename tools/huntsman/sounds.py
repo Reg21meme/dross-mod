@@ -811,6 +811,16 @@ class Event:
         self.subtitle, self.group, self.label, self.volume = subtitle, group, label, volume
         self.picks = tuple(picks) if picks else None
         self.pending = pending      # new versions made for the user to pick from (the old pick plays meanwhile)
+        self.numbers = list(range(1, len(files) + 1))   # each file's version number (kept when others are dropped)
+
+    def name_of(self, number):
+        """The file of version `number`."""
+        return self.files[self.numbers.index(number)][0]
+
+    def keep_picks(self):
+        """Drops every version that isn't picked; the kept ones keep their numbers and file names."""
+        kept = [(n, f) for n, f in zip(self.numbers, self.files) if n in self.picks]
+        self.numbers, self.files = [n for n, _f in kept], [f for _n, f in kept]
 
     @property
     def subtitle_key(self):
@@ -819,7 +829,7 @@ class Event:
     @property
     def playing(self):
         """The versions the game plays (numbered from 1)."""
-        return self.picks or tuple(range(1, len(self.files) + 1))
+        return self.picks or tuple(self.numbers)
 
 
 class Clip:
@@ -967,6 +977,14 @@ EVENTS = [
           "Frostfolk elder dies", ELDER, "Death", picks=(1,)),
 ]
 
+# Only the picked versions of the Huntsman's and the Alpha Moose's sounds are kept (the user, December 19, 2026: "remove
+# the old huntsman and alpha moose rounds"): the others are gone from the mod, the showcase and the page (about 0.4 MB
+# of the jar). A kept version keeps its number and its file's name (the war cry is still cry_4 and .v4), so nothing that
+# plays one changes. Their snores aren't picked yet (both play), so both stay; the Frostfolk's are as they were.
+for _ev in EVENTS:
+    if _ev.folder in (HU, AM) and _ev.picks:
+        _ev.keep_picks()
+
 # The picked bola sound (version 2) cut in two: its whoosh as he lets go, and the cords wrapping round you and their
 # weights of ice clacking (from 0.33 s, just before the wrap) when it hits.
 CLIPS = [
@@ -1058,9 +1076,9 @@ def write_sounds_json():
     for ev in EVENTS:
         # the event the game plays: the picked versions (all of them until the user picks)
         entries.append(entry(ev.event, ev.subtitle_key,
-                             [sound_line(ev.folder, ev.files[i - 1][0], ev.volume) for i in ev.playing]))
+                             [sound_line(ev.folder, ev.name_of(i), ev.volume) for i in ev.playing]))
         # each version on its own too, for the showcase's buttons
-        for i, (name, _m, _l) in enumerate(ev.files, start=1):
+        for i, (name, _m, _l) in zip(ev.numbers, ev.files):
             entries.append(entry(f"{ev.event}.v{i}", ev.subtitle_key, [sound_line(ev.folder, name, ev.volume)]))
     for clip in CLIPS:
         entries.append(entry(clip.event, clip.subtitle_key, [sound_line(clip.folder, clip.name, 1.0)]))
@@ -1100,11 +1118,13 @@ def write_lang():
 def write_java():
     rows = []
     for ev in EVENTS:
-        picks = ", ".join(json.dumps(f"{ev.event}.v{i}") for i in range(1, len(ev.files) + 1))
+        picks = ", ".join(json.dumps(f"{ev.event}.v{i}") for i in ev.numbers)
+        numbers = ", ".join(str(i) for i in ev.numbers)
         labels = ", ".join(json.dumps(lab) for _n, _m, lab in ev.files)
         chosen = ", ".join(str(i) for i in ev.picks) if ev.picks else ""
         rows.append(f'            new Sound({json.dumps(ev.group)}, {json.dumps(ev.event)}, {json.dumps(ev.label)},\n'
                     f'                    List.of({picks}),\n'
+                    f'                    List.of({numbers}),\n'
                     f'                    List.of({labels}),\n'
                     f'                    List.of({chosen}))')
     src = f"""package com.reg21meme.dross.boss.huntsman;
@@ -1127,11 +1147,13 @@ public final class HuntsmanSounds
      * @param event    its id ({{@code dross:<event>}}; played, it picks one of the picked versions at random)
      * @param label    what it is
      * @param picks    each version on its own: its event id ({{@code <event>.v<n>}}), so a button can play just it
+     * @param numbers  each version's number, in the same order (the versions that weren't picked are gone, so the
+     *                 kept ones may not run 1, 2, 3)
      * @param versions what each version is, in the same order
      * @param picked   the versions the user picked (numbered from 1), empty if they haven't yet
      */
-    public record Sound(String group, String event, String label, List<String> picks, List<String> versions,
-                        List<Integer> picked)
+    public record Sound(String group, String event, String label, List<String> picks, List<Integer> numbers,
+                        List<String> versions, List<Integer> picked)
     {{
     }}
 
@@ -1170,7 +1192,7 @@ def write_page():
             players = "".join(f'<span class="v{" picked" if ev.picks and i in ev.picks else ""}">{i}. {lab}'
                               f'<audio controls preload="none" '
                               f'src="../../../../src/main/resources/assets/dross/sounds/{ev.folder}/{name}.ogg"></audio></span>'
-                              for i, (name, _m, lab) in enumerate(ev.files, start=1))
+                              for i, (name, _m, lab) in zip(ev.numbers, ev.files))
             note = ' <span class="new">pick one</span>' if not ev.picks or ev.pending else ""
             html.append(f'<div class="row"><div class="label">{ev.label}{note}</div><div class="id">dross:{ev.event}</div>'
                         f'{players}</div>')
