@@ -1471,6 +1471,16 @@ class Event:
         self.volume, self.reach, self.picks, self.timed = volume, reach, tuple(picks), timed
         self.files = [(f"{name}_{i}" if len(versions) > 1 else name, (lambda r, m=maker, k=i: m(r, k)), what)
                       for i, what in enumerate(versions, start=1)]
+        self.numbers = list(range(1, len(self.files) + 1))   # each file's version number (kept when others are dropped)
+
+    def name_of(self, number):
+        """The file of version `number`."""
+        return self.files[self.numbers.index(number)][0]
+
+    def keep_picks(self):
+        """Drops every version that isn't picked; the kept ones keep their numbers and file names."""
+        kept = [(n, f) for n, f in zip(self.numbers, self.files) if n in self.picks]
+        self.numbers, self.files = [n for n, _f in kept], [f for _n, f in kept]
 
     @property
     def event(self):
@@ -1486,7 +1496,7 @@ class Event:
 
     @property
     def playing(self):
-        return self.picks or tuple(range(1, len(self.files) + 1))
+        return self.picks or tuple(self.numbers)
 
 
 VOICE, MOVES, FIELD, CROWS = ("Lord of the Flock: his voice", "Lord of the Flock: his moves",
@@ -1584,7 +1594,7 @@ EVENTS = [
           "Scythe cuts", MOVES, "His scythe hitting something", picks=(1,)),
     Event(BOSS, "corn_rise", tr_corn_rise, ("soil breaking, a rush of dry stalks, leaves slapping together",
                                             "deeper, the ground heaving, a hollow giggle in the rows"),
-          "Corn bursts up", MOVES, "The blighted corn rising", picks=(1,)),
+          "Corn bursts up", MOVES, "The blighted corn rising", picks=(2,)),
     Event(BOSS, "corn_rustle", tr_corn_rustle, ("a long dry hush swelling and fading, stalks cracking",
                                                 "quick darting rustles, a stop, another"),
           "Corn rustles", MOVES, "Something stalking through the corn", picks=(1,)),
@@ -1593,13 +1603,13 @@ EVENTS = [
           "Corn withers", MOVES, "The corn withering away", picks=(1,)),
     Event(BOSS, "fake_laugh", tr_fake_laugh, ("a thin, too-high giggle answered by echoes",
                                               "lower, ending in a wheeze"),
-          "Giggle", MOVES, "The decoy's laugh (the fake laugh)", picks=(1,)),
+          "Giggle", MOVES, "The decoy's laugh (the fake laugh)", picks=(1, 2)),
     Event(BOSS, "posts_rise", tr_posts_rise, ("wood groaning up out of the ground, soil falling, crossbars knocking",
                                               "the same, wind whistling through them and a giggle"),
-          "Posts creak up", MOVES, "The scarecrow posts rising", picks=(1,)),
+          "Posts creak up", MOVES, "The scarecrow posts rising", picks=(2,)),
     Event(BOSS, "torrent", tr_torrent, ("an enormous flock bursting out in a roar of wings and caws",
                                         "his rasped scream first, the flock tearing out after it"),
-          "Crows pour out", MOVES, "The crow torrent", picks=(1,)),
+          "Crows pour out", MOVES, "The crow torrent", picks=(2,)),
     Event(BOSS, "last_laugh_split", tr_last_laugh_split, ("a crack of straw and wind, seven voices cackling at once",
                                                          "the same, his crows bursting out with it"),
           "Lord of the Flock splits", MOVES, "The Last Laugh: splitting into seven", picks=(1,)),
@@ -1616,6 +1626,15 @@ EVENTS = [
     Event(CROW, "peck", cr_peck, ("a hard beak tap and its thwack", "two quick stabs and a little grunt"),
           "Plague Crow pecks", CROWS, "A peck", picks=(1,)),
 ]
+
+# Only the picked versions are kept (the user, December 19, 2026, picking round 2's nine: the scythe's throw 1 and hit
+# 1, the corn rising 2, rustling 1 and withering 1, the fake laugh 1 and 2, the posts 2, the torrent 2, the Last Laugh's
+# split 1): the others are gone from the mod, the showcase and the page (about 0.75 MB of the jar). A kept version keeps
+# its number and its file's name (the laughs are still laugh.v4, .v1, .v3), so nothing that plays one changes. An event
+# with no picks (made in one version) keeps it.
+for _ev in EVENTS:
+    if _ev.picks:
+        _ev.keep_picks()
 
 
 # ---------------------------------------------------------------- writing
@@ -1688,8 +1707,8 @@ def write_sounds_json():
     body = "\n".join(keep).rstrip().rstrip(",")
     entries = []
     for ev in EVENTS:
-        entries.append(entry(ev.event, ev.subtitle_key, [sound_line(ev, ev.files[i - 1][0]) for i in ev.playing]))
-        for i, (name, _m, _l) in enumerate(ev.files, start=1):
+        entries.append(entry(ev.event, ev.subtitle_key, [sound_line(ev, ev.name_of(i)) for i in ev.playing]))
+        for i, (name, _m, _l) in zip(ev.numbers, ev.files):
             entries.append(entry(f"{ev.event}.v{i}", ev.subtitle_key, [sound_line(ev, name)]))
     out = body + ",\n" + ",\n".join(entries) + "\n}\n"
     parsed = json.loads(out, object_pairs_hook=_no_duplicates)
@@ -1742,10 +1761,11 @@ def java_name(ev):
 def write_java():
     rows, consts = [], []
     for ev in EVENTS:
-        plays = [f"{ev.event}.v{i}" for i in range(1, len(ev.files) + 1)]
+        plays = [f"{ev.event}.v{i}" for i in ev.numbers]
         files = [f"sounds/{ev.folder}/{n}.ogg" for n, _m, _l in ev.files]
         rows.append(f'            new Sound({json.dumps(ev.group)}, {json.dumps(ev.event)}, {json.dumps(ev.label)},\n'
                     f'                    List.of({", ".join(json.dumps(p) for p in plays)}),\n'
+                    f'                    List.of({", ".join(str(i) for i in ev.numbers)}),\n'
                     f'                    List.of({", ".join(json.dumps(lab) for _n, _m, lab in ev.files)}),\n'
                     f'                    List.of({", ".join(json.dumps(f) for f in files)}),\n'
                     f'                    List.of({", ".join(str(i) for i in ev.picks)}))')
@@ -1778,12 +1798,14 @@ public final class TricksterSounds
      *                 while nothing is picked)
      * @param label    what it is
      * @param plays    each version on its own (its event id, {{@code <event>.v<n>}}), so a button can play just it
+     * @param numbers  each version's number, in the same order (the versions that weren't picked are gone, so the
+     *                 kept ones may not run 1, 2, 3)
      * @param versions what each version is, in the same order
      * @param files    each version's file in the mod ({{@code assets/dross/...}})
      * @param picked   the versions the user picked (numbered from 1), empty if they haven't yet
      */
-    public record Sound(String group, String event, String label, List<String> plays, List<String> versions,
-                        List<String> files, List<Integer> picked)
+    public record Sound(String group, String event, String label, List<String> plays, List<Integer> numbers,
+                        List<String> versions, List<String> files, List<Integer> picked)
     {{
     }}
 
@@ -1949,7 +1971,7 @@ def write_page(measures):
                 f'{measures[(ev.folder, name)]["centroid"]:.0f} Hz</span>'
                 f'<audio controls preload="none" '
                 f'src="../../../../src/main/resources/assets/dross/sounds/{ev.folder}/{name}.ogg"></audio></span>'
-                for i, (name, _m, lab) in enumerate(ev.files, start=1))
+                for i, (name, _m, lab) in zip(ev.numbers, ev.files))
             note = ' <span class="new">pick one</span>' if len(ev.files) > 1 and not ev.picks else ""
             if (ev.mob, ev.name) in CHANGED:
                 note += f' <span class="new">changed: {CHANGED[(ev.mob, ev.name)]}</span>'

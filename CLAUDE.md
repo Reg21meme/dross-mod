@@ -3418,8 +3418,10 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       round him and him stalking through it (`dross:blight_corn`, `BlightCornBlock`, `TricksterCorn`), **M5** a fake
       laugh, **M6** scarecrow posts (him and his clones hanging on posts, `TricksterPosts`: block displays of his home's
       post), **M7** his gourd bombs (one in stages 1-2, all three at once in stage 3, `lob3`), **M9** the crow torrent
-      (his coat ripped open, crows pouring out), **M11** the Last Laugh; nine new sounds (2 versions each, version 1
-      playing until the user picks). **His home, the Rotting Field** (the user: "a dead rotting crop field ... the
+      (his coat ripped open, crows pouring out), **M11** the Last Laugh; nine new sounds (2 versions each; the user's
+      picks, December 19, 2026: the scythe's throw 1 and hit 1, the corn rising 2, rustling 1 and withering 1, the fake
+      laugh both, the posts 2, the torrent 2, the Last Laugh's split 1; every version of his and his crows' sounds that
+      wasn't picked is gone from the mod, about 0.75 MB). **His home, the Rotting Field** (the user: "a dead rotting crop field ... the
       scarecrow in the center ... make a showcase"; `boss/trickster/home/`, `tools/trickster/field.py`, template
       `data/dross/structures/trickster_field/rotting_field.nbt`, previews `boss-previews/blightwood/trickster/home/`): a
       57 x 57 field of dead corn, a broken fence, a collapsed shed, a dry well, six decoy scarecrows and his post in the

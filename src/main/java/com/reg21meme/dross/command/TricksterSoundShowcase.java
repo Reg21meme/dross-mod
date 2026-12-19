@@ -55,9 +55,10 @@ public final class TricksterSoundShowcase
         for (int i = 0; i < sound.plays().size(); i++)
         {
             String command = PLAY + sound.plays().get(i) + PLAY_AT;
-            boolean picked = sound.picked().contains(i + 1);
-            String what = (i + 1) + ". " + sound.versions().get(i) + (picked ? " (your pick: the game plays it)" : "");
-            line.append(Component.literal("[" + (i + 1) + (picked ? "*" : "") + "]").withStyle(style -> style
+            int number = sound.numbers().get(i);
+            boolean picked = sound.picked().contains(number);
+            String what = number + ". " + sound.versions().get(i) + (picked ? " (your pick: the game plays it)" : "");
+            line.append(Component.literal("[" + number + (picked ? "*" : "") + "]").withStyle(style -> style
                     .withColor(DrossColors.TRICKSTER_SHOWCASE_BUTTON)
                     .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(what)))));
