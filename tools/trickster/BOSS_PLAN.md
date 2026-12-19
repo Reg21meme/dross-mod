@@ -537,6 +537,7 @@ never the Dross blue); shared files add-only; don't commit; only the Java agent 
 The user's shares for his moves close up (under 6.5 blocks; mid, far and very far unchanged; `TricksterTuning.*_WEIGHTS`):
 - Stage 1: swipe 55, send crows 25, scythe throw 10, gourd bomb 10.
 - Stage 2: swipe 44, send crows 15, gourd bombs 11, corn 10, fake laugh 10, crow line 10.
-- Stage 3: swipe 37, crow torrent 25, send crows 10, fake laugh 10, gourd bombs 9, corn 9.
+- Stage 3: swipe 37, crow torrent 25, crow line 10, fake laugh 10, gourd bombs 9, corn 9 (no sending crows close up or mid;
+  its mid share went to the crow line too, which is 50 there).
 For this the scythe throw and the crow line can start from 3 blocks (`SCYTHE_MIN`, `CROW_LINE_MIN`; 6 before).
 Poison never takes hold of it (`Trickster.canBeAffected`).

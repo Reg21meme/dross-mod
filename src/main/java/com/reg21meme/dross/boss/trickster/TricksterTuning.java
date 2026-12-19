@@ -110,7 +110,7 @@ public final class TricksterTuning
      *  December 19, 2026). */
     public static final int[][] SWIPE_WEIGHTS = {{55, 0, 0, 0}, {44, 0, 0, 0}, {37, 0, 0, 0}};
     public static final int[][] DASH_WEIGHTS = {{0, 50, 40, 0}, {0, 45, 40, 0}, {0, 50, 45, 0}};
-    public static final int[][] SEND_CROWS_WEIGHTS = {{25, 30, 30, 45}, {15, 25, 25, 40}, {10, 25, 25, 40}};
+    public static final int[][] SEND_CROWS_WEIGHTS = {{25, 30, 30, 45}, {15, 25, 25, 40}, {0, 0, 25, 40}};
     public static final int[][] LOB_WEIGHTS = {{10, 20, 30, 45}, {11, 30, 35, 50}, {9, 25, 30, 50}};
     /** The round 2 moves (BOSS_PLAN.md): the scythe boomerang (all stages), the corn, the fake laugh (stages 2-3), the crow
      *  torrent (stage 3). The Field of Scarecrows and the Posts aren't rolled: they come on a timer and at the stage lines. */
@@ -120,7 +120,7 @@ public final class TricksterTuning
     public static final int[][] TORRENT_WEIGHTS = {{0, 0, 0, 0}, {0, 0, 0, 0}, {25, 35, 0, 0}};
     /** The crow line (stages 2-3; the user, December 17, 2026: "a later stage attack where he sends a line of crows that
      *  knock you back and go back to him"): mid and far. */
-    public static final int[][] CROW_LINE_WEIGHTS = {{0, 0, 0, 0}, {10, 25, 25, 0}, {0, 25, 25, 0}};
+    public static final int[][] CROW_LINE_WEIGHTS = {{0, 0, 0, 0}, {10, 25, 25, 0}, {10, 50, 25, 0}};
 
     // ---------------------------------------------------------------- the swipe
 
