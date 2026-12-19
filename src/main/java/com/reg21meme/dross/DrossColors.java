@@ -744,6 +744,9 @@ public final class DrossColors {
     /** His [Summon the Lord of the Flock] button in /dross boss arena bedrock (a sickly yellow-green). Used in
      *  boss/BossCommands. */
     public static final int TRICKSTER_COMMAND_BUTTON = 0xB8DE5C;
+    /** His boss bar's name, "Lord of the Flock", in all three stages' looks (a pale blight green; the bar itself is drawn
+     *  from its texture, tools/trickster/bossbars.py, which uses the same colour). Used in boss/client/DrossBossBars. */
+    public static final int TRICKSTER_BAR_NAME = 0xCEF096;
 
     // ---------------------------------------------------------------- Helpers
 

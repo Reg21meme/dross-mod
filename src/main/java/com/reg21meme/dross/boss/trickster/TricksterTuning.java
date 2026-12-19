@@ -41,7 +41,15 @@ public final class TricksterTuning
     public static final int WAKE_CHECK_EVERY = 5;
     /** His boss bar is shown to players this near once he's awake. */
     public static final double BOSS_BAR_RANGE = 48.0D;
-    public static final String BAR_KEY = "boss.dross.trickster";
+    /** His bar's name is this and his stage's look ("stage1", "stage2", "stage3": the user's three picks, drawn from
+     *  boss/client/TricksterBarArt by the client's DrossBossBars; each named "Lord of the Flock"). */
+    public static final String BAR_KEY_PREFIX = "boss.dross.trickster.bar.";
+
+    /** The bar's name in this stage (1-3). */
+    public static String barKey(int stage)
+    {
+        return BAR_KEY_PREFIX + "stage" + Math.max(1, Math.min(3, stage));
+    }
 
     // ---------------------------------------------------------------- moving (he floats, never walks)
 

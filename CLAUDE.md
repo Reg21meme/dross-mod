@@ -3448,6 +3448,11 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       laugh starting the Field or the Posts on his own, no giggle in his idle sounds); the Posts without wooden posts
       (they hang in the air, `POSTS_WOOD`), 4 clones in stage 2 and 8 in stage 3; and `/dross showcase boss_animations
       trickster row` (a copy for every animation in rows, each playing its own over and over, `Trickster.loopShowcase`).
+      **His boss bar** (December 18, 2026, the user: "use the updated boss bars now that I have the 3 versions"): the
+      user's three drawn looks, one a stage (his head under his hat on the crossbar; his crows come; his eyes burn red),
+      `tools/trickster/bossbars.py` writing `textures/gui/trickster_bar.png` and the generated `boss/client/TricksterBarArt`,
+      the bar renamed `boss.dross.trickster.bar.stage<n>` as his stage changes, drawn by `boss/client/DrossBossBars`;
+      `/dross showcase bossbars trickster` (`TricksterBarShowcase`) shows the three.
 
 ## Terrain v1 [built, branch `terrain-v1`]
 The user's request and answers (October 2026), kept as a record. Built in stages on branch `terrain-v1`, each checked headlessly and committed; the user play-tested it twice and their feedback is built in. The full report, every choice made and the in-game checklist are in `TERRAIN_REPORT.md`; the design now lives in The plan (steps 1, 4, 5 and 8) and the Areas table.
@@ -3700,6 +3705,9 @@ Built and passing the headless check, but not yet tested in-game. Check these du
   sounds have no giggle; the Posts have no wood, everyone just hangs in the air; 4 copies in stage 2, 8 in stage 3.
   `/dross showcase boss_animations trickster row`: rows of him, each playing one animation over and over with its sign,
   quiet; right-click one to hear it.
+  His boss bar (December 18): the drawn bar, his head under his hat on a straw-bundled crossbar, green; at stage 2 his
+  crows come (one on his hat); at stage 3 his eyes and his crows' beaks go red and the fill blood red; the name
+  "Lord of the Flock" never jumps as it changes; `/dross showcase bossbars trickster` shows the three stacked.
 - **The Lord of the Flock's round 2** (December 16, 2026; a superflat world, survival, cheats on): `/dross boss arena
   trickster` builds his Rotting Field round you with him hanging on his post (his feet on the ground, his sleeves over the
   crossbar's ends, nothing of him through the post); hit him: he wakes with laugh 4, the animation moving on each giggle
@@ -4355,7 +4363,8 @@ Minor issues found during the early-game build. None block playing. Fix them whe
 - **The Huntsman's "a creative player isn't a foe" test once failed** (Boss area, found October 28): in one full fresh
   GameTest run `HuntsmanFightGameTest.aFoeInSightStartsTheHunt` failed with "a player in creative mode isn't a foe: they
   should stay calm, but they're WILD_HUNT" (239 of 241 passed); the next fresh run passed all 241. Probably a survival
-  test player (or a monster) of a neighbouring test came within his 30-block sight. Not looked into yet.
+  test player (or a monster) of a neighbouring test came within his 30-block sight. Not looked into yet. Again on
+  December 18, 2026 (world `gt_r3_c`, 382 of 383 passed).
 - **The Huntsman left calm once went into the Wild Hunt** (Boss area, found October 29): in one full fresh GameTest run
   `HuntsmanFightGameTest.eggBringsHimInTheSaddleCalm` failed with "left alone they should stay calm, him in the saddle"
   (247 of 249 passed); the next fresh run passed all 249. Like the creative-player test above, probably a foe of a

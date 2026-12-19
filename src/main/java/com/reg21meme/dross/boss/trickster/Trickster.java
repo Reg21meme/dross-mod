@@ -145,6 +145,8 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     private final List<UUID> clones = new ArrayList<>();
     @Nullable
     private ServerBossEvent bossBar;
+    /** The stage his bar's look shows. */
+    private int barStage;
     @Nullable
     private Vec3 home;
     /** Woken on his post: he floats off it from his wake's free moment (tickPostDrift). */
@@ -2805,11 +2807,18 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         }
         if (this.bossBar == null)
         {
-            this.bossBar = new ServerBossEvent(Component.translatable(TricksterTuning.BAR_KEY), BossEvent.BossBarColor.GREEN,
-                    BossEvent.BossBarOverlay.PROGRESS);
+            this.bossBar = new ServerBossEvent(Component.translatable(TricksterTuning.barKey(this.stage)),
+                    BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
             this.bossBar.setDarkenScreen(false);
             this.bossBar.setPlayBossMusic(false);
             this.bossBar.setCreateWorldFog(false);
+            this.barStage = this.stage;
+        }
+        if (this.barStage != this.stage)
+        {
+            // (his bar's look follows his stage: his head under his hat, his crows come, his eyes burn red)
+            this.bossBar.setName(Component.translatable(TricksterTuning.barKey(this.stage)));
+            this.barStage = this.stage;
         }
         this.bossBar.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
         double range = TricksterTuning.BOSS_BAR_RANGE;

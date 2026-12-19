@@ -70,8 +70,12 @@ edge, a blood-red rag streamer under the blade; about as tall as his coat. Its p
 the boss's model by `mobs.py`).
 
 The user will think of extra moves later; leave room for them (a move table, not hard-wired branches).
-Rage Wand: he is a `RageLeader`; his clones and crows join his team. Boss bar: plain for now ("Lord of the Flock"), shown
-within 48 blocks; the user picks a drawn one later. Advancement and trophy: later.
+Rage Wand: he is a `RageLeader`; his clones and crows join his team. Boss bar ("Lord of the Flock", shown within 48
+blocks): since December 18, 2026 the user's three drawn looks, one a stage (his head under his hat; his crows come; his
+eyes burn red, the fill blood red), `tools/trickster/bossbars.py` writing `textures/gui/trickster_bar.png` and the
+generated `boss/client/TricksterBarArt`, the bar named `boss.dross.trickster.bar.stage<n>` and renamed as his stage
+changes (`TricksterTuning.barKey`), drawn by `boss/client/DrossBossBars`; `/dross showcase bossbars trickster` shows the
+three (`TricksterBarShowcase`). Advancement and trophy: later.
 
 ## Round 2 (December 16, 2026): the laughs in time, the new moves, his home
 

@@ -62,7 +62,7 @@ public final class TricksterFightGameTest
      *  it too. */
     static final String NAMESPACE = Dross.MODID;
     static final String FIELD = "trickster_test_field";
-    private static final int FIELD_SIZE = 41;
+    static final int FIELD_SIZE = 41;
     private static final BlockPos MIDDLE = new BlockPos(FIELD_SIZE / 2, ColossusGameTest.FLOOR_Y + 1, FIELD_SIZE / 2);
     private static final int TIMEOUT = ColossusGameTest.ARENA_WAIT_TICKS + 6000;
     /** The opening, from the wake to the fight: wake, arm, the whisper laugh, their blends and a margin (computed from the
@@ -269,6 +269,16 @@ public final class TricksterFightGameTest
         return boss.hurt(by.damageSources().playerAttack(by), amount);
     }
 
+    /** His boss bar shows the look of this stage (its name the stage's key: the client draws that look). */
+    private static void expectBar(Trickster boss, int stage)
+    {
+        String key = boss.bossBar() != null
+                && boss.bossBar().getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents c
+                ? c.getKey() : null;
+        expect(TricksterTuning.barKey(stage).equals(key), "in stage " + stage + " his bar should be "
+                + TricksterTuning.barKey(stage) + ", not " + key);
+    }
+
     private static int clonesWithCrows(Trickster boss)
     {
         int n = 0;
@@ -439,6 +449,7 @@ public final class TricksterFightGameTest
                     .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
+                        expectBar(boss, 1);
                         line[0] = boss.getMaxHealth() * TricksterTuning.STAGE2_SHARE;
                         boss.setHealth(line[0] + 2.0F);
                         hit(boss, player, 15.0F);
@@ -452,6 +463,7 @@ public final class TricksterFightGameTest
                     }))
                     .thenWaitUntil(run.waitFor("the field", 300, boss::inField, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
+                        expectBar(boss, 2);
                         expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1], "stage 2's field should have "
                                 + TricksterTuning.FIELD_CLONES[1] + " clones, not " + boss.clones().size());
                     }))
@@ -478,6 +490,7 @@ public final class TricksterFightGameTest
                     }))
                     .thenWaitUntil(run.waitFor("stage 3's field", 300, boss::inField, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
+                        expectBar(boss, 3);
                         expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[2], "stage 3's field should have "
                                 + TricksterTuning.FIELD_CLONES[2] + " clones, not " + boss.clones().size());
                     }))

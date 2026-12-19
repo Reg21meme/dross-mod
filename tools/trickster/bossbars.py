@@ -1,10 +1,27 @@
 """
-The Lord of the Flock's boss bar: candidate designs for the user to pick from (previews only until there's a pick),
-drawn with the Huntsman's boss bar pixel tools (tools/huntsman/barkit.py) the way the other bosses' bars were. Each
-design is three canvases: the empty bar, the full bar (the same frame, its inside filled) and the decorations drawn over
-both. Plague colours (blight green, rot, straw, his coat's green, his crows' black); never the Dross's blue.
+The Lord of the Flock's boss bar, one look for each of his stages (the user's picks, November 29, 2026; in the game since
+December 18, 2026: "use the updated boss bars now that I have the 3 versions"):
 
-    python tools/trickster/bossbars.py      boss-previews/blightwood/trickster/bossbars/boss_bar.png
+  stage1  his head risen under his hat on the crossbar, its eyes green         (lang key boss.dross.trickster.bar.stage1)
+  stage2  his crows come, one on his hat; a sicker green                       (boss.dross.trickster.bar.stage2)
+  stage3  his eyes burn red, his crows' beaks red, the straw smoulders, red     (boss.dross.trickster.bar.stage3)
+
+drawn with the Huntsman's boss bar pixel tools (tools/huntsman/barkit.py) the way the other bosses' bars were. Each look
+is three canvases: the empty bar, the full bar (the same frame, its inside filled) and the decorations drawn over both.
+Plague colours (blight green, rot, straw, his coat's green, his crows' black); never the Dross's blue.
+
+    python tools/trickster/bossbars.py      (--previews-only: only the picture)
+
+It writes:
+  assets/dross/textures/gui/trickster_bar.png                       the three looks' parts: empty bar, full bar, decorations
+  boss/client/TricksterBarArt.java                                  (generated) where each part is and where it's drawn
+  boss-previews/blightwood/trickster/bossbars/boss_bar.png          the three at full and nearly half, drawn 3x
+
+How the game draws a look (boss/client/DrossBossBars, like the Emberdactyl's): Minecraft's bar sits at (x, y), 182 x 5,
+its name 9 pixels above. Move it down by max(0, -nameY - 9) so its name stays on the screen; draw the empty bar; the full
+bar over it cut off at the health (its columns from fillLeft for round(progress * fillWidth) pixels, at the same offset);
+the decorations on top; the name centred on x + 91 at nameY; then leave height pixels before the next bar. The three
+looks share their name's height and the room they take, so a stage changing never moves anything.
 """
 import os
 import random
@@ -21,6 +38,14 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from barkit import BAR_H, BAR_W, CENTRE_X, FONT, NAME_ABOVE, Canvas, blit, ellipse, hexes, look_parts  # noqa: E402
 
 OUT_DIR = os.path.join(ROOT, "boss-previews", "blightwood", "trickster", "bossbars")
+ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "dross")
+TEX_PATH = os.path.join(ASSETS, "textures", "gui", "trickster_bar.png")
+JAVA_PATH = os.path.join(ROOT, "src", "main", "java", "com", "reg21meme", "dross", "boss", "client", "TricksterBarArt.java")
+NAME_GAP = 1                # pixels of air between decorations under the name and the name's shadow
+BAR_GAP = 5                 # pixels between one bar's art and the next bar's name (vanilla: 5)
+MAX_ART_W, MAX_ART_H = 240, 48   # every look fits in this (checked on every build; the screen is at least 320 wide)
+TEX_W = 256
+PART_GAP = 2
 NAME = "Lord of the Flock"
 NAME_COLOUR = (206, 240, 150)
 
@@ -424,12 +449,10 @@ def night(w, h, seed):
     return img
 
 
-def render(parts, progress, seed):
+def render(parts, progress, seed, name_y):
     e, f, d, fl, fr = parts
     left = min(p.x for p in (e, f, d)) - 8
     right = max(p.x + p.w for p in (e, f, d)) + 8
-    top = min(p.y for p in (e, f, d))
-    name_y = min(-NAME_ABOVE, top - NAME_ABOVE - 1)
     w = right - left
     h = (max(p.y + p.h for p in (e, f, d)) - name_y) + 12
     img = night(w, h, seed)
@@ -451,13 +474,135 @@ def _font(size):
     return ImageFont.load_default()
 
 
+# ---------------------------------------------------------------- the game's texture and its Java
+
+
+def make_game_bars():
+    """The three looks, where their (shared) name sits (above any decoration under the name) and how much room they
+    take, and the one texture holding their parts."""
+    looks = {label: look_parts(*fn()) for label, _title, fn in DESIGNS}
+    half = FONT.width(NAME) // 2 + 2
+    xs, ys, top_mid = [], [], 0
+    for label, (e, f, d, fl, fr) in looks.items():
+        if f.w - fl - fr != BAR_W:
+            raise SystemExit(f"stage {label}: the fill is {f.w - fl - fr} wide, not {BAR_W}")
+        for part in (e, f, d):
+            if part.img[..., 3].any():
+                rows, cols = np.nonzero(part.img[..., 3])
+                xs += [part.x + int(cols.min()), part.x + int(cols.max()) + 1]
+                ys += [part.y + int(rows.min()), part.y + int(rows.max()) + 1]
+                for r, c in zip(rows, cols):
+                    if abs(part.x + c + 0.5 - CENTRE_X) <= half:
+                        top_mid = min(top_mid, part.y + int(r))
+    art_w, art_h = max(xs) - min(xs), max(ys) - min(ys)
+    if art_w > MAX_ART_W or art_h > MAX_ART_H:
+        raise SystemExit(f"the bar's art is {art_w} x {art_h} (more than {MAX_ART_W} x {MAX_ART_H})")
+    name_y = min(-NAME_ABOVE, top_mid - NAME_ABOVE - (NAME_GAP if top_mid < -1 else 0))
+    height = (max(ys) - name_y) + BAR_GAP
+    v = 0
+    for label, _title, _fn in DESIGNS:
+        for part in looks[label][:3]:
+            if part.w > TEX_W:
+                raise SystemExit(f"stage {label}: a part is {part.w} wide (more than {TEX_W})")
+            part.u, part.v = 0, v
+            v += part.h + PART_GAP
+    tex_h = 16
+    while tex_h < v:
+        tex_h *= 2
+    tex = np.zeros((tex_h, TEX_W, 4), dtype=np.uint8)
+    for label, _title, _fn in DESIGNS:
+        for part in looks[label][:3]:
+            tex[part.v:part.v + part.h, part.u:part.u + part.w] = part.img
+    return dict(looks=looks, name_y=int(name_y), height=int(height), art=(art_w, art_h)), tex
+
+
+JAVA_HEAD = """package com.reg21meme.dross.boss.client;
+
+import com.reg21meme.dross.Dross;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * The Lord of the Flock's boss bar, written by {@code tools/trickster/bossbars.py} (don't edit by hand: change the
+ * drawing there and run it again). The user's picks, one look for each of his stages: his head under his hat on the
+ * crossbar ({@code boss.dross.trickster.bar.stage1}), his crows come ({@code .stage2}), his eyes burn red
+ * ({@code .stage3}); every one named "Lord of the Flock". The texture holds the three looks' empty bar, full bar and
+ * decorations.
+ * <p>
+ * Every position is relative to Minecraft's boss bar position (the x, y of its 182 x 5 bar). To draw a look: move it
+ * down by {@code max(0, -nameY - 9)} so its name stays on the screen; blit the empty bar; blit the full bar over it,
+ * cut off at the health (its columns from {@link Look#fillLeft()} for {@code round(progress * fillWidth())} pixels, at
+ * the same offset); blit the decorations on top; draw the name centred on x + 91 at {@link Look#nameY()}; and leave
+ * {@link Look#height()} pixels before the next bar.
+ */
+public final class TricksterBarArt
+{
+    /** One piece of a bar: where it is in the texture (u, v), its size, and where it's drawn from the bar's x, y. */
+    public record Part(int u, int v, int width, int height, int x, int y)
+    {
+    }
+
+    /** One look: the empty bar, the full bar (the same size and place), the decorations, where the fill runs, where its
+     * name sits and how much room it takes. */
+    public record Look(Part empty, Part full, Part decorations, int fillLeft, int fillRight, int nameY, int height)
+    {
+        /** How many pixels wide the fill is at full health (182, like Minecraft's bar). */
+        public int fillWidth()
+        {
+            return full.width() - fillLeft - fillRight;
+        }
+    }
+
+"""
+
+
+def _part(p):
+    return f"new Part({p.u}, {p.v}, {p.w}, {p.h}, {p.x}, {p.y})"
+
+
+def write_java(game, tex_h):
+    body = [JAVA_HEAD,
+            "    public static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "
+            "\"textures/gui/trickster_bar.png\");\n",
+            f"    public static final int TEXTURE_WIDTH = {TEX_W};\n",
+            f"    public static final int TEXTURE_HEIGHT = {tex_h};\n\n"]
+    for label, title, _fn in DESIGNS:
+        e, f, d, fl, fr = game["looks"][label]
+        body.append(f"    /** {title}. */\n"
+                    f"    public static final Look STAGE{label} = new Look({_part(e)},\n"
+                    f"            {_part(f)},\n"
+                    f"            {_part(d)}, {fl}, {fr}, {game['name_y']}, {game['height']});\n")
+    cases = "".join(f"            case \"stage{label}\" -> STAGE{label};\n" for label, _t, _fn in DESIGNS)
+    body.append(f"""
+    /** The look a bar's key names (what follows {{@code boss.dross.trickster.bar.}}: "stage1", "stage2" or "stage3"), or
+     *  null. */
+    public static Look look(String key)
+    {{
+        return switch (key)
+        {{
+{cases}            default -> null;
+        }};
+    }}
+
+    private TricksterBarArt() {{}}
+}}
+""")
+    with open(JAVA_PATH, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("".join(body))
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
+    game, tex = make_game_bars()
+    print(f"  art {game['art'][0]} x {game['art'][1]}, name at {game['name_y']}, height {game['height']}")
+    if "--previews-only" not in sys.argv:
+        Image.fromarray(tex, "RGBA").save(TEX_PATH)
+        write_java(game, tex.shape[0])
+        print(f"  texture {TEX_W} x {tex.shape[0]}: {TEX_PATH}")
     k = 3
     rows = []
     for label, title, fn in DESIGNS:
-        parts = look_parts(*fn())
-        ims = [render(parts, p, 3 + i) for i, p in enumerate((1.0, 0.45))]
+        parts = game["looks"][label]
+        ims = [render(parts, p, 3 + i, game["name_y"]) for i, p in enumerate((1.0, 0.45))]
         rows.append((f"{label}  {title}", [im.resize((im.width * k, im.height * k), Image.NEAREST) for im in ims]))
     W = max(sum(im.width for im in ims) + 60 for _t, ims in rows)
     H = 60 + sum(max(im.height for im in ims) + 40 for _t, ims in rows)

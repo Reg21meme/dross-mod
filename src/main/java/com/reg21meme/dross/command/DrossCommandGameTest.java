@@ -73,7 +73,7 @@ public final class DrossCommandGameTest
             "dross goto biome rimefall", "dross goto biome gravecrags",
             "dross goto lair colossus", "dross goto lair ratking", "dross goto lair emberdactyl", "dross boss summon emberdactyl", "dross boss summon emberyoung", "dross boss arena emberdactyl", "dross goto sewer", "dross goto lake",
             "dross showcase bossbars huntsman", "dross showcase bossbars huntsman angry",
-            "dross showcase bossbars emberdactyl",
+            "dross showcase bossbars emberdactyl", "dross showcase bossbars trickster",
             "dross showcase frostfolk_villages", "dross showcase frostfolk_igloos", "dross showcase frostfolk",
             "dross showcase boss_designs huntsman",
             "dross showcase boss_designs huntsman ride_gallop", "dross showcase boss_designs huntsman spear_combo",

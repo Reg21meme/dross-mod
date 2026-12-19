@@ -14,6 +14,7 @@ import com.reg21meme.dross.boss.BossCommands;
 import com.reg21meme.dross.boss.emberdactyl.EmberCommands;
 import com.reg21meme.dross.boss.huntsman.HuntsmanBarShowcase;
 import com.reg21meme.dross.boss.fire.EmberdactylBarShowcase;
+import com.reg21meme.dross.boss.trickster.TricksterBarShowcase;
 import com.reg21meme.dross.boss.frostfolk.Frostfolk;
 import com.reg21meme.dross.boss.rage.RageCommands;
 import com.reg21meme.dross.boss.rage.RageTeam;
@@ -124,6 +125,8 @@ import net.minecraftforge.fml.common.Mod;
  *   <li>{@code /dross showcase bossbars emberdactyl}: shows the Emberdactyl's boss bar (the user's pick, the Winged
  *       Volcano) on your screen for a minute, draining and filling: the adult's look over its young reborn's
  *       ({@link EmberdactylBarShowcase}).</li>
+ *   <li>{@code /dross showcase bossbars trickster}: shows the Lord of the Flock's boss bar on your screen for a minute,
+ *       draining and filling: his three stages' looks, one over another ({@link TricksterBarShowcase}).</li>
  *   <li>{@code /dross showcase trophies colossus}: places the 5 Cinder Colossus trophy designs in a row in front of
  *       you, each on a pedestal facing you with a sign giving its number and name ({@link TrophyShowcase}; the designs
  *       are the boss area's {@code ColossusTrophies}).</li>
@@ -300,7 +303,9 @@ public final class DrossCommand
                         // Boss area's boss bars, one literal per boss (HuntsmanBarShowcase).
                         .then(Commands.literal("bossbars")
                                 .then(huntsmanBarShowcase())
-                                .then(emberdactylBarShowcase()))
+                                .then(emberdactylBarShowcase())
+                                // the Lord of the Flock's three stage bars (boss area's TricksterBarShowcase)
+                                .then(Commands.literal("trickster").executes(context -> TricksterBarShowcase.show(context.getSource()))))
                         // Boss area's hunter villages (ten designs and the Huntsman's lodge; HunterVillageShowcase).
                         .then(Commands.literal("frostfolk_villages").executes(HunterVillageShowcase::run))
                         // Boss area's Frostfolk igloos and decorations, one template each (HunterIglooShowcase).

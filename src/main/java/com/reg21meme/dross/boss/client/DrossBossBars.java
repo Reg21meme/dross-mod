@@ -6,6 +6,7 @@ import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.boss.fire.EmberdactylBarShowcase;
 import com.reg21meme.dross.boss.huntsman.HuntsmanBarShowcase;
 import com.reg21meme.dross.boss.ratking.RatKingTuning;
+import com.reg21meme.dross.boss.trickster.TricksterTuning;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -35,6 +36,9 @@ import net.minecraftforge.fml.common.Mod;
  *   <li>the Emberdactyl's ({@code boss.dross.emberdactyl.bar.adult} and {@code .young}; {@link EmberdactylBarArt}, the
  *       user's pick, the Winged Volcano: a volcano on the middle of the bar, burning wings spread out from its ends,
  *       the young's look hotter, its volcano erupting); also shown by {@code /dross showcase bossbars emberdactyl}.</li>
+ *   <li>the Lord of the Flock's ({@code boss.dross.trickster.bar.stage1}, {@code .stage2}, {@code .stage3};
+ *       {@link TricksterBarArt}, the user's picks, one look a stage: his head under his hat on the crossbar, his crows
+ *       come, his eyes burn red); also shown by {@code /dross showcase bossbars trickster}.</li>
  * </ul>
  * Any other bar is left to Minecraft. Every colour comes from {@link DrossColors} (the "Boss" section).
  */
@@ -113,6 +117,47 @@ public final class DrossBossBars
                 event.setIncrement(look.height());
             }
         }
+        if (key.startsWith(TricksterTuning.BAR_KEY_PREFIX))
+        {
+            TricksterBarArt.Look look = TricksterBarArt.look(key.substring(TricksterTuning.BAR_KEY_PREFIX.length()));
+            if (look != null)
+            {
+                event.setCanceled(true);
+                drawTrickster(event.getGuiGraphics(), event.getX(), event.getY(), bar.getProgress(), bar.getName(), look);
+                event.setIncrement(look.height());
+            }
+        }
+    }
+
+    /**
+     * A Lord of the Flock bar ({@link TricksterBarArt}: the look of his stage): the empty bar, the full bar cut off at
+     * the health, the decorations and the name, like the Emberdactyl's. Its name stands higher than vanilla's (over the
+     * crow on his hat), so it's moved down to keep the name on the screen, and it takes its own height.
+     */
+    private static void drawTrickster(GuiGraphics g, int x, int barY, float progress, Component name,
+                                      TricksterBarArt.Look look)
+    {
+        int y = barY + Math.max(0, -look.nameY() - NAME_ABOVE);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        blitTrickster(g, look.empty(), x, y);
+        int filled = Math.round(Math.max(0.0F, Math.min(1.0F, progress)) * look.fillWidth());
+        if (filled > 0)
+        {
+            TricksterBarArt.Part full = look.full();
+            g.blit(TricksterBarArt.TEXTURE, x + full.x() + look.fillLeft(), y + full.y(), full.u() + look.fillLeft(), full.v(),
+                    filled, full.height(), TricksterBarArt.TEXTURE_WIDTH, TricksterBarArt.TEXTURE_HEIGHT);
+        }
+        blitTrickster(g, look.decorations(), x, y);
+        RenderSystem.disableBlend();
+        Font font = Minecraft.getInstance().font;
+        g.drawString(font, name, x + WIDTH / 2 - font.width(name) / 2, y + look.nameY(), DrossColors.TRICKSTER_BAR_NAME, true);
+    }
+
+    private static void blitTrickster(GuiGraphics g, TricksterBarArt.Part part, int x, int y)
+    {
+        g.blit(TricksterBarArt.TEXTURE, x + part.x(), y + part.y(), part.u(), part.v(), part.width(), part.height(),
+                TricksterBarArt.TEXTURE_WIDTH, TricksterBarArt.TEXTURE_HEIGHT);
     }
 
     /**
