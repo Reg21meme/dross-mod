@@ -704,7 +704,9 @@ class LordOfTheFlock(Boss):
     # his happy pose on the thank-you banner: a moment of his stage 3 laugh (laugh_manic, 1.1 s in: rearing back, his
     # mouth open), his face still towards you, without his scythe (the user, December 19, 2026)
     HAPPY = ("laugh_manic", 1.1)
-    HEAD_POSE = ("idle", 0.0)          # his head on the banner: his idle's sly leer, his eyes lit (as designed)
+    HEAD_POSE = ("idle", 0.0)          # his head on the banner: his idle's sly leer, his eyes lit (as designed)...
+    HEAD_TILT = -5.0                   # ...tipped up this many degrees (Bedrock x; the user, December 19, 2026: "tilt
+                                       # upwards by like 5%")
     LAYERS = (("base", ""), ("glow", "_glow"), ("ice", "_clear"), ("iceglow", "_clearglow"))
 
     def build(self):
@@ -750,27 +752,30 @@ class LordOfTheFlock(Boss):
 
     def render(self, kind, scale, angle=None):
         if kind == "head":
-            return self._draw(self.head, self._pose(*self.HEAD_POSE), scale, *(angle or (HEAD_YAW, HEAD_ELEVATION)))
+            pose = self._pose(*self.HEAD_POSE)
+            rotation, position, size = pose["head"]
+            pose["head"] = ((rotation[0] + self.HEAD_TILT,) + tuple(rotation[1:]), position, size)
+            return self._draw(self.head, pose, scale, *(angle or (HEAD_YAW, HEAD_ELEVATION)))
         unarmed = keeping(self.model, lambda bone: not any(a.name.startswith("scythe") for a in bone.ancestors()))
         return self._draw(unarmed, self._pose(*self.HAPPY), scale, self.happy_yaw, CARD_ELEVATION, to_ground=True)
 
-    HEAD_SCALE = 5.2                   # his head in the banner's box: all of it, 30% bigger than at the scale that fits
-                                       # it whole (4), its brim reaching the box's sides (the user's pick of eleven,
-                                       # H11, December 19, 2026: "maybe like a 30% size up of it all")
+    HEAD_GROW = 1.3                    # his head in the banner's box (and the icon): all of it, 30% bigger than at the
+                                       # scale that fits it whole, its brim reaching the box's sides (the user's pick of
+                                       # eleven, H11, December 19, 2026: "maybe like a 30% size up of it all")
 
     def framed_head(self, size, fill, angle=None):
         if angle is not None:
             return super().framed_head(size, fill, angle)
-        head = self.picture("head", self.HEAD_SCALE)
+        head = self.picture("head", round(fitted(self, "head", (fill, fill)) * self.HEAD_GROW, 2))
         frame = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         frame.alpha_composite(head, (int(round((size - head.width) / 2)), int(round((size - head.height) / 2))))
         return frame
 
     def box_colours(self):
-        """The Dross icon's night blue (the user, December 19, 2026: "make the Dross blue icon background as well":
-        near-black navy at the edges, a deep electric blue in the middle, as tools/icon/draw_icon.py's background); the
-        border and the glow round it his own green. (Until then the Rat King's Blightwood colours.)"""
-        return NIGHT, mix(DEEP, MAIN, 0.35)
+        """The Rat King's colours, its biome's (like the Emberdactyl's box: the same background as the other boss of
+        Blightwood); the border and the glow round it his own green."""
+        edge = biome_colour(self.biome, "fog_color")
+        return mix(edge, NIGHT, 0.25), mix(edge, colour(RatKing.glow), 0.5)
 
 
 # The bosses in the game, in the order their boxes come on the banner (a new boss: add its class here).
