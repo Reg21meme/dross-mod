@@ -533,6 +533,28 @@ def s_split(kit):
             break
     else:
         raise RuntimeError("The Split: no roll of heights kept the rules")
+    # (then "make one of them below middle ... not the direct opposite side, but somewhat near the opposite [half] of
+    # the [one] the lob is on": with only one copy under the middle, a second one goes under it beside the spot straight
+    # across the ring from it, rolled again until every rule holds)
+    lows = [i for i, f in enumerate(fractions) if f < 0.5]
+    if len(lows) == 1:
+        n = len(fractions)
+        across = (lows[0] + n // 2) % n
+        spots = [(across - 1) % n, (across + 1) % n]
+        rng.shuffle(spots)
+        for i in spots:
+            tries = []
+            for _try in range(1000):
+                trial = list(fractions)
+                trial[i] = round(0.5 - rng.uniform(0.01, SPLIT_SPREAD), 2)
+                if keeps_rules(trial):
+                    tries = trial
+                    break
+            if tries:
+                fractions = tries
+                break
+        else:
+            print("  The Split: no copy beside the spot across from the low one could go under the middle")
 
     def lifts(fr):
         # (each copy moved so its own middle sits at its fraction of the block, kept inside the block)
