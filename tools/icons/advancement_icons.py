@@ -35,19 +35,23 @@ JAR = os.path.join(os.path.expanduser("~"), ".gradle", "caches", "forge_gradle",
                    "client-extra.jar")
 
 ICONS = {"wings_clipped": "wings_clipped_icon", "hunter_hunted": "hunter_hunted_icon",      # the item each one is
-         "set_in_stone": "set_in_stone_icon", "down_the_drain": "down_the_drain_icon"}
+         "set_in_stone": "set_in_stone_icon", "down_the_drain": "down_the_drain_icon",
+         "last_laugh": "last_laugh_icon"}                                   # (no texture is written until it's picked)
 PREVIEWS = {"wings_clipped": os.path.join(ROOT, "boss-previews", "cinder_wastes", "emberdactyl", "advancement_icon"),
             "hunter_hunted": os.path.join(ROOT, "boss-previews", "rimefall", "huntsman", "advancement_icon"),
             "set_in_stone": os.path.join(ROOT, "boss-previews", "cinder_wastes", "cinder_colossus", "advancement_icon"),
-            "down_the_drain": os.path.join(ROOT, "boss-previews", "blightwood", "rat_king", "advancement_icon")}
+            "down_the_drain": os.path.join(ROOT, "boss-previews", "blightwood", "rat_king", "advancement_icon"),
+            "last_laugh": os.path.join(ROOT, "boss-previews", "blightwood", "trickster", "advancement_icon")}
 TITLES = {"wings_clipped": "Wings Clipped (beat the Emberdactyl and its young reborn)",
           "hunter_hunted": "The Hunter Hunted (bring down the Huntsman and his Alpha Moose)",
           "set_in_stone": "Set in Stone (defeat the Cinder Colossus)",
-          "down_the_drain": "Down the Drain (end the Rat King's reign beneath Blightwood)"}
+          "down_the_drain": "Down the Drain (end the Rat King's reign beneath Blightwood)",
+          "last_laugh": "The Last Laugh (silence the Lord of the Flock in his rotting field)"}
 # not picked yet (October 29, 2026): option 1 of each stands in until the user picks, but the Huntsman's H4 (the
 # user: "for the huntsman achievement make it so that like his eyes are crossed out died")
 # (the user's picks, October 30: H3 with crossed-out eyes, D1; Set in Stone S4 until they pick from round 2)
 PICKS = {"wings_clipped": "W1", "hunter_hunted": "H3", "set_in_stone": "S4", "down_the_drain": "D1"}
+# (last_laugh has no pick yet: leave it out of PICKS, so no texture is written into src/ for it, until the user picks)
 
 # ---------------------------------------------------------------- the Emberdactyl: its obsidian hide (black to violet,
 # lit from the top left), its scalloped membrane, lava and embers (the Fire Necromancer's colours, never the Dross blue)
@@ -601,10 +605,186 @@ DOWN_THE_DRAIN = [
     ("D3", "The broken staff", "his staff snapped in two over a sewer grate, splinters at the break, its green orb still "
      "glowing in its claw", RAT, SNAPPED_STAFF),
 ]
+# ---------------------------------------------------------------- The Last Laugh: the Lord of the Flock (the user,
+# December 19, 2026: "Silence the Lord of the Flock in his rotting field"; today a carved pumpkin). His brimmed hat, his
+# bleached sack face with its black leer, his poison-green eyes and lantern, his crows, his scythe, his rotten gourds.
+# Options only for now: not picked, so no texture is written into the game until a pick is added to PICKS.
+LAUGH = {"k": (12, 10, 10), "z": (6, 6, 8),
+         "1": (30, 26, 24), "2": (50, 42, 36), "3": (76, 64, 48), "4": (104, 88, 64),         # his hat and coat
+         "b": (128, 104, 70), "B": (166, 140, 98), "c": (204, 180, 134), "C": (232, 214, 170),  # the bleached sack
+         "s": (146, 110, 36), "S": (198, 156, 56), "y": (238, 206, 98),                       # straw
+         "g": (30, 100, 40), "G": (80, 196, 60), "h": (168, 255, 108), "q": (222, 255, 186),  # poison green
+         "i": (36, 38, 44), "I": (110, 114, 124), "j": (176, 182, 194), "J": (232, 236, 242),  # iron
+         "w": (52, 34, 22), "W": (96, 66, 40), "m": (132, 92, 56),                            # wood
+         "r": (18, 20, 28), "R": (42, 46, 60), "T": (78, 84, 102),                            # crows
+         "x": (150, 36, 34), "X": (210, 64, 50),                                              # red thread
+         "o": (120, 62, 16), "O": (196, 108, 26), "P": (236, 152, 44),                        # the rotten gourd
+         "a": (110, 112, 118), "A": (168, 170, 176), "u": (240, 240, 230)}                    # smoke, seeds
+
+# L1: his brimmed hat, a scythe driven through its crown from above
+HAT_SCYTHE = [
+    "...iiiiiii......",
+    "..iJJJjjjIii....",
+    ".iJjIIiiiIIIi...",
+    ".iJIii...kWmk...",
+    "iJIi.....kWmk...",
+    "ii.......kWmk...",
+    "......kkkkWmkk..",
+    ".....k3441Wm1k..",
+    ".....k3441Wm1k..",
+    ".....kgGGGWmgk..",
+    ".kk.k.34441.k.kk",
+    "k33kkkkkkkkkk33k",
+    ".k444444444444k.",
+    "..k1111111111k..",
+    "...kkkkkkkkkk...",
+    "................"]
+# L2: his sack face, its leer stitched shut with red thread and its eyes crossed out
+STITCHED_FACE = [
+    "......s..s......",
+    ".....sSsySs.....",
+    "......kxxk......",
+    "....kBCCCCBk....",
+    "...kBCCCCCCBk...",
+    "..kBCCccccccbk..",
+    "..kBzczcczczbk..",
+    "..kBczcccczcbk..",
+    "..kBzczcczczbk..",
+    "..kzcxcxcxcxzk..",
+    "..kBzxzxzxzxbk..",
+    "..kBcxcxcxcxbk..",
+    "...kBccccccbk...",
+    "....kbbbbbbk....",
+    ".....kkkkkk.....",
+    "................"]
+# L3: his hat left on an empty post, a crow flapping off
+HAT_ON_POST = [
+    "...........r..r.",
+    "..........rr.rr.",
+    "...........rRRr.",
+    "............rRRy",
+    ".....kkkkk......",
+    "....k34441k.....",
+    "....k33441k.....",
+    "....kgGGGgk.....",
+    ".k34444444441k..",
+    "..k1111111111k..",
+    "...kkkkkkkkkk...",
+    "......kWmk......",
+    "......kWmk......",
+    "......kWmk......",
+    "......kWmk......",
+    "......kkkk......"]
+# L4: his scythe snapped in two, the blade tumbling away from the splintered handle
+BROKEN_SCYTHE = [
+    "...iiiiiiii.....",
+    ".iiJJJjjjjIii...",
+    "iJjjIIiiiiiIIi..",
+    "iJIii.....kmWk..",
+    "ii........kWWk..",
+    "..........kWmk..",
+    ".........B.mk...",
+    "............B...",
+    "................",
+    "......B.........",
+    ".....kWmk.......",
+    ".....kWWk.......",
+    "......kWmk......",
+    "......kWWk......",
+    ".......kWmk.....",
+    ".......kkkk....."]
+# L5: his lantern, its glass cracked across and its green flame gone out, a thread of smoke
+DEAD_LANTERN = [
+    "......A.........",
+    ".......a.A......",
+    "......A.a.......",
+    ".......kkkk.....",
+    "......kIjjIk....",
+    ".....kkkkkkkk...",
+    "....kIgggggIk...",
+    "....kjgzgggIk...",
+    "....kjggzgzIk...",
+    "....kjgzzzgIk...",
+    "....kjgzgggIk...",
+    "....kIggzggik...",
+    ".....kkkkkkk....",
+    "....kIjjjjIik...",
+    ".....kkkkkkk....",
+    "................"]
+# L6: a rotten gourd bomb burst open, green ooze and seeds flung out
+BURST_GOURD = [
+    "................",
+    ".kkk.......kk...",
+    "kPOOk..G..kOok..",
+    ".kook.GhG..kk..G",
+    "..kk..GqhG.u....",
+    "....kGhGGGGk....",
+    "..kkGGhGuGGGkk..",
+    ".kPOkGGGGGGkOok.",
+    "kPOOOkkkkkkOOOok",
+    ".kPOPOOOOOOOOok.",
+    "..kPOoPOOoOOok..",
+    "...kOOoOOoOok...",
+    "....kkkkkkkk....",
+    "..u.........u...",
+    "................",
+    "................"]
+# L7: his empty coat slumped on its crossbar, nothing in the collar
+EMPTY_COAT = [
+    "................",
+    "................",
+    "kkkkkkkkkkkkkkkk",
+    "kWWWWWWWWWWWWWWk",
+    ".k3kk1zzzz1kk3k.",
+    ".k34k13zz31k43k.",
+    ".k34k134431k43k.",
+    ".k34k13xx31k43k.",
+    ".k34k134431k43k.",
+    ".k3k.1344y1.k3k.",
+    "..sk.134431.ksk.",
+    "..Ss.13443X..Ss.",
+    "..s..134431..s..",
+    ".....1k1k1k1....",
+    "................",
+    "................"]
+# L8: a crow flying off with his hat in its claws
+CROW_HAT = [
+    "..r..........r..",
+    "..rr........rr..",
+    "..rRr......rRr..",
+    "..rRTr....rTRr..",
+    "...rRTr..rTRr...",
+    "..yrrRRrrRRrr...",
+    ".yy.rRRRRRRr....",
+    "....rrRRRRrr....",
+    "......k..k......",
+    "....kkkkkkkk....",
+    "...k34441441k...",
+    "...kgGGGGGGgk...",
+    ".kk34444444441kk",
+    ".k11111111111k..",
+    "..kkkkkkkkkkk...",
+    "................"]
+
+LAST_LAUGH = [
+    ("L1", "The hat and the scythe", "his brimmed hat left lying, his scythe driven through its crown from above", LAUGH,
+     HAT_SCYTHE),
+    ("L2", "Stitched shut", "his bleached sack face, its black leer sewn shut with red thread, its eyes crossed out",
+     LAUGH, STITCHED_FACE),
+    ("L3", "The empty post", "his hat left on an empty post, a crow flapping away from it", LAUGH, HAT_ON_POST),
+    ("L4", "The broken scythe", "his scythe snapped in two, the blade tumbling away from the splintered handle", LAUGH,
+     BROKEN_SCYTHE),
+    ("L5", "The dead lantern", "his lantern, its glass cracked across and its green flame gone out, a thread of smoke",
+     LAUGH, DEAD_LANTERN),
+    ("L6", "The burst gourd", "one of his rotten gourd bombs burst open, green ooze and seeds flung out", LAUGH,
+     BURST_GOURD),
+    ("L7", "The empty coat", "his coat slumped on its crossbar, nothing left in the collar", LAUGH, EMPTY_COAT),
+    ("L8", "The crow's prize", "a crow flying off with his hat in its claws", LAUGH, CROW_HAT),
+]
 # Fine pixels drawn over an option at 32 x 32 (its 16 x 16 rows doubled first), by its label: {(x, y): letter}
 FINE = {"H3": MOUNTED_FINE_X}
 DESIGNS = {"wings_clipped": WINGS, "hunter_hunted": HUNTED, "set_in_stone": SET_IN_STONE,
-           "down_the_drain": DOWN_THE_DRAIN}
+           "down_the_drain": DOWN_THE_DRAIN, "last_laugh": LAST_LAUGH}
 
 
 # ---------------------------------------------------------------- drawing, the sheets
@@ -702,7 +882,7 @@ def sheet(name, designs):
         out.alpha_composite(back, (x0, 52))
         y = 52 + 16 * big + 26
         d.text((x0, y), f"{label}  {title}", font=font(17), fill=(240, 240, 240))
-        if PICKS[name] == label:
+        if PICKS.get(name) == label:
             d.text((x0 + 16 * big + 24, 60), "in the game\nnow", font=font(14), fill=(120, 220, 130))
         line, ly = "", y + 24
         for wd in note.split():
