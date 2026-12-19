@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "rimefall"))
 
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 from kit import geo, render  # noqa: E402
 from rimekit import uvpack, view as V  # noqa: E402
@@ -456,26 +457,33 @@ SPLIT_RADIUS = 68.0     # the ring's radius in model units (16 to a block, befor
 SPLIT_SPREAD = 0.25     # each copy's middle at the block's middle, up or down a random 0 to this much of the block
 SPLIT_SEED = 12         # the roll of those heights (the same picture every build)
 SPLIT_EXTREME = 0.15    # a copy this far or further from the middle: both its neighbours on its side of the middle
-SPLIT_PUSH = 0.01       # two copies that touch: moved apart this much of the block a step, one up and one down
-SPLIT_VOXEL = 1.0       # the overlap test's cells (model units)
-SPLIT_TOUCH = 3         # copies sharing this many cells or more touch
+SPLIT_CLEARANCE = 12.0  # two copies (scythe, lanterns, crows and mist included) never nearer than this (model units:
+#                         3/4 of a block at his model's size; 16 can't be kept by all eight at this radius)
+SPLIT_NUDGE = 0.5       # two copies nearer than that: slid apart along the ring this many degrees a step, each
+SPLIT_SAMPLE = 1.25     # the clearance test's points on every box, no further apart than this (model units)
 
 
-def _figure_cells(model, pose):
-    """The cells (SPLIT_VOXEL a side) the boxes of one figure fill."""
-    pts = HT._corners(model, pose).reshape(-1, 8, 3)
-    cells = set()
-    for c in pts:
-        # (a box's corners in order: x outer, then y, then z; the box filled by points no further apart than a cell)
-        ex = [np.linalg.norm(c[4] - c[0]), np.linalg.norm(c[2] - c[0]), np.linalg.norm(c[1] - c[0])]
-        n = [max(2, int(math.ceil(e / SPLIT_VOXEL)) + 1) for e in ex]
+def _figure_points(model, pose):
+    """Points over every box of one figure that shows (no further apart than SPLIT_SAMPLE), in the model's units and
+    axes (HT._corners')."""
+    corners = HT._corners(model, pose).reshape(-1, 8, 3)
+    out = []
+    for c in corners:
+        # (a box's corners in order: x outer, then y, then z)
+        ex, ey, ez = c[4] - c[0], c[2] - c[0], c[1] - c[0]
+        n = [max(2, int(math.ceil(np.linalg.norm(e) / SPLIT_SAMPLE)) + 1) for e in (ex, ey, ez)]
         u, v, w = np.meshgrid(*(np.linspace(0.0, 1.0, k) for k in n), indexing="ij")
-        u, v, w = u.ravel()[:, None], v.ravel()[:, None], w.ravel()[:, None]
-        q = (c[0] * (1 - u) * (1 - v) * (1 - w) + c[4] * u * (1 - v) * (1 - w) + c[2] * (1 - u) * v * (1 - w)
-             + c[6] * u * v * (1 - w) + c[1] * (1 - u) * (1 - v) * w + c[5] * u * (1 - v) * w
-             + c[3] * (1 - u) * v * w + c[7] * u * v * w)
-        cells.update(map(tuple, np.floor(q / SPLIT_VOXEL).astype(int)))
-    return cells
+        out.append(c[0] + u.ravel()[:, None] * ex + v.ravel()[:, None] * ey + w.ravel()[:, None] * ez)
+    return np.concatenate(out)
+
+
+def _turned(points, yaw, pos):
+    """Points of a figure built at no turn and no move, turned `yaw` degrees and moved to `pos` (as the root bone's
+    rot and pos do: checked against the real pose in s_split)."""
+    a = math.radians(yaw)
+    c, s_ = math.cos(a), math.sin(a)
+    r = np.array([[c, 0.0, s_], [0.0, 1.0, 0.0], [-s_, 0.0, c]])
+    return points @ r.T + np.asarray(pos)
 
 
 def s_split(kit):
@@ -485,19 +493,22 @@ def s_split(kit):
     amount ... if the middle is .5 then the max you can go up to is .75 and down is .25 ... if there are collisions then
     you can [move] the two in opposite directions until the collision is fixed"): one even ring, each copy in another of
     his moves, facing straight out from the middle; the block fitted to the ring at one height, then each copy's middle
-    put at 0.5 of the block, up or down a random 0 to 0.25; two that touch moved apart, the higher up and the lower
-    down, until they don't."""
-    places = []
-    for i, (anim, second, no_scythe) in enumerate(SPLIT_MOVES):
-        a = math.radians(i * 360.0 / len(SPLIT_MOVES))
+    put at 0.5 of the block, up or down a random 0 to 0.25 (no two alike, no high copy beside a low one, a second copy
+    under the middle near the far side from the first); any two nearer than SPLIT_CLEARANCE slid apart along the ring."""
+    def spot(angle):
+        a = math.radians(angle)
         x, z = SPLIT_RADIUS * math.sin(a), -SPLIT_RADIUS * math.cos(a)
         # (his front is -z at no turn; this turn points it along (x, z), straight out from the middle: checked with four
         # of him round a ring, the near one showing his grin to the camera and the far one his back)
-        places.append((anim, second, no_scythe, x, z, math.degrees(math.atan2(-x, -z))))
+        return x, z, math.degrees(math.atan2(-x, -z))
 
-    def scene(heights):
+    angles = [i * 360.0 / len(SPLIT_MOVES) for i in range(len(SPLIT_MOVES))]
+    places = SPLIT_MOVES
+
+    def scene(heights, at=None):
         sc = Scene(kit)
-        for (anim, second, no_scythe, x, z, yaw), y in zip(places, heights):
+        for (anim, second, no_scythe), angle, y in zip(places, at or angles, heights):
+            x, z, yaw = spot(angle)
             sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, y, z), rot=(0, yaw, 0), scale=0.7)
         return sc
 
@@ -565,23 +576,47 @@ def s_split(kit):
             out.append(y)
         return out
 
-    for _round in range(200):
-        sc = scene(lifts(fractions))
-        cells = [_figure_cells(m, p) for m, _t, p in sc.layers]
-        touching = [(i, j) for i in range(len(cells)) for j in range(i + 1, len(cells))
-                    if len(cells[i] & cells[j]) >= SPLIT_TOUCH]
-        if not touching:
+    # (then "check for collisions and move the models slightly left or right based on where the collision is, like the
+    # one with the scythe": two copies nearer than SPLIT_CLEARANCE anywhere, scythe and all, slid apart along the ring
+    # until none are; their heights kept)
+    heights = lifts(fractions)
+    local = []
+    for (anim, second, no_scythe) in places:
+        bare = Scene(kit).lord(anim, second, hide=("scythe",) if no_scythe else (), scale=0.7)
+        local.append(_figure_points(*[(m, p) for m, _t, p in bare.layers][0]))
+    x0, z0, yaw0 = spot(angles[0])
+    real = _figure_points(*[(m, p) for m, _t, p in scene(heights).layers][0])
+    if not np.allclose(real, _turned(local[0], yaw0, (x0, heights[0], z0)), atol=1e-3):
+        raise RuntimeError("The Split: turning a copy's points doesn't match turning the copy")
+
+    def nearest_gaps():
+        placed = []
+        for pts, angle, y in zip(local, angles, heights):
+            x, z, yaw = spot(angle)
+            placed.append(_turned(pts, yaw, (x, y, z)))
+        trees = [cKDTree(q) for q in placed]
+        gaps = []
+        for i in range(len(placed)):
+            for j in range(i + 1, len(placed)):
+                d, _k = trees[j].query(placed[i], k=1, distance_upper_bound=SPLIT_CLEARANCE)
+                if np.isfinite(d).any():
+                    gaps.append((float(d[np.isfinite(d)].min()), i, j))
+        return gaps
+
+    for _round in range(400):
+        gaps = nearest_gaps()
+        if not gaps:
             break
-        for i, j in touching:
-            up, down = (i, j) if fractions[i] >= fractions[j] else (j, i)
-            fractions[up] += SPLIT_PUSH
-            fractions[down] -= SPLIT_PUSH
+        for _d, i, j in gaps:
+            ahead = (angles[j] - angles[i] + 180.0) % 360.0 - 180.0 > 0.0     # j further round the ring than i
+            angles[i] -= SPLIT_NUDGE if ahead else -SPLIT_NUDGE
+            angles[j] += SPLIT_NUDGE if ahead else -SPLIT_NUDGE
     else:
-        print("  The Split: copies still touching after 200 steps:", touching)
-    if not keeps_rules([round(f, 2) for f in fractions]):
-        print("  The Split: pushing two copies apart broke the height rules")
+        print("  The Split: copies still nearer than the clearance after 400 steps:", gaps)
+    sc = scene(heights)
     print("  The Split: heights round the ring", ", ".join(f"{a} {f:.2f}" for (a, _s, _n), f in zip(SPLIT_MOVES, fractions)),
-          f"(roll {_roll + 1}, {_round} pushes)")
+          f"(roll {_roll + 1})")
+    print("  The Split: round the ring at", ", ".join(f"{a:.1f}" for a in angles), f"degrees ({_round} nudges)")
     sc.fit_from = ring
     return sc
 
