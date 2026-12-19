@@ -52,10 +52,6 @@ public final class OracleQuests
     /** 5: the Rat King. His offer tells of him, then breaks his cave's ward (line 3). */
     public static final OracleQuest DOWN_THE_DRAIN = OracleQuest.boss(DrossAdvancements.DOWN_THE_DRAIN, 4, 1, OracleBoss.RAT_KING)
             .spell(3);
-    /** 5b: the Lord of the Flock, the Blightwood trickster. His offer tells of him, then breaks his field's ward (line 3).
-     *  No kill quest before it: "Beneath the Rot" already scouted Blightwood. */
-    public static final OracleQuest THE_LAST_LAUGH = OracleQuest.boss(DrossAdvancements.THE_LAST_LAUGH, 4, 2, OracleBoss.TRICKSTER)
-            .spell(3);
     /** 6: three of Rimefall's grown beasts. His offer breaks Rimefall's barrier (line 3). */
     public static final OracleQuest FIRST_FROST = OracleQuest.kill(DrossAdvancements.FIRST_FROST, 5, 1,
             "rimefall_beasts", 3, true, DrossBiomes.RIMEFALL).spell(3);
@@ -64,6 +60,11 @@ public final class OracleQuests
             .spell(3);
     /** 8: the Emberdactyl and its young. His offer tells of it, then breaks its volcano's ward (line 3). */
     public static final OracleQuest WINGS_CLIPPED = OracleQuest.boss(DrossAdvancements.WINGS_CLIPPED, 4, 2, OracleBoss.EMBERDACTYL)
+            .spell(3);
+    /** 8b: the Lord of the Flock, the Blightwood trickster, after the Emberdactyl (the user, December 19, 2026: "this boss
+     *  is going to be after the Emberdactyl, not after the Rat King"). His offer tells of him, then breaks his field's
+     *  ward (line 3). No kill quest before it: "Beneath the Rot" already scouted Blightwood. */
+    public static final OracleQuest THE_LAST_LAUGH = OracleQuest.boss(DrossAdvancements.THE_LAST_LAUGH, 4, 2, OracleBoss.TRICKSTER)
             .spell(3);
     /** 9: his last words, "Defeat the Dross". Always last. */
     public static final OracleQuest DEFEAT_THE_DROSS = OracleQuest.finale(DrossAdvancements.DEFEAT_THE_DROSS, 4);
@@ -76,10 +77,10 @@ public final class OracleQuests
             SET_IN_STONE,
             BENEATH_THE_ROT,
             DOWN_THE_DRAIN,
-            THE_LAST_LAUGH,
             FIRST_FROST,
             THE_HUNTER_HUNTED,
             WINGS_CLIPPED,
+            THE_LAST_LAUGH,
             DEFEAT_THE_DROSS);
 
     /** The lands a quest can open, in a fixed order (their bits in {@link OracleSyncMessage}). */

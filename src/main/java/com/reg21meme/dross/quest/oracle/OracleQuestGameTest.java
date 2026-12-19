@@ -492,7 +492,7 @@ public final class OracleQuestGameTest
             {
                 click(laugher);
             }
-            expectAt(laugher, OracleQuests.FIRST_FROST, OracleState.AVAILABLE, "after the Lord of the Flock's thanks");
+            expectAt(laugher, OracleQuests.DEFEAT_THE_DROSS, OracleState.AVAILABLE, "after the Lord of the Flock's thanks");
 
             // A boss advancement that isn't this quest's changes nothing.
             ServerPlayer other = join(h, players, "oracle_wrong_boss", GameType.CREATIVE);
@@ -665,12 +665,6 @@ public final class OracleQuestGameTest
             hearOffer(player);
             expectBosses(player, "the Rat King's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
 
-            // The Lord of the Flock: his field opens on his offer, with no land of its own to open.
-            OracleProgress.setQuest(player, OracleQuests.THE_LAST_LAUGH);
-            expectBosses(player, "the Lord of the Flock's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
-            hearOffer(player);
-            expectBosses(player, "the Lord of the Flock's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER);
-
             // First Frost: Rimefall opens on its offer's spell line.
             OracleProgress.setQuest(player, OracleQuests.FIRST_FROST);
             expectLands(player, "First Frost waiting", forest, DrossBiomes.GRAVECRAGS, DrossBiomes.CINDER_WASTES,
@@ -678,17 +672,25 @@ public final class OracleQuestGameTest
             hearOffer(player);
             expectLands(player, "First Frost's offer heard", forest, DrossBiomes.GRAVECRAGS, DrossBiomes.CINDER_WASTES,
                     DrossBiomes.BLIGHTWOOD, DrossBiomes.SEWERS, DrossBiomes.RIMEFALL);
-            expectBosses(player, "First Frost going", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER);
+            expectBosses(player, "First Frost going", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
 
             OracleProgress.setQuest(player, OracleQuests.THE_HUNTER_HUNTED);
-            expectBosses(player, "the Huntsman's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER);
+            expectBosses(player, "the Huntsman's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING);
             hearOffer(player);
-            expectBosses(player, "the Huntsman's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER, OracleBoss.HUNTSMAN);
+            expectBosses(player, "the Huntsman's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.HUNTSMAN);
 
             OracleProgress.setQuest(player, OracleQuests.WINGS_CLIPPED);
-            expectBosses(player, "the Emberdactyl's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.TRICKSTER, OracleBoss.HUNTSMAN);
+            expectBosses(player, "the Emberdactyl's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.HUNTSMAN);
             hearOffer(player);
-            expectBosses(player, "the Emberdactyl's offer heard", OracleBoss.values());
+            expectBosses(player, "the Emberdactyl's offer heard", OracleBoss.COLOSSUS, OracleBoss.RAT_KING, OracleBoss.HUNTSMAN,
+                    OracleBoss.EMBERDACTYL);
+
+            // The Lord of the Flock (after the Emberdactyl): his field opens on his offer, with no land of its own to open.
+            OracleProgress.setQuest(player, OracleQuests.THE_LAST_LAUGH);
+            expectBosses(player, "the Lord of the Flock's quest waiting", OracleBoss.COLOSSUS, OracleBoss.RAT_KING,
+                    OracleBoss.HUNTSMAN, OracleBoss.EMBERDACTYL);
+            hearOffer(player);
+            expectBosses(player, "the Lord of the Flock's offer heard", OracleBoss.values());
 
             OracleProgress.setQuest(player, OracleQuests.DEFEAT_THE_DROSS);
             OracleProgress.skip(player);
@@ -903,11 +905,11 @@ public final class OracleQuestGameTest
             QuestCommands.skip(source, player);
             expectAt(player, OracleQuests.DOWN_THE_DRAIN, OracleState.AVAILABLE, "after skipping the thanks");
             QuestCommands.skip(source, player);
-            expectAt(player, OracleQuests.THE_LAST_LAUGH, OracleState.AVAILABLE, "after skipping the Rat King");
+            expectAt(player, OracleQuests.FIRST_FROST, OracleState.AVAILABLE, "after skipping the Rat King");
             expect(QuestCommands.set(source, player, OracleQuests.THE_LAST_LAUGH.id()) == 1, "set the_last_laugh failed");
             QuestCommands.skip(source, player);
             expect(!DrossAdvancements.has(player, DrossAdvancements.THE_LAST_LAUGH), "skipping a boss quest mustn't grant the boss's advancement");
-            expectAt(player, OracleQuests.FIRST_FROST, OracleState.AVAILABLE, "after skipping the Lord of the Flock");
+            expectAt(player, OracleQuests.DEFEAT_THE_DROSS, OracleState.AVAILABLE, "after skipping the Lord of the Flock");
 
             QuestCommands.set(source, player, OracleQuests.DEFEAT_THE_DROSS.id());
             QuestCommands.skip(source, player);
