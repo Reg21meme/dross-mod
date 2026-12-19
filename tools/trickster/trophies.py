@@ -417,24 +417,66 @@ def s_waking(kit):
 
 
 def s_split(kit):
+    """The Last Laugh's split, eight of him (the user, December 19, 2026: "do all 8 of him doing different animations,
+    laughing and stuff, facing all different directions at different heights"): a ring of him, each in another of his
+    moves, turned his own way, the ones at the back higher so they show over the front."""
     sc = Scene(kit)
-    sc.lord("laugh_rising", 2.5, hide=("scythe",), pos=(0, 0, 6), scale=1.0)
-    sc.lord("laugh_whisper", 1.6, hide=("scythe",), pos=(-62, 0, -4), rot=(0, 20, 0), scale=0.82)
-    sc.lord("laugh_manic", 1.1, hide=("scythe",), pos=(62, 0, -4), rot=(0, -20, 0), scale=0.82)
+    figures = (("laugh_manic", 1.1, True, 0), ("laugh_rising", 2.5, True, 55), ("swipe", 0.35, False, -70),
+               ("laugh_whisper", 1.6, True, 120), ("send_crows", 0.6, True, 180), ("lob", 0.45, True, -130),
+               ("hurt", 0.15, True, 80), ("idle", 0.0, True, -35))
+    for k, (anim, second, no_scythe, yaw) in enumerate(figures):
+        a = 2 * math.pi * k / len(figures)
+        x, z = 48 * math.sin(a), -40 * math.cos(a)
+        y = 4 + 30 * (1 - math.cos(a)) / 2 + (8 if k % 2 else 0)
+        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, y, z), rot=(0, yaw, 0), scale=0.7)
     return sc
+
+
+ROPE = (150, 120, 72)
+ROPE_DARK = (112, 88, 50)
+SPLINTER = (156, 126, 84)       # the pale wood inside a break
+COAT_RAG = (44, 64, 38)
+
+
+def broken_post(pr, px=0.0, pz=30.0):
+    """His post, snapped (the user, December 19, 2026: "give the post in 13 more quality"): a square dark oak column on
+    a mound, its grain in planks proud of its faces, its top snapped off in splinters (pale wood in the break), one arm
+    of the crossbar still lashed on with rope, a rag of his coat caught on it, the other arm broken off in the corn."""
+    pr.put(px - 9, 0, pz - 9, px + 9, 3, pz + 9, SOIL, jitter=12)                      # the mound
+    pr.put(px - 6, 2, pz - 6, px + 6, 5, pz + 6, (58, 44, 32), jitter=12)
+    pr.put(px - 5, 2, pz - 5, px + 5, 58, pz + 5, OAK, jitter=10)                      # the column
+    for x0, z0, x1, z1, y1 in ((-6, -3, -5, -1, 52), (-6, 2, -5, 4, 47), (5, -4, 6, -2, 55), (5, 1, 6, 3, 44),
+                               (-3, -6, -1, -5, 50), (2, -6, 4, -5, 56), (-4, 5, -2, 6, 49), (1, 5, 3, 6, 53)):
+        pr.put(px + x0, 6, pz + z0, px + x1, y1, pz + z1, OAK_LIGHT, jitter=10)          # its grain, planks proud of it
+    pr.put(px - 4, 58, pz - 4, px + 4, 59, pz + 4, SPLINTER, jitter=8)                  # the break, pale inside
+    for dx, dz, h, light in ((-5, -5, 67, 0), (-2, -5, 62, 1), (2, -5, 71, 0), (-5, -1, 64, 1), (-5, 3, 69, 0),
+                             (0, 0, 74, 1), (3, 1, 63, 0), (3, 3, 68, 1), (-1, 3, 61, 0)):
+        pr.put(px + dx, 58, pz + dz, px + dx + 2, h, pz + dz + 2, OAK_LIGHT if light else OAK, jitter=12)
+        pr.put(px + dx, h, pz + dz, px + dx + 1, h + 2, pz + dz + 1, SPLINTER, jitter=8)  # each splinter's pale tip
+    pr.put(px + 5, 40, pz - 2, px + 36, 45, pz + 3, OAK_LIGHT, jitter=8)                # the arm still on
+    pr.put(px + 5, 39, pz - 1, px + 36, 40, pz + 2, OAK, jitter=8)
+    pr.put(px + 36, 40, pz - 2, px + 39, 45, pz + 1, SPLINTER, jitter=8)                # its splintered end
+    for y in (37, 41, 45):                                                               # the rope lashing it on
+        pr.put(px - 5.5, y, pz - 5.5, px + 5.5, y + 1.5, pz + 5.5, ROPE, jitter=10)
+    pr.put(px + 5, 37, pz - 3, px + 8, 47, pz + 4, ROPE_DARK, jitter=10)
+    pr.put(px + 20, 31, pz - 3, px + 27, 40, pz - 2, COAT_RAG, jitter=12)               # a rag of his coat
+    pr.put(px + 22, 28, pz - 3, px + 25, 31, pz - 2, COAT_RAG, jitter=12)
+    pr.put(px - 44, 2, pz - 9, px - 8, 7, pz - 4, OAK_LIGHT, jitter=8)                  # the other arm, in the corn
+    pr.put(px - 44, 2, pz - 9, px - 8, 3, pz - 4, OAK, jitter=8)
+    pr.put(px - 11, 3, pz - 10, px - 8, 8, pz - 3, SPLINTER, jitter=8)
+    return pr
 
 
 def s_fallen_coat(kit):
     sc = Scene(kit)
     pr = Props("fallen")
-    corn_patch(pr, 0, 0, 50, 40, 14, 20, 48, seed=9, keep=lambda x, z: abs(z) > 24 or abs(x) > 40)
-    # his broken post, leaning no more: a stump and its crossbar's splintered end
-    pr.put(-5, 2, 26, 5, 62, 35, OAK, jitter=10)
-    pr.put(-4, 62, 27, 4, 70, 34, OAK_LIGHT, jitter=10)
-    pr.put(-36, 40, 24, -5, 44, 28, OAK_LIGHT, jitter=8)
+    corn_patch(pr, 0, 0, 50, 40, 14, 20, 48, seed=9,
+               keep=lambda x, z: (abs(z) > 24 or abs(x) > 40) and not (abs(x) < 12 and abs(z - 30) < 12))
+    broken_post(pr)
     sc.props(pr)
     sc.lord("death", "end", pos=(0, 4, 0), hide=("scythe",))
-    sc.crow("idle", 1.0, rot=(0, 160, 0), pos=(0, 70, 31), scale=3.0)
+    sc.crow("idle", 1.0, rot=(0, 160, 0), pos=(0, 74, 31), scale=3.0)
+    sc.crow("idle", 0.4, rot=(0, -110, 0), pos=(30, 45, 31), scale=2.4)
     for k, (x, z, ry) in enumerate(((-38, -30, 40), (34, -32, -30), (-34, 22, 120))):
         sc.crow("peck", 0.12 + 0.1 * k, rot=(0, ry, 0), pos=(x, 3, z), scale=2.4)
     return sc
@@ -508,7 +550,7 @@ CANDIDATES = (
     dict(number=11, key="waking_up", name="Waking Up", build=s_waking,
          blurb="On his post as he wakes, his bony fingers stretching, his startled crows taking off"),
     dict(number=12, key="the_split", name="The Split", build=s_split,
-         blurb="The Last Laugh: three of him laughing side by side"),
+         blurb="The Last Laugh: eight of him, each in another move, facing his own way at his own height"),
     dict(number=13, key="fallen_coat", name="The Fallen Coat", build=s_fallen_coat,
          blurb="His death: the coat in a heap in the corn with the crows pecking at it"),
     dict(number=14, key="harvest_pile", name="The Harvest", build=s_harvest_pile,
