@@ -747,6 +747,9 @@ public final class DrossColors {
     /** His boss bar's name, "Lord of the Flock", in all three stages' looks (a pale blight green; the bar itself is drawn
      *  from its texture, tools/trickster/bossbars.py, which uses the same colour). Used in boss/client/DrossBossBars. */
     public static final int TRICKSTER_BAR_NAME = 0xCEF096;
+    /** His stage 3 blood red (the brightest of the red his green turns to over his stage 3 laugh,
+     *  tools/trickster/looks.py's RED): the glow round his red look on his CurseForge card (tools/icon/draw_page_art.py). */
+    public static final int TRICKSTER_STAGE3_RED = 0xEC4622;
 
     // ---------------------------------------------------------------- Helpers
 

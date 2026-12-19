@@ -102,6 +102,7 @@ GLYPHS = {
     "C":[".####", "#....", "#....", "#....", "#....", "#....", ".####"],
     "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
     "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
     "G": [".####", "#....", "#....", "#..##", "#...#", "#...#", ".###."],
     "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
     "I": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
@@ -189,6 +190,7 @@ class Boss:
                    # same room either side of its figures and between them, whatever their widths)
     card_box = CARD_BOX  # each of its poses fits in this box on its picture
     own_scale = False  # True: too big to stand at the others' scale on the thank-you banner (it's fitted on its own)
+    pose_glows = {}    # a pose on its card glowing in another colour than its own (pose -> a DrossColors name)
     behind = False     # True: on the thank-you banner it flies behind the others, with no ground of its own...
     over = None        # ...over this boss (its class)
     hovers_by = None   # on the thank-you banner it hovers behind this boss (its class), on its ground...
@@ -696,7 +698,11 @@ class LordOfTheFlock(Boss):
     glow = "TRICKSTER_EGG_SPOTS"       # (the light in his collar: his face's glowing green, his eyes' glow colour)
     biome = "blightwood"
     ground = RatKing.ground            # (on the thank-you banner he shares Blightwood's stretch with the Rat King)
-    poses = ()                         # (no picture of his own yet: the banner's box and the thank-you banner only)
+    # his card (the user, December 19, 2026: "make a boss_ thing ... his regular then red state as well"): his own look,
+    # his scythe in hand, and his stage 3 look, his green gone blood red over his manic laugh
+    poses = ("THE TRICKSTER", "THE LAST LAUGH")
+    CARD_POSES = {"THE TRICKSTER": ("idle", 0.0, False), "THE LAST LAUGH": ("laugh_manic", 1.1, True)}
+    pose_glows = {"THE LAST LAUGH": "TRICKSTER_STAGE3_RED"}
     happy_yaw = 15.0                   # (on the thank-you banner: turned a little towards the middle)
     hovers_by = RatKing                # (on the thank-you banner: hovering behind the Rat King, to his right)
     hover_dx = 95.0
@@ -724,17 +730,23 @@ class LordOfTheFlock(Boss):
             path = TRICK / f"textures/entity/trickmob/trickster{suffix}.png"
             self.textures[key] = (np.asarray(Image.open(path).convert("RGBA")).copy() if path.exists()
                                   else np.zeros_like(base))
+        # his stage 3 look: the red glow and glass (tools/trickster/looks.py)
+        self.red = dict(self.textures)
+        for key, suffix in (("glow", "_glow_red"), ("iceglow", "_clear_red")):
+            path = TRICK / f"textures/entity/trickmob/trickster{suffix}.png"
+            if path.exists():
+                self.red[key] = np.asarray(Image.open(path).convert("RGBA")).copy()
         # his head alone: the sack face, its hat and the crows perched on the hat
         self.head = keeping(self.model, of("head"))
 
-    def _draw(self, model, pose, scale, yaw, elevation, to_ground=False):
+    def _draw(self, model, pose, scale, yaw, elevation, to_ground=False, textures=None):
         """Drawn once on black and once on white (so the see-through glass of his lantern keeps its own
         see-through-ness), cropped; with `to_ground` the picture runs on down to the ground under him (he floats)."""
         x0, y0, x1, y1 = self.view.window(model, yaw, elevation, figure=False, ground=False, pose=pose)
         bounds = (x0, y0, x1, max(y1, 0.5) if to_ground else y1)
 
         def on(background):
-            return np.asarray(self.view.draw(model, self.textures, yaw=yaw, elevation=elevation, scale=scale,
+            return np.asarray(self.view.draw(model, textures or self.textures, yaw=yaw, elevation=elevation, scale=scale,
                                              bounds=bounds, background=background, grid=False, figure=False,
                                              pose=pose), dtype=float)
 
@@ -756,6 +768,10 @@ class LordOfTheFlock(Boss):
             rotation, position, size = pose["head"]
             pose["head"] = ((rotation[0] + self.HEAD_TILT,) + tuple(rotation[1:]), position, size)
             return self._draw(self.head, pose, scale, *(angle or (HEAD_YAW, HEAD_ELEVATION)))
+        if kind in self.CARD_POSES:
+            animation, second, red = self.CARD_POSES[kind]
+            return self._draw(self.model, self._pose(animation, second), scale, CARD_YAW, CARD_ELEVATION, to_ground=True,
+                              textures=self.red if red else None)
         unarmed = keeping(self.model, lambda bone: not any(a.name.startswith("scythe") for a in bone.ancestors()))
         return self._draw(unarmed, self._pose(*self.HAPPY), scale, self.happy_yaw, CARD_ELEVATION, to_ground=True)
 
@@ -971,7 +987,8 @@ def card(boss):
         cx = CARD_W * share
         layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
         place(layer, picture, cx, bottom=baseline)
-        image.alpha_composite(glow(layer, tint, 26, 0.55))
+        pose_tint = colour(boss.pose_glows[kind]) if kind in boss.pose_glows else tint
+        image.alpha_composite(glow(layer, pose_tint, 26, 0.55))
         image.alpha_composite(layer)
         place(image, label(kind, CARD_LABEL_PIXEL, WHITE), cx, top=baseline + 28)
     return image
