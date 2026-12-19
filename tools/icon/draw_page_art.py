@@ -699,7 +699,7 @@ class LordOfTheFlock(Boss):
     biome = "blightwood"
     ground = RatKing.ground            # (on the thank-you banner he shares Blightwood's stretch with the Rat King)
     # his card (the user, December 19, 2026: "make a boss_ thing ... his regular then red state as well"): his own look,
-    # his scythe in hand, and his stage 3 look, his green gone blood red over his manic laugh
+    # without his scythe, and his stage 3 look, his green gone blood red over his manic laugh
     poses = ("THE TRICKSTER", "THE LAST LAUGH")
     CARD_POSES = {"THE TRICKSTER": ("idle", 0.0, False), "THE LAST LAUGH": ("laugh_manic", 1.1, True)}
     pose_glows = {"THE LAST LAUGH": "TRICKSTER_STAGE3_RED"}
@@ -768,11 +768,12 @@ class LordOfTheFlock(Boss):
             rotation, position, size = pose["head"]
             pose["head"] = ((rotation[0] + self.HEAD_TILT,) + tuple(rotation[1:]), position, size)
             return self._draw(self.head, pose, scale, *(angle or (HEAD_YAW, HEAD_ELEVATION)))
+        # (no scythe on his card or the thank-you banner: the user, December 19, 2026)
+        unarmed = keeping(self.model, lambda bone: not any(a.name.startswith("scythe") for a in bone.ancestors()))
         if kind in self.CARD_POSES:
             animation, second, red = self.CARD_POSES[kind]
-            return self._draw(self.model, self._pose(animation, second), scale, CARD_YAW, CARD_ELEVATION, to_ground=True,
+            return self._draw(unarmed, self._pose(animation, second), scale, CARD_YAW, CARD_ELEVATION, to_ground=True,
                               textures=self.red if red else None)
-        unarmed = keeping(self.model, lambda bone: not any(a.name.startswith("scythe") for a in bone.ancestors()))
         return self._draw(unarmed, self._pose(*self.HAPPY), scale, self.happy_yaw, CARD_ELEVATION, to_ground=True)
 
     HEAD_GROW = 1.3                    # his head in the banner's box (and the icon): all of it, 30% bigger than at the
