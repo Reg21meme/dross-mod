@@ -836,6 +836,30 @@ public final class PlagueCrowGameTest
         throw new GameTestAssertException("no column near " + found + " in " + DrossBiomes.name(biome) + " lets a crow spawn: " + why);
     }
 
+    /** The nearest spot round {@code at} (same height, every 4 blocks out to 64) that the game itself calls {@code biome}. */
+    private static BlockPos insideOf(ServerLevel dross, BlockPos at, ResourceKey<Biome> biome)
+    {
+        for (int r = 0; r <= 64; r += 4)
+        {
+            for (int dx = -r; dx <= r; dx += 4)
+            {
+                for (int dz = -r; dz <= r; dz += 4)
+                {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r)
+                    {
+                        continue;
+                    }
+                    BlockPos p = at.offset(dx, 0, dz);
+                    if (dross.getBiome(p).is(biome))
+                    {
+                        return p;
+                    }
+                }
+            }
+        }
+        throw new GameTestAssertException("no spot round " + at + " reads as " + DrossBiomes.name(biome));
+    }
+
     @GameTest(template = FIELD, batch = "dross_crow_spawn_rule", timeoutTicks = TIMEOUT)
     public static void naturalSpawnRule(GameTestHelper helper)
     {
@@ -869,7 +893,11 @@ public final class PlagueCrowGameTest
                         {
                             BlockPos at = DrossBiomes.findNearest(dross, BlockPos.ZERO, biome).orElseThrow(
                                     () -> new GameTestAssertException("no " + DrossBiomes.name(biome)));
-                            String refusal = PlagueCrowSpawns.refusal(dross, at.atY(120));
+                            // (findNearest reads the biome noise; the game blurs its borders by a few blocks, so near one
+                            // the land the game itself reports there can be the next: step in to a spot it calls this one,
+                            // December 18, 2026: one world's Rimefall spot read as its neighbour)
+                            BlockPos inside = insideOf(dross, at.atY(120), biome);
+                            String refusal = PlagueCrowSpawns.refusal(dross, inside);
                             expect(refusal != null && refusal.startsWith("not in"), DrossBiomes.name(biome)
                                     + " should refuse a crow's spawn (not its land), but: " + refusal);
                         }
