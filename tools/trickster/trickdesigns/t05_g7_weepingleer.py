@@ -107,10 +107,13 @@ def face(s):
     # eye weeps further).
     zt = P.front_over(c, HEAD_R, -6.0, 6.0, 80.0, EYE_Y, **kw)
     top = EYE_Y - 1.2
+    w, smear, bead_size, proud = TEAR_WIDTH, TEAR_SMEAR, TEAR_BEAD, TEAR_PROUD
     #       (side, x under the eye, how far down towards the lips (0..1), sideways drift, its bead)
     TEARS = ((1.0, 2.5, 0.74, 0.5, True), (1.0, 4.6, 0.4, 0.35, True),
              (-1.0, 2.2, 0.58, 0.45, True), (-1.0, 4.3, 0.26, 0.3, False))
     for k, (sg, dx, run, drift, bead) in enumerate(TEARS):
+        if TEAR_ONE and dx > 4.0:          # (only the inner streak under each eye)
+            continue
         x0 = sg * dx
         y_end = top - (top - (grin_y(x0) + 2.0 - 0.5)) * run         # (running into the lips' edge at most)
         n = max(3, int((top - y_end) / 2.4) + 1)    # (pieces at least 2.4 long: one never meets the one after next)
@@ -119,12 +122,23 @@ def face(s):
             u = j / (n - 1)
             wob = 0.18 * math.sin(j * 2.3 + k * 1.7) if 0 < j < n - 1 else 0.0
             pts.append((x0 + sg * drift * u * u + wob, y))
-        P.face_line(s, c, HEAD_R, pts, 1, "tear", proud=0.64, zref=zt, **kw)
+        P.face_line(s, c, HEAD_R, pts, w, "tear", proud=proud, zref=zt, **kw)
         # where it wells up under the eye: a short wider smear
-        P.face_box(s, c, HEAD_R, (x0, top - 0.2), (2, 1), "tear", proud=0.72, zref=zt, **kw)
-        if bead:
+        if smear:
+            P.face_box(s, c, HEAD_R, (x0, top - 0.2), smear, "tear", proud=proud + 0.08, zref=zt, **kw)
+        if bead and bead_size:
             xe, ye = pts[-1]
-            P.face_box(s, c, HEAD_R, (xe, ye - 0.8), (2, 2), "drop", proud=0.86, zref=zt, **kw)
+            P.face_box(s, c, HEAD_R, (xe, ye - 0.8), bead_size, "drop", proud=proud + 0.22, zref=zt, **kw)
+
+
+# The tears' look (their width across, the smear where each wells up and the bead it ends in, in units (None: none),
+# how far they stand off the sack): the user's pick of five, T1 "a little thinner" (December 19, 2026: "make his tears
+# thinner"; until then 1 wide, a 2 x 1 smear and a 2 x 2 bead; the options: boss-previews/blightwood/trickster/tears/).
+TEAR_WIDTH = 0.6
+TEAR_SMEAR = (1.2, 0.8)
+TEAR_BEAD = (1.2, 1.2)
+TEAR_PROUD = 0.64
+TEAR_ONE = False         # True: one streak under each eye, not two
 
 
 def build(s):
