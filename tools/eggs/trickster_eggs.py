@@ -327,6 +327,225 @@ def check(label, grid):
             assert ch == "." or ch in COLOURS, (label, ch, x, y)
 
 
+# ---------------------------------------------------------------- F1-F6: the egg IS his face, a stuffed sack
+# (the user, December 19: "the spawn egg with his face and his tears, then the colour of his face, and like hay stuffed in
+# at the bottom"). His bleached sack face (5G7, SACK in t05_g7_weepingleer.py) is the egg's whole surface, his slanted
+# poison-green eyes under heavy black kohl brows (his right brow low in a scowl, his left raised), his wide black leer with
+# pale teeth, thin black tears, and straw stuffed out of the sack's mouth at the bottom (reaching a little past the egg).
+SACK_FACE = [(100, 94, 72), (132, 126, 98), (158, 152, 121), (184, 178, 147)]     # 5G7's SACK, dark to lit, a touch brighter
+FACE_COLOURS = dict(
+    COLOURS, n=(58, 52, 38), T=(232, 226, 200),                                    # the sack's dark edge, pale teeth
+    Y=(226, 188, 76), y=(180, 140, 50), z=(122, 92, 38),                           # straw: bright, mid, shadow
+    v=(176, 144, 92), w=(96, 68, 42),                                               # twine, its shadow
+    P=(120, 130, 92), p=(86, 94, 64),                                               # a patch of other sacking, its shadow
+    N=(210, 60, 44), s=(150, 30, 26),                                               # a stage-3 tear, its dark end
+    a=(22, 34, 22), A=(44, 64, 38), D=(58, 82, 48))                                 # his coat: its edge, mid, lit                                               # a stage-3 tear, its dark end
+
+
+def _canvas():
+    return [["."] * 16 for _ in range(16)]
+
+
+def _put(c, y, xs, ch):
+    for x in xs if not isinstance(xs, int) else [xs]:
+        c[y][x] = ch
+
+
+# His brimmed hat on top (its brim past the egg), his face under its shadow (slanted green eyes, one thin black tear
+# under each, the grin of teeth), and straw stuffed out of the sack at the bottom (the user, December 19: "where is
+# his hat ... you don't have to copy it exactly"). `.` inside the egg is the sack (compose_face).
+HAT_FACE = [
+    "................",
+    "......hHHh......",
+    ".....hHHHHh.....",
+    ".....bbbbbb.....",
+    ".hHHHHHHHHHHHHh.",
+    "..hnnnnnnnnnnh..",
+    "....EEe..eEE....",
+    ".....k....k.....",
+    "....k......k....",
+    "...k........k...",
+    "....kTkTTkTk....",
+    ".....kkkkkk.....",
+    "....YyYYyYYy....",
+    "...yYYyYYyYYy...",
+    "..y.YyY..YyY.y..",
+    "...y..y..y..y..."]
+TEARS = ((5, 7), (4, 8), (10, 7), (11, 8))      # one thin tear under each eye, running down and out
+CROW = {(12, 1): "c", (13, 1): "g", (14, 1): "W", (11, 2): "c", (12, 2): "C", (13, 2): "c", (10, 3): "c",
+        (11, 3): "c", (12, 3): "C", (13, 3): "c"}   # a crow sat on the brim beside the crown, its green eye on you
+
+
+def _hat_face(changes=None, eye="E", eye2="e", tear="k"):
+    c = [list(row) for row in HAT_FACE]
+    for y, row in enumerate(c):
+        for x, ch in enumerate(row):
+            if ch == "E":
+                row[x] = eye
+            elif ch == "e":
+                row[x] = eye2
+            elif ch == "k" and (x, y) in TEARS:
+                row[x] = tear
+    for (x, y), ch in (changes or {}).items():
+        c[y][x] = ch
+    return c
+
+
+def F1():
+    """His hat, his face and his tears, straw stuffed out at the bottom."""
+    return _hat_face()
+
+
+def F2():
+    """A crow perched on his hat's brim, its green eye on you."""
+    return _hat_face(CROW)
+
+
+def F3():
+    """His stage 3: eyes and tears burning blood red under the brim."""
+    return _hat_face({(4, 8): "N", (11, 8): "N"}, eye="X", eye2="x", tear="s")
+
+
+def F4():
+    """Straw poking out from under the brim either side, like a scarecrow's hair."""
+    return _hat_face({(1, 5): "y", (2, 6): "Y", (2, 7): "y", (1, 7): "Y", (14, 5): "y", (13, 6): "Y", (13, 7): "y",
+                      (14, 7): "Y"})
+
+
+def F5():
+    """Twine cinching the sack under his grin, the straw fanning out below the knot."""
+    return _hat_face({(4, 12): "v", (5, 12): "v", (6, 12): "v", (7, 12): "w", (8, 12): "w", (9, 12): "v",
+                      (10, 12): "v", (11, 12): "v", (2, 15): "Y", (13, 15): "Y", (1, 15): "y", (14, 15): "y"})
+
+
+def F6():
+    """Straw from under the brim and a crow on it together."""
+    c = F4()
+    for (x, y), ch in CROW.items():
+        c[y][x] = ch
+    return c
+
+
+# F2 as the user picked it (December 19: "F2 is best so far ... go back"): the first hat version's face (kohl at the
+# eyes' outer corners, a tear straight down under each into the grin's corners) and its crow on the brim; then without
+# the hay, the bottom of the egg the top of his coat ("make it like the top of his clothing").
+F2_PICKED = [
+    "................",
+    "......hHHh......",
+    ".....hHHHHh.cgW.",
+    ".....bbbbbbCcc..",
+    ".hHHHHHHHHHHHch.",
+    "..hnnnnnnnnnnh..",
+    "...kEEe..eEEk...",
+    ".....k....k.....",
+    "...k.k....k.k...",
+    "....kkkkkkkk....",
+    "....kTkTTkTk....",
+    ".....kkkkkk.....",
+    "....YyYYyYYy....",
+    "...yYYyYYyYYy...",
+    "..y.YyY..YyY.y..",
+    "...y..y..y..y..."]
+COAT_TOP = [                       # his coat's top: its collar open at his throat, the red sash, a gold button
+    "...aDDAkkADDa...",
+    "....aRAAoAAa....",
+    "......aRoa......",
+    "................"]
+
+
+# The user, December 19: "give different options for the bottom part; the hat, the crow, the eyes and the tear and
+# smile part is good": F2's top twelve rows kept, each option its own bottom (rows 12-15) and a few changes at the
+# grin's sides (x, y) for collars that rise round it.
+BOTTOMS = [
+    ("F2-1", "coat collar, sash and button", [
+        "...aDDAkkADDa...",
+        "....aRAAoAAa....",
+        "......aRoa......",
+        "................"], {}),
+    ("F2-2", "popped collar", [
+        "..aDAAAkkAAADa..",
+        "....aAAoAAAa....",
+        "......aAoa......",
+        "................"], {(2, 10): "D", (3, 11): "D", (13, 10): "D", (12, 11): "D", (2, 11): "a", (13, 11): "a"}),
+    ("F2-3", "double row of gold buttons", [
+        "...aDDAkkADDa...",
+        "....aoAAAAoa....",
+        "......oAAo......",
+        "................"], {}),
+    ("F2-4", "a red rag tied at his neck", [
+        "...aRRRrrRRRa...",
+        "....aAARrAAa....",
+        "......arRa......",
+        "................"], {}),
+    ("F2-5", "straw poking out of his collar", [
+        "..YaDyAkkAyDaY..",
+        "....aRAAoAAa....",
+        "......aRoa......",
+        "................"], {(2, 11): "y", (13, 11): "Y"}),
+    ("F2-6", "the sack tied off with twine over his coat", [
+        "...vvvvwwvvvv...",
+        "....aDAAoADa....",
+        "......aAoa......",
+        "................"], {}),
+]
+
+
+def _bottom(rows, changes):
+    def make():
+        c = [list(row) for row in F2_PICKED[:12] + rows]
+        for (x, y), ch in changes.items():
+            c[y][x] = ch
+        return c
+    return make
+
+
+FACE_OPTIONS = [(label, name, _bottom(rows, changes)) for label, name, rows, changes in BOTTOMS]
+
+
+def compose_face(c):
+    """Fill the egg with his sack (`~`); the straw and the crow stay as drawn."""
+    rows = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            ch = c[y][x]
+            if ch == "." and eggs.inside(x, y):
+                ch = "~"
+            row.append(ch)
+        rows.append("".join(row))
+    return rows
+
+
+def face_sheet():
+    os.makedirs(PREVIEW, exist_ok=True)
+    big = 12
+    bw = 16 * big + 12
+    per = 3
+    cell = bw + 110
+    W = 20 + per * (bw + 110)
+    rows = (len(FACE_OPTIONS) + per - 1) // per
+    out = Image.new("RGBA", (W, 44 + rows * cell), (30, 33, 40, 255))
+    d = ImageDraw.Draw(out)
+    d.text((16, 10), "The Lord of the Flock: spawn egg, his face", font=eggs.font(20), fill=(235, 238, 245))
+    pal_ = {"~": SACK_FACE, **FACE_COLOURS}
+    for i, (label, name, fn) in enumerate(FACE_OPTIONS):
+        grid = compose_face(fn())
+        for row in grid:
+            assert len(row) == 16 and all(ch == "." or ch in pal_ for ch in row), (label, row)
+        im = eggs.draw((f"trickster_{label}", name, "", pal_, grid))
+        x = 16 + (i % per) * (bw + 110)
+        y0 = 44 + (i // per) * cell
+        back = Image.new("RGBA", (bw, bw), (62, 66, 76, 255))
+        back.alpha_composite(im.resize((16 * big, 16 * big), Image.NEAREST), (6, 6))
+        out.alpha_composite(back, (x, y0))
+        d.text((x, y0 + bw + 6), f"{label}  {name}", font=eggs.font(15), fill=(240, 240, 240))
+        out.alpha_composite(eggs.slot(im, 3), (x, y0 + bw + 30))
+        out.alpha_composite(eggs.slot(im, 2), (x + 66, y0 + bw + 36))
+        out.alpha_composite(eggs.slot(im, 1), (x + 112, y0 + bw + 40))
+        im.save(os.path.join(PREVIEW, f"{label}.png"))
+    out.save(os.path.join(PREVIEW, "face_options.png"))
+
+
 def main():
     os.makedirs(PREVIEW, exist_ok=True)
     big = 12
@@ -341,7 +560,7 @@ def main():
     for i, (label, name, grid) in enumerate(OPTIONS):
         check(label, grid)
         im = eggs.draw(design(label, name, grid))
-        x = 16 + (i % per) * (bw + 24)
+        x = 16 + (i % per) * (bw + 110)
         y0 = 44 + (i // per) * cell
         back = Image.new("RGBA", (bw, bw), (62, 66, 76, 255))
         back.alpha_composite(im.resize((16 * big, 16 * big), Image.NEAREST), (6, 6))
@@ -354,6 +573,7 @@ def main():
     if PICK:
         label, name, grid = next(o for o in OPTIONS if o[0] == PICK)
         eggs.draw(design(label, name, grid)).save(os.path.join(eggs.TEXTURES, "trickster_spawn_egg.png"))
+    face_sheet()
     print("wrote", PREVIEW)
 
 

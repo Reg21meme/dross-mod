@@ -19,6 +19,7 @@ it was his spawn egg) drawn too.
 To use another option, change PICKS and run it again.
 """
 import io
+import math
 import os
 import sys
 import zipfile
@@ -606,298 +607,264 @@ DOWN_THE_DRAIN = [
      "glowing in its claw", RAT, SNAPPED_STAFF),
 ]
 # ---------------------------------------------------------------- The Last Laugh: the Lord of the Flock (the user,
-# December 19, 2026: "Silence the Lord of the Flock in his rotting field"; today a carved pumpkin). His brimmed hat, his
-# bleached sack face with its black leer, his poison-green eyes and lantern, his crows, his scythe, his rotten gourds.
+# December 19, 2026: "his hat with a crow"). His floppy, ragged straw hat with its dark red band and a crow of his flock
+# on it (near-black with a purple sheen, poison-green eyes), drawn at 32 x 32 (Minecraft shows it at the same size, with
+# twice the detail). The shapes are polygons filled and shaded by `paint` (a dark outline, light from the top left, the
+# straw mottled) into 32 rows of 32 letters, so each take is still a design of rows like the others.
 # Options only for now: not picked, so no texture is written into the game until a pick is added to PICKS.
-LAUGH = {"k": (12, 10, 10), "z": (6, 6, 8),
-         "1": (30, 26, 24), "2": (50, 42, 36), "3": (76, 64, 48), "4": (104, 88, 64),         # his hat and coat
-         "b": (128, 104, 70), "B": (166, 140, 98), "c": (204, 180, 134), "C": (232, 214, 170),  # the bleached sack
-         "s": (146, 110, 36), "S": (198, 156, 56), "y": (238, 206, 98),                       # straw
-         "g": (30, 100, 40), "G": (80, 196, 60), "h": (168, 255, 108), "q": (222, 255, 186),  # poison green
-         "i": (36, 38, 44), "I": (110, 114, 124), "j": (176, 182, 194), "J": (232, 236, 242),  # iron
-         "w": (52, 34, 22), "W": (96, 66, 40), "m": (132, 92, 56),                            # wood
-         "r": (18, 20, 28), "R": (42, 46, 60), "T": (78, 84, 102),                            # crows
-         "x": (150, 36, 34), "X": (210, 64, 50),                                              # red thread
-         "o": (120, 62, 16), "O": (196, 108, 26), "P": (236, 152, 44),                        # the rotten gourd
-         "a": (110, 112, 118), "A": (168, 170, 176), "u": (240, 240, 230),                    # smoke, seeds
-         "n": (66, 44, 22), "N": (104, 72, 34), "e": (140, 100, 46), "E": (172, 128, 62)}     # a dead gourd's rind
+HATCROW = {"k": (14, 11, 8),
+           "1": (74, 62, 36), "2": (108, 94, 56), "3": (146, 128, 80), "4": (184, 164, 106), "5": (216, 198, 142),  # straw
+           "x": (84, 16, 22), "X": (128, 28, 30), "V": (172, 48, 42), "W": (206, 84, 66),                           # red band
+           "z": (8, 6, 12), "r": (34, 28, 48), "R": (58, 50, 82), "T": (94, 84, 126), "S": (134, 122, 166),          # crow
+           "g": (58, 168, 48), "h": (150, 255, 100),                                                                # eyes
+           "a": (66, 66, 74), "A": (116, 116, 126), "B": (160, 160, 170)}                                           # beak, feet
+STRAW = ["1", "2", "3", "4", "5"]
+CROW = ["z", "r", "R", "T", "S"]
+SZ = 32
 
-# L1: his brimmed hat, a scythe driven through its crown from above
-HAT_SCYTHE = [
-    "...iiiiiii......",
-    "..iJJJjjjIii....",
-    ".iJjIIiiiIIIi...",
-    ".iJIii...kWmk...",
-    "iJIi.....kWmk...",
-    "ii.......kWmk...",
-    "......kkkkWmkk..",
-    ".....k3441Wm1k..",
-    ".....k3441Wm1k..",
-    ".....kgGGGWmgk..",
-    ".kk.k.34441.k.kk",
-    "k33kkkkkkkkkk33k",
-    ".k444444444444k.",
-    "..k1111111111k..",
-    "...kkkkkkkkkk...",
-    "................"]
-# L2: his sack face, its leer stitched shut with red thread and its eyes crossed out
-STITCHED_FACE = [
-    "......s..s......",
-    ".....sSsySs.....",
-    "......kxxk......",
-    "....kBCCCCBk....",
-    "...kBCCCCCCBk...",
-    "..kBCCccccccbk..",
-    "..kBzczcczczbk..",
-    "..kBczcccczcbk..",
-    "..kBzczcczczbk..",
-    "..kzcxcxcxcxzk..",
-    "..kBzxzxzxzxbk..",
-    "..kBcxcxcxcxbk..",
-    "...kBccccccbk...",
-    "....kbbbbbbk....",
-    ".....kkkkkk.....",
-    "................"]
-# L3: his hat left on an empty post, a crow flapping off
-HAT_ON_POST = [
-    "...........r..r.",
-    "..........rr.rr.",
-    "...........rRRr.",
-    "............rRRy",
-    ".....kkkkk......",
-    "....k34441k.....",
-    "....k33441k.....",
-    "....kgGGGgk.....",
-    ".k34444444441k..",
-    "..k1111111111k..",
-    "...kkkkkkkkkk...",
-    "......kWmk......",
-    "......kWmk......",
-    "......kWmk......",
-    "......kWmk......",
-    "......kkkk......"]
-# L4: his scythe snapped in two, the blade tumbling away from the splintered handle
-BROKEN_SCYTHE = [
-    "...iiiiiiii.....",
-    ".iiJJJjjjjIii...",
-    "iJjjIIiiiiiIIi..",
-    "iJIii.....kmWk..",
-    "ii........kWWk..",
-    "..........kWmk..",
-    ".........B.mk...",
-    "............B...",
-    "................",
-    "......B.........",
-    ".....kWmk.......",
-    ".....kWWk.......",
-    "......kWmk......",
-    "......kWWk......",
-    ".......kWmk.....",
-    ".......kkkk....."]
-# L5: his lantern, its glass cracked across and its green flame gone out, a thread of smoke
-DEAD_LANTERN = [
-    "......A.........",
-    ".......a.A......",
-    "......A.a.......",
-    ".......kkkk.....",
-    "......kIjjIk....",
-    ".....kkkkkkkk...",
-    "....kIgggggIk...",
-    "....kjgzgggIk...",
-    "....kjggzgzIk...",
-    "....kjgzzzgIk...",
-    "....kjgzgggIk...",
-    "....kIggzggik...",
-    ".....kkkkkkk....",
-    "....kIjjjjIik...",
-    ".....kkkkkkk....",
-    "................"]
-# L6: a rotten gourd bomb burst open, green ooze and seeds flung out
-BURST_GOURD = [
-    "................",
-    ".kkk.......kk...",
-    "kPOOk..G..kOok..",
-    ".kook.GhG..kk..G",
-    "..kk..GqhG.u....",
-    "....kGhGGGGk....",
-    "..kkGGhGuGGGkk..",
-    ".kPOkGGGGGGkOok.",
-    "kPOOOkkkkkkOOOok",
-    ".kPOPOOOOOOOOok.",
-    "..kPOoPOOoOOok..",
-    "...kOOoOOoOok...",
-    "....kkkkkkkk....",
-    "..u.........u...",
-    "................",
-    "................"]
-# L7: his empty coat slumped on its crossbar, nothing in the collar
-EMPTY_COAT = [
-    "................",
-    "................",
-    "kkkkkkkkkkkkkkkk",
-    "kWWWWWWWWWWWWWWk",
-    ".k3kk1zzzz1kk3k.",
-    ".k34k13zz31k43k.",
-    ".k34k134431k43k.",
-    ".k34k13xx31k43k.",
-    ".k34k134431k43k.",
-    ".k3k.1344y1.k3k.",
-    "..sk.134431.ksk.",
-    "..Ss.13443X..Ss.",
-    "..s..134431..s..",
-    ".....1k1k1k1....",
-    "................",
-    "................"]
-# L8: a crow flying off with his hat in its claws
-CROW_HAT = [
-    "..r..........r..",
-    "..rr........rr..",
-    "..rRr......rRr..",
-    "..rRTr....rTRr..",
-    "...rRTr..rTRr...",
-    "..yrrRRrrRRrr...",
-    ".yy.rRRRRRRr....",
-    "....rrRRRRrr....",
-    "......k..k......",
-    "....kkkkkkkk....",
-    "...k34441441k...",
-    "...kgGGGGGGgk...",
-    ".kk34444444441kk",
-    ".k11111111111k..",
-    "..kkkkkkkkkkk...",
-    "................"]
 
-# L9-L12: a dead jack-o'-lantern (the user, December 19, 2026: "have a dead jack-o'-lantern instead, do that aspect"):
-# one of his rotten gourds carved with his leer, its light gone out
-# L9: dark inside, a thread of smoke rising off it
-DEAD_JACK = [
-    "......A..a......",
-    ".......a.A......",
-    "......A.a.......",
-    ".......kwk......",
-    "....kkkWkkkk....",
-    "..kkEEeNNeNnkk..",
-    ".kEEeNNeNNNNnnk.",
-    "kEEzzNNeNNNzznnk",
-    "kEezzzNeNNzzznnk",
-    "keNNzzNeNNNzzNnk",
-    "kezNNNNeNNNNNznk",
-    "keNzzzzzzzzzzNnk",
-    "keNNzNzzzzNzNnnk",
-    ".keNNNzzzzNNnnk.",
-    "..kknNNNNNNnkk..",
-    "....kkkkkkkk...."]
-# L10: the last flicker, a speck of his poison green dying in one eye
-LAST_FLICKER = put(DEAD_JACK, {(3, 8): "g", (4, 7): "G", (5, 0): ".", (6, 0): ".", (9, 0): ".", (7, 1): ".",
-                               (8, 1): ".", (9, 1): ".", (6, 2): ".", (8, 2): "."})
-# L11: the dead jack-o'-lantern wearing his brimmed hat
-JACK_IN_HAT = [
-    "....kkkkkk......",
-    "...k344441k.....",
-    "...k334441k.....",
-    "...kxXXXXxk.....",
-    ".kk34444444kk...",
-    "k11111111111kk..",
-    ".kkkkkkkkkkkkk..",
-    ".kEEeNNeNNNNnnk.",
-    "kEEzzNNeNNNzznnk",
-    "kEezzzNeNNzzznnk",
-    "keNNzzNeNNNzzNnk",
-    "kezNNNNeNNNNNznk",
-    "keNzzzzzzzzzzNnk",
-    ".keNNzzzzzzNnnk.",
-    "..kknNNNNNNnkk..",
-    "....kkkkkkkk...."]
-# L12: a crow perched on the dead jack-o'-lantern, mould on its rind
-CROW_ON_JACK = [
-    "......rr........",
-    ".....rRTr.......",
-    ".....rRRrr......",
-    "......rRRRr.....",
-    ".......rrr.y....",
-    "....kkkkkkkk....",
-    "..kkEEeNNeNnkk..",
-    ".kEgGNNeNNNNnnk.",
-    "kEEzzgNeNNNzznnk",
-    "kEezzzNeNNzzznnk",
-    "keNNzzNeNNNzzNnk",
-    "kezNNNNeNgNNNznk",
-    "keNzzzzzzzzzzNnk",
-    ".keNNzzzzzzNnnk.",
-    "..kknNNgGNNnkk..",
-    "....kkkkkkkk...."]
-# L13-L16: his face made scary, his eyes hollow and black (the user, December 19, 2026: "focus on making his face
-# kinda scary with his black eyes and stuff")
-# L13: his leer under his hat's brim, the eyes black hollows slanting in to a scowl, a wide grin of teeth
-BLACK_EYED = [
-    "....kkkkkkkk....",
-    "....k344441k....",
-    "....kxXXXXxk....",
-    ".kk1444444441kk.",
-    "k11111111111111k",
-    ".kkbbbbbbbbbbkk.",
-    "..kzzzbBBbzzzk..",
-    "..kBzzzCCzzzBk..",
-    "..kBCzzCCzzCBk..",
-    "..kBCCCCCCCCBk..",
-    "..kzBCCCCCCBzk..",
-    "..kBzCzCzCzCzk..",
-    "..kBzzzzzzzzBk..",
-    "...kBzCzzCzBk...",
-    "....kBBBBBBk....",
-    ".....kkkkkk....."]
-# L14: the same face lost in the brim's shadow: only the black eyes, a green pinprick deep in each, and the teeth
-IN_THE_DARK = put([row.replace("C", "2").replace("B", "1").replace("b", "1") for row in BLACK_EYED],
-                  {(6, 8): "h", (9, 8): "h", (5, 11): "c", (7, 11): "c", (9, 11): "c", (11, 11): "c", (6, 13): "c",
-                   (9, 13): "c"})
-# L15: black tears running from the hollow eyes down his cheeks
-BLACK_TEARS = put(BLACK_EYED, {(5, 9): "z", (5, 10): "z", (10, 9): "z", (10, 10): "z", (6, 9): "z", (9, 9): "z"})
-# L16: no hat, the sack face filling the icon: straw out of its top, great black eyes, a stitched grin
-SACK_GRIN = [
-    ".s............s.",
-    "..s..........s..",
-    "..skkkkkkkkkks..",
-    "kBCCCCCCCCCCCCBk",
-    "kBzzzCCCCCCzzzBk",
-    "kBCzzzCCCCzzzCBk",
-    "kBCCzzzCCzzzCCBk",
-    "kBCCCzzCCzzCCCBk",
-    "kBCCCCCCCCCCCCBk",
-    "kzxCCCCCCCCCCxzk",
-    "kBzzCzCzCzCzzzBk",
-    "kBzzzzzzzzzzzzBk",
-    "kBCxzCzzCzCzxCBk",
-    ".kBCCzzzzzzCCBk.",
-    "..kkBBCCCCBBkk..",
-    "....kkkkkkkk...."]
+def _noise(x, y, seed):
+    return ((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) % 100
+
+
+class Canvas:
+    def __init__(self):
+        self.g = [["."] * SZ for _ in range(SZ)]
+
+    def rows(self):
+        return ["".join(r) for r in self.g]
+
+    @staticmethod
+    def mask(points, kind="poly"):
+        im = Image.new("L", (SZ, SZ), 0)
+        d = ImageDraw.Draw(im)
+        for pts in (points if kind == "multi" else [points]):
+            d.polygon([(x, y) for x, y in pts], fill=255)
+        px = im.load()
+        return {(x, y) for y in range(SZ) for x in range(SZ) if px[x, y]}
+
+    def paint(self, pix, tones, outline="k", mottle=0, seed=0, keep=(), lit_edge=True):
+        """Fill `pix` (a set of pixels) with `tones` (5 letters, darkest to lightest): its edge `outline`, the inside next
+        to its top or left edge lighter, next to its bottom or right edge darker, a few pixels `mottle` per cent darker or
+        lighter. `keep`: pixels left as they are (another shape's outline)."""
+        def edge(p):
+            x, y = p
+            return any((x + dx, y + dy) not in pix for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        edges = {p for p in pix if edge(p)}
+        for (x, y) in pix:
+            if (x, y) in keep:
+                continue
+            if (x, y) in edges:
+                self.g[y][x] = outline
+                continue
+            i = 2
+            if (x - 1, y) in edges or (x, y - 1) in edges:
+                i = 3
+            elif (x + 1, y) in edges or (x, y + 1) in edges:
+                i = 1
+            h = _noise(x, y, seed)
+            if h < mottle:
+                i -= 1
+            elif h >= 100 - mottle // 2:
+                i += 1
+            self.g[y][x] = tones[max(0, min(len(tones) - 1, i))]
+        return edges
+
+    def dots(self, d):
+        for (x, y), ch in d.items():
+            if 0 <= x < SZ and 0 <= y < SZ:
+                self.g[int(y)][int(x)] = ch
+
+
+def ellipse(cx, cy, rx, ry, n=48, rag=0.0, seed=0, droop=0.0):
+    """A polygon round (cx, cy); `rag` roughens its edge, `droop` lets its sides sag."""
+    pts = []
+    for k in range(n):
+        t = 2 * math.pi * k / n
+        r = 1.0 + rag * (((_noise(k, 3, seed) % 100) / 100.0) - 0.5) * 2
+        pts.append((cx + rx * r * math.cos(t), cy + ry * r * math.sin(t) + droop * abs(math.cos(t)) ** 2))
+    return pts
+
+
+def turn(pts, deg, ox, oy):
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    return [(ox + (x - ox) * c - (y - oy) * s, oy + (x - ox) * s + (y - oy) * c) for x, y in pts]
+
+
+def hat(cv, top=9.0, tilt=0.0, shift=(0.0, 0.0)):
+    """His hat: a wide ragged straw brim (a floppy ellipse, thick at its front edge, strands hanging off it), a squarish
+    crown a little creased and caved in at its top, a dark red band round its foot. `top`: the crown's top edge; `tilt`:
+    degrees the whole hat is turned (clockwise); `shift`: where it sits. Returns a function turning a point of the hat's
+    own frame into the canvas (for the crows)."""
+    ox, oy = 15.5, 23.0
+
+    def tf1(p):
+        a = math.radians(tilt)
+        x, y = p[0] - ox, p[1] - oy
+        return (ox + x * math.cos(a) - y * math.sin(a) + shift[0], oy + x * math.sin(a) + y * math.cos(a) + shift[1])
+
+    def tf(pts):
+        return [tf1(p) for p in pts]
+    brim = ellipse(15.5, 23.0, 14.7, 4.3, rag=0.05, seed=4, droop=1.5)
+    mb = Canvas.mask(tf(brim))
+    mu = Canvas.mask(tf([(x, y + 1.8) for x, y in brim]))
+    cv.paint(mu - mb, ["1", "1", "1", "2", "2"], mottle=10, seed=2)
+    low = {}
+    for (x, y) in mu:                                            # strands hanging off its lower edge
+        low[x] = max(low.get(x, -1), y)
+    for x in sorted(low):
+        h = _noise(x, 7, 5)
+        if h < 34 and 1 <= x <= 30:
+            n = 1 + h % 3
+            for k in range(1, n + 1):
+                yy = low[x] + k
+                if 0 <= yy < SZ and cv.g[yy][x] == ".":
+                    cv.g[yy][x] = "1" if k == n else "2"
+    cv.paint(mb, STRAW[:4], mottle=34, seed=1)
+    for (x, y) in mb:                                            # the brim's front lip, a shade darker
+        if (x, y + 1) not in mb and cv.g[y][x] != "k" and _noise(x, y, 9) < 60:
+            cv.g[y][x] = "2"
+    cb = 21.0
+    arc = lambda x: cb + 2.3 * math.sqrt(max(0.0, 1 - ((x - 15.5) / 7.9) ** 2))
+    xl, xr = 8.0, 23.0
+    front = [(xl + 0.6, top + 0.5), (xr - 0.6, top + 0.5), (xr, cb)]
+    front += [(xr - (xr - xl) * k / 14.0, arc(xr - (xr - xl) * k / 14.0)) for k in range(0, 15)]
+    mf = Canvas.mask(tf(front))
+    cv.paint(mf, STRAW[:4], mottle=30, seed=6)
+    keep = {p for p in mf if any((p[0] + a, p[1] + b) not in mf for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    idx = {c: i for i, c in enumerate(STRAW)}
+    for (x, y) in mf:                                            # the crown's right side in shadow
+        c = cv.g[y][x]
+        if (x, y) not in keep and c in idx:
+            p = (x - tf1((0, 0))[0] + 0.0)
+            if x >= tf1((xr - 3.2, cb))[0]:
+                cv.g[y][x] = STRAW[max(0, idx[c] - 1)]
+    for yy in range(int(top) + 3, 20):                           # a crease down the crown's front
+        p = tf1((13.4 - (yy - top) * 0.05, yy))
+        q = (int(p[0]), int(p[1]))
+        if q in mf and cv.g[q[1]][q[0]] != "k":
+            cv.g[q[1]][q[0]] = "1"
+    xs = [xl + 0.2 + (xr - xl - 0.4) * k / 16.0 for k in range(17)]   # the band, following the foot's curve
+    band = [(x, arc(x) - 4.4) for x in xs] + [(x, arc(x) - 1.3) for x in reversed(xs)]
+    mband = Canvas.mask(tf(band)) & mf
+    cv.paint(mband, ["x", "x", "X", "V", "W"], outline="x", mottle=12, seed=8, keep=keep)
+    topface = [(xl + 0.6, top + 1.0), (xl + 2.0, top - 1.6), (xr - 2.0, top - 1.6), (xr - 0.6, top + 1.0)]
+    mt = Canvas.mask(tf(topface))
+    cv.paint(mt, STRAW[1:], mottle=26, seed=3)
+    return tf1
+
+
+def crow(cv, cx, cy, s=0.72, f=1, pose="perch", rot=0.0, leg=2.6):
+    """One of his crows, centred on (cx, cy), `s` times the size it's drawn at (a body about 12 long at 1.0), facing right
+    (`f` 1) or left (-1), the whole bird turned `rot` degrees (negative: its head up). Near-black with a purple sheen, a
+    dark grey beak, a poison-green eye. `pose`: perch, land (wings raised), peck. `leg`: how far its legs reach down."""
+    def R(pts):
+        return turn(pts, rot, 0, 0)
+
+    def P(pts):
+        return [(cx + f * x * s, cy + y * s) for x, y in R(pts)]
+
+    def pt(x, y):
+        a, b = R([(x, y)])[0]
+        return (cx + f * a * s, cy + b * s)
+    mk = lambda pts: Canvas.mask(P(pts))
+    body = ellipse(0, 0, 6.2, 4.7, n=36)
+    tail = [(-3.8, -2.0), (-10.8, 0.6), (-11.6, 2.8), (-4.6, 3.2)]
+    head_c = (5.2, -3.8)
+    head = ellipse(head_c[0], head_c[1], 3.7, 3.5, n=24)
+    beak = [(7.9, -5.4), (13.0, -3.2), (8.2, -1.4)]
+    wing = [(-6.0, -1.4), (-0.5, -3.6), (4.0, -1.8), (3.4, 1.8), (-3.0, 3.2), (-8.4, 2.6)]
+    # its legs: straight down on the canvas from under the body
+    for lx in (-1.4, 1.8):
+        top_p = pt(lx, 3.4)
+        for k in range(int(leg * s * 2.6) + 1):
+            xx, yy = int(top_p[0]), int(top_p[1] + 0.5 * s * 2 + k * 0.5 * 2)
+            if 0 <= xx < SZ and 0 <= yy < SZ:
+                cv.g[yy][xx] = "a"
+        xx, yy = int(top_p[0]), int(top_p[1] + 1 + leg)
+        for d in ((0, 1) if lx > 0 else (0,)):
+            fx = xx + d * (1 if f > 0 else -1)
+            if 0 <= fx < SZ and 0 <= yy < SZ:
+                cv.g[yy][fx] = "a"
+    if pose == "land":
+        far = [(1.0, -3.0), (0.0, -9.0), (1.0, -15.0), (3.5, -17.5), (3.8, -14.0), (6.2, -15.5), (6.2, -11.5),
+               (8.5, -11.5), (7.2, -7.0), (6.0, -3.5)]
+        cv.paint(mk(far), ["z", "r", "r", "R", "R"], mottle=0, seed=1)
+    cv.paint(mk(tail), CROW, seed=2)
+    cv.paint(mk(body), CROW, seed=3)
+    if pose != "land":
+        mw = mk(wing) & mk(body)
+        cv.paint(mw, CROW, outline="r", seed=4)
+        for (x, y) in sorted(mw):
+            if (x, y - 1) not in mw and cv.g[y][x] in "rR":
+                cv.g[y][x] = "T"
+    cv.paint(mk(head), CROW, seed=5)
+    cv.paint(mk(beak), ["z", "a", "A", "B", "B"], seed=6)
+    if pose == "land":
+        near = [(-1.0, -2.0), (-4.0, -6.0), (-8.0, -10.5), (-12.0, -13.0), (-10.5, -10.2), (-14.0, -9.5), (-11.0, -7.2),
+                (-13.0, -5.2), (-9.0, -3.6), (-4.0, 0.6)]
+        mn = mk(near)
+        cv.paint(mn, CROW, seed=7)
+        for (x, y) in sorted(mn):
+            if (x - 1, y) not in mn or (x, y - 1) not in mn:
+                if cv.g[y][x] in "rR":
+                    cv.g[y][x] = "T"
+    e = pt(head_c[0] + 0.9, head_c[1] - 0.8)
+    ex, ey = int(e[0]), int(e[1])
+    dxs = 1 if f > 0 else -1
+    cv.g[ey][ex] = "h"
+    cv.g[ey][ex + dxs] = "g"
+    cv.g[ey + 1][ex] = "g"
+
+
+def feather(cv, x, y, turn_deg=0):
+    pts = turn([(0, 0), (1.6, -1.6), (4.4, -2.8), (7.0, -2.4), (4.6, -0.4), (2.0, 1.2)], turn_deg, 0, 0)
+    pts = [(x + a, y + b) for a, b in pts]
+    m = Canvas.mask(pts)
+    cv.paint(m, CROW, seed=11)
+    for (px, py) in sorted(m):
+        if (px, py - 1) not in m and cv.g[py][px] in "rR":
+            cv.g[py][px] = "T"
+
+
+def _l1():
+    cv = Canvas()
+    hat(cv, top=10.5, shift=(0, 0))
+    crow(cv, 14, 7.4, s=0.74, f=1, rot=-12, leg=0.8)
+    return cv.rows()
+
+
+def _l2():
+    cv = Canvas()
+    hat(cv, top=10.5, tilt=-12, shift=(-1, 1))
+    crow(cv, 24.5, 14.6, s=0.74, f=1, rot=-6, leg=1.2)
+    return cv.rows()
+
+
+def _l3():
+    cv = Canvas()
+    hat(cv, top=13.5, shift=(0, 1))
+    crow(cv, 19.5, 11.0, s=0.66, f=1, pose="land", rot=-8, leg=1.2)
+    return cv.rows()
+
+
+def _l4():
+    cv = Canvas()
+    hat(cv, top=10.5, shift=(3, 0))
+    crow(cv, 8.0, 15.4, s=0.8, f=1, pose="peck", rot=30, leg=2.4)
+    feather(cv, 22, 5, -20)
+    return cv.rows()
+
 
 LAST_LAUGH = [
-    ("L1", "The hat and the scythe", "his brimmed hat left lying, his scythe driven through its crown from above", LAUGH,
-     HAT_SCYTHE),
-    ("L2", "Stitched shut", "his bleached sack face, its black leer sewn shut with red thread, its eyes crossed out",
-     LAUGH, STITCHED_FACE),
-    ("L3", "The empty post", "his hat left on an empty post, a crow flapping away from it", LAUGH, HAT_ON_POST),
-    ("L4", "The broken scythe", "his scythe snapped in two, the blade tumbling away from the splintered handle", LAUGH,
-     BROKEN_SCYTHE),
-    ("L5", "The dead lantern", "his lantern, its glass cracked across and its green flame gone out, a thread of smoke",
-     LAUGH, DEAD_LANTERN),
-    ("L6", "The burst gourd", "one of his rotten gourd bombs burst open, green ooze and seeds flung out", LAUGH,
-     BURST_GOURD),
-    ("L7", "The empty coat", "his coat slumped on its crossbar, nothing left in the collar", LAUGH, EMPTY_COAT),
-    ("L8", "The crow's prize", "a crow flying off with his hat in its claws", LAUGH, CROW_HAT),
-    ("L9", "Dead jack-o'-lantern", "one of his rotten gourds carved with his leer, its light gone out, a thread of "
-     "smoke rising off it", LAUGH, DEAD_JACK),
-    ("L10", "The last flicker", "the dead jack-o'-lantern, a speck of his poison green dying in one eye", LAUGH,
-     LAST_FLICKER),
-    ("L11", "Jack in his hat", "the dead jack-o'-lantern wearing his brimmed hat", LAUGH, JACK_IN_HAT),
-    ("L12", "Crow's perch", "a crow perched on the dead jack-o'-lantern, mould on its rind", LAUGH, CROW_ON_JACK),
-    ("L13", "Black-eyed leer", "his face under his hat's brim, the eyes black hollows slanting into a scowl, a wide grin "
-     "of teeth", LAUGH, BLACK_EYED),
-    ("L14", "In the dark", "his face lost in the brim's shadow: only the black eyes, a green pinprick deep in each, and "
-     "the teeth", LAUGH, IN_THE_DARK),
-    ("L15", "Black tears", "his black-eyed leer, black tears running down his cheeks", LAUGH, BLACK_TEARS),
-    ("L16", "Sack grin", "no hat: his sack face filling the icon, straw out of its top, great black eyes, a stitched "
-     "grin", LAUGH, SACK_GRIN),
+    ("L1", "The crow on the crown", "his ragged straw hat, its red band round the crown, a crow of his flock perched on top",
+     HATCROW, _l1()),
+    ("L2", "The crow on the brim", "his hat tipped on its side, a crow perched on the edge of its brim looking out",
+     HATCROW, _l2()),
+    ("L3", "Landing", "a crow with its wings half raised, landing on the crown of his hat", HATCROW, _l3()),
+    ("L4", "Pecking the band", "a crow on the brim pecking at the red band of his hat, a stray feather drifting off",
+     HATCROW, _l4()),
 ]
 # Fine pixels drawn over an option at 32 x 32 (its 16 x 16 rows doubled first), by its label: {(x, y): letter}
 FINE = {"H3": MOUNTED_FINE_X}
@@ -908,24 +875,26 @@ DESIGNS = {"wings_clipped": WINGS, "hunter_hunted": HUNTED, "set_in_stone": SET_
 # ---------------------------------------------------------------- drawing, the sheets
 
 def check(name, design):
-    """Every row 16 wide, every letter in the palette."""
+    """16 rows of 16 letters, or 32 of 32; every letter in the palette."""
     label, _name, _note, pal, rows = design
-    if len(rows) != 16 or any(len(r) != 16 for r in rows):
-        return [f"{name} {label}: not 16 x 16 ({[len(r) for r in rows]})"]
+    n = len(rows)
+    if n not in (16, 32) or any(len(r) != n for r in rows):
+        return [f"{name} {label}: not 16 x 16 or 32 x 32 ({[len(r) for r in rows]})"]
     return [f"{name} {label}: '{ch}' at {x},{y} isn't in its palette"
             for y, row in enumerate(rows) for x, ch in enumerate(row) if ch != "." and ch not in pal]
 
 
 def draw(design):
-    """The icon: 16 x 16, or 32 x 32 for an option with fine pixels (FINE)."""
+    """The icon: 16 x 16, or 32 x 32 for an option drawn in 32 rows or with fine pixels (FINE)."""
     label, _name, _note, pal, rows = design
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    size = len(rows)
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     px = im.load()
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch != ".":
                 px[x, y] = tuple(pal[ch]) + (255,)
-    if label not in FINE:
+    if label not in FINE or size == 32:
         return im
     im = im.resize((32, 32), Image.NEAREST)
     px = im.load()
