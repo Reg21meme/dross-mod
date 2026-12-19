@@ -235,10 +235,12 @@ doesn't wake him and can't hurt him; the field's blocks are protected until he's
 post, never locked: for testing), `/dross goto lair trickster` (the nearest field's way in).
 
 ### His Oracle quest
-Every boss has a quest (CLAUDE.md, step 19). **"The Lord of the Flock"** (`the_last_laugh`), a boss quest right after
-the Rat King's ("Down the Drain") and before "First Frost" (Blightwood is already scouted, so no kill quest);
-`OracleBoss.TRICKSTER`; its advancement **"The Last Laugh"** (challenge: "Silence the Lord of the Flock in his rotting
-field."), granted on his death to the player credited with it and everyone within 48 blocks (never `/kill`); his offer's
+Every boss has a quest (CLAUDE.md, step 19). **"The Lord of the Flock"** (`the_last_laugh`), a boss quest; since December 19,
+2026 right after the Emberdactyl's ("Wings Clipped") and before "Defeat the Dross" (the user: "this boss is going to be
+after the Emberdactyl"; first after the Rat King); Blightwood is already scouted, so no kill quest. He's "it" in every
+line; the lines are the user's edits;
+`OracleBoss.TRICKSTER`; its advancement **"The Last Laugh"** (challenge: "Silence the Lord of the Flock.", icon L1:
+his hat with a crow on it), granted on his death to the player credited with it and everyone within 48 blocks (never `/kill`); his offer's
 "Stand back..." line casts the medium spell that opens his home; the Ragged Seeker's three jokes about him and his line
 once he's beaten. First drafts of every line; the user edits them.
 
@@ -313,6 +315,13 @@ The user, after playing round 3 (the fight only):
   (`trickster_scythe_glow_red.png`, `rot_gourd_glow_red.png`); his poison stays green. Back to green at a reset.
 - **When the torrent and the line of crows come** (the user asked): the torrent only in stage 3, at a target 3-14
   blocks off, every 15 s at most; the line of crows in stages 2-3 at 6.5-22 blocks, every 13 s at most.
+
+### December 19, 2026: decisions and his trophies
+- Kept in the fight: the Last Laugh and the fake laugh; the stage 3 poison ring has no gaps.
+- His tears thinner (T1), his spawn egg F2-2, his advancement icon L1, his head the mod's icon and logo.
+- His trophies (`dross:trickster_trophy`, `boss/trickster/trophy/`): the user's five picks of fifteen candidates,
+  baked still by `tools/trickster/trophy_game.py` (CLAUDE.md, step 20): 1 Hanging Asleep, 2 Tornado of Crows, 3 The
+  Split, 4 The Fallen Coat, 5 The Harvest; No. 1 for each victor.
 
 ### Who builds what tonight (worktrees, merged into trickster-designs)
 - **Animator** (Opus): `tools/trickster/trickmobs/`, `mobs.py`, the generated model, animations, textures and
