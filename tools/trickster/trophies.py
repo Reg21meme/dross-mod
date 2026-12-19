@@ -455,6 +455,7 @@ SPLIT_MOVES = (("laugh_manic", 1.1, True), ("laugh_rising", 2.5, True), ("swipe"
 SPLIT_RADIUS = 68.0     # the ring's radius in model units (16 to a block, before the scene is scaled into its block)
 SPLIT_SPREAD = 0.25     # each copy's middle at the block's middle, up or down a random 0 to this much of the block
 SPLIT_SEED = 12         # the roll of those heights (the same picture every build)
+SPLIT_EXTREME = 0.15    # a copy this far or further from the middle: both its neighbours on its side of the middle
 SPLIT_PUSH = 0.01       # two copies that touch: moved apart this much of the block a step, one up and one down
 SPLIT_VOXEL = 1.0       # the overlap test's cells (model units)
 SPLIT_TOUCH = 3         # copies sharing this many cells or more touch
@@ -511,8 +512,27 @@ def s_split(kit):
         ys = HT._corners(model, pose)[:, 1]
         spans.append((ys.min(), ys.max()))
 
+    # (the user's rules, December 19, 2026: "way too big dips ... if your neighbour is that high or that low, like .15
+    # higher or lower, you need to be .5 or higher" [or lower, beside a low one], "do not allow repeat numbers, force a
+    # reroll": a roll breaking either is thrown away and rolled again)
+    def keeps_rules(fr):
+        if len(set(fr)) < len(fr):
+            return False
+        for i, f in enumerate(fr):
+            if abs(f - 0.5) < SPLIT_EXTREME - 1e-9:
+                continue
+            for n in (fr[i - 1], fr[(i + 1) % len(fr)]):
+                if (f > 0.5 and n < 0.5) or (f < 0.5 and n > 0.5):
+                    return False
+        return True
+
     rng = random.Random(SPLIT_SEED)
-    fractions = [0.5 + rng.choice((-1.0, 1.0)) * rng.uniform(0.0, SPLIT_SPREAD) for _ in places]
+    for _roll in range(100000):
+        fractions = [round(0.5 + rng.choice((-1.0, 1.0)) * rng.uniform(0.0, SPLIT_SPREAD), 2) for _ in places]
+        if keeps_rules(fractions):
+            break
+    else:
+        raise RuntimeError("The Split: no roll of heights kept the rules")
 
     def lifts(fr):
         # (each copy moved so its own middle sits at its fraction of the block, kept inside the block)
@@ -536,8 +556,10 @@ def s_split(kit):
             fractions[down] -= SPLIT_PUSH
     else:
         print("  The Split: copies still touching after 200 steps:", touching)
-    print("  The Split: heights", ", ".join(f"{a} {f:.2f}" for (a, _s, _n), f in zip(SPLIT_MOVES, fractions)),
-          f"({_round} pushes)")
+    if not keeps_rules([round(f, 2) for f in fractions]):
+        print("  The Split: pushing two copies apart broke the height rules")
+    print("  The Split: heights round the ring", ", ".join(f"{a} {f:.2f}" for (a, _s, _n), f in zip(SPLIT_MOVES, fractions)),
+          f"(roll {_roll + 1}, {_round} pushes)")
     sc.fit_from = ring
     return sc
 
