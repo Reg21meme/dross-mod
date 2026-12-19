@@ -427,14 +427,16 @@ def s_split(kit):
     # (then "make them face outwards ... the heights need to be random": uneven heights, most low, two in the middle, one
     # far above the rest; each turned to face straight out from the middle of the block)
     #           move,            second, no scythe, (x,   y,  z)
-    figures = (("laugh_manic",   1.1,   True,  (0, 0, -14)),
-               ("laugh_rising",  2.5,   True,  (-44, 41, 16)),
-               ("swipe",         0.35,  False, (42, 5, -30)),
-               ("laugh_whisper", 1.6,   True,  (36, 47, 24)),
-               ("send_crows",    0.6,   True,  (-42, 2, -24)),
-               ("lob",           0.45,  True,  (6, 74, 30)),
-               ("hurt",          0.15,  True,  (-54, 13, 0)),
-               ("idle",          0.0,   True,  (56, 9, 4)))
+    # (and then "still uniform": a height no longer follows where he stands, front low and back high; the highest and
+    # the lowest swapped and the rest shuffled, so each corner and side has its own)
+    figures = (("laugh_manic",   1.1,   True,  (0, 74, -14)),
+               ("laugh_rising",  2.5,   True,  (-44, 33, 16)),
+               ("swipe",         0.35,  False, (42, 47, -30)),
+               ("laugh_whisper", 1.6,   True,  (36, 6, 24)),
+               ("send_crows",    0.6,   True,  (-42, 18, -24)),
+               ("lob",           0.45,  True,  (6, 0, 30)),
+               ("hurt",          0.15,  True,  (-54, 2, 0)),
+               ("idle",          0.0,   True,  (56, 58, 4)))
     for anim, second, no_scythe, (x, y, z) in figures:
         yaw = math.degrees(math.atan2(-x, -z))      # (his front, -z at no turn, pointed out from the middle)
         sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, y, z), rot=(0, yaw, 0), scale=0.7)
