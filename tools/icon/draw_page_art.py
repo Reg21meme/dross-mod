@@ -69,6 +69,9 @@ CARD_TITLE_PIXEL = 12
 CARD_BOX = (470, 560)     # each pose fits in this box
 CARD_LABEL_PIXEL = 5
 CARD_YAW, CARD_ELEVATION = -30.0, 10.0
+TWO_POSE_CENTRES = (1 / 3, 2 / 3)  # a card with two figures: their middles on the picture's thirds, whatever their
+                                   # widths (the user, December 19, 2026: "consistent spacing for all 2 stage bosses ...
+                                   # 1/3 markers"; it overrides a boss's `centres`)
 EVEN_GAPS = "even gaps"   # a boss's `centres`: its figures spaced so the room at the sides and between them is the same
 # The thank-you banner (as wide as the banner).
 THANKS_TITLE = "THANK YOU!"
@@ -191,6 +194,8 @@ class Boss:
     card_box = CARD_BOX  # each of its poses fits in this box on its picture
     own_scale = False  # True: too big to stand at the others' scale on the thank-you banner (it's fitted on its own)
     pose_glows = {}    # a pose on its card glowing in another colour than its own (pose -> a DrossColors name)
+    card_grow = 1.0    # its figures on its card this much bigger than the scale that fits them in card_box
+    thirds_spread = 0.0  # a two-figure card: its figures this share of the picture further out than its thirds
     behind = False     # True: on the thank-you banner it flies behind the others, with no ground of its own...
     over = None        # ...over this boss (its class)
     hovers_by = None   # on the thank-you banner it hovers behind this boss (its class), on its ground...
@@ -392,7 +397,9 @@ class Huntsman(Boss):
     poses = ("THE HUNTSMAN", "ALPHA MOOSE")
     card_box = (780, 600)          # (two poses: each has half the picture's width; the moose standing, its head out
                                    # in front)
-    centres = EVEN_GAPS            # (he's narrow and the moose wide; the user, November 6, 2026: "even or centered")
+    centres = EVEN_GAPS            # (he's narrow and the moose wide; the user, November 6, 2026: "even or centered";
+                                   # on his card the thirds since December 19, 2026)
+    card_grow = 1.05               # (the user, December 19, 2026: the Huntsman and the Alpha Moose 5% bigger)
     MOOSE_POSE = ("idle", 0.0)     # the moose standing (the user, November 6, 2026: not in its bellow, its neigh)
     happy_yaw = 20.0               # (on the thank-you banner: on the right, turned towards the middle)
     # his wave on the thank-you banner (Bedrock degrees, like his rig's R.arm: -z swings his left arm out to his side):
@@ -522,7 +529,10 @@ class Emberdactyl(Boss):
     poses = ("THE SKY THAT BURNS", "THE EMBER THAT REMAINS")
     card_box = (760, 525)              # (two poses, the adult the bigger: the young is drawn at its scale; its wing
                                        # tip just under the title)
-    centres = EVEN_GAPS                # (the user, November 6, 2026: "even or centered")
+    centres = EVEN_GAPS                # (the user, November 6, 2026: "even or centered"; on its card the thirds since
+                                       # December 19, 2026, spread out a little:)
+    thirds_spread = 0.06               # (the user: "for the Emberdactyl they don't look natural, so you can move them
+                                       # left and right a little bit")
     own_scale = True                   # (33 blocks across its wings: at the others' scale it would fill the banner)
     behind = True                      # (on the thank-you banner it flies behind the others: the user, November 6, 2026)
     over = CinderColossus              # (behind the Colossus: the user, December 19, 2026)
@@ -703,6 +713,7 @@ class LordOfTheFlock(Boss):
     poses = ("THE TRICKSTER", "THE LAST LAUGH")
     CARD_POSES = {"THE TRICKSTER": ("idle", 0.0, False), "THE LAST LAUGH": ("laugh_manic", 1.1, True)}
     pose_glows = {"THE LAST LAUGH": "TRICKSTER_STAGE3_RED"}
+    card_grow = 1.1                    # (the user, December 19, 2026: 10% bigger on his card)
     happy_yaw = 15.0                   # (on the thank-you banner: turned a little towards the middle)
     hovers_by = RatKing                # (on the thank-you banner: hovering behind the Rat King, to his right)
     hover_dx = 95.0
@@ -973,9 +984,13 @@ def card(boss):
     tint = colour(boss.glow)
     place(image, label(boss.name, CARD_TITLE_PIXEL, tint), CARD_W / 2, top=30)
     scale = min(fitted(boss, kind, boss.card_box) for kind in boss.poses)
+    if boss.card_grow != 1.0:
+        scale = round(scale * boss.card_grow, 2)
     baseline = CARD_H - 120
     pictures = [boss.picture(kind, scale) for kind in boss.poses]
-    if boss.centres == EVEN_GAPS:
+    if len(boss.poses) == 2:
+        centres = [TWO_POSE_CENTRES[0] - boss.thirds_spread, TWO_POSE_CENTRES[1] + boss.thirds_spread]
+    elif boss.centres == EVEN_GAPS:
         # the same room at the picture's sides as between its figures, whatever their widths
         gap, x, centres = (CARD_W - sum(p.width for p in pictures)) / (len(pictures) + 1), 0.0, []
         for picture in pictures:
