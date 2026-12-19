@@ -418,17 +418,23 @@ def s_waking(kit):
 
 def s_split(kit):
     """The Last Laugh's split, eight of him (the user, December 19, 2026: "do all 8 of him doing different animations,
-    laughing and stuff, facing all different directions at different heights"): a ring of him, each in another of his
-    moves, turned his own way, the ones at the back higher so they show over the front."""
+    laughing and stuff, facing all different directions at different heights"; then "not in a continuous circle ... one
+    at the top and one at the bottom, not in a uniform way ... two might be only a small difference in height while
+    other two might have a bigger difference"): scattered through the block, each in another of his moves, turned his
+    own way; some pairs close in height (the swipe and the crows, the two high laughs), some far apart (the manic laugh
+    at the bottom, the flinch at the top)."""
     sc = Scene(kit)
-    figures = (("laugh_manic", 1.1, True, 0), ("laugh_rising", 2.5, True, 55), ("swipe", 0.35, False, -70),
-               ("laugh_whisper", 1.6, True, 120), ("send_crows", 0.6, True, 180), ("lob", 0.45, True, -130),
-               ("hurt", 0.15, True, 80), ("idle", 0.0, True, -35))
-    for k, (anim, second, no_scythe, yaw) in enumerate(figures):
-        a = 2 * math.pi * k / len(figures)
-        x, z = 48 * math.sin(a), -40 * math.cos(a)
-        y = 4 + 30 * (1 - math.cos(a)) / 2 + (8 if k % 2 else 0)
-        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, y, z), rot=(0, yaw, 0), scale=0.7)
+    #           move,            second, no scythe, (x,   y,  z),      yaw
+    figures = (("laugh_manic",   1.1,   True,  (0, 2, -12), 0),
+               ("laugh_rising",  2.5,   True,  (-44, 58, 16), 40),
+               ("swipe",         0.35,  False, (42, 8, -30), -60),
+               ("laugh_whisper", 1.6,   True,  (36, 51, 24), -140),
+               ("send_crows",    0.6,   True,  (-40, 15, -24), 70),
+               ("lob",           0.45,  True,  (8, 33, 36), 165),
+               ("hurt",          0.15,  True,  (-10, 72, -4), -25),
+               ("idle",          0.0,   True,  (56, 28, 6), -100))
+    for anim, second, no_scythe, pos, yaw in figures:
+        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=pos, rot=(0, yaw, 0), scale=0.7)
     return sc
 
 
