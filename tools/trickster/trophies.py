@@ -424,17 +424,20 @@ def s_split(kit):
     own way; some pairs close in height (the swipe and the crows, the two high laughs), some far apart (the manic laugh
     at the bottom, the flinch at the top)."""
     sc = Scene(kit)
-    #           move,            second, no scythe, (x,   y,  z),      yaw
-    figures = (("laugh_manic",   1.1,   True,  (0, 2, -12), 0),
-               ("laugh_rising",  2.5,   True,  (-44, 58, 16), 40),
-               ("swipe",         0.35,  False, (42, 8, -30), -60),
-               ("laugh_whisper", 1.6,   True,  (36, 51, 24), -140),
-               ("send_crows",    0.6,   True,  (-40, 15, -24), 70),
-               ("lob",           0.45,  True,  (8, 33, 36), 165),
-               ("hurt",          0.15,  True,  (-10, 72, -4), -25),
-               ("idle",          0.0,   True,  (56, 28, 6), -100))
-    for anim, second, no_scythe, pos, yaw in figures:
-        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=pos, rot=(0, yaw, 0), scale=0.7)
+    # (then "make them face outwards ... the heights need to be random": uneven heights, most low, two in the middle, one
+    # far above the rest; each turned to face straight out from the middle of the block)
+    #           move,            second, no scythe, (x,   y,  z)
+    figures = (("laugh_manic",   1.1,   True,  (0, 0, -14)),
+               ("laugh_rising",  2.5,   True,  (-44, 41, 16)),
+               ("swipe",         0.35,  False, (42, 5, -30)),
+               ("laugh_whisper", 1.6,   True,  (36, 47, 24)),
+               ("send_crows",    0.6,   True,  (-42, 2, -24)),
+               ("lob",           0.45,  True,  (6, 74, 30)),
+               ("hurt",          0.15,  True,  (-54, 13, 0)),
+               ("idle",          0.0,   True,  (56, 9, 4)))
+    for anim, second, no_scythe, (x, y, z) in figures:
+        yaw = math.degrees(math.atan2(-x, -z))      # (his front, -z at no turn, pointed out from the middle)
+        sc.lord(anim, second, hide=("scythe",) if no_scythe else (), pos=(x, y, z), rot=(0, yaw, 0), scale=0.7)
     return sc
 
 
