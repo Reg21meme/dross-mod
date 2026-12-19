@@ -239,6 +239,30 @@ class Scene:
 import hunt_trophies as HT  # noqa: E402  (its fit and picture: a figure turned and scaled into a block's outline)
 
 
+SIDE_ELEVATION = 15.0   # the four sides' views: looking straight at each face of the block, a little from above
+SIDES = (("Front", 0.0), ("Left side", 90.0), ("Back", 180.0), ("Right side", 270.0))   # (the camera's yaw: 90 its left)
+
+
+def draw_sides(scene, middle=False):
+    """Its four sides: the camera straight on to each face of its block (the fit turns the scene on the block, so the
+    camera turns back against it), each picture labelled."""
+    models = [(m, t) for m, t, _p in scene.layers]
+    poses = [p for _m, _t, p in scene.layers]
+    frame = scene.fit_from or scene
+    points = HT.world_points([(m, t) for m, t, _p in frame.layers], [p for _m, _t, p in frame.layers])
+    turn, side, cube = HT.fit(points)
+    if middle:
+        lo, hi = points[:, 1].min(), points[:, 1].max()
+        cube = cube.copy()
+        cube[:, 1] -= side / 2.0 - (hi - lo) / 2.0
+    ims = []
+    for label, yaw in SIDES:
+        im = HT.picture(models, poses, cube, side, -turn + yaw, SIDE_ELEVATION)
+        ImageDraw.Draw(im).text((10, 8), label, font=V.font(20), fill=V.TEXT)
+        ims.append(im)
+    return ims
+
+
 def draw_scene(scene, views, middle=False):
     """Its pictures from these views. `middle`: the scene halfway up its block, not on its floor (the fit puts the
     block's floor at the scene's lowest point)."""
@@ -655,6 +679,26 @@ def main():
         only = {int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")}
     kit = Kit()
     os.makedirs(OUT, exist_ok=True)
+    if "--sides" in sys.argv:
+        sides_out = os.path.join(OUT, "sides")
+        os.makedirs(sides_out, exist_ok=True)
+        cards = []
+        for cand in CANDIDATES:
+            if only and cand["number"] not in only:
+                continue
+            card = HT.card(cand, draw_sides(cand["build"](kit), cand.get("middle", False)))
+            card.save(os.path.join(sides_out, f"trophy_{cand['number']:02d}_{cand['key']}_sides.png"))
+            cards.append(card)
+            print(f"  No. {cand['number']:2d} {cand['name']}: its four sides")
+        if cards:
+            w = max(c.width for c in cards) + 40
+            sheet = Image.new("RGB", (w, sum(c.height for c in cards) + 20 * (len(cards) + 1)), V.SHEET_BG)
+            y = 20
+            for c in cards:
+                sheet.paste(c, (20, y))
+                y += c.height + 20
+            sheet.save(os.path.join(sides_out, "sides.png"))
+        return
     cards, rows = [], []
     for cand in CANDIDATES:
         if only and cand["number"] not in only:
