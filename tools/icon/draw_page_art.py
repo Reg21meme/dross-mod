@@ -705,7 +705,7 @@ class LordOfTheFlock(Boss):
     His model floats a block over the ground, as in the game: his pictures keep the room down to the ground under him.
     """
     name = "LORD OF THE FLOCK"
-    glow = "TRICKSTER_EGG_SPOTS"       # (the light in his collar: his face's glowing green, his eyes' glow colour)
+    glow = "TRICKSTER_GLOW"            # (the light in his collar: his face's glowing green, his eyes' glow colour)
     biome = "blightwood"
     ground = RatKing.ground            # (on the thank-you banner he shares Blightwood's stretch with the Rat King)
     # his card (the user, December 19, 2026: "make a boss_ thing ... his regular then red state as well"): his own look,

@@ -287,6 +287,8 @@ public final class ModItems
     // advancement for the colossus as well, not just obsidian; also for the rat king change it up"
     public static final RegistryObject<Item> SET_IN_STONE_ICON = ITEMS.register("set_in_stone_icon", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> DOWN_THE_DRAIN_ICON = ITEMS.register("down_the_drain_icon", () -> new Item(new Item.Properties().stacksTo(1)));
+    // ...and "The Last Laugh" (the Lord of the Flock): his hat with a crow on it (the user's pick, L1, December 19, 2026)
+    public static final RegistryObject<Item> LAST_LAUGH_ICON = ITEMS.register("last_laugh_icon", () -> new Item(new Item.Properties().stacksTo(1)));
     // ...and the Blind Oracle's land quests, which showed spawn eggs (the user, November 19, 2026: "we need unique
     // images for those"; drawn by tools/icons/quest_icons.py, the user's picks GS24, IA14, BR21, FF14): "Giant Slayer", "Into the Ashes", "Beneath the Rot", "First Frost"
     public static final RegistryObject<Item> GIANT_SLAYER_ICON = ITEMS.register("giant_slayer_icon", () -> new Item(new Item.Properties().stacksTo(1)));

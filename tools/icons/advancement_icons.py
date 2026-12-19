@@ -51,7 +51,8 @@ TITLES = {"wings_clipped": "Wings Clipped (beat the Emberdactyl and its young re
 # not picked yet (October 29, 2026): option 1 of each stands in until the user picks, but the Huntsman's H4 (the
 # user: "for the huntsman achievement make it so that like his eyes are crossed out died")
 # (the user's picks, October 30: H3 with crossed-out eyes, D1; Set in Stone S4 until they pick from round 2)
-PICKS = {"wings_clipped": "W1", "hunter_hunted": "H3", "set_in_stone": "S4", "down_the_drain": "D1"}
+PICKS = {"wings_clipped": "W1", "hunter_hunted": "H3", "set_in_stone": "S4", "down_the_drain": "D1",
+         "last_laugh": "L1"}   # (L1: the user, December 19, 2026, "L1 is the best")
 # (last_laugh has no pick yet: leave it out of PICKS, so no texture is written into src/ for it, until the user picks)
 
 # ---------------------------------------------------------------- the Emberdactyl: its obsidian hide (black to violet,

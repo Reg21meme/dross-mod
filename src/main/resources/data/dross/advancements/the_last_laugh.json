@@ -2,7 +2,7 @@
   "parent": "dross:wings_clipped",
   "display": {
     "icon": {
-      "item": "minecraft:carved_pumpkin"
+      "item": "dross:last_laugh_icon"
     },
     "title": {
       "translate": "advancements.dross.the_last_laugh.title"

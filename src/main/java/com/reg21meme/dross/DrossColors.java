@@ -718,11 +718,16 @@ public final class DrossColors {
 
     /**
      * The Lord of the Flock (boss/trickster, Blightwood's trickster; the Plague Necromancer's colours, never the Dross
-     * blue): his spawn egg (his mouldering green coat, poison-green spots: the light in his collar) and the Plague Crow's
-     * (soot-black feathers, spots of the oily green sheen on them; its eyes are dark, a real crow's). Used in registry/ModItems.
+     * blue): his spawn egg is drawn whole (his hat with a crow on its brim, his sack face and tears, his popped collar:
+     * the user's pick, F2-2, December 19, 2026; tools/eggs/trickster_eggs.py), so it's tinted white: it shows as drawn.
+     * The Plague Crow's: soot-black feathers, spots of the oily green sheen on them (its eyes are dark, a real crow's).
+     * Used in registry/ModItems.
      */
-    public static final int TRICKSTER_EGG_BASE = 0x3D4A2A;
-    public static final int TRICKSTER_EGG_SPOTS = 0x9BE04A;
+    public static final int TRICKSTER_EGG_BASE = 0xFFFFFF;
+    public static final int TRICKSTER_EGG_SPOTS = 0xFFFFFF;
+    /** His poison green (the light in his collar, his eyes' glow): the glow round him on his CurseForge pictures
+     *  (tools/icon/draw_page_art.py; his egg's spots until it was drawn). */
+    public static final int TRICKSTER_GLOW = 0x9BE04A;
     public static final int PLAGUE_CROW_EGG_BASE = 0x15131A;
     public static final int PLAGUE_CROW_EGG_SPOTS = 0x5D3F7F;
     /** His straw (a clone popping, him sinking into the ground, his body's last puff), a crow's feathers as it crumbles,

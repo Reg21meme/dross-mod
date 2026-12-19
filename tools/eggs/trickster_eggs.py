@@ -19,7 +19,8 @@ import eggs  # noqa: E402
 
 ROOT = eggs.ROOT
 PREVIEW = os.path.join(ROOT, "boss-previews", "blightwood", "trickster", "spawn_eggs")
-PICK = None                    # the user's pick (a label), then its texture goes to the game
+PICK = "F2-2"                  # the user's pick (December 19, 2026: "let's do F2-2 for the spawn egg"): its texture goes
+                               # to the game
 
 COAT = [(22, 34, 22), (32, 48, 30), (44, 64, 38), (58, 82, 48)]       # his coat's dark green, dark to lit
 COLOURS = dict(
@@ -571,8 +572,14 @@ def main():
         im.save(os.path.join(PREVIEW, f"{label}.png"))
     out.save(os.path.join(PREVIEW, "options.png"))
     if PICK:
-        label, name, grid = next(o for o in OPTIONS if o[0] == PICK)
-        eggs.draw(design(label, name, grid)).save(os.path.join(eggs.TEXTURES, "trickster_spawn_egg.png"))
+        face = next((o for o in FACE_OPTIONS if o[0] == PICK), None)
+        if face:
+            label, name, fn = face
+            picked = eggs.draw((f"trickster_{label}", name, "", {"~": SACK_FACE, **FACE_COLOURS}, compose_face(fn())))
+        else:
+            label, name, grid = next(o for o in OPTIONS if o[0] == PICK)
+            picked = eggs.draw(design(label, name, grid))
+        picked.save(os.path.join(eggs.TEXTURES, "trickster_spawn_egg.png"))
     face_sheet()
     print("wrote", PREVIEW)
 
