@@ -303,6 +303,8 @@ def write_game(m, tex, anims, specs, tex_blight=None):
     if tex_blight is not None:
         Image.fromarray(tex_blight["base"], "RGBA").save(os.path.join(TEX, f"{MODEL}_blight.png"))
         Image.fromarray(tex_blight["glow"], "RGBA").save(os.path.join(TEX, f"{MODEL}_blight_glow.png"))
+    import looks  # (its stage-3 red eyes, made from the glow just written)
+    looks.write()
     write_json(os.path.join(ANIM, f"{MODEL}.animation.json"), to_json(anims, prefix=f"animation.{MODEL}."))
     table = dict(model=MODEL, texture=f"{MODEL}.png", glow=texture.has(tex, "glow"), hitbox=list(HITBOX),
                  fly_lift=PC.FLY_LIFT / 16.0,

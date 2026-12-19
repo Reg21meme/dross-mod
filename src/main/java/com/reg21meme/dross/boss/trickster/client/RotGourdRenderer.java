@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.client.PartLayer;
+import com.reg21meme.dross.boss.trickster.TricksterBody;
 import com.reg21meme.dross.boss.trickster.RotGourd;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,6 +26,9 @@ public class RotGourdRenderer extends GeoEntityRenderer<RotGourd>
     static final ResourceLocation GEO = new ResourceLocation(Dross.MODID, "geo/entity/trickmob/rot_gourd.geo.json");
     static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/entity/trickmob/rot_gourd.png");
     static final ResourceLocation GLOW = new ResourceLocation(Dross.MODID, "textures/entity/trickmob/rot_gourd_glow.png");
+    /** In his stage 3 (made by tools/trickster/looks.py). */
+    static final ResourceLocation GLOW_RED = new ResourceLocation(Dross.MODID,
+            "textures/entity/trickmob/rot_gourd_glow_red.png");
     static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
             "animations/entity/trickmob/rot_gourd.animation.json");
     /** Degrees it tumbles a tick. */
@@ -34,7 +38,10 @@ public class RotGourdRenderer extends GeoEntityRenderer<RotGourd>
     {
         super(context, new Model());
         this.shadowRadius = 0.3F;
-        this.addRenderLayer(new PartLayer<>(this, gourd -> GLOW, RenderType::entityTranslucentEmissive, true));
+        // blood red while he's in his stage 3 (its owner, known on both sides from its spawn packet)
+        this.addRenderLayer(new PartLayer<>(this,
+                gourd -> gourd.getOwner() instanceof TricksterBody boss && boss.isEvil() ? GLOW_RED : GLOW,
+                RenderType::entityTranslucentEmissive, true));
     }
 
     @Override

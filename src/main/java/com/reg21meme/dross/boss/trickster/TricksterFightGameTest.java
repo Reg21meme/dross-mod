@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
@@ -279,6 +280,33 @@ public final class TricksterFightGameTest
                 + TricksterTuning.barKey(stage) + ", not " + key);
     }
 
+    /** His crows circling in a flock over {@code target} (round 4: the Field's and the Posts' crows sit on nobody). */
+    private static int flockOver(Trickster boss, LivingEntity target)
+    {
+        int n = 0;
+        for (PlagueCrow crow : boss.crowsOut())
+        {
+            double dx = crow.getX() - target.getX();
+            double dz = crow.getZ() - target.getZ();
+            n += crow.inFlock() && Math.sqrt(dx * dx + dz * dz) <= TricksterTuning.FLOCK_RADIUS * 1.3D + 3.0D
+                    && crow.getY() - target.getY() >= TricksterTuning.FLOCK_HEIGHT - 4.0D ? 1 : 0;
+        }
+        return n;
+    }
+
+    /** Poison clouds within {@code r} blocks (across) of {@code at}. */
+    private static int cloudsNear(Run run, Vec3 at, double r)
+    {
+        return run.level().getEntitiesOfClass(PoisonCloud.class, new AABB(at, at).inflate(r, 3.0D, r)).size();
+    }
+
+    /** His clones stalking the corn with him. */
+    private static List<TricksterClone> stalkers(Trickster boss)
+    {
+        return boss.level().getEntitiesOfClass(TricksterClone.class, boss.getBoundingBox().inflate(40.0D),
+                c -> c.belongsTo(boss) && c.isStalker() && !c.isPopping());
+    }
+
     private static int clonesWithCrows(Trickster boss)
     {
         int n = 0;
@@ -467,13 +495,23 @@ public final class TricksterFightGameTest
                         expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1], "stage 2's field should have "
                                 + TricksterTuning.FIELD_CLONES[1] + " clones, not " + boss.clones().size());
                     }))
-                    .thenWaitUntil(run.waitFor("the crows to land on him alone", 300,
-                            () -> boss.crowCount() == TricksterAnims.CROWS && clonesWithCrows(boss) == 0,
+                    .thenWaitUntil(run.waitFor("the flock circling over his target, on nobody", 300,
+                            () -> boss.crowCount() == 0 && clonesWithCrows(boss) == 0
+                                    && flockOver(boss, player) >= TricksterAnims.CROWS / 2,
                             () -> "he has " + boss.crowCount() + " crows, " + clonesWithCrows(boss) + " of "
-                                    + boss.clones().size() + " clones have some"))
+                                    + boss.clones().size() + " clones have some, " + flockOver(boss, player)
+                                    + " circle over his target"))
+                    .thenIdle(40)
                     .thenExecute(run.step(() -> {
+                        expect(boss.crowCount() == 0 && clonesWithCrows(boss) == 0, "no crow should land on anyone while the "
+                                + "field stands (he has " + boss.crowCount() + ", " + clonesWithCrows(boss) + " clones some)");
+                        expect(!boss.isEvil(), "stage 2 should keep his green");
                         boss.endField(false);
                     }))
+                    .thenIdle(2)
+                    .thenExecute(run.step(() -> expect(boss.crowsOut().stream().noneMatch(PlagueCrow::inFlock),
+                            "once it's over the flock should fly home to him ("
+                                    + boss.crowsOut().stream().filter(PlagueCrow::inFlock).count() + " still circle)")))
                     .thenWaitUntil(run.waitFor("the clones to go", 40, () -> boss.clones().isEmpty() && !boss.inField(),
                             () -> boss.clones().size() + " clones, " + boss.phase()))
                     .thenWaitUntil(run.waitFor("him to fight again", 60, () -> boss.phase() == Trickster.Phase.FIGHT
@@ -488,17 +526,26 @@ public final class TricksterFightGameTest
                                 + boss.stage() + " " + boss.phase());
                         expect(boss.animSync().is(TricksterAnims.LAUGH_MANIC), "stage 3's line is the manic laugh");
                     }))
+                    .thenIdle(2)
+                    .thenExecute(run.step(() -> expect(boss.isEvil(), "stage 3 should bring his blood red look")))
                     .thenWaitUntil(run.waitFor("stage 3's field", 300, boss::inField, () -> "" + boss.phase()))
                     .thenExecute(run.step(() -> {
                         expectBar(boss, 3);
                         expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[2], "stage 3's field should have "
                                 + TricksterTuning.FIELD_CLONES[2] + " clones, not " + boss.clones().size());
                     }))
-                    .thenWaitUntil(run.waitFor("the crows on him alone in stage 3's field", 300,
-                            () -> boss.crowCount() == TricksterAnims.CROWS && clonesWithCrows(boss) == 0,
-                            () -> "he has " + boss.crowCount() + " crows, " + clonesWithCrows(boss) + " of "
-                                    + boss.clones().size() + " clones have some"))
+                    .thenWaitUntil(run.waitFor("stage 3's flock over his target, red-eyed, on nobody", 300,
+                            () -> boss.crowCount() == 0 && clonesWithCrows(boss) == 0
+                                    && flockOver(boss, player) >= TricksterAnims.CROWS / 2
+                                    && boss.crowsOut().stream().allMatch(PlagueCrow::hasRedEyes),
+                            () -> "he has " + boss.crowCount() + " crows, " + flockOver(boss, player) + " circle over his "
+                                    + "target, " + boss.crowsOut().stream().filter(PlagueCrow::hasRedEyes).count() + " of "
+                                    + boss.crowsOut().size() + " red-eyed"))
                     .thenExecute(run.step(() -> {
+                        for (TricksterClone clone : boss.clones())
+                        {
+                            expect(clone.isEvil(), "stage 3's clones should be blood red too");
+                        }
                         boss.endField(false);
                         boss.discard();
                     }))
@@ -552,15 +599,18 @@ public final class TricksterFightGameTest
     }
 
     /**
-     * Hitting a clone (not him) in his Field of Scarecrows sets the field off: every clone explodes into a poison floor
-     * and the field ends (the user, December 17, 2026).
+     * Hitting a clone (not him) in his Field of Scarecrows pops that one into a poison cloud where it stood, the others
+     * standing on (round 4, the user, December 18, 2026: "when I hit a clone it shouldn't ... break the others"); then
+     * hitting him ends the field and the others pop with no poison.
      */
     @GameTest(template = FIELD, batch = "dross_trickster_clonehit", timeoutTicks = TIMEOUT)
-    public static void hittingACloneExplodesThemAll(GameTestHelper helper)
+    public static void hittingACloneLeavesItsPoison(GameTestHelper helper)
     {
-        run(helper, TricksterFightGameTest::hittingACloneExplodesThemAll, run -> {
+        run(helper, TricksterFightGameTest::hittingACloneLeavesItsPoison, run -> {
             Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
             ServerPlayer player = run.join("trickster_swatter", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, false);
+            TricksterClone[] struck = new TricksterClone[1];
+            Vec3[] spot = new Vec3[1];
             helper.startSequence()
                     .thenWaitUntil(run.waitFor("him to fight", OPENING_TICKS, () -> boss.phase() == Trickster.Phase.FIGHT
                             || boss.phase() == Trickster.Phase.MOVE, () -> "" + boss.phase()))
@@ -573,18 +623,35 @@ public final class TricksterFightGameTest
                         List<TricksterClone> all = boss.clones();
                         expect(all.size() == TricksterTuning.FIELD_CLONES[1], "stage 2's field should have "
                                 + TricksterTuning.FIELD_CLONES[1] + " clones, not " + all.size());
-                        all.get(0).invulnerableTime = 0;
-                        expect(all.get(0).hurt(player.damageSources().playerAttack(player), 1.0F), "a clone should take the hit");
-                        for (TricksterClone clone : all)
+                        struck[0] = all.get(0);
+                        spot[0] = struck[0].position();
+                        struck[0].invulnerableTime = 0;
+                        expect(struck[0].hurt(player.damageSources().playerAttack(player), 1.0F), "a clone should take the hit");
+                        expect(struck[0].isPopping(), "the clone hit should pop");
+                        for (TricksterClone clone : all.subList(1, all.size()))
                         {
-                            expect(clone.isPopping(), "hitting one clone should explode every clone");
+                            expect(!clone.isPopping(), "hitting one clone shouldn't pop the others");
                         }
-                        expect(!boss.inField(), "hitting a clone should end the field (" + boss.phase() + ")");
+                        expect(boss.phase() == Trickster.Phase.FIELD, "the field should stand on (" + boss.phase() + ")");
                     }))
-                    .thenWaitUntil(run.waitFor("the clones' poison floor", 60, () -> boss.clones().isEmpty()
-                            && poisonFloors(run, boss) >= TricksterTuning.FIELD_CLONES[1],
-                            () -> boss.clones().size() + " clones, " + poisonFloors(run, boss) + " clouds"))
-                    .thenExecute(run.step(boss::discard))
+                    .thenWaitUntil(run.waitFor("its poison cloud where it stood", 60,
+                            () -> struck[0].isRemoved() && cloudsNear(run, spot[0], 1.5D) == 1,
+                            () -> "removed " + struck[0].isRemoved() + ", " + cloudsNear(run, spot[0], 1.5D) + " clouds there"))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.clones().size() == TricksterTuning.FIELD_CLONES[1] - 1, "the others should stand ("
+                                + boss.clones().size() + ")");
+                        expect(boss.phase() == Trickster.Phase.FIELD, "the field should stand on (" + boss.phase() + ")");
+                        hit(boss, player, 5.0F);    // found
+                        expect(!boss.inField(), "hitting him should end the field (" + boss.phase() + ")");
+                    }))
+                    .thenWaitUntil(run.waitFor("the others to pop", 60, () -> boss.clones().isEmpty() && boss.level()
+                            .getEntitiesOfClass(TricksterClone.class, boss.getBoundingBox().inflate(32.0D), c -> c.belongsTo(boss))
+                            .isEmpty(), () -> boss.clones().size() + " clones"))
+                    .thenExecute(run.step(() -> {
+                        expect(poisonFloors(run, boss) == 1, "found, the others pop with no poison (" + poisonFloors(run, boss)
+                                + " clouds)");
+                        boss.discard();
+                    }))
                     .thenExecute(run.finish());
         });
     }
@@ -909,6 +976,112 @@ public final class TricksterFightGameTest
                         return true;
                     }, () -> "it still stands; " + boss.phase()))
                     .thenExecute(run.step(boss::discard))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    /**
+     * Stage 3's corn: two clones stalk with him, round his circle, none with a scythe (nor him while he circles); one hit
+     * bursts into a poison cloud where it was; they burst up out of the corn with him and pop; two rounds (round 4, the
+     * user, December 18, 2026).
+     */
+    @GameTest(template = FIELD, batch = "dross_trickster_stalkers", timeoutTicks = TIMEOUT)
+    public static void stageThreeStalksWithClones(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::stageThreeStalksWithClones, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_stalked", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, true);
+            TricksterClone[] struck = new TricksterClone[1];
+            Vec3[] spot = new Vec3[1];
+            int[] bursts = {0};
+            boolean[] was = {false};
+            Runnable countBursts = () -> {
+                boolean b = boss.stalkBursting();
+                bursts[0] += b && !was[0] ? 1 : 0;
+                was[0] = b;
+            };
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> start(run, boss, player, 3, TricksterMove.CORN)))
+                    .thenWaitUntil(run.waitFor("him circling in the corn", 300, () -> boss.stalkSpot(0.0D) != null,
+                            () -> "" + boss.phase()))
+                    .thenWaitUntil(run.waitFor("his two stalking clones", 10,
+                            () -> stalkers(boss).size() == TricksterTuning.STALK_CLONES[2],
+                            () -> stalkers(boss).size() + " stalkers"))
+                    .thenExecute(run.step(() -> {
+                        expect(boss.isScytheStowed(), "circling in the corn he should have no scythe");
+                        expect(boss.stalkLungesLeft() == 2, "a stalk is two rounds, not " + boss.stalkLungesLeft());
+                        expect(Math.abs(boss.stalkSpeed() - TricksterTuning.STALK_SPEED) < 1.0E-6D,
+                                "stage 3 stalks at its plain speed");
+                        for (TricksterClone clone : stalkers(boss))
+                        {
+                            expect(clone.isScytheStowed() && clone.isEvil(), "a stalker has no scythe and is blood red");
+                        }
+                        struck[0] = stalkers(boss).get(0);
+                        spot[0] = struck[0].position();
+                        struck[0].invulnerableTime = 0;
+                        expect(struck[0].hurt(player.damageSources().playerAttack(player), 1.0F), "a stalker should take the hit");
+                        expect(struck[0].isPopping(), "a stalker hit should pop");
+                        expect(boss.isStalking(), "he should stalk on");
+                    }))
+                    .thenWaitUntil(run.waitFor("its poison cloud", 60,
+                            () -> struck[0].isRemoved() && cloudsNear(run, spot[0], 2.5D) >= 1,
+                            () -> "removed " + struck[0].isRemoved() + ", " + cloudsNear(run, spot[0], 2.5D) + " clouds there"))
+                    .thenWaitUntil(run.waitFor("him bursting out of the corn", TricksterTuning.STALK_TICKS_MAX + 60, () -> {
+                        countBursts.run();
+                        return boss.stalkBursting();
+                    }, () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> expect(!boss.isScytheStowed(), "bursting out his scythe should be back")))
+                    .thenWaitUntil(run.waitFor("the other stalker to burst up and pop", 80, () -> {
+                        countBursts.run();
+                        return stalkers(boss).isEmpty();
+                    }, () -> stalkers(boss).size() + " stalkers"))
+                    .thenWaitUntil(run.waitFor("his stalk to end", 900, () -> {
+                        countBursts.run();
+                        return !boss.isStalking() && boss.stalkLungesLeft() == 0 && boss.phase() == Trickster.Phase.FIGHT;
+                    }, () -> boss.phase() + ", " + boss.stalkLungesLeft() + " lunges left"))
+                    .thenExecute(run.step(() -> {
+                        expect(bursts[0] == 2, "two rounds: he should burst out twice, not " + bursts[0]);
+                        expect(!boss.isScytheStowed(), "his scythe should be back");
+                        boss.discard();
+                    }))
+                    .thenExecute(run.finish());
+        });
+    }
+
+    /** Stage 2: his first corn at the plain stalking speed, every corn after it faster; no clones (round 4). */
+    @GameTest(template = FIELD, batch = "dross_trickster_stalkfast", timeoutTicks = TIMEOUT)
+    public static void stageTwoStalksFasterAfterItsFirstCorn(GameTestHelper helper)
+    {
+        run(helper, TricksterFightGameTest::stageTwoStalksFasterAfterItsFirstCorn, run -> {
+            Trickster boss = boss(run, MIDDLE, YAW_SOUTH, false);
+            ServerPlayer player = run.join("trickster_stalked2", MIDDLE.offset(0, 0, 9), GameType.SURVIVAL, true);
+            helper.startSequence()
+                    .thenWaitUntil(waitFree(run, boss))
+                    .thenExecute(run.step(() -> start(run, boss, player, 2, TricksterMove.CORN)))
+                    .thenWaitUntil(run.waitFor("him circling in the corn", 300, () -> boss.stalkSpot(0.0D) != null,
+                            () -> "" + boss.phase()))
+                    .thenIdle(5)
+                    .thenExecute(run.step(() -> {
+                        expect(Math.abs(boss.stalkSpeed() - TricksterTuning.STALK_SPEED) < 1.0E-6D,
+                                "his first corn at the plain speed, not " + boss.stalkSpeed());
+                        expect(stalkers(boss).isEmpty(), "no stalking clones in stage 2");
+                    }))
+                    .thenWaitUntil(run.waitFor("his first stalk to end", 900, () -> !boss.isStalking()
+                            && boss.stalkLungesLeft() == 0 && boss.phase() == Trickster.Phase.FIGHT,
+                            () -> boss.phase() + ", " + boss.stalkLungesLeft() + " lunges left"))
+                    .thenExecute(run.step(() -> {
+                        boss.setTarget(player);
+                        boss.readyNow(null);
+                        expect(boss.forceMove(TricksterMove.CORN), "he should raise his corn again (" + boss.phase() + ")");
+                    }))
+                    .thenWaitUntil(run.waitFor("him circling in his second corn", 300, () -> boss.stalkSpot(0.0D) != null,
+                            () -> "" + boss.phase()))
+                    .thenExecute(run.step(() -> {
+                        expect(Math.abs(boss.stalkSpeed() - TricksterTuning.STALK_SPEED_FAST) < 1.0E-6D,
+                                "his second corn faster, not " + boss.stalkSpeed());
+                        boss.discard();
+                    }))
                     .thenExecute(run.finish());
         });
     }

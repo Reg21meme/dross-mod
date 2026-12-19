@@ -22,7 +22,8 @@ import java.util.WeakHashMap;
  * The Lord of the Flock's files (and his clones', the same), made by {@code tools/trickster/mobs.py}:
  * {@code geo/entity/trickmob/trickster.geo.json}, {@code animations/entity/trickmob/trickster.animation.json} and
  * {@code textures/entity/trickmob/trickster.png} with its {@code _glow}, {@code _clear} (see-through: the lantern's
- * glass) and {@code _clearglow} layers (whichever it has).
+ * glass) and {@code _clearglow} layers (whichever it has); and his other looks, {@code _dead}, {@code _glow_red},
+ * {@code _clear_dead} and {@code _clear_red}, made from those by {@code tools/trickster/looks.py}.
  */
 public class TricksterModel<T extends TricksterBody> extends GeoModel<T>
 {
@@ -35,6 +36,12 @@ public class TricksterModel<T extends TricksterBody> extends GeoModel<T>
     public static final ResourceLocation GLOW = file("textures/entity/trickmob/", "_glow.png");
     public static final ResourceLocation CLEAR = file("textures/entity/trickmob/", "_clear.png");
     public static final ResourceLocation CLEAR_GLOW = file("textures/entity/trickmob/", "_clearglow.png");
+    /** His other looks (made by tools/trickster/looks.py from the ones above): asleep or dead, his green in the dead
+     *  corn's hay beige; stage 3, blood red. */
+    public static final ResourceLocation DEAD = file("textures/entity/trickmob/", "_dead.png");
+    public static final ResourceLocation GLOW_RED = file("textures/entity/trickmob/", "_glow_red.png");
+    public static final ResourceLocation CLEAR_DEAD = file("textures/entity/trickmob/", "_clear_dead.png");
+    public static final ResourceLocation CLEAR_RED = file("textures/entity/trickmob/", "_clear_red.png");
 
     private static ResourceLocation file(String folder, String end)
     {

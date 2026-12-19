@@ -64,6 +64,12 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
             EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_POSTED = SynchedEntityData.defineId(TricksterBody.class,
             EntityDataSerializers.BOOLEAN);
+    /** His scythe is away (he circles in his corn without it, so it can't show over the corn where he is). */
+    private static final EntityDataAccessor<Boolean> DATA_SCYTHE_STOWED = SynchedEntityData.defineId(TricksterBody.class,
+            EntityDataSerializers.BOOLEAN);
+    /** Stage 3's evil look: his green (and his clones', his crows' eyes, his scythe's) turns blood red. */
+    private static final EntityDataAccessor<Boolean> DATA_EVIL = SynchedEntityData.defineId(TricksterBody.class,
+            EntityDataSerializers.BOOLEAN);
 
     /** Every animation of his, idle first (what plays when the name is unknown). */
     public static final List<TricksterAnims.Anim> ANIMS = List.of(TricksterAnims.IDLE, TricksterAnims.DORMANT,
@@ -96,6 +102,10 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
     /** Server: blocked by a wall while it wanted to move, for this many ticks running. */
     protected int stuckTicks;
     private final Vec3[] trail = new Vec3[TRAIL];
+    /** Client: how far its evil look has come in (0 green, 1 red), last tick and this tick. */
+    private float evilO;
+    private float evilNow;
+    private boolean evilSeen;
     private int trailCount;
     private int trailOf = -1;
 
@@ -117,6 +127,8 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
         this.entityData.define(DATA_SHOWCASE, false);
         this.entityData.define(DATA_SCYTHE_OUT, false);
         this.entityData.define(DATA_POSTED, false);
+        this.entityData.define(DATA_EVIL, false);
+        this.entityData.define(DATA_SCYTHE_STOWED, false);
     }
 
     @Override
@@ -150,6 +162,20 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
     public void setScytheOut(boolean out)
     {
         this.entityData.set(DATA_SCYTHE_OUT, out);
+    }
+
+    /** True while it circles in the corn without its scythe (the renderer hides it). */
+    public boolean isScytheStowed()
+    {
+        return this.entityData.get(DATA_SCYTHE_STOWED);
+    }
+
+    public void setScytheStowed(boolean stowed)
+    {
+        if (this.isScytheStowed() != stowed)
+        {
+            this.entityData.set(DATA_SCYTHE_STOWED, stowed);
+        }
     }
 
     /** True while it hangs on a scarecrow post (its head follows the nearest player). */
@@ -258,6 +284,30 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
             default:
                 return 1.0F;
         }
+    }
+
+    /** Stage 3's evil look is on (both sides): the renderer fades its green to blood red. */
+    public boolean isEvil()
+    {
+        return this.entityData.get(DATA_EVIL);
+    }
+
+    public void setEvil(boolean evil)
+    {
+        if (this.isEvil() != evil)
+        {
+            this.entityData.set(DATA_EVIL, evil);
+        }
+    }
+
+    /**
+     * How red it is now (client; 0 its green, 1 blood red): eased in over {@link TricksterTuning#EVIL_FADE_TICKS} once
+     * its evil look comes on (during the stage 3 laugh), out the same way; one that comes into view already evil is red
+     * at once.
+     */
+    public float evil(float partialTick)
+    {
+        return Mth.lerp(partialTick, this.evilO, this.evilNow);
     }
 
     /** How much of it is above the ground (for its shadow): sinking, under the ground, rising, popping. */
@@ -673,6 +723,18 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
         {
             this.anim.tick();
             this.animationTick(this.anim.current());
+        }
+        else
+        {
+            float want = this.isEvil() ? 1.0F : 0.0F;
+            if (!this.evilSeen)
+            {
+                this.evilSeen = true;
+                this.evilNow = want;     // (in view already evil: red at once)
+            }
+            this.evilO = this.evilNow;
+            float step = 1.0F / TricksterTuning.EVIL_FADE_TICKS;
+            this.evilNow = this.evilNow < want ? Math.min(want, this.evilNow + step) : Math.max(want, this.evilNow - step);
         }
     }
 

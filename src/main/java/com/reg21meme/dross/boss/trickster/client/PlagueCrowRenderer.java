@@ -31,6 +31,8 @@ public class PlagueCrowRenderer extends GeoEntityRenderer<PlagueCrow>
     static final ResourceLocation GLOW = file("textures/entity/trickmob/", "_glow.png");
     static final ResourceLocation BLIGHT_TEXTURE = file("textures/entity/trickmob/", "_blight.png");
     static final ResourceLocation BLIGHT_GLOW = file("textures/entity/trickmob/", "_blight_glow.png");
+    /** The Lord of the Flock's crows in his stage 3: blood red eyes (made by tools/trickster/looks.py). */
+    static final ResourceLocation RED_GLOW = file("textures/entity/trickmob/", "_blight_glow_red.png");
 
     private static ResourceLocation file(String folder, String end)
     {
@@ -41,8 +43,8 @@ public class PlagueCrowRenderer extends GeoEntityRenderer<PlagueCrow>
     {
         super(context, new Model());
         this.shadowRadius = 0.25F;
-        this.addRenderLayer(new PartLayer<>(this, crow -> crow.isBlight() ? BLIGHT_GLOW : GLOW,
-                RenderType::eyes, true));
+        this.addRenderLayer(new PartLayer<>(this,
+                crow -> crow.hasRedEyes() ? RED_GLOW : crow.isBlight() ? BLIGHT_GLOW : GLOW, RenderType::eyes, true));
         // what a wild one has stolen, in its bill (the user, November 29, 2026: "hold it in its mouth")
         this.addRenderLayer(new PlagueCrowHeldItemLayer(this));
     }

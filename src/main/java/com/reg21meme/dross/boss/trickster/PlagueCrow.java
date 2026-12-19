@@ -108,6 +108,9 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     private static final EntityDataAccessor<Boolean> DATA_BLIGHT = SynchedEntityData.defineId(PlagueCrow.class,
             EntityDataSerializers.BOOLEAN);
     private static final String TAG_BLIGHT = "Blight";
+    /** One of the Lord of the Flock's in his stage 3: its eyes blood red (round 4, December 18, 2026). */
+    private static final EntityDataAccessor<Boolean> DATA_RED_EYES = SynchedEntityData.defineId(PlagueCrow.class,
+            EntityDataSerializers.BOOLEAN);
     /** What a wild one carries in its bill (its loot), synced so it's drawn there. */
     private static final EntityDataAccessor<ItemStack> DATA_HELD = SynchedEntityData.defineId(PlagueCrow.class,
             EntityDataSerializers.ITEM_STACK);
@@ -255,6 +258,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
                 TricksterAnims.CROW_IDLE.name());
         this.entityData.define(DATA_SHOWCASE, false);
         this.entityData.define(DATA_BLIGHT, false);
+        this.entityData.define(DATA_RED_EYES, false);
         this.entityData.define(DATA_HELD, ItemStack.EMPTY);
     }
 
@@ -294,6 +298,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             crow.setHealth(crow.getMaxHealth());
         }
         crow.setBlight(true);       // his crows are Blightwood's (oily green eyes), as drawn on his coat
+        crow.setRedEyes(master != null && master.isEvil());   // (his stage 3: blood red)
         crow.setNoGravity(true);
         crow.setPersistenceRequired();
         crow.moveTo(from.x, from.y, from.z, yaw, 0.0F);
@@ -326,6 +331,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         crow.torrentLife = life;
         crow.fleeDir = dir.normalize();
         crow.setBlight(true);
+        crow.setRedEyes(master.isEvil());
         crow.setNoGravity(true);
         crow.setPersistenceRequired();
         crow.setSilent(true);
@@ -356,6 +362,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         crow.lineDir = dir.normalize();
         crow.lineLeft = reach;
         crow.setBlight(true);
+        crow.setRedEyes(master.isEvil());
         crow.setNoGravity(true);
         crow.setPersistenceRequired();
         crow.setSilent(true);
@@ -424,6 +431,20 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         this.entityData.set(DATA_BLIGHT, blight);
     }
 
+    /** True while its master is in his stage 3: its eyes glow blood red (both sides). */
+    public boolean hasRedEyes()
+    {
+        return this.entityData.get(DATA_RED_EYES);
+    }
+
+    public void setRedEyes(boolean red)
+    {
+        if (this.hasRedEyes() != red)
+        {
+            this.entityData.set(DATA_RED_EYES, red);
+        }
+    }
+
     /** Blightwood, or the sewers under it (a crow that comes there has Blightwood's oily green eyes). */
     public static boolean inBlightwood(LevelReader level, BlockPos pos)
     {
@@ -480,6 +501,15 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         }
         this.setMode(Mode.FLOCK);
         this.center = centre;
+    }
+
+    /** A crow in its master's flock circles over {@code centre} from now on (it follows his target). */
+    public void moveFlock(Vec3 centre)
+    {
+        if (this.mode == Mode.FLOCK)
+        {
+            this.center = centre;
+        }
     }
 
     /** Flies down onto a clone's perch and sits there (the clone shows it). */

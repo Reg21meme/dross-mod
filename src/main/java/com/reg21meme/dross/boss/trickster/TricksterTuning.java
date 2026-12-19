@@ -51,6 +51,15 @@ public final class TricksterTuning
         return BAR_KEY_PREFIX + "stage" + Math.max(1, Math.min(3, stage));
     }
 
+    // ---------------------------------------------------------------- his looks (round 4, December 18, 2026)
+
+    /** Ticks his green takes to turn blood red as stage 3 starts (and back at a reset): during the stage 3 laugh. The
+     *  red comes on with stage 3 on him, his clones, his crows' eyes, his thrown scythe and gourds; poison stays green.
+     *  (Asleep on his post and dead, his glowing green is the dead corn's hay beige: his {@code glow}.) */
+    public static final int EVIL_FADE_TICKS = 30;
+    /** He passes his look on to his clones and his crows every this many ticks. */
+    public static final int EVIL_SHARE_EVERY = 5;
+
     // ---------------------------------------------------------------- moving (he floats, never walks)
 
     /** Gliding after his target: about 7 blocks a second (a sprinting player is 5.6), stage 3 about 8.5. */
@@ -190,8 +199,8 @@ public final class TricksterTuning
     public static final int FIELD_COOLDOWN = 500;
     /** He starts one only with his target this near. */
     public static final double FIELD_RANGE = 32.0D;
-    /** His clones by stage (none in stage 1) and how many of them attack. The flock lands only on the real one (the user,
-     *  December 16, 2026: "crows go only on the real one"): the clones are bare. */
+    /** His clones by stage (none in stage 1) and how many of them attack. The crows sit on nobody while it stands, they
+     *  circle over his target (round 4, December 18, 2026; from December 16 to 18 they came down onto him alone). */
     /** (Stage 3 a lot, stage 2 half as many: the user, December 17, 2026, "stage 3 is a lot, stage 2 is less, maybe
      *  half"; 3 and 5 before.) */
     public static final int[] FIELD_CLONES = {0, 4, 8};
@@ -212,8 +221,11 @@ public final class TricksterTuning
     public static final float HEAL_MAX = 30.0F;
     /** His Field of Scarecrows goes bad (the user, December 17, 2026: "make it a timer where once he heals back a certain
      *  amount of health his clones explode into poison floor effect, or even if you hit the regular one"): once he's
-     *  healed this much in it (or rested as long as that takes, when he's at full health), or a clone is hit, every
-     *  clone explodes into a poison cloud on the ground and he fights on. Hit the real one first and they only pop. */
+     *  healed this much in it (or rested as long as that takes, when he's at full health), every clone left explodes into
+     *  a poison cloud on the ground and he fights on. A clone you hit bursts into its own cloud where it stood and the
+     *  rest stand on (round 4, December 18, 2026, the user: "when I hit a clone it shouldn't ... break the others, I
+     *  think it should drop a poison effect"; until then one hit set off all of them). Hit the real one and they only
+     *  pop. */
     public static final float FIELD_POISON_HEAL = 24.0F;
     public static final int FIELD_POISON_AFTER_TICKS = Math.round(FIELD_POISON_HEAL / HEAL_PER_TICK);
     /** Each clone's poison floor: how far it reaches (blocks) and how long it lies (ticks; Poison I in it). */
@@ -221,9 +233,11 @@ public final class TricksterTuning
     public static final int FIELD_POISON_CLOUD_TICKS = 120;
     /** His heal and rest sounds every this many ticks while he rests. */
     public static final int HEAL_SOUND_EVERY = 40;
-    /** The flock circles this high over the field, this wide. */
+    /** The flock circles this high over his target, this wide, from his field's laugh until it ends (on nobody: round
+     *  4, December 18, 2026), then flies home to him; it follows his target, every this many ticks. */
     public static final double FLOCK_HEIGHT = 7.0D;
     public static final double FLOCK_RADIUS = 5.0D;
+    public static final int FLOCK_FOLLOW_EVERY = 5;
 
     // ---------------------------------------------------------------- his clones
 
@@ -277,9 +291,11 @@ public final class TricksterTuning
     public static final int CORN_WITHER_SPREAD = 40;
     /** A corn stalk's height in blocks (three parts). */
     public static final int CORN_HEIGHT = 3;
-    /** Stalking: 2-3 lunges while it stands; each stalk circles the target this far out (5-8 blocks) for 2-4 s. */
+    /** Stalking: 2 lunges while it stands (2-3 until the user's "make his stalk a 2 round thing instead of 3",
+     *  December 18, 2026); each stalk circles the target this far out (5-8 blocks) for 2-4 s. His scythe is away while
+     *  he circles in the corn (it showed over the corn where he was: the user, the same day), back as he bursts out. */
     public static final int STALK_LUNGES_MIN = 2;
-    public static final int STALK_LUNGES_MAX = 3;
+    public static final int STALK_LUNGES_MAX = 2;
     public static final double STALK_RADIUS_MIN = 5.0D;
     public static final double STALK_RADIUS_MAX = 8.0D;
     public static final int STALK_TICKS_MIN = 40;
@@ -287,6 +303,15 @@ public final class TricksterTuning
     /** Stalking he glides this fast (blocks a tick); the circle he follows turns this much a tick (radians). */
     public static final double STALK_SPEED = 0.5D;
     public static final double STALK_TURN = 0.09D;
+    /** In stage 2, every corn after his first he stalks this much faster (the user, December 18, 2026: "after the first
+     *  corn maze ... he is faster"). */
+    public static final double STALK_SPEED_FAST = 0.65D;
+    public static final double STALK_TURN_FAST = 0.117D;
+    /** Stalking clones by stage: in stage 3 two clones stalk the corn with him, spread round his circle, without
+     *  scythes like him; a hit one bursts into a poison cloud where it was, and they burst up out of the corn with him
+     *  and pop (the user, December 18, 2026: "for the harder version can you have clones of him that when you hit them
+     *  have an area of poison, like the standing clones"). */
+    public static final int[] STALK_CLONES = {0, 0, 2};
     /** Bursting out of the corn he lunges at this speed for the animation's length, then swipes. */
     public static final double STALK_LUNGE_SPEED = 0.55D;
     /** His hat's top over the ground while he stalks, and how often it sheds corn. */

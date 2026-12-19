@@ -3453,6 +3453,15 @@ temporary camera script, November 19): 4 minutes flying at 170, 150, 40 gave 5 g
       `tools/trickster/bossbars.py` writing `textures/gui/trickster_bar.png` and the generated `boss/client/TricksterBarArt`,
       the bar renamed `boss.dross.trickster.bar.stage<n>` as his stage changes, drawn by `boss/client/DrossBossBars`;
       `/dross showcase bossbars trickster` (`TricksterBarShowcase`) shows the three.
+      **Round 4** [built December 18, 2026, not yet tested in-game] (the user's look at round 3, the fight only;
+      BOSS_PLAN.md, "Round 4"): in the Field and the Posts his crows circle over you and sit on nobody, flying home to
+      him once it's over; a clone you hit pops alone into a poison cloud where it stood (the Rat King's `PoisonCloud`),
+      the rest standing on; the stalk is 2 rounds, he has no scythe while he circles in the corn, in stage 2 every corn
+      after his first he stalks faster, and in stage 3 two clones stalk with him (hit one: its poison cloud); bombs by
+      stage, 1, 2 (the new `lob2`) and 3; asleep on his post and dead, his glowing green is the dead corn's hay beige
+      (lighting up green as he wakes), and in stage 3 it turns blood red over his laugh, with his clones', his crows'
+      eyes, his thrown scythe and gourds (his poison stays green): `tools/trickster/looks.py` makes those textures
+      from mobs.py's and crowmob.py's (both run it), preview `boss-previews/blightwood/trickster/looks.png`.
 
 ## Terrain v1 [built, branch `terrain-v1`]
 The user's request and answers (October 2026), kept as a record. Built in stages on branch `terrain-v1`, each checked headlessly and committed; the user play-tested it twice and their feedback is built in. The full report, every choice made and the in-game checklist are in `TERRAIN_REPORT.md`; the design now lives in The plan (steps 1, 4, 5 and 8) and the Areas table.
@@ -3697,6 +3706,15 @@ Run the agents **one at a time** (never in parallel). They add to the same share
 
 ## Verify over time
 Built and passing the headless check, but not yet tested in-game. Check these during future play tests and remove each line once confirmed.
+- **The Lord of the Flock's round 4** (December 18, 2026; `/dross boss arena trickster`, survival): hanging asleep
+  his eyes, claw, lantern, bombs and scythe edge are a dull hay beige, lighting up green as he wakes; in the Field and
+  the Posts his crows circle over your head (none on him or a clone) and fly to him once you hit him or it ends; hit a
+  clone: only it pops, leaving a green poison cloud where it stood; the corn: 2 rounds, no scythe showing over the corn
+  while he circles, the second corn in stage 2 faster; stage 3's corn has two more hats moving round with his, each a
+  clone that leaves poison when hit and bursts up and pops when he comes out; stage 2 throws 2 bombs at once, stage 3
+  three; at stage 3's laugh his green turns blood red (his eyes, claw, lantern, crows' eyes, clones, thrown scythe and
+  bombs; his poison clouds still green); dead, his glow goes back to beige; `/dross showcase boss_animations trickster
+  lob2` plays the two-bomb throw.
 - **The Lord of the Flock's round 3** (December 17, 2026; the fight only, `/dross boss arena trickster`, survival):
   in the Field and the Posts no clone ever comes at you; in the Field wait about 8 s, or hit a clone: every clone bursts
   into a green poison cloud on the ground (Poison I), while hitting him pops them harmlessly; in stages 2-3 he flings a

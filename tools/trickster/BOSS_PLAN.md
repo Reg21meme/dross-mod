@@ -21,8 +21,8 @@ files. Change it only by asking the lead (the main session).
 | Stage | Health | What it has |
 |---|---|---|
 | 1 | 100-80% (350-280) | glide, swipe, send the crows, rotten pumpkin (1 bomb), the scythe boomerang |
-| 2 | 80-37.5% (280-131.25) | adds the Field of Scarecrows (4 clones; 3 before round 3) or the Scarecrow Posts in turn, the corn rising, the fake laugh, the line of crows |
-| 3 | 37.5-0% (131.25-0) | 8 clones (5 before round 3), all three bombs at once, a third swipe, the crow torrent, faster still; the Last Laugh once at 10% |
+| 2 | 80-37.5% (280-131.25) | adds the Field of Scarecrows (4 clones; 3 before round 3) or the Scarecrow Posts in turn, the corn rising, the fake laugh, the line of crows, two bombs at once (round 4) |
+| 3 | 37.5-0% (131.25-0) | 8 clones (5 before round 3), all three bombs at once, a third swipe, the crow torrent, two clones stalking the corn with him (round 4), blood red (round 4), faster still; the Last Laugh once at 10% |
 
 At each stage line he laughs (can't be hurt while he laughs), then at once does the Field of Scarecrows.
 
@@ -40,7 +40,7 @@ Pause between moves about 8 ticks (stage 3: 5).
    pecked 3 times, a crow flies back to its perch and lands (the perch shows a crow again).
 3. **Rotten pumpkin**: his right sleeve plunges into the dark inside his empty coat, pulls out a glowing rotten gourd and
    lobs it on a high arc, leading his target. Where it lands it bursts: 4 within 1.5 blocks, and a poison cloud 3 blocks
-   round for 5 s (Poison II; the Rat King's `PoisonCloud`). Stage 3: a fan of three.
+   round for 5 s (Poison II; the Rat King's `PoisonCloud`). Stage 2: a fan of two (`lob2`, round 4); stage 3: three.
 4. **Field of Scarecrows** (stages 2-3; about every 25 s, and at each stage line): he laughs and every crow on him bursts
    into the air, swirling over the field as one flock; he sinks into the ground in a burst of straw; then he and his
    clones (3; stage 3: 5) rise out of the ground together in a ring about 7 blocks round his target, all looking alike.
@@ -274,6 +274,43 @@ The user, after playing round 2 (fight only: "don't spend time on" the quest and
 - **The animation row** ("in a row all of his animations being played on a loop"): `/dross showcase boss_animations
   trickster row`: a copy of him for every animation, in rows of 10 in front of you, each with a hay bale and a sign, each
   playing its own over and over (quietly; right-click one to see it again with its sounds; `Trickster.loopShowcase`).
+
+### Round 4 (December 18, 2026): the user's look at round 3
+The user, after playing round 3 (the fight only):
+- **The Field's crows circle you** ("remove the crows for his clone standing still phase, it's a little too easy right
+  now, just have them circle around above you then go towards him once you hit him"): from his field's laugh until it
+  ends (the Field and the Posts), the flock circles over his target, following it (`Trickster.flockOverTarget`,
+  `FLOCK_FOLLOW_EVERY`), and sits on nobody, him included (`fieldUnderway` now covers the rising, the Field and the
+  Posts); once it's over (hit, or its time) they fly home to his perches. Until then they came down onto him alone,
+  which gave him away.
+- **A clone you hit pops alone, into poison** ("when I hit a clone it shouldn't ... break the others, I think it should
+  drop a poison effect"; "the clones when they pop ... it should be the rat thing, his ability to spawn in poison ... on
+  the ground where you hit the fake clone"): any clone hit bursts into the Rat King's `PoisonCloud` where it stood (the
+  Field's 3 blocks round, 6 s; the Posts' and the others' 2 blocks, 3 s: `TricksterClone.popHit`), the rest standing
+  on. The Field's timer (24 healed, or 8 s) still sets all of them off at once; hitting him still pops them harmlessly.
+- **The stalk** ("make his stalk a 2 round thing instead of 3"; "when he does the circle thing in the maze make it so he
+  doesn't have his scythe, since it's easy to tell where he is"; "after the first corn maze, for only the one where
+  there is one, he is faster"; "for the harder version have clones of him that when you hit them have an area of
+  poison, like the standing clones"): always 2 lunges (`STALK_LUNGES_MAX`); circling in the corn he has no scythe
+  (`TricksterBody.isScytheStowed`, the renderer hides it; back as he bursts out); in stage 2 every corn after his
+  first he stalks about 30% faster (`STALK_SPEED_FAST`, `STALK_TURN_FAST`); in stage 3 two clones come up in the corn
+  with him, spread round his circle, without scythes, shedding corn and rustling like him (`STALK_CLONES`,
+  `TricksterClone.spawnStalker`); one hit bursts into a poison cloud, and they burst up out of the corn with him and
+  pop.
+- **Bombs by stage** ("stage 1 he can throw 1 bomb, stage 2 he throws 2, and 3 he throws 3"): `lob` (1), the new
+  `lob2` (2, a fan 18 degrees apart) and `lob3` (3).
+- **His looks** (tools/trickster/looks.py, preview `boss-previews/blightwood/trickster/looks.png`): asleep on his post
+  and dead, what glows green on him (his eyes, his claw, his lantern, his bombs, his scythe's edge) is the dead corn's
+  hay beige, lit by the world (`trickster_dead.png`, `trickster_clear_dead.png`; "they should be that beige dead, like
+  the color of the hay and dead crops, then it lights up"; "when he dies make the green ... disappear into gray or into
+  the dead crop colour"); it lights up green as he wakes (his `glow`) and goes back to beige as he dies. In **stage 3**
+  his green turns an evil blood red over 1.5 s during the manic laugh ("make the crows have red eyes, so does the boss,
+  make all his green in his body and the scythe turn a greenish red evil"; `trickster_glow_red.png`,
+  `trickster_clear_red.png`, `TricksterBody.isEvil`/`evil`, `EVIL_FADE_TICKS`), and with him his clones, his crows'
+  eyes (`plague_crow_blight_glow_red.png`, `PlagueCrow.hasRedEyes`), his thrown scythe and his thrown gourds
+  (`trickster_scythe_glow_red.png`, `rot_gourd_glow_red.png`); his poison stays green. Back to green at a reset.
+- **When the torrent and the line of crows come** (the user asked): the torrent only in stage 3, at a target 3-14
+  blocks off, every 15 s at most; the line of crows in stages 2-3 at 6.5-22 blocks, every 13 s at most.
 
 ### Who builds what tonight (worktrees, merged into trickster-designs)
 - **Animator** (Opus): `tools/trickster/trickmobs/`, `mobs.py`, the generated model, animations, textures and

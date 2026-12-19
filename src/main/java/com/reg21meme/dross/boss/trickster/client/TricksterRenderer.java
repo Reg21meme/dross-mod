@@ -18,10 +18,12 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import javax.annotation.Nullable;
 
 /**
- * Draws the Lord of the Flock (and his clones: the same model) with GeckoLib, in four passes: his solid parts cut out,
- * what glows on him full-bright (dark while he hangs dormant, lighting up as he wakes, going out as he dies: his
- * {@link TricksterBody#glow}), his see-through parts blended (the lantern's glass), and their glow; each pass after the
- * first only for the boxes that show in it ({@link PartLayer}). A perch's crow (bone {@code crow_<i>}, and everything on
+ * Draws the Lord of the Flock (and his clones: the same model) with GeckoLib: his solid parts cut out, then what glows
+ * on him full-bright (lighting up as he wakes, going out as he dies: his {@link TricksterBody#glow}), green or, in
+ * stage 3, blood red ({@link TricksterBody#evil}); while it's out (asleep on his post, dead) the same parts in the dead
+ * corn's hay beige, lit by the world; then his see-through parts blended (the lantern's glass) in the same three looks,
+ * and their glow. Each pass after the first only for the boxes that show in it ({@link PartLayer}), and only while it
+ * shows: in a fight two passes are drawn as before (his green glow and the glass), the other looks skipped. A perch's crow (bone {@code crow_<i>}, and everything on
  * it) is hidden while that perch is empty. His model hovers a block over its own ground, and his position is that much
  * over it ({@link TricksterTuning#HOVER}), so the model is drawn that much lower. He never tips over dying (his death
  * animation drops his coat) and never flashes red. While his thrown scythe is out his own scythe's bones are hidden
@@ -40,9 +42,21 @@ public class TricksterRenderer<T extends TricksterBody> extends GeoEntityRendere
     {
         super(context, new TricksterModel<>());
         this.shadowRadius = SHADOW;
+        // asleep or dead: what glows on him is the dead corn's hay beige, lit by the world, fading as he lights up
+        this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.DEAD, RenderType::entityTranslucent, false,
+                b -> 1.0F - b.glow(this.partial)));
+        // awake: green, or blood red in stage 3 (fading over as it starts)
         this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.GLOW, RenderType::entityTranslucentEmissive, true,
-                b -> b.glow(this.partial)));
-        this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.CLEAR, RenderType::entityTranslucent, false));
+                b -> b.glow(this.partial) * (1.0F - b.evil(this.partial))));
+        this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.GLOW_RED, RenderType::entityTranslucentEmissive,
+                true, b -> b.glow(this.partial) * b.evil(this.partial)));
+        // the lantern's glass: beige, green or red the same way
+        this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.CLEAR_DEAD, RenderType::entityTranslucent, false,
+                b -> 1.0F - b.glow(this.partial)));
+        this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.CLEAR, RenderType::entityTranslucent, false,
+                b -> b.glow(this.partial) * (1.0F - b.evil(this.partial))));
+        this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.CLEAR_RED, RenderType::entityTranslucent, false,
+                b -> b.glow(this.partial) * b.evil(this.partial)));
         this.addRenderLayer(new PartLayer<>(this, b -> TricksterModel.CLEAR_GLOW, RenderType::entityTranslucentEmissive,
                 true, b -> b.glow(this.partial)));
     }
@@ -73,7 +87,7 @@ public class TricksterRenderer<T extends TricksterBody> extends GeoEntityRendere
                 boolean there = entity.hasCrow(i);
                 model.getBone("crow_" + i).ifPresent(bone -> bone.setHidden(!there));
             }
-            boolean scytheOut = entity.isScytheOut();
+            boolean scytheOut = entity.isScytheOut() || entity.isScytheStowed();
             for (String name : SCYTHE_BONES)
             {
                 model.getBone(name).ifPresent(bone -> bone.setHidden(scytheOut));

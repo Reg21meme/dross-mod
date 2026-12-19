@@ -28,9 +28,13 @@ import java.util.UUID;
  *       attacking; hit, it pops and leaves a small cloud of spores; when the move runs out they pop (with
  *       CLONES_ATTACK they spring off their posts and fight a few seconds, {@link #unpost});</li>
  *   <li>the Last Laugh's copies: bursting out of him partway through his manic laugh and carrying on the same laugh in
- *       time with it, then standing (with CLONES_ATTACK, gliding and swiping).</li>
+ *       time with it, then standing (with CLONES_ATTACK, gliding and swiping);</li>
+ *   <li>in stage 3, stalking his corn with him ({@link TricksterTuning#STALK_CLONES}): following his circle round his
+ *       target spread out from him, no scythe, shedding corn and rustling like him; they burst up out of the corn when
+ *       he does, and pop.</li>
  * </ul>
- * Any one hit pops it (it crumples and bursts into straw); they all pop when he's hit, when he's gone or after their time.
+ * Any one hit pops it (it crumples and bursts into straw) and leaves a cloud of poison where it stood; they all pop
+ * (no poison) when he's hit, when he's gone or after their time.
  * Never saved (a field doesn't outlive its land).
  */
 public class TricksterClone extends TricksterBody
@@ -47,6 +51,10 @@ public class TricksterClone extends TricksterBody
     private int lifeLimit = TricksterTuning.FIELD_TICKS + 60;
     /** A posted one that's hit leaves a small poison cloud as it pops. */
     private boolean cloudOnPop;
+    /** Stalking his corn with him: how far round his circle from him (radians), and bursting up out of it now. */
+    private boolean stalker;
+    private double stalkOffset;
+    private boolean burstingOut;
     /** Its poison floor when the Field of Scarecrows goes bad (popPoison; 0: an ordinary pop). */
     private float poisonRadius;
     private int poisonTicks;
@@ -93,6 +101,28 @@ public class TricksterClone extends TricksterBody
         return clone;
     }
 
+    /** A clone stalking his corn with him, {@code offset} radians round his circle from him (in the corn already). */
+    @Nullable
+    public static TricksterClone spawnStalker(ServerLevel level, Trickster master, Vec3 at, float yaw, double offset)
+    {
+        TricksterClone clone = make(level, master, at, yaw, false);
+        if (clone != null)
+        {
+            clone.stalker = true;
+            clone.stalkOffset = offset;
+            clone.setScytheStowed(true);
+            clone.anim.play(TricksterAnims.STALK, 0);
+            level.addFreshEntity(clone);
+        }
+        return clone;
+    }
+
+    /** True while it stalks his corn with him (stage 3). */
+    public boolean isStalker()
+    {
+        return this.stalker;
+    }
+
     /**
      * A copy bursting out of him in the Last Laugh: it carries on his laugh from {@code elapsed} ticks in (in time with
      * his one sound), then attacks; it bursts by itself after {@code life} ticks.
@@ -124,6 +154,7 @@ public class TricksterClone extends TricksterBody
         clone.moveTo(at.x, at.y, at.z, yaw, 0.0F);
         clone.setFacing(yaw);
         clone.setTarget(master.getTarget());
+        clone.setEvil(master.isEvil());      // (his stage 3's blood red, from the start)
         Rage.recruit(clone, master);
         return clone;
     }
@@ -151,10 +182,12 @@ public class TricksterClone extends TricksterBody
         this.anim.play(TricksterAnims.SPRING, MOVE_BLEND);
     }
 
-    /** Pops it as if a blow had hit it (a posted one leaves its cloud of spores). */
+    /** Pops it as if a blow had hit it: it leaves a cloud of poison where it stood, any clone (round 4, December 18,
+     *  2026, the user: "the clones when they pop ... it should be the rat thing, his ability to spawn in poison ... on the
+     *  ground where you hit the fake clone"; until then only a posted one did). */
     public void popHit()
     {
-        this.cloudOnPop = this.posting || this.isPosted() || this.cloudOnPop;
+        this.cloudOnPop = true;
         this.pop();
     }
 
@@ -215,6 +248,11 @@ public class TricksterClone extends TricksterBody
         if (boss == null || !boss.isAlive() || this.life > this.lifeLimit)
         {
             this.pop();
+            return;
+        }
+        if (this.stalker)
+        {
+            this.stalkerTick(boss);
             return;
         }
         if (this.anim.is(TricksterAnims.RISE) && !this.anim.ended())
@@ -304,6 +342,46 @@ public class TricksterClone extends TricksterBody
         }
     }
 
+    /** Stalking with him: round his circle while he glides, up out of the corn when he bursts out, then it pops. */
+    private void stalkerTick(Trickster boss)
+    {
+        this.floating = true;
+        if (this.burstingOut)
+        {
+            this.holdStill();
+            if (this.anim.at("out"))
+            {
+                boss.burstPuff(this);
+            }
+            if (this.anim.ended())
+            {
+                this.pop();
+            }
+            return;
+        }
+        Vec3 spot = boss.stalkSpot(this.stalkOffset);
+        if (spot != null)
+        {
+            this.setScytheStowed(true);
+            this.accel = 0.35D;
+            this.steerToward(spot, boss.stalkSpeed(), 0.3D);
+            this.faceAlongMotion();
+            this.anim.loop(TricksterAnims.STALK, MOVE_BLEND);
+            boss.shedCorn(this);
+            return;
+        }
+        if (boss.stalkBursting())
+        {
+            this.burstingOut = true;
+            this.setScytheStowed(false);
+            this.holdStill();
+            this.anim.play(TricksterAnims.STALK_OUT, MOVE_BLEND);
+            TricksterNoise.boss(this, "corn_rustle", 1.4F, 1.05F);
+            return;
+        }
+        this.pop();                                        // (his stalk is over: it goes)
+    }
+
     /** It crumples inward and bursts (its entity goes at the animation's {@code pop} moment). */
     public void pop()
     {
@@ -356,7 +434,7 @@ public class TricksterClone extends TricksterBody
         Trickster boss = this.master();
         if (boss != null && boss.wrongOneHit(this))
         {
-            return true;                                   // (the wrong one: the whole field goes bad)
+            return true;                                   // (the wrong one in his Field: its own poison cloud)
         }
         this.popHit();
         return true;
