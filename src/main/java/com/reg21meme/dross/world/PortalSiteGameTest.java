@@ -61,7 +61,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraft.world.level.portal.DimensionTransition;
+import com.reg21meme.dross.portal.DrossTeleporter.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -667,11 +667,10 @@ public final class PortalSiteGameTest
             expect(problems, landed == null, "/dross goto cathedral put the player at " + player.position() + " facing "
                     + player.getYRot() + ": " + landed);
             ArmorStand stand = EntityType.ARMOR_STAND.create(run.overworld);
-            // PORT: 1.21 has no PortalInfo: the hub's exit is expected as a DimensionTransition (the portal area's port of
-            // DrossTeleporter.getPortalInfo; if it gets another name there, change this call to it)
-            DimensionTransition info = stand == null ? null : new DrossTeleporter().getPortalInfo(stand, run.overworld, level -> null);
-            String through = info == null ? "no landing" : inFront(info.pos(), info.yRot(), frame);
-            expect(problems, through == null, "the hub's exit lands at " + (info == null ? "nothing" : info.pos() + " facing " + info.yRot())
+            // PORT: 1.21 has no vanilla PortalInfo: DrossTeleporter keeps its own (pos, speed, yRot, xRot)
+            PortalInfo info = stand == null ? null : new DrossTeleporter().getPortalInfo(stand, run.overworld, level -> null);
+            String through = info == null ? "no landing" : inFront(info.pos, info.yRot, frame);
+            expect(problems, through == null, "the hub's exit lands at " + (info == null ? "nothing" : info.pos + " facing " + info.yRot)
                     + ": " + through);
             BlockPos told2 = TraderProgress.cathedral(run.overworld.getServer()).orElse(null);
             expect(problems, center.equals(told2), "the trader's lines would name " + told2 + ", not the opening's middle " + center.toShortString());
@@ -681,7 +680,7 @@ public final class PortalSiteGameTest
                     "the trader's rounding of " + center.toShortString() + " is " + roundedX + ", " + roundedZ + ": more than 50 off");
             fail(problems);
             LOGGER.info("[site test] /dross goto cathedral put the player at {} facing {}; the hub's exit lands at {}; the trader says around {}, {}",
-                    player.position(), player.getYRot(), info.pos(), roundedX, roundedZ);
+                    player.position(), player.getYRot(), info.pos, roundedX, roundedZ);
         }
         finally
         {
