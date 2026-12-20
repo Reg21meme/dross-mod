@@ -1541,11 +1541,11 @@ public class ElementalKnight extends Monster implements GeoEntity
     @Override
     public boolean canBeAffected(MobEffectInstance effect)
     {
-        MobEffect e = effect.getEffect();
+        net.minecraft.core.Holder<MobEffect> e = effect.getEffect();
         boolean immune = switch (this.kind.element)
         {
-            case POISON -> e == MobEffects.POISON || e == MobEffects.WITHER;
-            case ICE -> e == MobEffects.MOVEMENT_SLOWDOWN || e == MobEffects.DIG_SLOWDOWN;
+            case POISON -> e.is(MobEffects.POISON) || e.is(MobEffects.WITHER);
+            case ICE -> e.is(MobEffects.MOVEMENT_SLOWDOWN) || e.is(MobEffects.DIG_SLOWDOWN);
             default -> false;
         };
         return !immune && super.canBeAffected(effect);
@@ -1658,7 +1658,7 @@ public class ElementalKnight extends Monster implements GeoEntity
         }
         if (tag.contains(TAG_RUIN))
         {
-            this.guard(tag.getString(TAG_RUIN), NbtUtils.readBlockPos(tag.getCompound(TAG_RUIN_HOME)), tag.getInt(TAG_RUIN_SLOT));
+            this.guard(tag.getString(TAG_RUIN), NbtUtils.readBlockPos(tag, TAG_RUIN_HOME).orElse(BlockPos.ZERO), tag.getInt(TAG_RUIN_SLOT));
         }
     }
 

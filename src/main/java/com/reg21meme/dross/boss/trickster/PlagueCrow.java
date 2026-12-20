@@ -254,7 +254,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         super.defineSynchedData(builder);
-        AnimSync.define(this.entityData, DATA_ANIM, DATA_COUNT, DATA_ANCHOR, DATA_PACE, DATA_BLEND,
+        AnimSync.define(builder, DATA_ANIM, DATA_COUNT, DATA_ANCHOR, DATA_PACE, DATA_BLEND,
                 TricksterAnims.CROW_IDLE.name());
         builder.define(DATA_SHOWCASE, false);
         builder.define(DATA_BLIGHT, false);
@@ -2210,7 +2210,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
         tag.putBoolean(TAG_BLIGHT, this.isBlight());
         if (this.carrying())
         {
-            tag.put(TAG_HELD, this.heldItem().save(new CompoundTag()));
+            tag.put(TAG_HELD, this.heldItem().save(this.registryAccess()));
         }
     }
 
@@ -2219,7 +2219,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     {
         super.readAdditionalSaveData(tag);
         this.setBlight(tag.getBoolean(TAG_BLIGHT));
-        this.setHeld(tag.contains(TAG_HELD) ? ItemStack.of(tag.getCompound(TAG_HELD)) : ItemStack.EMPTY);
+        this.setHeld(tag.contains(TAG_HELD) ? ItemStack.parseOptional(this.registryAccess(), tag.getCompound(TAG_HELD)) : ItemStack.EMPTY);
         this.setNoGravity(false); // (a wild one's flight isn't saved: it starts again on its feet)
         if (tag.getBoolean("Showcase"))
         {

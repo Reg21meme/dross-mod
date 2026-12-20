@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.emberdactyl.trophy;
 
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.core.component.DataComponents;
 import com.reg21meme.dross.boss.trophy.TrophyRewards;
 import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModItems;
@@ -83,8 +85,6 @@ public final class EmberdactylTrophies
     public static final String NAME_KEY = "block.dross.emberdactyl_trophy.design_";
     public static final String TOOLTIP_KEY = "block.dross.emberdactyl_trophy.tooltip";
     public static final String HINT_KEY = "block.dross.emberdactyl_trophy.hint";
-    /** The item tag vanilla uses to give a placed block its properties (and loot tables' copy_state fills in). */
-    private static final String BLOCK_STATE_TAG = BlockItem.BLOCK_STATE_TAG;
 
     /**
      * One trophy design.
@@ -125,9 +125,8 @@ public final class EmberdactylTrophies
         public ItemStack stack()
         {
             ItemStack stack = new ItemStack(ModItems.EMBERDACTYL_TROPHY.get());
-            CompoundTag state = new CompoundTag();
-            state.putString(EmberTrophyBlock.DESIGN.getName(), Integer.toString(this.number));
-            stack.getOrCreateTag().put(BLOCK_STATE_TAG, state);
+            // PORT: the block state rides in the item's block_state component (item NBT is gone in 1.21)
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(EmberTrophyBlock.DESIGN, this.number));
             return stack;
         }
 
@@ -180,12 +179,12 @@ public final class EmberdactylTrophies
     /** The design of a trophy item (design 1 if it doesn't say, for example from {@code /give}). */
     public static int designOf(ItemStack stack)
     {
-        CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(BLOCK_STATE_TAG))
+        BlockItemStateProperties properties = stack.get(DataComponents.BLOCK_STATE);
+        String value = properties == null ? null : properties.properties().get(EmberTrophyBlock.DESIGN.getName());
+        if (value == null)
         {
             return 1;
         }
-        String value = tag.getCompound(BLOCK_STATE_TAG).getString(EmberTrophyBlock.DESIGN.getName());
         try
         {
             return get(Integer.parseInt(value)).number();

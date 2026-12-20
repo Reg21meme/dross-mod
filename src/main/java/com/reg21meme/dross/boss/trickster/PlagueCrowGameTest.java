@@ -578,7 +578,7 @@ public final class PlagueCrowGameTest
         PlagueCrow crow = wildCrow(run, at);
         CompoundTag tag = new CompoundTag();
         crow.addAdditionalSaveData(tag);
-        tag.put("Held", stack.save(new CompoundTag()));
+        tag.put("Held", stack.save(crow.registryAccess()));
         crow.readAdditionalSaveData(tag);
         if (!crow.heldItem().is(stack.getItem()))
         {

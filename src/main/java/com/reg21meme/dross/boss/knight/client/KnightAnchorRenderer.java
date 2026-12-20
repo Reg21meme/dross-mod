@@ -106,8 +106,9 @@ public class KnightAnchorRenderer extends GeoEntityRenderer<KnightAnchor>
 
     private static void vertex(VertexConsumer buffer, Matrix4f m, Matrix3f n, Vec3 p, float u, float v, int light)
     {
-        buffer.vertex(m, (float) p.x, (float) p.y, (float) p.z).color(255, 255, 255, 255).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, 0.0F, 1.0F, 0.0F).endVertex();
+        org.joml.Vector3f normal = n.transform(new org.joml.Vector3f(0.0F, 1.0F, 0.0F));
+        buffer.addVertex(m, (float) p.x, (float) p.y, (float) p.z).setColor(255, 255, 255, 255).setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(normal.x(), normal.y(), normal.z());
     }
 
     @Override

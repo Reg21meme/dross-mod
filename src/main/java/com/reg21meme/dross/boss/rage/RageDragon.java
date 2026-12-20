@@ -106,8 +106,8 @@ final class RageDragon
             {
                 dragon.level().levelEvent(null, 1017, dragon.blockPosition(), 0);   // (its fireball's sound)
             }
-            DragonFireball ball = new DragonFireball(dragon.level(), dragon, target.getX() - x, target.getY(0.5D) - y,
-                    target.getZ() - z);
+            DragonFireball ball = new DragonFireball(dragon.level(), dragon, new Vec3(target.getX() - x, target.getY(0.5D) - y,
+                    target.getZ() - z));
             ball.moveTo(x, y, z, 0.0F, 0.0F);
             dragon.level().addFreshEntity(ball);
         }

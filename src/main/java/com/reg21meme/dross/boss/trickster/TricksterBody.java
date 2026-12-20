@@ -122,7 +122,7 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         super.defineSynchedData(builder);
-        AnimSync.define(this.entityData, DATA_ANIM, DATA_COUNT, DATA_ANCHOR, DATA_PACE, DATA_BLEND, TricksterAnims.IDLE.name());
+        AnimSync.define(builder, DATA_ANIM, DATA_COUNT, DATA_ANCHOR, DATA_PACE, DATA_BLEND, TricksterAnims.IDLE.name());
         builder.define(DATA_CROWS, 0);
         builder.define(DATA_SHOWCASE, false);
         builder.define(DATA_SCYTHE_OUT, false);

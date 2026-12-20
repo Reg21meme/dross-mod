@@ -246,7 +246,7 @@ public final class ColossusGameTest
         // The shooter and the arrow are never added to the world: a damage source only needs them to exist.
         Vec3 shooterAt = helper.absoluteVec(Vec3.atBottomCenterOf(MIDDLE.offset(6, 0, 0)));
         Zombie shooter = EntityType.ZOMBIE.create(level);
-        Arrow arrow = new Arrow(level, shooterAt.x, shooterAt.y + 1.0D, shooterAt.z);
+        Arrow arrow = new Arrow(level, shooterAt.x, shooterAt.y + 1.0D, shooterAt.z, new ItemStack(Items.ARROW), null);
         if (shooter == null)
         {
             helper.fail("the test zombie couldn't be made");
@@ -272,7 +272,7 @@ public final class ColossusGameTest
                         float toughness = (float) golem.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
 
                         float ranged = healthLost(golem, level.damageSources().arrow(arrow, shooter));
-                        float expectedRanged = CombatRules.getDamageAfterAbsorb(TEST_HIT * expectedShare[i], armor, toughness);
+                        float expectedRanged = CombatRules.getDamageAfterAbsorb(golem, TEST_HIT * expectedShare[i], level.damageSources().arrow(arrow, shooter), armor, toughness);
                         if (Math.abs(ranged - expectedRanged) > HEALTH_TOLERANCE)
                         {
                             helper.fail(stage + ": an arrow hit of " + TEST_HIT + " should take " + expectedRanged
@@ -280,7 +280,7 @@ public final class ColossusGameTest
                         }
 
                         float melee = healthLost(golem, level.damageSources().mobAttack(shooter));
-                        float expectedMelee = CombatRules.getDamageAfterAbsorb(TEST_HIT, armor, toughness);
+                        float expectedMelee = CombatRules.getDamageAfterAbsorb(golem, TEST_HIT, level.damageSources().mobAttack(shooter), armor, toughness);
                         if (Math.abs(melee - expectedMelee) > HEALTH_TOLERANCE)
                         {
                             helper.fail(stage + ": a melee hit of " + TEST_HIT + " should take " + expectedMelee
@@ -314,7 +314,7 @@ public final class ColossusGameTest
         }
         miner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
         swordsman.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
-        Arrow arrow = new Arrow(level, at.x, at.y + 1.0D, at.z);
+        Arrow arrow = new Arrow(level, at.x, at.y + 1.0D, at.z, new ItemStack(Items.ARROW), null);
         arrow.setOwner(miner);
         helper.startSequence()
                 .thenExecute(() -> {
@@ -329,7 +329,7 @@ public final class ColossusGameTest
                         // The shell (Shell and Cracking) takes a pickaxe's blow twice over; the Lava Core doesn't.
                         float times = stage == ColossusStage.LAVA_CORE ? 1.0F : ColossusTuning.PICKAXE_DAMAGE_TAKEN;
                         float pick = healthLost(golem, level.damageSources().mobAttack(miner));
-                        float expectedPick = CombatRules.getDamageAfterAbsorb(TEST_HIT * times, armor, toughness);
+                        float expectedPick = CombatRules.getDamageAfterAbsorb(golem, TEST_HIT * times, level.damageSources().mobAttack(miner), armor, toughness);
                         if (Math.abs(pick - expectedPick) > HEALTH_TOLERANCE)
                         {
                             helper.fail(stage + ": a pickaxe hit of " + TEST_HIT + " should take " + expectedPick + " health ("
@@ -337,7 +337,7 @@ public final class ColossusGameTest
                         }
                         float bare = healthLost(golem, level.damageSources().mobAttack(bareHanded));
                         float sword = healthLost(golem, level.damageSources().mobAttack(swordsman));
-                        float expectedBare = CombatRules.getDamageAfterAbsorb(TEST_HIT, armor, toughness);
+                        float expectedBare = CombatRules.getDamageAfterAbsorb(golem, TEST_HIT, level.damageSources().mobAttack(bareHanded), armor, toughness);
                         if (Math.abs(bare - expectedBare) > HEALTH_TOLERANCE || Math.abs(sword - expectedBare) > HEALTH_TOLERANCE)
                         {
                             helper.fail(stage + ": a bare-handed or sword hit of " + TEST_HIT + " should take " + expectedBare
@@ -350,7 +350,7 @@ public final class ColossusGameTest
                         }
                         // An arrow from someone holding a pickaxe is still a projectile: only the ranged share.
                         float shot = healthLost(golem, level.damageSources().arrow(arrow, miner));
-                        float expectedShot = CombatRules.getDamageAfterAbsorb(TEST_HIT * stage.rangedDamageTaken, armor, toughness);
+                        float expectedShot = CombatRules.getDamageAfterAbsorb(golem, TEST_HIT * stage.rangedDamageTaken, level.damageSources().arrow(arrow, miner), armor, toughness);
                         if (Math.abs(shot - expectedShot) > HEALTH_TOLERANCE)
                         {
                             helper.fail(stage + ": an arrow from a pickaxe holder should take " + expectedShot
@@ -677,7 +677,7 @@ public final class ColossusGameTest
     {
         Direction facing = Direction.EAST;
         helper.setBlock(MIDDLE, ColossusTrophies.get(1).blockState(facing));
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
         // Holding a block: the trophy still turns, and the block isn't placed against it.
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 4));
         int expected = 1;
@@ -775,7 +775,7 @@ public final class ColossusGameTest
     {
         for (int slot = 0; slot < player.getInventory().items.size(); slot++)
         {
-            player.getInventory().items.set(slot, new ItemStack(Items.DIRT, Items.DIRT.getMaxStackSize()));
+            player.getInventory().items.set(slot, new ItemStack(Items.DIRT, Items.DIRT.getDefaultMaxStackSize()));
         }
     }
 
@@ -812,7 +812,7 @@ public final class ColossusGameTest
     /** Every trophy item lying in the test's arena. */
     private static List<ItemEntity> trophiesNear(GameTestHelper helper)
     {
-        AABB area = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(ARENA_SIZE, ARENA_HEIGHT, ARENA_SIZE)));
+        AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(ARENA_SIZE, ARENA_HEIGHT, ARENA_SIZE))));
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, area.inflate(1.0D),
                 item -> item.isAlive() && item.getItem().is(ModItems.COLOSSUS_TROPHY.get()));
     }
@@ -834,12 +834,12 @@ public final class ColossusGameTest
     public static ServerPlayer joinPlayer(GameTestHelper helper, String name, BlockPos at, float yaw)
     {
         ServerLevel level = helper.getLevel();
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(at));
         player.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-        level.getServer().getPlayerList().placeNewPlayer(connection, player);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
         if (player.serverLevel() != level || player.position().distanceToSqr(pos) > 0.01D)
         {
             player.teleportTo(level, pos.x, pos.y, pos.z, yaw, 0.0F);

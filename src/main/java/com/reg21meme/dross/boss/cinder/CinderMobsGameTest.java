@@ -125,8 +125,8 @@ public final class CinderMobsGameTest
                     expect(hermit.getMaxHealth(), (float) CinderMobTuning.HERMIT_HEALTH, "the hermit's health");
                     expect(pallbearer.getArmorValue(), (float) CinderMobTuning.PALLBEARER_ARMOR, "the Pallbearer's armour");
                     expect(hermit.getArmorValue(), (float) CinderMobTuning.HERMIT_ARMOR, "the hermit's armour");
-                    expect(pallbearer.getExperienceReward(), CinderMobTuning.PALLBEARER_XP, "the Pallbearer's experience");
-                    expect(hermit.getExperienceReward(), CinderMobTuning.HERMIT_XP, "the hermit's experience");
+                    expect(pallbearer.getExperienceReward((net.minecraft.server.level.ServerLevel) pallbearer.level(), null), CinderMobTuning.PALLBEARER_XP, "the Pallbearer's experience");
+                    expect(hermit.getExperienceReward((net.minecraft.server.level.ServerLevel) hermit.level(), null), CinderMobTuning.HERMIT_XP, "the hermit's experience");
                     if (!ModEntities.PALLBEARER.get().fireImmune() || !ModEntities.CINDER_HERMIT.get().fireImmune())
                     {
                         throw new GameTestAssertException("both should be fire-immune");
@@ -881,11 +881,11 @@ public final class CinderMobsGameTest
         ServerPlayer join(String name, double dx, double dz)
         {
             Vec3 feet = new Vec3(this.x + 0.5D + dx, FLOOR_Y + 1, this.z + 0.5D + dz);
-            ServerPlayer p = new ServerPlayer(this.level.getServer(), this.level, new GameProfile(UUID.randomUUID(), name));
+            ServerPlayer p = new ServerPlayer(this.level.getServer(), this.level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
             p.moveTo(feet.x, feet.y, feet.z, 180.0F, 0.0F);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection);
-            this.level.getServer().getPlayerList().placeNewPlayer(connection, p);
+            this.level.getServer().getPlayerList().placeNewPlayer(connection, p, net.minecraft.server.network.CommonListenerCookie.createInitial(p.getGameProfile(), false));
             p.setGameMode(GameType.SURVIVAL);
             // (plenty of health: they're hit again and again, and must live through it)
             AttributeInstance health = p.getAttribute(Attributes.MAX_HEALTH);

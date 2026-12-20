@@ -161,10 +161,24 @@ public final class RageEvents
         }
     }
 
+    /**
+     * Milk doesn't cure the Rage. PORT: Forge 1.20.1 asked each effect for its curative items (the Rage has none);
+     * Forge 1.21.1 no longer does and milk clears every effect, so the Rage's removal is cancelled while milk is being
+     * drunk (a mob finishing a milk bucket, such as a wandering trader).
+     */
+    @SubscribeEvent
+    public static void onEffectRemove(MobEffectEvent.Remove event)
+    {
+        if (event.getEffect() == ModEffects.RAGE.get() && event.getEntity().getUseItem().is(net.minecraft.world.item.Items.MILK_BUCKET))
+        {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onEffectApplicable(MobEffectEvent.Applicable event)
     {
-        if (event.getEntity() instanceof Player && event.getEffectInstance().getEffect() == ModEffects.RAGE.get())
+        if (event.getEntity() instanceof Player && event.getEffectInstance().getEffect().get() == ModEffects.RAGE.get())
         {
             event.setResult(Event.Result.DENY); // players can't be raged
         }

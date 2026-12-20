@@ -51,9 +51,9 @@ public final class CinderMobs
     @SubscribeEvent
     public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
     {
-        event.register(ModEntities.PALLBEARER.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(ModEntities.PALLBEARER.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 CinderMobs::checkPallbearerSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
-        event.register(ModEntities.CINDER_HERMIT.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(ModEntities.CINDER_HERMIT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 CinderMobs::checkHermitSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 

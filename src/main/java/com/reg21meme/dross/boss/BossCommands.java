@@ -540,7 +540,7 @@ public final class BossCommands
                 continue;
             }
             Vec3 feet = new Vec3(x + 0.5D, y, z + 0.5D);
-            if (level.noCollision(type.getAABB(feet.x, feet.y, feet.z)) && !level.containsAnyLiquid(type.getAABB(feet.x, feet.y, feet.z)))
+            if (level.noCollision(type.getSpawnAABB(feet.x, feet.y, feet.z)) && !level.containsAnyLiquid(type.getSpawnAABB(feet.x, feet.y, feet.z)))
             {
                 return feet;
             }

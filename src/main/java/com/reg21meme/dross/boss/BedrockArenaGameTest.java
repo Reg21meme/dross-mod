@@ -112,7 +112,7 @@ public final class BedrockArenaGameTest
                 {
                     for (EntityType<?> kind : kinds)
                     {
-                        if (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, level, helper.absolutePos(top), kind))
+                        if (net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, helper.absolutePos(top), kind))
                         {
                             helper.fail("a " + EntityType.getKey(kind) + " could spawn on the arena at " + top.toShortString());
                         }

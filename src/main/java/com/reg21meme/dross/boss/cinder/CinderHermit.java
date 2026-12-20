@@ -759,7 +759,7 @@ public class CinderHermit extends CinderMob
         }
         if (tag.contains(TAG_DEN))
         {
-            this.setDen(NbtUtils.readBlockPos(tag.getCompound(TAG_DEN)));
+            this.setDen(NbtUtils.readBlockPos(tag, TAG_DEN).orElse(BlockPos.ZERO));
         }
         FireDesigns.Design shell = kept;
         if (tag.contains(TAG_SHELL))

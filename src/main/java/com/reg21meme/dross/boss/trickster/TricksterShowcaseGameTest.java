@@ -148,7 +148,10 @@ public final class TricksterShowcaseGameTest
         var source = server.createCommandSourceStack().withLevel(level).withPermission(2)
                 .withPosition(new Vec3(column.getX() + 0.5D, feetY, column.getZ() + 0.5D)).withRotation(new Vec2(0.0F, 0.0F))
                 .withSuppressedOutput();
-        return server.getCommands().performPrefixedCommand(source, "dross showcase boss_designs trickster");
+        // PORT: performPrefixedCommand returns nothing in 1.21; the command's result comes through a callback
+        int[] result = {0};
+        server.getCommands().performPrefixedCommand(source.withCallback((success, value) -> result[0] = success ? value : 0), "dross showcase boss_designs trickster");
+        return result[0];
     }
 
     private static List<TricksterCandidate> found(ServerLevel level, BlockPos column)

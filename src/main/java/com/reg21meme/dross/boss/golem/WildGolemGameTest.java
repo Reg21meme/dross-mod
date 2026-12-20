@@ -472,9 +472,9 @@ public final class WildGolemGameTest
      */
     private static boolean wouldSpawnNaturally(ServerLevel level, EntityType<? extends GolemMinion> type, BlockPos pos)
     {
-        if (!NaturalSpawner.isSpawnPositionOk(SpawnPlacements.getPlacementType(type), level, pos, type)
+        if (!SpawnPlacements.getPlacementType(type).isSpawnPositionOk(level, pos, type)
                 || !SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, pos, level.random)
-                || !level.noCollision(type.getAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D)))
+                || !level.noCollision(type.getSpawnAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D)))
         {
             return false;
         }

@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.ratking;
 
+import com.reg21meme.dross.Dross;
+import net.minecraft.resources.ResourceLocation;
 import com.reg21meme.dross.boss.rage.Rage;
 import com.reg21meme.dross.dimension.sewer.RatCaves;
 import com.reg21meme.dross.registry.ModEntities;
@@ -112,8 +114,9 @@ public class Rat extends Monster implements GeoEntity
      * ({@link RatKingTuning#RAT_CAVE_ENRAGED_HEALTH_MULTIPLIER}, {@link RatKingTuning#RAT_CAVE_ENRAGED_DAMAGE_MULTIPLIER}).
      * Fixed ids, so a rat never gets one twice and they're found again after a reload.
      */
-    private static final UUID CAVE_HEALTH_ID = UUID.fromString("5d0c8a3e-6f2b-4c51-9a7e-1b3f2d4c6e81");
-    private static final UUID CAVE_DAMAGE_ID = UUID.fromString("8e2f4b6a-1c3d-4e5f-8a9b-0c1d2e3f4a52");
+    // PORT: modifier ids are ResourceLocations in 1.21 (they were UUIDs)
+    private static final ResourceLocation CAVE_HEALTH_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rat_cave_health");
+    private static final ResourceLocation CAVE_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rat_cave_damage");
 
     /** Ticks GeckoLib blends idle into running and back. */
     private static final int BLEND_TICKS = 3;
@@ -293,12 +296,12 @@ public class Rat extends Monster implements GeoEntity
         this.setHealth(this.getMaxHealth());
     }
 
-    private static void addModifier(@Nullable AttributeInstance attribute, UUID id, String name, double multiplier)
+    private static void addModifier(@Nullable AttributeInstance attribute, ResourceLocation id, String name, double multiplier)
     {
         if (attribute != null && attribute.getModifier(id) == null)
         {
             // MULTIPLY_BASE adds base x amount: base x 1.5 needs an amount of 0.5.
-            attribute.addPermanentModifier(new AttributeModifier(id, name, multiplier - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            attribute.addPermanentModifier(new AttributeModifier(id, multiplier - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 

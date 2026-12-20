@@ -55,9 +55,9 @@ public final class WildGolemSpawns
     @SubscribeEvent
     public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
     {
-        event.register(ModEntities.STONE_GOLEM.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(ModEntities.STONE_GOLEM.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildGolemSpawns::checkStoneGolemSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
-        event.register(ModEntities.LAVA_GOLEM.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(ModEntities.LAVA_GOLEM.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildGolemSpawns::checkLavaGolemSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
@@ -82,7 +82,7 @@ public final class WildGolemSpawns
     /** True if {@code pos} is inside a hermit crab cave (a piece of the boss area's {@code dross:hermit_cave} structure). */
     public static boolean inHermitCave(ServerLevelAccessor level, BlockPos pos)
     {
-        return level.getLevel().structureManager().getStructureWithPieceAt(pos, HERMIT_CAVE).isValid();
+        return level.getLevel().structureManager().getStructureWithPieceAt(pos, structure -> structure.is(HERMIT_CAVE)).isValid();
     }
 
     /** The hermit crab caves' structure ({@code data/dross/worldgen/structure/hermit_cave.json}). */

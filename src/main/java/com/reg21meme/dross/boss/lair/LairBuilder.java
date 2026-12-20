@@ -693,7 +693,7 @@ final class LairBuilder
         Block block = state.getBlock();
         if (block instanceof LiquidBlockContainer container)
         {
-            return container.canPlaceLiquid(level, pos, state, Fluids.LAVA);
+            return container.canPlaceLiquid(null, level, pos, state, Fluids.LAVA);
         }
         if (block instanceof DoorBlock || state.is(BlockTags.SIGNS) || state.is(Blocks.LADDER) || state.is(Blocks.SUGAR_CANE)
                 || state.is(Blocks.BUBBLE_COLUMN) || state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL)

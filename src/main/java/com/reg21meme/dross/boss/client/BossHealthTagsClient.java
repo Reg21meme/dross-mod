@@ -72,7 +72,9 @@ public final class BossHealthTagsClient
         }
         Vec3 cam = event.getCamera().getPosition();
         float pt = event.getPartialTick();
-        PoseStack pose = event.getPoseStack();
+        // PORT: the event hands over the camera's matrix in 1.21, not a PoseStack; a fresh stack starts from it
+        PoseStack pose = new PoseStack();
+        pose.mulPose(event.getPoseStack());
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Font font = mc.font;
         int plate = (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F) << 24 | (DrossColors.BOSS_HEALTH_TAG_PLATE & 0xFFFFFF);

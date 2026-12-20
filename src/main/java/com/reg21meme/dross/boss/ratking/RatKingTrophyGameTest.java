@@ -110,7 +110,7 @@ public final class RatKingTrophyGameTest
     {
         Direction facing = Direction.EAST;
         helper.setBlock(MIDDLE, RatKingTrophies.get(1).blockState(facing));
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
         // Holding a block: the trophy still turns, and the block isn't placed against it.
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 4));
         int expected = 1;
@@ -463,7 +463,7 @@ public final class RatKingTrophyGameTest
     {
         for (int slot = 0; slot < player.getInventory().items.size(); slot++)
         {
-            player.getInventory().items.set(slot, new ItemStack(Items.DIRT, Items.DIRT.getMaxStackSize()));
+            player.getInventory().items.set(slot, new ItemStack(Items.DIRT, Items.DIRT.getDefaultMaxStackSize()));
         }
     }
 
@@ -486,7 +486,7 @@ public final class RatKingTrophyGameTest
     /** Every Rat King trophy item lying in the test's arena. */
     private static List<ItemEntity> trophiesNear(GameTestHelper helper)
     {
-        AABB area = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(ARENA_SIZE, ARENA_HEIGHT, ARENA_SIZE)));
+        AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(ARENA_SIZE, ARENA_HEIGHT, ARENA_SIZE))));
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, area.inflate(1.0D),
                 item -> item.isAlive() && item.getItem().is(ModItems.RAT_KING_TROPHY.get()));
     }
@@ -514,7 +514,10 @@ public final class RatKingTrophyGameTest
         var source = server.createCommandSourceStack().withLevel(level).withPermission(2)
                 .withPosition(new Vec3(column.getX() + 0.5D, feetY, column.getZ() + 0.5D)).withRotation(new Vec2(0.0F, 0.0F))
                 .withSuppressedOutput();
-        return server.getCommands().performPrefixedCommand(source, SHOWCASE_COMMAND);
+        // PORT: performPrefixedCommand returns nothing in 1.21; the command's result comes through a callback
+        int[] result = {0};
+        server.getCommands().performPrefixedCommand(source.withCallback((success, value) -> result[0] = success ? value : 0), SHOWCASE_COMMAND);
+        return result[0];
     }
 
     /** The first free block above the ground at {@code column} (its chunk is loaded first). */

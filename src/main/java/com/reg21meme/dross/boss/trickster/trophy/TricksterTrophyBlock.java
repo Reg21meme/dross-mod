@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.trickster.trophy;
 
+import com.mojang.serialization.MapCodec;
 import com.reg21meme.dross.DrossColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -77,6 +78,15 @@ public class TricksterTrophyBlock extends BaseEntityBlock
         }
     }
 
+    /** PORT: 1.21 blocks name a codec. */
+    public static final MapCodec<TricksterTrophyBlock> CODEC = simpleCodec(properties -> new TricksterTrophyBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec()
+    {
+        return CODEC;
+    }
+
     public TricksterTrophyBlock()
     {
         super(BlockBehaviour.Properties.of()
@@ -140,11 +150,10 @@ public class TricksterTrophyBlock extends BaseEntityBlock
      * </ul>
      */
     @Override
-    @SuppressWarnings("deprecation")
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
-                                 BlockHitResult hit)
+    // PORT: use(...) is useWithoutItem in 1.21; vanilla calls it for the main hand only (whatever it holds), as the old hand check did
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit)
     {
-        if (hand != InteractionHand.MAIN_HAND || !player.mayBuild())
+        if (!player.mayBuild())
         {
             return InteractionResult.PASS;
         }

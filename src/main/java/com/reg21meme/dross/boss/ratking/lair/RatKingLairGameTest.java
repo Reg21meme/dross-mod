@@ -544,7 +544,7 @@ public final class RatKingLairGameTest
         {
             for (EntityType<Rat> type : List.of(ModEntities.RAT.get(), ModEntities.ENRAGED_RAT.get()))
             {
-                if (SpawnPlacements.getPlacementType(type) != SpawnPlacements.Type.ON_GROUND
+                if (SpawnPlacements.getPlacementType(type) != net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND
                         || SpawnPlacements.getHeightmapType(type) != Heightmap.Types.MOTION_BLOCKING_NO_LEAVES)
                 {
                     throw new GameTestAssertException(EntityType.getKey(type) + " spawns " + SpawnPlacements.getPlacementType(type) + " / "
@@ -671,7 +671,7 @@ public final class RatKingLairGameTest
                         boolean sludge = dross.getBlockState(feet.below()).is(ModBlocks.SEWER_SLUDGE.get());
                         if (sludge == onSludge && cave.cave.contains(feet) && dross.getBrightness(LightLayer.BLOCK, feet) == 0
                                 && dross.getBrightness(LightLayer.SKY, feet) == 0 && openAbove(feet)
-                                && NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, dross, feet, type))
+                                && net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(dross, feet, type))
                         {
                             return feet;
                         }
@@ -703,7 +703,7 @@ public final class RatKingLairGameTest
             {
                 for (int i = 0; i < RULE_TRIES; i++)
                 {
-                    boolean ok = NaturalSpawner.isSpawnPositionOk(SpawnPlacements.getPlacementType(type), dross, pos, type)
+                    boolean ok = SpawnPlacements.getPlacementType(type).isSpawnPositionOk(dross, pos, type)
                             && SpawnPlacements.checkSpawnRules(type, dross, MobSpawnType.NATURAL, pos, dross.random);
                     if (ok != expected)
                     {
@@ -1001,11 +1001,11 @@ public final class RatKingLairGameTest
     {
         MinecraftServer server = dross.getServer();
         BlockPos spawn = server.overworld().getSharedSpawnPos();
-        ServerPlayer player = new ServerPlayer(server, server.overworld(), new GameProfile(UUID.randomUUID(), name));
+        ServerPlayer player = new ServerPlayer(server, server.overworld(), new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         player.moveTo(spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, 0.0F, 0.0F);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-        server.getPlayerList().placeNewPlayer(connection, player);
+        server.getPlayerList().placeNewPlayer(connection, player, net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
         player.setGameMode(GameType.CREATIVE);
         player.teleportTo(dross, feet.x, feet.y, feet.z, 0.0F, 0.0F);
         if (player.serverLevel() != dross || player.position().distanceToSqr(feet) > 0.01D)
