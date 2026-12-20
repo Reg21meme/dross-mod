@@ -128,8 +128,14 @@ public final class TreeFelling
         /** Dirt a trunk stood on that its tree put above the ground (see {@link #isTrunkDirt}), removed with the trunk. */
         private int trunkDirt;
         private int attached;
-        /** Which removed blocks the vines and nests are looked for round: 0 the logs, 1 the leaves, 2 the other pieces. */
+        /** Which removed blocks the vines and nests are looked for round: 0 the logs, 1 the leaves, 2 the other pieces, 3 what rested on them. */
         private int attachedPart;
+        /**
+         * Logs and mushroom pieces that lay on something removed (a fallen log on a huge mushroom's cap, outside the
+         * scanned columns): removed too, or they'd hang in the air (the user, December 20, 2026). Grows as it's gone through.
+         */
+        private final List<BlockPos> resting = new ArrayList<>();
+        private final Set<BlockPos> restingSet = new HashSet<>();
         private long nanosWorkingOut;
         private long nanosRemoving;
         @Nullable
@@ -479,9 +485,10 @@ public final class TreeFelling
         /** Vines, bee nests, cocoa and snow layers on the removed logs, then leaves, then other pieces. */
         private boolean removeAttached(GroundFit.Budget budget)
         {
-            while (attachedPart < 3)
+            while (attachedPart < 4)
             {
-                List<BlockPos> removed = attachedPart == 0 ? logList : attachedPart == 1 ? removedLeaves : otherList;
+                List<BlockPos> removed = attachedPart == 0 ? logList : attachedPart == 1 ? removedLeaves
+                        : attachedPart == 2 ? otherList : resting;
                 if (cursor >= removed.size())
                 {
                     attachedPart++;
@@ -810,7 +817,10 @@ public final class TreeFelling
             }
         }
 
-        /** Removes vines, bee nests, cocoa and snow layers attached to one removed block. Returns how many. */
+        /**
+         * Removes vines, bee nests, cocoa, snow layers and anything else that can't stay up without one removed block (a
+         * plant or carpet on it), and the log or mushroom piece lying on it. Returns how many.
+         */
         private int removeAttachedAt(BlockPos pos)
         {
             int count = 0;
@@ -822,7 +832,12 @@ public final class TreeFelling
                     continue;
                 }
                 BlockState state = level.getBlockState(next);
-                if (state.getBlock() instanceof VineBlock)
+                if (dir == Direction.UP && !restingSet.contains(next) && area.reaches(next)
+                        && (state.is(BlockTags.LOGS) && !logs.contains(next) || isMushroom(state) && !others.contains(next)))
+                {
+                    count += removeResting(next.immutable(), state.is(BlockTags.LOGS));
+                }
+                else if (state.getBlock() instanceof VineBlock)
                 {
                     // The vine and everything hanging under it.
                     BlockPos.MutableBlockPos chain = next.mutable();
@@ -833,11 +848,48 @@ public final class TreeFelling
                         chain.move(Direction.DOWN);
                     }
                 }
-                else if (state.is(BlockTags.BEEHIVES) || state.is(Blocks.COCOA) || (dir == Direction.UP && state.is(Blocks.SNOW)))
+                else if (state.is(BlockTags.BEEHIVES) || state.is(Blocks.COCOA) || (dir == Direction.UP && state.is(Blocks.SNOW))
+                        || !state.isAir() && state.getFluidState().isEmpty() && !state.canSurvive(level, next))
                 {
                     level.setBlock(next, Blocks.AIR.defaultBlockState(), GroundFit.FLAGS);
                     count++;
                 }
+            }
+            return count;
+        }
+
+        /** Removes the connected logs (corners too) or mushroom blocks (faces) from {@code start}; their own attachments come later. */
+        private int removeResting(BlockPos start, boolean log)
+        {
+            Predicate<BlockState> kind = log ? b -> b.is(BlockTags.LOGS) : TreeFelling::isMushroom;
+            int limit = log ? MAX_TREE_LOGS : MAX_MUSHROOM_BLOCKS;
+            ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+            queue.add(start);
+            restingSet.add(start);
+            int count = 0;
+            while (!queue.isEmpty() && count < limit)
+            {
+                BlockPos at = queue.poll();
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), GroundFit.FLAGS);
+                columns.add(BlockPos.asLong(at.getX(), 0, at.getZ()));
+                resting.add(at);
+                count++;
+                Iterable<BlockPos> near = log ? BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))
+                        : java.util.Arrays.stream(DIRECTIONS).map(at::relative).toList();
+                for (BlockPos next : near)
+                {
+                    if (!restingSet.contains(next) && !logs.contains(next) && !others.contains(next) && area.reaches(next)
+                            && !area.keeps(next) && kind.test(level.getBlockState(next)))
+                    {
+                        BlockPos found = next.immutable();
+                        restingSet.add(found);
+                        queue.add(found);
+                    }
+                }
+            }
+            if (!queue.isEmpty())
+            {
+                truncated = true;
             }
             return count;
         }

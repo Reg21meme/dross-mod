@@ -95,8 +95,9 @@ public class TricksterRenderer<T extends TricksterBody> extends GeoEntityRendere
         super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
+    // PORT: GeckoLib 4.9 (1.21) calls the version with nativeScale; the old one is never called
     @Override
-    protected void applyRotations(T entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick)
+    protected void applyRotations(T entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale)
     {
         poseStack.translate(0.0D, -TricksterTuning.HOVER, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));

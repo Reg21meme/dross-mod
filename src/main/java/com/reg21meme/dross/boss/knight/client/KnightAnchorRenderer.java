@@ -47,9 +47,10 @@ public class KnightAnchorRenderer extends GeoEntityRenderer<KnightAnchor>
         this.addRenderLayer(new Glow(this));
     }
 
+    // PORT: GeckoLib 4.9 (1.21) calls the version with nativeScale; the old one is never called
     @Override
     protected void applyRotations(KnightAnchor anchor, PoseStack poseStack, float ageInTicks, float rotationYaw,
-                                  float partialTick)
+                                  float partialTick, float nativeScale)
     {
         poseStack.translate(0.0D, 0.4D, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partialTick, anchor.yRotO, anchor.getYRot())));

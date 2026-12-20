@@ -54,9 +54,10 @@ public class TricksterScytheRenderer extends GeoEntityRenderer<TricksterScythe>
     }
 
     /** It spins flat about its middle (its model's pivot): a turn about the vertical, the way it flies. */
+    // PORT: GeckoLib 4.9 (1.21) calls the version with nativeScale; the old one is never called
     @Override
     protected void applyRotations(TricksterScythe scythe, PoseStack poseStack, float ageInTicks, float rotationYaw,
-                                  float partialTick)
+                                  float partialTick, float nativeScale)
     {
         poseStack.mulPose(Axis.YP.rotationDegrees(-ageInTicks * TricksterTuning.SCYTHE_SPIN));
     }

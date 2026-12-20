@@ -54,9 +54,10 @@ public class RotGourdRenderer extends GeoEntityRenderer<RotGourd>
         }
     }
 
+    // PORT: GeckoLib 4.9 (1.21) calls the version with nativeScale; the old one is never called
     @Override
     protected void applyRotations(RotGourd gourd, PoseStack poseStack, float ageInTicks, float rotationYaw,
-                                  float partialTick)
+                                  float partialTick, float nativeScale)
     {
         Vec3 v = gourd.getDeltaMovement();
         float yaw = v.x * v.x + v.z * v.z > 1.0E-6D ? (float) (Mth.atan2(v.z, v.x) * Mth.RAD_TO_DEG) - 90.0F : 0.0F;
