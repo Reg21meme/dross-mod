@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
@@ -122,7 +121,7 @@ public final class DrossSkyRendering
         }
     }
 
-    private static void drawGlow(PoseStack poseStack)
+    private static void drawGlow(Matrix4f pose)
     {
         float[] fog = RenderSystem.getShaderFogColor();
         int glow = DrossColors.DROSS_SKY_GLOW;
@@ -136,9 +135,8 @@ public final class DrossSkyRendering
         RenderSystem.disableCull();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Matrix4f pose = poseStack.last().pose();
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        // PORT: 1.21's stage event hands over the camera's matrix itself (no PoseStack), and a builder comes from begin()
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int ring = 0; ring < DOME_RINGS; ring++)
         {
             float lo = (float) (ring * Math.PI / 2.0D / DOME_RINGS);
@@ -155,7 +153,7 @@ public final class DrossSkyRendering
                 vertex(builder, pose, hi, a0, r, g, b, aHi);
             }
         }
-        BufferUploader.drawWithShader(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         restoreState();
     }
 
@@ -169,8 +167,8 @@ public final class DrossSkyRendering
     private static void vertex(BufferBuilder builder, Matrix4f pose, float elevation, float azimuth, float r, float g, float b, float a)
     {
         float horizontal = Mth.cos(elevation) * DOME_RADIUS;
-        builder.vertex(pose, horizontal * Mth.cos(azimuth), Mth.sin(elevation) * DOME_RADIUS, horizontal * Mth.sin(azimuth))
-                .color(r, g, b, a).endVertex();
+        builder.addVertex(pose, horizontal * Mth.cos(azimuth), Mth.sin(elevation) * DOME_RADIUS, horizontal * Mth.sin(azimuth))
+                .setColor(r, g, b, a);
     }
 
     /** What Minecraft's sky leaves behind: blending off, depth writing on, culling on, a white shader colour. */

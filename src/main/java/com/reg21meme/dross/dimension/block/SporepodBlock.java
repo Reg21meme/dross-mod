@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -64,6 +65,15 @@ public class SporepodBlock extends BushBlock
             DrossColors.vector(DrossColors.SPOREPOD_SPORE), DrossColors.vector(DrossColors.SPOREPOD_SPORE_FADE), BURST_SPORE_SIZE);
     private static final DustColorTransitionOptions IDLE_SPORE = new DustColorTransitionOptions(
             DrossColors.vector(DrossColors.SPOREPOD_SPORE), DrossColors.vector(DrossColors.SPOREPOD_SPORE_FADE), IDLE_SPORE_SIZE);
+
+    /** 1.21: every block type has a codec. */
+    public static final MapCodec<SporepodBlock> CODEC = simpleCodec(SporepodBlock::new);
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec()
+    {
+        return CODEC;
+    }
 
     public SporepodBlock(Properties properties)
     {

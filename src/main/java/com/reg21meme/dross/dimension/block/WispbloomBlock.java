@@ -1,6 +1,6 @@
 package com.reg21meme.dross.dimension.block;
 
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.effect.MobEffect;
@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class WispbloomBlock extends FlowerBlock
 {
-    public WispbloomBlock(Supplier<MobEffect> stewEffect, int stewSeconds, Properties properties)
+    public WispbloomBlock(Holder<MobEffect> stewEffect, int stewSeconds, Properties properties)
     {
         super(stewEffect, stewSeconds, properties);
     }

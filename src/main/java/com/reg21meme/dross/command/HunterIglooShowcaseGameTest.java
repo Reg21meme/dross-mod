@@ -17,7 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -221,7 +221,7 @@ public final class HunterIglooShowcaseGameTest
         {
             ItemStack chest = stand.getItemBySlot(EquipmentSlot.CHEST);
             if (!stand.getItemBySlot(EquipmentSlot.HEAD).is(Items.SKELETON_SKULL) || !chest.is(Items.LEATHER_CHESTPLATE)
-                    || !(chest.getItem() instanceof DyeableLeatherItem dyed && dyed.hasCustomColor(chest))
+                    || !chest.has(DataComponents.DYED_COLOR)
                     || !stand.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS)
                     || !stand.getItemBySlot(EquipmentSlot.FEET).is(Items.LEATHER_BOOTS)
                     || !stand.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.STONE_SWORD))

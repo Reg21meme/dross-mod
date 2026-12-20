@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -230,7 +231,7 @@ abstract class SewerPiece extends StructurePiece
     private static void tatter(WorldGenLevel level, BlockPos pos)
     {
         ChunkAccess chunk = level.getChunk(pos);
-        if (chunk.getStatus().getChunkType() != ChunkStatus.ChunkType.PROTOCHUNK)
+        if (chunk.getPersistedStatus().getChunkType() != ChunkType.PROTOCHUNK)
         {
             return;   // (never: structures are built while the chunk is being made; then it just stays plain red)
         }
@@ -243,16 +244,19 @@ abstract class SewerPiece extends StructurePiece
         for (String pattern : TATTERED_PATTERNS)
         {
             CompoundTag p = new CompoundTag();
-            p.putString("Pattern", pattern);
-            p.putInt("Color", DyeColor.BLACK.getId());
+            p.putString("pattern", pattern);
+            p.putString("color", DyeColor.BLACK.getSerializedName());
             patterns.add(p);
         }
-        tag.put("Patterns", patterns);
+        tag.put("patterns", patterns);   // PORT: 1.21 banner NBT: "patterns" of {pattern: id, color: name}
         chunk.setBlockEntityNbt(tag);
     }
 
-    /** The banner patterns that make a red banner look tattered: a jagged bottom edge ("bts") and a frayed border ("cbo"). */
-    private static final String[] TATTERED_PATTERNS = {"bts", "cbo"};
+    /**
+     * The banner patterns that make a red banner look tattered: a jagged bottom edge (1.20's "bts") and a frayed
+     * border ("cbo"). PORT: 1.21 names banner patterns by registry id instead of the short codes.
+     */
+    private static final String[] TATTERED_PATTERNS = {"minecraft:triangles_bottom", "minecraft:curly_border"};
 
     protected static BlockState air()
     {

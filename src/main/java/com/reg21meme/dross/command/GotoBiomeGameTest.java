@@ -1,5 +1,7 @@
 package com.reg21meme.dross.command;
 
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.network.CommonListenerCookie;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
@@ -413,11 +415,12 @@ public final class GotoBiomeGameTest
      */
     static ServerPlayer joinPlayer(ServerLevel level, String name, Vec3 feet)
     {
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+        GameProfile profile = new GameProfile(UUID.randomUUID(), name);
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
         player.moveTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-        level.getServer().getPlayerList().placeNewPlayer(connection, player);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
         player.setGameMode(GameType.CREATIVE);
         if (player.serverLevel() != level || player.position().distanceToSqr(feet) > 0.01D)
         {

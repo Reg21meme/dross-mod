@@ -1,5 +1,7 @@
 package com.reg21meme.dross.world;
 
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.network.CommonListenerCookie;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
@@ -58,8 +60,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -655,16 +657,21 @@ public final class PortalSiteGameTest
                 }
             }
             expect(problems, told == 0, "on joining the player was told where the site is " + told + " times (the join message is gone)");
-            int result = player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2),
-                    "dross goto cathedral");
+            // PORT: 1.21's performPrefixedCommand returns nothing: the command's result comes back through the source's callback
+            int[] returned = {0};
+            player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2)
+                    .withCallback((success, value) -> returned[0] = value), "dross goto cathedral");
+            int result = returned[0];
             expect(problems, result == 1, "/dross goto cathedral returned " + result);
             String landed = inFront(player.serverLevel() == run.overworld ? player.position() : null, player.getYRot(), frame);
             expect(problems, landed == null, "/dross goto cathedral put the player at " + player.position() + " facing "
                     + player.getYRot() + ": " + landed);
             ArmorStand stand = EntityType.ARMOR_STAND.create(run.overworld);
-            PortalInfo info = stand == null ? null : new DrossTeleporter().getPortalInfo(stand, run.overworld, level -> null);
-            String through = info == null ? "no landing" : inFront(info.pos, info.yRot, frame);
-            expect(problems, through == null, "the hub's exit lands at " + (info == null ? "nothing" : info.pos + " facing " + info.yRot)
+            // PORT: 1.21 has no PortalInfo: the hub's exit is expected as a DimensionTransition (the portal area's port of
+            // DrossTeleporter.getPortalInfo; if it gets another name there, change this call to it)
+            DimensionTransition info = stand == null ? null : new DrossTeleporter().getPortalInfo(stand, run.overworld, level -> null);
+            String through = info == null ? "no landing" : inFront(info.pos(), info.yRot(), frame);
+            expect(problems, through == null, "the hub's exit lands at " + (info == null ? "nothing" : info.pos() + " facing " + info.yRot())
                     + ": " + through);
             BlockPos told2 = TraderProgress.cathedral(run.overworld.getServer()).orElse(null);
             expect(problems, center.equals(told2), "the trader's lines would name " + told2 + ", not the opening's middle " + center.toShortString());
@@ -674,7 +681,7 @@ public final class PortalSiteGameTest
                     "the trader's rounding of " + center.toShortString() + " is " + roundedX + ", " + roundedZ + ": more than 50 off");
             fail(problems);
             LOGGER.info("[site test] /dross goto cathedral put the player at {} facing {}; the hub's exit lands at {}; the trader says around {}, {}",
-                    player.position(), player.getYRot(), info.pos, roundedX, roundedZ);
+                    player.position(), player.getYRot(), info.pos(), roundedX, roundedZ);
         }
         finally
         {
@@ -947,7 +954,7 @@ public final class PortalSiteGameTest
 
         private TestPlayer(ServerLevel level, String name)
         {
-            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), ClientInformation.createDefault());
         }
 
         static TestPlayer join(ServerLevel level, String name)
@@ -955,7 +962,7 @@ public final class PortalSiteGameTest
             TestPlayer player = new TestPlayer(level, name);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-            level.getServer().getPlayerList().placeNewPlayer(connection, player);
+            level.getServer().getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(player.getGameProfile(), false));
             // creative: monsters ignore him and nothing hurts him before the checks
             player.setGameMode(GameType.CREATIVE);
             return player;

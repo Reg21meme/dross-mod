@@ -35,9 +35,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -199,7 +203,7 @@ public final class BiomeBlocksGameTest
         // using an Ash Layer on an Ash Layer stacks it one higher, like snow
         BlockPos layer = MIDDLE.west(3);
         helper.setBlock(layer, ModBlocks.ASH_LAYER.get().defaultBlockState().setValue(SnowLayerBlock.LAYERS, 2));
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ASH_LAYER.get(), 4));
         BlockPos abs = helper.absolutePos(layer);
         BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(abs).add(0.0D, 4.0D / 16.0D, 0.0D), Direction.UP, abs, false);
@@ -398,7 +402,7 @@ public final class BiomeBlocksGameTest
         {
             level.getBlockState(abs).randomTick(level, abs, random);
         }
-        if (BoneMealItem.applyBonemeal(new ItemStack(Items.BONE_MEAL, 64), level, abs, helper.makeMockPlayer()))
+        if (BoneMealItem.applyBonemeal(new ItemStack(Items.BONE_MEAL, 64), level, abs, helper.makeMockPlayer(GameType.CREATIVE)))
         {
             helper.fail("bone meal shouldn't do anything to a Gloomcap");
         }
@@ -481,7 +485,7 @@ public final class BiomeBlocksGameTest
         }
         // drops: nothing, or itself with Silk Touch
         ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
-        silk.enchant(Enchantments.SILK_TOUCH, 1);
+        silk.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         expectNoDrops(helper, icicle.defaultBlockState(), new ItemStack(Items.IRON_PICKAXE));
         expectDrops(helper, icicle.defaultBlockState(), silk, ModItems.ICICLE.get(), 1, 1);
         // take the roof away: the icicle breaks
@@ -574,7 +578,7 @@ public final class BiomeBlocksGameTest
         // drops: the cap 0-2 Gloomcaps (mostly none), the rotting cap and stem nothing; Silk Touch: the block itself
         ItemStack axe = new ItemStack(Items.IRON_AXE);
         ItemStack silk = new ItemStack(Items.IRON_AXE);
-        silk.enchant(Enchantments.SILK_TOUCH, 1);
+        silk.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         int[] range = expectDrops(helper, cap.defaultBlockState(), axe, ModItems.GLOOMCAP.get(), 0, 2);
         if (range[1] == 0)
         {
@@ -704,7 +708,7 @@ public final class BiomeBlocksGameTest
         expectCrafting(helper, new Item[] {cragItem, cragItem, cragItem, cragItem, null, cragItem, cragItem, cragItem, cragItem}, 3,
                 Items.FURNACE, 1);
         // any pickaxe mines it (it drops itself); a bare hand gets nothing
-        Player player = helper.makeMockSurvivalPlayer();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WOODEN_PICKAXE));
         if (!player.hasCorrectToolForDrops(cragstone.defaultBlockState()))
         {
@@ -761,7 +765,7 @@ public final class BiomeBlocksGameTest
         helper.setBlock(spots[1], hoarfrost);
         helper.setBlock(spots[2], sporeloam);
         helper.setBlock(spots[3], hoarfrost);
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SHOVEL));
         useOnTop(helper, player, spots[0]);
         useOnTop(helper, player, spots[1]);
@@ -913,8 +917,9 @@ public final class BiomeBlocksGameTest
             }
         }
         TransientCraftingContainer container = new TransientCraftingContainer(new NoMenu(), width, height, grid);
-        Optional<CraftingRecipe> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, container, level);
-        ItemStack result = recipe.map(r -> r.assemble(container, level.registryAccess())).orElse(ItemStack.EMPTY);
+        CraftingInput input = container.asCraftInput();
+        Optional<RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        ItemStack result = recipe.map(r -> r.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
         if (!result.is(output) || result.getCount() != count)
         {
             helper.fail("that crafting grid should make " + count + " " + name(output) + ", made " + result);

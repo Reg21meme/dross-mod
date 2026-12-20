@@ -1,6 +1,6 @@
 package com.reg21meme.dross.dimension.block;
 
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.TagKey;
@@ -27,7 +27,7 @@ public class DrossFlowerBlock extends FlowerBlock
      * @param ground      the blocks it grows on
      * @param flammable   true: burns like a vanilla flower ({@link Flammability#PLANT_SPREAD}, {@link Flammability#PLANT_BURN})
      */
-    public DrossFlowerBlock(Supplier<MobEffect> stewEffect, int stewSeconds, TagKey<Block> ground, boolean flammable, Properties properties)
+    public DrossFlowerBlock(Holder<MobEffect> stewEffect, int stewSeconds, TagKey<Block> ground, boolean flammable, Properties properties)
     {
         super(stewEffect, stewSeconds, properties);
         this.ground = ground;

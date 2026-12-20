@@ -1,5 +1,7 @@
 package com.reg21meme.dross.world;
 
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.network.CommonListenerCookie;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
@@ -403,7 +405,7 @@ public final class CathedralSiegeGameTest
     {
         CathedralSiegeData data = CathedralSiegeData.get(run.overworld);
         expect(data.broken() && !CathedralSiege.holds(run.overworld.getServer()), "all five killed: the siege should be broken");
-        expect(CathedralSiegeData.load(data.save(new CompoundTag())).broken(), "the broken siege doesn't save");
+        expect(CathedralSiegeData.load(data.save(new CompoundTag(), run.overworld.registryAccess())).broken(), "the broken siege doesn't save");
         expect(data.brokenBy().equals(run.killer.getGameProfile().getName()), "it was broken by " + data.brokenBy() + ", not the killer");
         expect(DrossAdvancements.has(run.killer, DrossAdvancements.SIEGE_BROKEN), "the player credited with the last kill (70 blocks off) "
                 + "didn't get Siege Broken");
@@ -479,7 +481,11 @@ public final class CathedralSiegeGameTest
 
     private static int run(ServerPlayer player, String command)
     {
-        return player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2), command);
+        // PORT: 1.21's performPrefixedCommand returns nothing: the command's result comes back through the source's callback
+        int[] result = {0};
+        player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2)
+                .withCallback((success, value) -> result[0] = value), command);
+        return result[0];
     }
 
     private static boolean said(TestPlayer player, String words)
@@ -718,7 +724,7 @@ public final class CathedralSiegeGameTest
                     new ItemStack(ModItems.PORTAL_ORB.get()));
             item.setDeltaMovement(Vec3.ZERO);
             item.setPickUpDelay(200);
-            item.setThrower(this.killer.getUUID());
+            item.setThrower(this.killer);
             this.overworld.addFreshEntity(item);
             this.orb = item;
         }
@@ -777,7 +783,7 @@ public final class CathedralSiegeGameTest
 
         private TestPlayer(ServerLevel level, String name)
         {
-            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), ClientInformation.createDefault());
         }
 
         static TestPlayer join(ServerLevel level, String name)
@@ -785,7 +791,7 @@ public final class CathedralSiegeGameTest
             TestPlayer player = new TestPlayer(level, name);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection); // (packets sent to him pile up in it)
-            level.getServer().getPlayerList().placeNewPlayer(connection, player);
+            level.getServer().getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(player.getGameProfile(), false));
             player.setGameMode(GameType.CREATIVE);
             if (player.serverLevel() != level)
             {
