@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.rage;
 
+import com.reg21meme.dross.Dross;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -61,8 +63,8 @@ import java.util.WeakHashMap;
 public final class RageAi
 {
     /** The follow range boost while raged (not saved: it's put back with the goals). */
-    private static final UUID FOLLOW_RANGE_ID = UUID.fromString("6f0c9c1e-6a77-4d0f-9d38-2b5a1c7e4f20");
-    private static final String FOLLOW_RANGE_NAME = "dross:rage_follow_range";
+    /** PORT: modifier ids are ResourceLocations in 1.21 (it was a UUID named "dross:rage_follow_range"). */
+    private static final ResourceLocation FOLLOW_RANGE_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rage_follow_range");
 
     /** The raged mobs whose goals are in, with their fight state (server side; a mob forgotten when it's gone). */
     private static final Map<Mob, State> STATES = new WeakHashMap<>();
@@ -196,7 +198,7 @@ public final class RageAi
             double extra = want - follow.getValue();
             if (extra > 0.0D)
             {
-                follow.addTransientModifier(new AttributeModifier(FOLLOW_RANGE_ID, FOLLOW_RANGE_NAME, extra,
+                follow.addTransientModifier(new AttributeModifier(FOLLOW_RANGE_ID, extra,
                         AttributeModifier.Operation.ADD_VALUE));
             }
         }

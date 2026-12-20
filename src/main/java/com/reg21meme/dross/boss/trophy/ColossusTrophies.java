@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.trophy;
 
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.core.component.DataComponents;
 import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModItems;
 import net.minecraft.core.Direction;
@@ -82,8 +84,6 @@ public final class ColossusTrophies
     /** Lang keys: a design's name is this plus its number; the tooltip line is "No. 1: Volcano's Wrath". */
     public static final String NAME_KEY = "block.dross.colossus_trophy.design_";
     public static final String TOOLTIP_KEY = "block.dross.colossus_trophy.tooltip";
-    /** The item tag vanilla uses to give a placed block its properties (and loot tables' copy_state fills in). */
-    private static final String BLOCK_STATE_TAG = BlockItem.BLOCK_STATE_TAG;
 
     /**
      * One trophy design.
@@ -124,9 +124,8 @@ public final class ColossusTrophies
         public ItemStack stack()
         {
             ItemStack stack = new ItemStack(ModItems.COLOSSUS_TROPHY.get());
-            CompoundTag state = new CompoundTag();
-            state.putString(ColossusTrophyBlock.DESIGN.getName(), Integer.toString(this.number));
-            stack.getOrCreateTag().put(BLOCK_STATE_TAG, state);
+            // PORT: the block state rides in the item's block_state component (item NBT is gone in 1.21)
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(ColossusTrophyBlock.DESIGN, this.number));
             return stack;
         }
 
@@ -179,12 +178,12 @@ public final class ColossusTrophies
     /** The design of a trophy item (design 1 if it doesn't say, for example from {@code /give}). */
     public static int designOf(ItemStack stack)
     {
-        CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(BLOCK_STATE_TAG))
+        BlockItemStateProperties properties = stack.get(DataComponents.BLOCK_STATE);
+        String value = properties == null ? null : properties.properties().get(ColossusTrophyBlock.DESIGN.getName());
+        if (value == null)
         {
             return 1;
         }
-        String value = tag.getCompound(BLOCK_STATE_TAG).getString(ColossusTrophyBlock.DESIGN.getName());
         try
         {
             return get(Integer.parseInt(value)).number();

@@ -406,11 +406,11 @@ public final class KnightRuinWorldGameTest
 
     private static ServerPlayer join(ServerLevel level, BlockPos at, String name)
     {
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         player.moveTo(at.getX() + 0.5D, at.getY() + 2, at.getZ() + 0.5D, 0.0F, 0.0F);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
         if (player.serverLevel() != level)
         {
             player.teleportTo(level, at.getX() + 0.5D, at.getY() + 2, at.getZ() + 0.5D, 0.0F, 0.0F);

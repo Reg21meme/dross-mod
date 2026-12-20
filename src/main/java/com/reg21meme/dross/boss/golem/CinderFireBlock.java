@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.golem;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,15 @@ public class CinderFireBlock extends BaseFireBlock
 {
     /** Damage a tick to anything standing in it (vanilla fire's). */
     private static final float FIRE_DAMAGE = 1.0F;
+
+    /** PORT: 1.21 blocks name a codec. */
+    public static final MapCodec<CinderFireBlock> CODEC = simpleCodec(properties -> new CinderFireBlock());
+
+    @Override
+    protected MapCodec<? extends BaseFireBlock> codec()
+    {
+        return CODEC;
+    }
 
     public CinderFireBlock()
     {

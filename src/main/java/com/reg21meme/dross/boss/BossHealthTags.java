@@ -37,14 +37,14 @@ public final class BossHealthTags
 
     public static boolean isOn(Player player)
     {
-        return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean(KEY);
+        return player.getPersistentData().getCompound(net.minecraft.server.level.ServerPlayer.PERSISTED_NBT_TAG).getBoolean(KEY);
     }
 
     static void setOn(ServerPlayer player, boolean on)
     {
-        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag persisted = player.getPersistentData().getCompound(net.minecraft.server.level.ServerPlayer.PERSISTED_NBT_TAG);
         persisted.putBoolean(KEY, on);
-        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+        player.getPersistentData().put(net.minecraft.server.level.ServerPlayer.PERSISTED_NBT_TAG, persisted);
         if (!on)
         {
             QuestNetwork.sendTo(player, new BossHealthTagsMessage(List.of()));

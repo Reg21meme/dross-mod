@@ -114,7 +114,7 @@ public final class KnightPerfProbeGameTest
                 .thenIdle(SETTLE + STILL)
                 .thenExecute(() ->
                 {
-                    still[0] = level.getServer().getAverageTickTime();
+                    still[0] = level.getServer().getCurrentSmoothedTickTime();
                     for (int i = 0; i < knights.size(); i++)
                     {
                         knights.get(i).setNoAi(false);
@@ -126,7 +126,7 @@ public final class KnightPerfProbeGameTest
                 .thenIdle(FIGHT)
                 .thenExecute(() ->
                 {
-                    float fighting = level.getServer().getAverageTickTime();
+                    float fighting = level.getServer().getCurrentSmoothedTickTime();
                     int alive = (int) golems.stream().filter(IronGolem::isAlive).count();
                     LOGGER.info("[knight perf probe] the server's average tick (last 100 ticks): {} ms with the ten "
                                     + "knights and ten golems standing still, {} ms with them fighting; at most {} block "

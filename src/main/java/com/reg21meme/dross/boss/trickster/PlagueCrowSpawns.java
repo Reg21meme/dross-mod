@@ -46,7 +46,7 @@ public final class PlagueCrowSpawns
     @SubscribeEvent
     public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
     {
-        event.register(ModEntities.PLAGUE_CROW.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING,
+        event.register(ModEntities.PLAGUE_CROW.get(), net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING,
                 PlagueCrowSpawns::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 

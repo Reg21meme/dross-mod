@@ -273,16 +273,16 @@ public final class WildLavaGolemTopUp
     private static BlockPos groundSpot(ServerLevel level, EntityType<LavaGolem> type, BlockPos near)
     {
         int upDown = ColossusTuning.WILD_LAVA_SEARCH_UP_DOWN;
-        SpawnPlacements.Type placement = SpawnPlacements.getPlacementType(type);
+        net.minecraft.world.entity.SpawnPlacementType placement = SpawnPlacements.getPlacementType(type);
         for (int dy = upDown; dy >= -upDown; dy--)
         {
             BlockPos spot = near.above(dy);
-            if (!level.isNaturalSpawningAllowed(spot) || !NaturalSpawner.isSpawnPositionOk(placement, level, spot, type))
+            if (!level.isNaturalSpawningAllowed(spot) || !placement.isSpawnPositionOk(level, spot, type))
             {
                 continue;
             }
             if (SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, spot, level.random)
-                    && level.noCollision(type.getAABB(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D)))
+                    && level.noCollision(type.getSpawnAABB(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D)))
             {
                 return spot;
             }

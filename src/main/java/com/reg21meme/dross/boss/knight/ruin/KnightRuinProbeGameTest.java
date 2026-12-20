@@ -66,7 +66,7 @@ public final class KnightRuinProbeGameTest
         {
             throw new GameTestAssertException("the Overworld isn't a noise world");
         }
-        Path out = overworld.getServer().getServerDirectory().toPath().resolve("probe").resolve("knight_ruins");
+        Path out = overworld.getServer().getServerDirectory().resolve("probe").resolve("knight_ruins");
         int index = 0;
         int totalRuins = 0;
         int totalBreaches = 0;

@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.rage;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import com.reg21meme.dross.DrossColors;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -61,14 +63,16 @@ public class RageWandItem extends Item
     /** The team a wand is on (Blue if it has never been switched). */
     public static RageTeam teamOf(ItemStack stack)
     {
-        RageTeam team = stack.hasTag() ? RageTeam.byId(stack.getTag().getString(TAG_TEAM)) : null;
+        // PORT: the team is kept in the item's custom_data component (item NBT is gone in 1.21), same key
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        RageTeam team = data != null ? RageTeam.byId(data.getUnsafe().getString(TAG_TEAM)) : null;
         return team != null ? team : RageTeam.DEFAULT;
     }
 
     /** Puts a wand on a team. */
     public static void setTeam(ItemStack stack, RageTeam team)
     {
-        stack.getOrCreateTag().putString(TAG_TEAM, team.id());
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(TAG_TEAM, team.id()));
     }
 
     /**

@@ -216,7 +216,7 @@ public final class BossLockGameTest
 
             // their own blow, their arrow, their tamed wolf: none hurts it at home
             expect(!hurts(home, level.damageSources().playerAttack(lockedOne)), "a locked player's blow hurt the Colossus at home");
-            Arrow arrow = new Arrow(level, lockedOne);
+            Arrow arrow = new Arrow(level, lockedOne, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
             expect(!hurts(home, level.damageSources().arrow(arrow, lockedOne)), "a locked player's arrow hurt the Colossus at home");
             Wolf wolf = EntityType.WOLF.create(level);
             expect(wolf != null, "couldn't make a wolf");

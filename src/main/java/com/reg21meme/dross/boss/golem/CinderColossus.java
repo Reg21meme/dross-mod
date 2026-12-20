@@ -1357,10 +1357,11 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
         return false;
     }
 
+    /** PORT: canBreatheUnderwater() is final in 1.21 (an entity type tag); Forge asks this instead, as the old override did for water. */
     @Override
-    public boolean canBreatheUnderwater()
+    public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type)
     {
-        return true;
+        return type != net.minecraftforge.common.ForgeMod.WATER_TYPE.get() && super.canDrownInFluidType(type);
     }
 
     @Override

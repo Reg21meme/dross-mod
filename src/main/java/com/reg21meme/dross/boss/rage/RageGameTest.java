@@ -152,7 +152,7 @@ public final class RageGameTest
         {
             return;
         }
-        Player holder = helper.makeMockPlayer();
+        Player holder = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
         ItemStack wand = new ItemStack(ModItems.RAGE_WAND.get());
         holder.setItemInHand(InteractionHand.MAIN_HAND, wand);
         if (RageWandItem.teamOf(wand) != RageTeam.BLUE)
@@ -171,7 +171,9 @@ public final class RageGameTest
                 helper.fail("right-clicking should move the wand on to " + team + ", but it's " + now);
                 return;
             }
-            if (!holder.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTag().getString(RageWandItem.TAG_TEAM).equals(team.id()))
+            // PORT: the team is in the item's custom_data component now (item NBT is gone in 1.21)
+            net.minecraft.world.item.component.CustomData saved = holder.getItemInHand(InteractionHand.MAIN_HAND).get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (saved == null || !saved.getUnsafe().getString(RageWandItem.TAG_TEAM).equals(team.id()))
             {
                 helper.fail("the wand's team should be saved on the item as " + team.id());
                 return;
@@ -668,7 +670,7 @@ public final class RageGameTest
         Zombie zombie = zombie(helper, MIDDLE);
         Zombie frozen = zombie(helper, MIDDLE.offset(4, 0, 4));
         frozen.setNoAi(true);
-        Player holder = helper.makeMockPlayer(); // (a creative mock player: zombies leave him alone)
+        Player holder = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE); // (a creative mock player: zombies leave him alone)
         Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(MIDDLE.offset(-2, 0, 0)));
         holder.moveTo(at.x, at.y, at.z, -90.0F, 0.0F);
         holder.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.RAGE_WAND.get()));
@@ -683,7 +685,7 @@ public final class RageGameTest
         {
             helper.fail("the wand's hit knocked the zombie back");
         }
-        MobEffectInstance rage = zombie.getEffect(ModEffects.RAGE.get());
+        MobEffectInstance rage = zombie.getEffect(ModEffects.RAGE.getHolder().get());
         if (rage == null)
         {
             helper.fail("the wand's hit didn't rage the zombie");
@@ -731,7 +733,13 @@ public final class RageGameTest
         Zombie zombie = zombie(helper, MIDDLE);
         Rage.enrage(zombie, RageTeam.RED);
         zombie.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600));
-        zombie.curePotionEffects(new ItemStack(Items.MILK_BUCKET));
+        // PORT: curePotionEffects is gone in 1.21; the zombie drinks a milk bucket the way a mob does (using it, then
+        // finishing it), which clears every effect it can
+        zombie.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.MILK_BUCKET));
+        zombie.startUsingItem(InteractionHand.MAIN_HAND);
+        zombie.getUseItem().finishUsingItem(helper.getLevel(), zombie);
+        zombie.stopUsingItem();
+        zombie.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         if (zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN))
         {
             helper.fail("milk didn't take Slowness away (so the test proves nothing)");
@@ -784,7 +792,7 @@ public final class RageGameTest
             return;
         }
         ServerLevel level = helper.getLevel();
-        Player shooter = helper.makeMockPlayer();
+        Player shooter = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
         Vec3 eyeFoot = Vec3.atBottomCenterOf(helper.absolutePos(MIDDLE.offset(-8, 0, 0)));
         shooter.moveTo(eyeFoot.x, eyeFoot.y, eyeFoot.z, -90.0F, 0.0F);     // facing +x (east)
         shooter.setYHeadRot(-90.0F);
@@ -1160,7 +1168,7 @@ public final class RageGameTest
             return;
         }
         level.addFreshEntity(copy);
-        MobEffectInstance rage = copy.getEffect(ModEffects.RAGE.get());
+        MobEffectInstance rage = copy.getEffect(ModEffects.RAGE.getHolder().get());
         if (rage == null || !rage.isInfiniteDuration())
         {
             helper.fail("the loaded zombie lost its Rage (or it's no longer for ever)");
@@ -1255,7 +1263,7 @@ public final class RageGameTest
     /** A creative stand-in holding a Rage Wand on this team, next to the arena's middle. */
     private static Player holder(GameTestHelper helper, RageTeam team)
     {
-        Player holder = helper.makeMockPlayer(); // (a creative mock player: zombies leave him alone)
+        Player holder = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE); // (a creative mock player: zombies leave him alone)
         Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(MIDDLE.offset(-2, 0, 0)));
         holder.moveTo(at.x, at.y, at.z, -90.0F, 0.0F);
         ItemStack wand = new ItemStack(ModItems.RAGE_WAND.get());

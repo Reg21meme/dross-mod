@@ -1913,11 +1913,11 @@ public final class ColossusLairGameTest
      */
     private static ServerPlayer joinPlayer(ServerLevel dross, String name, Vec3 feet)
     {
-        ServerPlayer player = new ServerPlayer(dross.getServer(), dross, new GameProfile(UUID.randomUUID(), name));
+        ServerPlayer player = new ServerPlayer(dross.getServer(), dross, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         player.moveTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-        dross.getServer().getPlayerList().placeNewPlayer(connection, player);
+        dross.getServer().getPlayerList().placeNewPlayer(connection, player, net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
         player.setGameMode(GameType.CREATIVE);
         if (player.serverLevel() != dross || player.position().distanceToSqr(feet) > 0.01D)
         {

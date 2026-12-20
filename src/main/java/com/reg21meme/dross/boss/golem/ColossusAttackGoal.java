@@ -1155,7 +1155,7 @@ public class ColossusAttackGoal extends Goal
                     continue;
                 }
                 Vec3 at = new Vec3(spot.x, feet.getY(), spot.z);
-                if (level.noCollision(type.getAABB(at.x, at.y, at.z)))
+                if (level.noCollision(type.getSpawnAABB(at.x, at.y, at.z)))
                 {
                     return at;
                 }

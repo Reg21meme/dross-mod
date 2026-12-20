@@ -1320,11 +1320,11 @@ public final class EmberFightGameTest
         /** A stand-in player in survival who can't be hurt (so it fights him, and he lives through it). */
         void join(String name, Vec3 feet)
         {
-            ServerPlayer p = new ServerPlayer(this.level.getServer(), this.level, new GameProfile(UUID.randomUUID(), name));
+            ServerPlayer p = new ServerPlayer(this.level.getServer(), this.level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
             p.moveTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection);
-            this.level.getServer().getPlayerList().placeNewPlayer(connection, p);
+            this.level.getServer().getPlayerList().placeNewPlayer(connection, p, net.minecraft.server.network.CommonListenerCookie.createInitial(p.getGameProfile(), false));
             p.setGameMode(GameType.SURVIVAL);
             p.getAbilities().invulnerable = true;
             if (p.serverLevel() != this.level || p.position().distanceToSqr(feet) > 0.01D)

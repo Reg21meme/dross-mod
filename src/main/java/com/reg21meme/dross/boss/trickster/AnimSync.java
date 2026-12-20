@@ -52,7 +52,7 @@ public final class AnimSync
     }
 
     /** Defines the synced values (from the entity's {@code defineSynchedData}). */
-    public static void define(SynchedEntityData data, EntityDataAccessor<String> anim, EntityDataAccessor<Integer> count,
+    public static void define(SynchedEntityData.Builder data, EntityDataAccessor<String> anim, EntityDataAccessor<Integer> count,
                               EntityDataAccessor<Long> anchor, EntityDataAccessor<Float> pace,
                               EntityDataAccessor<Integer> blend, String first)
     {

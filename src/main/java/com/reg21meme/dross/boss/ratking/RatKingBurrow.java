@@ -388,7 +388,7 @@ final class RatKingBurrow
                     continue;
                 }
                 Vec3 feet = new Vec3(at.x, below.getY() + 1, at.z);
-                AABB box = type.getAABB(feet.x, feet.y, feet.z);
+                AABB box = type.getSpawnAABB(feet.x, feet.y, feet.z);
                 if (level.noCollision(box) && !level.containsAnyLiquid(box))
                 {
                     return feet;

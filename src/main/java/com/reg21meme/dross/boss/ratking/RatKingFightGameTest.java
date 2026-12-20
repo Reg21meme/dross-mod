@@ -1042,7 +1042,7 @@ public final class RatKingFightGameTest
 
     private static int ballsOf(GameTestHelper helper, RatKing king)
     {
-        AABB area = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(17, 11, 17))).inflate(8.0D);
+        AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(17, 11, 17)))).inflate(8.0D);
         return helper.getLevel().getEntitiesOfClass(PlagueBall.class, area, ball -> ball.getOwner() == king).size();
     }
 
@@ -1253,8 +1253,8 @@ public final class RatKingFightGameTest
                                     + "in the Rage: {})", ColossusFightGameTest.FACING_TOLERANCE,
                             String.format("%.1f", 100.0D * share), counted[0], raged[0], rageBurrowed[0]);
                     leaveAll(players);
-                    AABB area = new AABB(helper.absolutePos(BlockPos.ZERO),
-                            helper.absolutePos(new BlockPos(RAT_ARENA_SIZE, 11, RAT_ARENA_SIZE))).inflate(16.0D);
+                    AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)),
+                            Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(RAT_ARENA_SIZE, 11, RAT_ARENA_SIZE)))).inflate(16.0D);
                     level.getEntitiesOfClass(Rat.class, area).forEach(Rat::discard);
                     level.getEntitiesOfClass(PlagueBall.class, area).forEach(PlagueBall::discard);
                     level.getEntitiesOfClass(PoisonCloud.class, area).forEach(PoisonCloud::discard);
@@ -1688,7 +1688,7 @@ public final class RatKingFightGameTest
     /** Removes him, his rats, his balls and clouds, and the target. */
     private static void cleanUp(GameTestHelper helper, RatKing king, LivingEntity target)
     {
-        AABB area = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(17, 11, 17))).inflate(16.0D);
+        AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(17, 11, 17)))).inflate(16.0D);
         ServerLevel level = helper.getLevel();
         level.getEntitiesOfClass(Rat.class, area).forEach(Rat::discard);
         level.getEntitiesOfClass(PlagueBall.class, area).forEach(PlagueBall::discard);
