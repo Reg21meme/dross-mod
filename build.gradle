@@ -74,10 +74,7 @@ minecraft {
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             property 'forge.logging.console.level', 'debug'
 
-            // GeckoLib (boss models and animations) uses a mixin whose refmap is written in SRG names.
-            // These two lines remap it to the names used in this dev environment, so it loads in runClient.
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            // (Forge 1.21 runs on Mojang's names, so GeckoLib's mixin refmap needs no remapping in the dev runs.)
             // GeckoLib registers its own example mobs and items in dev unless this is set.
             property 'geckolib.disable_examples', 'true'
 
@@ -259,8 +256,7 @@ tasks.named('jar', Jar).configure {
     exclude 'assets/dross/geo/entity/fire/mobhermit*', 'assets/dross/textures/entity/fire/mobhermit*'
     exclude 'assets/dross/geo/entity/fire/mobpallbearer*', 'assets/dross/textures/entity/fire/mobpallbearer*'
 
-    // This is the preferred method to reobfuscate your jar file
-    finalizedBy 'reobfJar'
+    // Forge 1.21 runs on Mojang's names: no reobfJar step (the jar is used as compiled).
 }
 
 // However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing:
