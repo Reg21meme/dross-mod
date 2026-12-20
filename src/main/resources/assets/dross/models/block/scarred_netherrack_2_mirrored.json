@@ -93,11 +93,6 @@
         16
       ],
       "shade": false,
-      "forge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      },
       "faces": {
         "down": {
           "uv": [
@@ -107,7 +102,12 @@
             16
           ],
           "texture": "#glow",
-          "cullface": "down"
+          "cullface": "down",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "up": {
           "uv": [
@@ -117,7 +117,12 @@
             16
           ],
           "texture": "#glow",
-          "cullface": "up"
+          "cullface": "up",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "north": {
           "uv": [
@@ -127,7 +132,12 @@
             16
           ],
           "texture": "#glow",
-          "cullface": "north"
+          "cullface": "north",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "uv": [
@@ -137,7 +147,12 @@
             16
           ],
           "texture": "#glow",
-          "cullface": "south"
+          "cullface": "south",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "uv": [
@@ -147,7 +162,12 @@
             16
           ],
           "texture": "#glow",
-          "cullface": "west"
+          "cullface": "west",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "uv": [
@@ -157,7 +177,12 @@
             16
           ],
           "texture": "#glow",
-          "cullface": "east"
+          "cullface": "east",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         }
       }
     }

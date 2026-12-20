@@ -18,11 +18,6 @@
         0.8
       ],
       "shade": false,
-      "forge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      },
       "faces": {
         "north": {
           "uv": [
@@ -31,7 +26,12 @@
             0,
             16
           ],
-          "texture": "#vine"
+          "texture": "#vine",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "uv": [
@@ -40,7 +40,12 @@
             16,
             16
           ],
-          "texture": "#vine"
+          "texture": "#vine",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         }
       }
     }

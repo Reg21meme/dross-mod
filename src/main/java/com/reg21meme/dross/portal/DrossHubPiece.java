@@ -217,7 +217,7 @@ public final class DrossHubPiece extends StructurePiece
         Optional<StructureTemplate> template = level.getLevel().getStructureManager().get(id);
         if (template.isEmpty())
         {
-            LOGGER.error("Dross hub: its template {} is missing (data/{}/structures/{}.nbt), so chunk {}, {} of the hub is built without it",
+            LOGGER.error("Dross hub: its template {} is missing (data/{}/structure/{}.nbt), so chunk {}, {} of the hub is built without it",
                     id, id.getNamespace(), id.getPath(), chunk.x, chunk.z);
             return;
         }

@@ -112,7 +112,7 @@ public final class HubCamp
         Optional<StructureTemplate> found = level.getStructureManager().get(id);
         if (found.isEmpty())
         {
-            LOGGER.error("Hub camp: the template {} is missing (data/dross/structures/{}.nbt)", id, camp.template());
+            LOGGER.error("Hub camp: the template {} is missing (data/dross/structure/{}.nbt)", id, camp.template());
             return false;
         }
         StructurePlaceSettings settings = new StructurePlaceSettings()

@@ -96,11 +96,6 @@
         16
       ],
       "shade": false,
-      "forge_data": {
-        "block_light": 15,
-        "sky_light": 15,
-        "ambient_occlusion": false
-      },
       "faces": {
         "up": {
           "uv": [
@@ -110,7 +105,12 @@
             16
           ],
           "texture": "#top_glow",
-          "cullface": "up"
+          "cullface": "up",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "north": {
           "uv": [
@@ -120,7 +120,12 @@
             16
           ],
           "texture": "#side_glow",
-          "cullface": "north"
+          "cullface": "north",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "south": {
           "uv": [
@@ -130,7 +135,12 @@
             16
           ],
           "texture": "#side_glow",
-          "cullface": "south"
+          "cullface": "south",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "west": {
           "uv": [
@@ -140,7 +150,12 @@
             16
           ],
           "texture": "#side_glow",
-          "cullface": "west"
+          "cullface": "west",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         },
         "east": {
           "uv": [
@@ -150,7 +165,12 @@
             16
           ],
           "texture": "#side_glow",
-          "cullface": "east"
+          "cullface": "east",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
         }
       }
     }

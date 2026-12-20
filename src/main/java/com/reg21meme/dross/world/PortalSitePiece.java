@@ -308,7 +308,7 @@ public final class PortalSitePiece extends StructurePiece implements PieceBeardi
         Optional<StructureTemplate> template = level.getLevel().getStructureManager().get(design.template());
         if (template.isEmpty())
         {
-            LOGGER.error("Dross portal site: its template {} is missing (data/{}/structures/{}.nbt), so chunk {}, {} of it is built without "
+            LOGGER.error("Dross portal site: its template {} is missing (data/{}/structure/{}.nbt), so chunk {}, {} of it is built without "
                     + "it", design.template(), design.template().getNamespace(), design.template().getPath(), chunk.x, chunk.z);
             return;
         }

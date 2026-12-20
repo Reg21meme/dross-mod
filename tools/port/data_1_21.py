@@ -6,6 +6,9 @@ Rewrites src/main/resources/data in place (and is safe to run twice):
   - loot tables: "minecraft:looting_enchant" is "minecraft:enchanted_count_increase" (with the looting enchantment);
     an item predicate's "enchantments" list moves to "predicates": {"minecraft:enchantments": [...]}, each entry's
     "enchantment" becoming "enchantments".
+  - worldgen and dimension types: int/float providers (uniform...) no longer wrap their bounds in "value"; a
+    dust_color_transition particle's keys are from_color / to_color.
+  - block models: Forge reads "forge_data" (the full-bright glow) per face, not per element.
 The Python generators that write these files (tools/terrain/block_data.py and others) must write the new format too.
 """
 import io, json, os
@@ -40,8 +43,44 @@ def walk(o):
             walk(v)
 
 
+PROVIDERS = {"minecraft:uniform", "minecraft:biased_to_bottom", "minecraft:very_biased_to_bottom",
+             "minecraft:trapezoid", "minecraft:clamped_normal"}
+
+
+def worldgen(o):
+    """1.21's int/float providers and dust transition particles, in place, anywhere in a worldgen JSON."""
+    if isinstance(o, dict):
+        if o.get("type") in PROVIDERS and isinstance(o.get("value"), dict):
+            inner = o.pop("value")
+            o.update(inner)
+        if "fromColor" in o:
+            o["from_color"] = o.pop("fromColor")
+        if "toColor" in o:
+            o["to_color"] = o.pop("toColor")
+        for v in list(o.values()):
+            worldgen(v)
+    elif isinstance(o, list):
+        for v in o:
+            worldgen(v)
+    return o
+
+
+def model(o):
+    """Forge 1.21 reads "forge_data" per face: copy an element's onto each of its faces."""
+    for el in o.get("elements", []) if isinstance(o, dict) else []:
+        fd = el.pop("forge_data", None)
+        if fd is not None:
+            for face in el.get("faces", {}).values():
+                face.setdefault("forge_data", dict(fd))
+    return o
+
+
 def convert(data, kind):
     """Brings one data file's JSON (kind: recipe, advancement or loot_table) to 1.21's format, in place."""
+    if kind == "worldgen":
+        return worldgen(data)
+    if kind == "model":
+        return model(data)
     if kind == "recipe":
         r = data.get("result")
         if data.get("type") in COOKING and isinstance(r, str):
@@ -77,6 +116,15 @@ def main():
                 for f in fs:
                     if f.endswith(".json"):
                         n[kind] += fix(os.path.join(d, f), kind)
+    for base, kind in ((os.path.join(ROOT, "dross", "worldgen"), "worldgen"),
+                       (os.path.join(ROOT, "dross", "dimension_type"), "worldgen"),
+                       (os.path.join(ROOT, "dross", "dimension"), "worldgen"),
+                       (os.path.join("src", "main", "resources", "assets", "dross", "models"), "model")):
+        n[kind] = 0
+        for d, _, fs in os.walk(base):
+            for f in fs:
+                if f.endswith(".json"):
+                    n[kind] += fix(os.path.join(d, f), kind)
     print("changed", n)
 
 

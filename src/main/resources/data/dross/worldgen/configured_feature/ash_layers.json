@@ -13,10 +13,8 @@
             "property": "layers",
             "values": {
               "type": "minecraft:uniform",
-              "value": {
-                "min_inclusive": 1,
-                "max_inclusive": 3
-              }
+              "min_inclusive": 1,
+              "max_inclusive": 3
             },
             "source": {
               "type": "minecraft:simple_state_provider",

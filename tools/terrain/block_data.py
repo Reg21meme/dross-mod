@@ -150,14 +150,14 @@ BLOCK_TAGS = {
     "minecraft:base_stone_overworld": ["dross:duskstone", "dross:cragstone"],
     "minecraft:coal_ores": ["dross:duskstone_coal_ore"],
     "minecraft:gold_ores": ["dross:duskstone_gold_ore"],
-    "c:ores/coal": ["dross:duskstone_coal_ore"],
-    "c:ores/gold": ["dross:duskstone_gold_ore"],
+    "forge:ores/coal": ["dross:duskstone_coal_ore"],
+    "forge:ores/gold": ["dross:duskstone_gold_ore"],
     "c:ores/moonsilver": ["dross:moonsilver_ore"],
     "c:ores/stormite": ["dross:stormite_ore"],
     "c:ores": ["#c:ores/moonsilver", "#c:ores/stormite"],
-    "c:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
-    "c:ore_rates/sparse": ["dross:duskstone_gold_ore"],
-    "c:ore_rates/dense": ["dross:stormite_ore"],
+    "forge:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
+    "forge:ore_rates/sparse": ["dross:duskstone_gold_ore"],
+    "forge:ore_rates/dense": ["dross:stormite_ore"],
     # Wood (leaves decay unless a #minecraft:logs block is near)
     "dross:silverwood_logs": ["dross:silverwood_log", "dross:silverwood_wood", "dross:stripped_silverwood_log",
                               "dross:stripped_silverwood_wood"],
@@ -211,14 +211,14 @@ ITEM_TAGS = {
     "minecraft:stone_crafting_materials": ["dross:duskstone", "dross:cragstone"],  # furnaces from them
     "minecraft:coal_ores": ["dross:duskstone_coal_ore"],
     "minecraft:gold_ores": ["dross:duskstone_gold_ore"],
-    "c:ores/coal": ["dross:duskstone_coal_ore"],
-    "c:ores/gold": ["dross:duskstone_gold_ore"],
+    "forge:ores/coal": ["dross:duskstone_coal_ore"],
+    "forge:ores/gold": ["dross:duskstone_gold_ore"],
     "c:ores/moonsilver": ["dross:moonsilver_ore"],
     "c:ores/stormite": ["dross:stormite_ore"],
     "c:ores": ["#c:ores/moonsilver", "#c:ores/stormite"],
-    "c:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
-    "c:ore_rates/sparse": ["dross:duskstone_gold_ore"],
-    "c:ore_rates/dense": ["dross:stormite_ore"],
+    "forge:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
+    "forge:ore_rates/sparse": ["dross:duskstone_gold_ore"],
+    "forge:ore_rates/dense": ["dross:stormite_ore"],
     "c:raw_materials/moonsilver": ["dross:raw_moonsilver"],
     "c:raw_materials": ["#c:raw_materials/moonsilver"],
     "c:ingots/moonsilver": ["dross:moonsilver_ingot"],
@@ -657,6 +657,8 @@ def write_json(path, obj):
     for kind in ("recipe", "advancement", "loot_table"):
         if kind in parts:
             obj = _DATA_1_21.convert(obj, kind)
+    if "models" in parts:
+        obj = _DATA_1_21.convert(obj, "model")  # Forge 1.21: "forge_data" per face
     text = json.dumps(obj, indent=2) + "\n"
     old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
     if old != text:

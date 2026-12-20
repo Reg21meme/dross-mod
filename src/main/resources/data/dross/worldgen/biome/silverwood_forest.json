@@ -10,17 +10,17 @@
     "particle": {
       "options": {
         "type": "minecraft:dust_color_transition",
-        "fromColor": [
+        "scale": 0.6,
+        "from_color": [
           0.498,
           0.6588,
           1.0
         ],
-        "toColor": [
+        "to_color": [
           0.1804,
           0.4196,
           1.0
-        ],
-        "scale": 0.6
+        ]
       },
       "probability": 0.0025
     },

@@ -75,7 +75,7 @@ public class DrossPortalBlock extends Block
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity)
     {
-        if (!level.isClientSide && entity.canUsePortal(true)) // PORT: 1.21 renamed canChangeDimensions() to canUsePortal
+        if (!level.isClientSide && entity.canUsePortal(false) && !entity.isVehicle()) // PORT: 1.20's canChangeDimensions() was "not riding, not ridden"; the mob's own refusal is checked in DrossPortalTravel.teleport
         {
             DrossPortalTravel.onEntityInside(entity, pos);
         }

@@ -217,6 +217,12 @@ public final class DrossPortalTravel
         }
 
         entity.setPortalCooldown();
+        // PORT: 1.21 asks canChangeDimensions(from, to) only on vanilla's own portal path, so ask it here: the trader
+        // and the survivors refuse (in 1.20 the portal block asked canChangeDimensions() before anyone travelled).
+        if (!entity.canChangeDimensions(from, dest))
+        {
+            return;
+        }
         Entity arrived = entity.changeDimension(new DrossTeleporter().transition(entity, dest));
         if (!inDross && arrived instanceof ServerPlayer player)
         {

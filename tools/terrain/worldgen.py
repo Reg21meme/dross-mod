@@ -1123,8 +1123,8 @@ def biome_json(biome_id, spec, spawns_from):
     if particle:
         if isinstance(particle, tuple):
             kind, start, end, scale = particle
-            options = {"type": check_particle("minecraft:" + kind), "fromColor": rgb_floats(start),
-                       "toColor": rgb_floats(end), "scale": float(scale)}
+            options = {"type": check_particle("minecraft:" + kind), "from_color": rgb_floats(start),
+                       "to_color": rgb_floats(end), "scale": float(scale)}
         else:
             options = {"type": check_particle(particle)}
         effects["particle"] = {"options": options, "probability": float(spec["particle_chance"])}
@@ -1590,11 +1590,11 @@ def random_offset(xz, y):
 
 
 def uniform_int(lo, hi):
-    return {"type": "minecraft:uniform", "value": {"min_inclusive": int(lo), "max_inclusive": int(hi)}}
+    return {"type": "minecraft:uniform", "min_inclusive": int(lo), "max_inclusive": int(hi)}  # 1.21: no "value" wrapper
 
 
 def uniform_float(lo, hi):
-    return {"type": "minecraft:uniform", "value": {"min_inclusive": float(lo), "max_exclusive": float(hi)}}
+    return {"type": "minecraft:uniform", "min_inclusive": float(lo), "max_exclusive": float(hi)}  # 1.21: no "value" wrapper
 
 
 def block_state(name, **props):
