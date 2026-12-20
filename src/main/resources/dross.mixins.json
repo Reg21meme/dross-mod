@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.reg21meme.dross.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "GameTestSequenceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
