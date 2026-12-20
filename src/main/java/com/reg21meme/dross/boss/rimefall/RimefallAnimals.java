@@ -18,6 +18,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -66,11 +67,11 @@ public final class RimefallAnimals
     @SubscribeEvent
     public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
     {
-        event.register(ModEntities.RIMEHORN.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(ModEntities.RIMEHORN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 RimefallAnimals::checkAnimalSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
-        event.register(ModEntities.MOOSE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(ModEntities.MOOSE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 RimefallAnimals::checkMooseSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
-        event.register(ModEntities.POND_SKATER.get(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(ModEntities.POND_SKATER.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 RimefallAnimals::checkSkaterSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 

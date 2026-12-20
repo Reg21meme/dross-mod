@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.huntsman;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.golem.ColossusGameTest;
 import com.reg21meme.dross.boss.rage.Rage;
@@ -386,7 +388,7 @@ public final class HuntsmanFightGameTest
                                 + h.getDimensions(h.getPose()) + ")");
                     }
                     // an arrow from across the arena, level with his chest
-                    Arrow a = new Arrow(level, h.getX() + 9.0D, h.getY() + 1.5D, h.getZ());
+                    Arrow a = new Arrow(level, h.getX() + 9.0D, h.getY() + 1.5D, h.getZ(), new ItemStack(Items.ARROW), null);
                     a.setBaseDamage(2.0D);
                     a.shoot(-1.0D, 0.0D, 0.0D, 3.0F, 0.0F);
                     level.addFreshEntity(a);
@@ -784,7 +786,7 @@ public final class HuntsmanFightGameTest
         AlphaMoose m = moose(h);
         try
         {
-            Arrow arrow = new Arrow(level, h.getX(), h.getY() + 3.0D, h.getZ());
+            Arrow arrow = new Arrow(level, h.getX(), h.getY() + 3.0D, h.getZ(), new ItemStack(Items.ARROW), null);
             arrow.setOwner(h);
             if (hit(m, level.damageSources().mobAttack(h), HIT) || hit(m, level.damageSources().arrow(arrow, h), HIT)
                     || hit(h, level.damageSources().mobAttack(m), HIT))
@@ -831,7 +833,7 @@ public final class HuntsmanFightGameTest
         helper.startSequence()
                 .thenWaitUntil(() ->
                 {
-                    if (!zombie.hasEffect(ModEffects.SNARED.get()))
+                    if (!zombie.hasEffect(ModEffects.SNARED.getHolder().get()))
                     {
                         throw new GameTestAssertException("waiting for the bola to land");
                     }

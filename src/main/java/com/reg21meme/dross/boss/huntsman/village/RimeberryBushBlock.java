@@ -1,5 +1,8 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
+import net.minecraft.world.ItemInteractionResult;
+import com.reg21meme.dross.registry.ModItems;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -70,6 +73,10 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
     private static final VoxelShape UPPER_YOUNG = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 9.0D, 13.0D);
     private static final VoxelShape UPPER = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
 
+    /** PORT: 1.21 blocks name a codec (only used to describe the block type); it makes the bush with its berries. */
+    public static final MapCodec<RimeberryBushBlock> CODEC = simpleCodec(p -> new RimeberryBushBlock(p,
+            () -> ModItems.RIMEBERRIES.get()));
+
     private final Supplier<? extends ItemLike> berries;
 
     /** {@code berries}: what plants it and what it gives. */
@@ -78,6 +85,12 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
         super(properties);
         this.berries = berries;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0).setValue(HALF, DoubleBlockHalf.LOWER));
+    }
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec()
+    {
+        return CODEC;
     }
 
     @Override
@@ -196,26 +209,36 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
         return true;
     }
 
+    /** Bone meal on a bush that can still grow goes to the bone meal; anything else may pick it (below). */
+    // PORT: 1.21 split Block.use into useItemOn (holding something) and useWithoutItem; the same rules.
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit)
+    {
+        BlockState lowerState = level.getBlockState(lowerOf(pos, state));
+        if (lowerState.is(this) && lowerState.getValue(AGE) != MAX_AGE && stack.is(Items.BONE_MEAL))
+        {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     /** Picks the whole bush's berries from either half once it's ripe. */
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
-                                 BlockHitResult hit)
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                               BlockHitResult hit)
     {
         BlockPos lower = lowerOf(pos, state);
         BlockState lowerState = level.getBlockState(lower);
         if (!lowerState.is(this))
         {
-            return super.use(state, level, pos, player, hand, hit);
+            return super.useWithoutItem(state, level, pos, player, hit);
         }
         int age = lowerState.getValue(AGE);
         boolean full = age == MAX_AGE;
-        if (!full && player.getItemInHand(hand).is(Items.BONE_MEAL))
-        {
-            return InteractionResult.PASS;
-        }
         if (age < RIPE_AGE)
         {
-            return super.use(state, level, pos, player, hand, hit);
+            return super.useWithoutItem(state, level, pos, player, hit);
         }
         int count = 0;
         for (int half = 0; half < 2; half++)
@@ -241,7 +264,7 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
 
     /** Breaking the upper half in creative takes the lower one without dropping anything (like a tall flower). */
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
     {
         if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER)
         {
@@ -253,7 +276,7 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
                 level.levelEvent(player, 2001, below, Block.getId(lowerState));
             }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

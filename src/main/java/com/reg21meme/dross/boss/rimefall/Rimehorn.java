@@ -287,9 +287,10 @@ public class Rimehorn extends Animal implements GeoEntity, NeutralMob, RimefallA
 
     /** Its skull, now and then, when a player killed a grown one ({@link SkullDrops}). */
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit)
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit)
     {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        int looting = SkullDrops.looting(level, source);
         if (!this.isBaby() && !this.isShowcase())
         {
             SkullDrops.sometimes(this, ModItems.RIMEHORN_SKULL.get(), looting, recentlyHit);

@@ -359,7 +359,7 @@ public final class HuntsmanVillages
                     }
                     BlockPos feet = new BlockPos(x, y, z);
                     if (dross.getBlockState(feet.below()).isFaceSturdy(dross, feet.below(), net.minecraft.core.Direction.UP)
-                            && dross.noCollision(type.getAABB(x + 0.5D, y, z + 0.5D).inflate(0.2D, 0.0D, 0.2D)))
+                            && dross.noCollision(type.getSpawnAABB(x + 0.5D, y, z + 0.5D).inflate(0.2D, 0.0D, 0.2D)))
                     {
                         return Optional.of(feet);
                     }

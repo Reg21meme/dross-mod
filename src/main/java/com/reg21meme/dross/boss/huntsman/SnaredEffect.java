@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.huntsman;
 
+import com.reg21meme.dross.Dross;
+import net.minecraft.resources.ResourceLocation;
 import com.reg21meme.dross.DrossColors;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -13,7 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public class SnaredEffect extends MobEffect
 {
     /** Its speed modifier's id (fixed, so the game can find and remove it). */
-    private static final String SPEED_ID = "b1f6c9a2-6d3e-4f8a-9c21-7e5d4a3b2c10";
+    private static final ResourceLocation SPEED_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "snared");
 
     public SnaredEffect()
     {

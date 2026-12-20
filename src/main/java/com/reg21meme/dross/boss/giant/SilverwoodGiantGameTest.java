@@ -214,7 +214,7 @@ public final class SilverwoodGiantGameTest
             expect(giant.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 0.8D, "it should hardly budge when hit");
             expect(giant.getAttributeValue(Attributes.MOVEMENT_SPEED) <= 0.25D, "it should be slow");
             EntityDimensions size = giant.getType().getDimensions();
-            expect(size.width == 1.8F && size.height == 4.4F, "its hitbox should be 1.8 x 4.4, not " + size.width + " x " + size.height);
+            expect(size.width() == 1.8F && size.height() == 4.4F, "its hitbox should be 1.8 x 4.4, not " + size.width() + " x " + size.height());
             expect(giant.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER, "it should be a monster");
             expect(giant.look() == GiantMoments.DEFAULT && GiantMoments.DEFAULT == GiantMoments.HURLER,
                     "it should wear G1 (the Boulder-Hurler) unless told, not " + giant.look().id());
@@ -436,7 +436,7 @@ public final class SilverwoodGiantGameTest
             }
             ServerPlayer bystander = join(h, players, "giant_bystander", MIDDLE.offset(-12, 0, 10), GameType.SURVIVAL);
             ServerPlayer foe = join(h, players, "giant_foe", MIDDLE.offset(12, 0, 10), GameType.SURVIVAL);
-            AABB field = new AABB(h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(FIELD_SIZE, 12, FIELD_SIZE)));
+            AABB field = new AABB(Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(0, 0, 0))), Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(FIELD_SIZE, 12, FIELD_SIZE))));
             List<GiantBoulder> mine = new ArrayList<>();
             int[] waited = {0};
             h.startSequence()

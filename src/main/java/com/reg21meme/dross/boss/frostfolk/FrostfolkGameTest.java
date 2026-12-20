@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.frostfolk;
 
+import net.minecraft.world.item.ItemStack;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.golem.ColossusGameTest;
 import com.reg21meme.dross.boss.huntsman.Huntsman;
@@ -141,7 +142,7 @@ public final class FrostfolkGameTest
             FrostfolkSpawnEggItem egg = (FrostfolkSpawnEggItem) ModItems.FROSTFOLK_SPAWN_EGGS.get(kind).get();
             for (int i = 0; i < 40; i++)
             {
-                EntityType<?> type = egg.getType(null);
+                EntityType<?> type = egg.getType(new ItemStack(egg));
                 boolean ok = egg.roles().stream().anyMatch(r -> ModEntities.FROSTFOLK.get(r).get() == type);
                 if (!ok)
                 {
@@ -507,7 +508,10 @@ public final class FrostfolkGameTest
                         CommandSourceStack source = server.createCommandSourceStack().withLevel(level).withPermission(2)
                                 .withPosition(new Vec3(SHOWCASE_AT.getX() + 0.5D, feet, SHOWCASE_AT.getZ() + 0.5D))
                                 .withRotation(new Vec2(0.0F, 0.0F)).withSuppressedOutput();
-                        if (server.getCommands().performPrefixedCommand(source, "dross showcase frostfolk") != FolkRole.values().length)
+                        // PORT: performPrefixedCommand returns nothing in 1.21; the command's result comes back through a callback
+                        int[] result = {0};
+                        server.getCommands().performPrefixedCommand(source.withCallback((ok, r) -> result[0] = r), "dross showcase frostfolk");
+                        if (result[0] != FolkRole.values().length)
                         {
                             throw new GameTestAssertException("/dross showcase frostfolk didn't line up all "
                                     + FolkRole.values().length + " callings");

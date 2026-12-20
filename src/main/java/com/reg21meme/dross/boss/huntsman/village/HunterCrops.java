@@ -46,19 +46,19 @@ public final class HunterCrops
 
     public static Block frostroots()
     {
-        return new HardyCropBlock(BlockBehaviour.Properties.copy(Blocks.CARROTS).mapColor(MapColor.ICE),
+        return new HardyCropBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.CARROTS).mapColor(MapColor.ICE),
                 () -> ModItems.FROSTROOT.get());
     }
 
     public static Block snowLichen()
     {
-        return new HardyCropBlock(BlockBehaviour.Properties.copy(Blocks.CARROTS).mapColor(MapColor.SNOW),
+        return new HardyCropBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.CARROTS).mapColor(MapColor.SNOW),
                 () -> ModItems.SNOW_LICHEN.get());
     }
 
     public static Block rimeberryBush()
     {
-        return new RimeberryBushBlock(BlockBehaviour.Properties.copy(Blocks.SWEET_BERRY_BUSH).mapColor(MapColor.ICE),
+        return new RimeberryBushBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.SWEET_BERRY_BUSH).mapColor(MapColor.ICE),
                 () -> ModItems.RIMEBERRIES.get());
     }
 

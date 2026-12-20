@@ -123,6 +123,7 @@ public class Huntsman extends HuntMob
             return EntityDimensions.scalable(HuntsmanTuning.SLEEP_WIDTH, HuntsmanTuning.SLEEP_HEIGHT);
         }
         return this.isMounted() ? EntityDimensions.scalable(HuntsmanTuning.RIDER_WIDTH, HuntsmanTuning.RIDER_HEIGHT)
+                        .withEyeHeight(HuntsmanTuning.RIDER_EYES) // PORT: eye height now rides on the dimensions
                 : super.getDefaultDimensions(pose);
     }
 
@@ -145,12 +146,6 @@ public class Huntsman extends HuntMob
         Vec3 ahead = Vec3.directionFromRotation(0.0F, this.getYRot());
         return this.position().add(-ahead.x * HuntsmanTuning.SLEEP_HEAD_BACK, HuntsmanTuning.SLEEP_HEAD_UP,
                 -ahead.z * HuntsmanTuning.SLEEP_HEAD_BACK);
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions)
-    {
-        return this.isMounted() ? HuntsmanTuning.RIDER_EYES : super.getStandingEyeHeight(pose, dimensions);
     }
 
     /** In the saddle his head is up among branches the moose walks under: they don't smother him. */

@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.huntsman.trophy;
 
+import net.minecraft.world.ItemInteractionResult;
+import com.mojang.serialization.MapCodec;
 import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.boss.huntsman.trophy.client.HuntsmanTrophyParticles;
 import net.minecraft.core.BlockPos;
@@ -83,6 +85,9 @@ public class HuntsmanTrophyBlock extends BaseEntityBlock
         }
     }
 
+    /** PORT: 1.21 blocks name a codec (only used to describe the block type). */
+    public static final MapCodec<HuntsmanTrophyBlock> CODEC = simpleCodec(p -> new HuntsmanTrophyBlock());
+
     public HuntsmanTrophyBlock()
     {
         super(BlockBehaviour.Properties.of()
@@ -93,6 +98,12 @@ public class HuntsmanTrophyBlock extends BaseEntityBlock
                 .lightLevel(state -> HuntsmanTrophies.get(state.getValue(DESIGN)).model().light())
                 .pushReaction(PushReaction.DESTROY));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(DESIGN, 1));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec()
+    {
+        return CODEC;
     }
 
     @Override
@@ -145,20 +156,20 @@ public class HuntsmanTrophyBlock extends BaseEntityBlock
      *   <li>Players who can't build (adventure mode) can't turn it.</li>
      * </ul>
      */
+    // PORT: 1.21 split Block.use; useItemOn is called with whatever is in the hand (empty too), so it keeps the rules.
     @Override
-    @SuppressWarnings("deprecation")
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
-                                 BlockHitResult hit)
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit)
     {
         if (hand != InteractionHand.MAIN_HAND || !player.mayBuild())
         {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide)
         {
             cycle(level, pos, state, player);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     /** Server: turns the trophy at {@code pos} to its next design, with the click, the crunch and the puff. */

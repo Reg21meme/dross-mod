@@ -3,6 +3,9 @@ package com.reg21meme.dross.boss.huntsman.spear;
 import com.reg21meme.dross.registry.ModEntities;
 import com.reg21meme.dross.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,10 +16,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -47,8 +50,23 @@ public class ThrownMoonsilverSpear extends AbstractArrow
 
     public ThrownMoonsilverSpear(Level level, LivingEntity owner, ItemStack stack)
     {
-        super(ModEntities.MOONSILVER_SPEAR.get(), owner, level);
+        // PORT: 1.21 arrows take their pickup item and the weapon they came from; no weapon, so vanilla's
+        // projectile enchantment effects stay out (the spear's own are below, as before)
+        super(ModEntities.MOONSILVER_SPEAR.get(), owner, level, stack, null);
         this.spear = stack.copy();
+    }
+
+    @Override
+    protected ItemStack getDefaultPickupItem()
+    {
+        return new ItemStack(ModItems.MOONSILVER_SPEAR.get());
+    }
+
+    /** The level of {@code key} on the spear. */
+    private int level(net.minecraft.resources.ResourceKey<Enchantment> key)
+    {
+        Holder<Enchantment> holder = this.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+        return EnchantmentHelper.getItemEnchantmentLevel(holder, this.spear);
     }
 
     @Override
@@ -114,26 +132,27 @@ public class ThrownMoonsilverSpear extends AbstractArrow
     {
         Entity target = hit.getEntity();
         float damage = SpearTuning.THROW_DAMAGE;
-        if (target instanceof LivingEntity living)
+        Entity owner = this.getOwner();
+        DamageSource source = this.damageSources().trident(this, owner == null ? this : owner);
+        if (target instanceof LivingEntity living && this.level() instanceof ServerLevel server)
         {
             // Sharpness or Smite, and Impaling, which a thrown spear drives into anything (vanilla's only into sea
             // creatures, which the Dross hardly has: the user, October 25, 2026)
-            damage += EnchantmentHelper.getDamageBonus(this.spear, living.getMobType());
-            if (living.getMobType() != MobType.WATER)
+            // PORT: 1.21's damage enchantments are data; modifyDamage adds them (Impaling only on sea creatures), so
+            // Impaling's 2.5 a level is added here for everything else, as before
+            damage = EnchantmentHelper.modifyDamage(server, this.spear, living, source, damage);
+            if (!living.getType().is(EntityTypeTags.SENSITIVE_TO_IMPALING))
             {
-                damage += Enchantments.IMPALING.getDamageBonus(
-                        EnchantmentHelper.getItemEnchantmentLevel(Enchantments.IMPALING, this.spear), MobType.WATER);
+                damage += 2.5F * this.level(Enchantments.IMPALING);
             }
         }
-        Entity owner = this.getOwner();
-        DamageSource source = this.damageSources().trident(this, owner == null ? this : owner);
         this.dealtDamage = true;
         if (target.hurt(source, damage) && target.getType() != EntityType.ENDERMAN && target instanceof LivingEntity living)
         {
-            if (owner instanceof LivingEntity thrower)
+            if (owner instanceof LivingEntity && this.level() instanceof ServerLevel server)
             {
-                EnchantmentHelper.doPostHurtEffects(living, thrower);
-                EnchantmentHelper.doPostDamageEffects(thrower, living);
+                // PORT: 1.21's one call for the hit's after-effects (thorns, the weapon's own), was two
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(server, living, source, this.spear);
             }
             SpearFreeze.freeze(living, owner);
             this.doPostHurtEffects(living);
@@ -147,7 +166,7 @@ public class ThrownMoonsilverSpear extends AbstractArrow
     private void channel(Entity target, @Nullable Entity owner)
     {
         if (!(this.level() instanceof ServerLevel level) || !level.isThundering()
-                || !EnchantmentHelper.hasChanneling(this.spear))
+                || this.level(Enchantments.CHANNELING) <= 0)
         {
             return;
         }
@@ -162,7 +181,7 @@ public class ThrownMoonsilverSpear extends AbstractArrow
             bolt.moveTo(Vec3.atBottomCenterOf(at));
             bolt.setCause(owner instanceof ServerPlayer player ? player : null);
             level.addFreshEntity(bolt);
-            this.playSound(SoundEvents.TRIDENT_THUNDER, 5.0F, 1.0F);
+            this.playSound(SoundEvents.TRIDENT_THUNDER.value(), 5.0F, 1.0F);
         }
     }
 
@@ -193,7 +212,7 @@ public class ThrownMoonsilverSpear extends AbstractArrow
         super.readAdditionalSaveData(tag);
         if (tag.contains(TAG_SPEAR, 10))
         {
-            this.spear = ItemStack.of(tag.getCompound(TAG_SPEAR));
+            this.spear = ItemStack.parseOptional(this.registryAccess(), tag.getCompound(TAG_SPEAR));
         }
         this.dealtDamage = tag.getBoolean(TAG_DEALT);
     }
@@ -202,7 +221,10 @@ public class ThrownMoonsilverSpear extends AbstractArrow
     public void addAdditionalSaveData(CompoundTag tag)
     {
         super.addAdditionalSaveData(tag);
-        tag.put(TAG_SPEAR, this.spear.save(new CompoundTag()));
+        if (!this.spear.isEmpty())
+        {
+            tag.put(TAG_SPEAR, this.spear.save(this.registryAccess()));
+        }
         tag.putBoolean(TAG_DEALT, this.dealtDamage);
     }
 

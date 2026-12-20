@@ -83,7 +83,7 @@ public class Bola extends ThrowableItemProjectile
             Entity owner = this.getOwner();
             float scale = owner instanceof HuntMob h ? HuntFight.damageScale(h) : 1.0F;
             victim.hurt(this.damageSources().thrown(this, owner), HuntsmanTuning.BOLA_DAMAGE * scale);
-            victim.addEffect(new MobEffectInstance(ModEffects.SNARED.get(), HuntsmanTuning.BOLA_SNARE_TICKS, 0));
+            victim.addEffect(new MobEffectInstance(ModEffects.SNARED.getHolder().get(), HuntsmanTuning.BOLA_SNARE_TICKS, 0));
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
                     HuntsmanTuning.BOLA_SNARE_TICKS + HuntsmanTuning.BOLA_SLOW_TICKS, 0));
             victim.setDeltaMovement(0.0D, Math.min(0.0D, victim.getDeltaMovement().y), 0.0D);

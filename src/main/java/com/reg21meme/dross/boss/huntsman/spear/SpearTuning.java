@@ -24,11 +24,11 @@ public final class SpearTuning
     public static final int ENCHANTABILITY = 10;
     /** The enchantments it takes besides Unbreaking, Mending and Curse of Vanishing (MoonsilverSpearItem). Impaling
      * adds its damage to a thrown spear's hit on anything, not only sea creatures. */
-    public static final java.util.Set<net.minecraft.world.item.enchantment.Enchantment> EXTRA_ENCHANTMENTS = java.util.Set.of(
+    public static final java.util.Set<net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment>> EXTRA_ENCHANTMENTS = java.util.Set.of(
             net.minecraft.world.item.enchantment.Enchantments.SHARPNESS,
             net.minecraft.world.item.enchantment.Enchantments.SMITE,
             net.minecraft.world.item.enchantment.Enchantments.IMPALING,
-            net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING,
+            net.minecraft.world.item.enchantment.Enchantments.LOOTING,
             net.minecraft.world.item.enchantment.Enchantments.KNOCKBACK,
             net.minecraft.world.item.enchantment.Enchantments.CHANNELING);
 
