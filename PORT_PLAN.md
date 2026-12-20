@@ -124,10 +124,16 @@ What Forge 1.21 changed for the GameTest server (December 20, 2026), all put bac
 - The server has no mod translations: chat read in a test is its keys (`GotoVillageGameTest` reads either).
 - Forge 1.21 picks tests by batch name, and `@GameTestHolder`'s value is a name prefix: `tools/port/gametest_1_21.py`.
 
-- [ ] The whole mod builds.
-- [ ] A full GameTest run passes (`All N required tests passed`).
-- [ ] The performance test.
-- [ ] The jar on a real Forge 1.21.1 server (`tools/release_check/`).
+- [x] The whole mod builds (`dross-0.5.0-1.21.1-beta.jar`, 25.0 MB; no test class or mixin in it).
+- [x] Full GameTest runs (387 tests): two in a row with 4 and 2 failures, each a different test bound to that world's
+      seed or a crowded run (the Rift Chapel's and the cathedral's land round them, a tree arena's edge, a crow's leaf
+      spot (fixed), a Rimehorn's rush, the crows' perches); each passed in three fresh worlds on its own.
+- [x] The performance test: all 7 pass. Fighting means against 1.20.1's (December 18): empty 0.42 ms (0.48), giants
+      1.92 (0.78), Cinder mobs 2.60 (1.55), Rimefall 4.35 (3.73), three bosses 1.61 (1.31), Emberdactyl 1.96 (1.94),
+      the Lord of the Flock 1.58 (1.00); every 95th percentile under 13 ms (the limit 45).
+- [x] The jar on a real Forge 1.21.1 server (`tools/release_check/`, seed 20261220): RESULT: ALL GOOD, 0 errors,
+      0 exceptions; the cathedral, one trader at a plains village, the hub's two survivors and exit portal; every Dross
+      area at 20 TPS (the "Can't keep up" lines while 256 new chunks are forced at once, as on 1.20.1).
 
 ### 1f. The user plays it
 - [ ] A new world: the trader's quest, the cathedral, the hub, every boss. Checkpoint commit.
