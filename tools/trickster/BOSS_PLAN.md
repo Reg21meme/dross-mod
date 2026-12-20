@@ -551,3 +551,4 @@ the user: one got stuck on a fence post in the corn); wild crows don't. The corn
 Damage (the user, December 19, 2026): gourd bomb 4.5 hearts (+0.5) and Poison II 5 s on whatever it hits; scythe throw
 4.2 (+1.2) and its poison Poison II; crow line 2 (+0.5); crow peck 2.5 (+1); the Last Laugh's copies' rakes Poison II
 6 s, and the clouds they leave Poison II for 8 s (Poison I, 3 s before).
+His swipe's rakes +0.5 hearts (4 / 4.5 / 5); stage 2's damage x1.2 (x1.15 before), stage 3 x1.3 (the user, December 19, 2026).

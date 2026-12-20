@@ -30,8 +30,8 @@ public final class TricksterTuning
     /** The stage lines: a share of his full health (100-80%, 80-37.5%, 37.5-0%). A hit never takes him past one. */
     public static final float STAGE2_SHARE = 0.8F;
     public static final float STAGE3_SHARE = 0.375F;
-    /** His moves' damage, times this by stage (BOSS_PLAN: stage 2 x1.15, stage 3 x1.3). */
-    public static final float[] DAMAGE_SCALE = {1.0F, 1.15F, 1.3F};
+    /** His moves' damage, times this by stage (stage 2 x1.2, stage 3 x1.3; stage 2 was x1.15 until December 19, 2026). */
+    public static final float[] DAMAGE_SCALE = {1.0F, 1.2F, 1.3F};
 
     // ---------------------------------------------------------------- waking
 
@@ -133,10 +133,10 @@ public final class TricksterTuning
     /** Each rake hits everything within this reach (from his middle to their box) in this arc (degrees, in front). */
     public static final double SWIPE_REACH = 4.5D;
     public static final float SWIPE_ARC = 150.0F;
-    /** The rakes' damage: left 3.5 hearts, right 4, the third (stage 3) 4.5. */
-    public static final float SWIPE_DAMAGE_1 = 7.0F;
-    public static final float SWIPE_DAMAGE_2 = 8.0F;
-    public static final float SWIPE_DAMAGE_3 = 9.0F;
+    /** The rakes' damage: left 4 hearts, right 4.5, the third (stage 3) 5 (each +0.5: the user, December 19, 2026). */
+    public static final float SWIPE_DAMAGE_1 = 8.0F;
+    public static final float SWIPE_DAMAGE_2 = 9.0F;
+    public static final float SWIPE_DAMAGE_3 = 10.0F;
     /** Knocked back this hard (and up this much). */
     public static final double SWIPE_KNOCKBACK = 0.9D;
     public static final double SWIPE_LIFT = 0.25D;
