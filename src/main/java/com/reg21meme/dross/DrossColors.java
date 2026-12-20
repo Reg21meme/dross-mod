@@ -685,6 +685,14 @@ public final class DrossColors {
     /** "Magic protects this block." over the hotbar, mining a boss's home before beating it (pale electric blue, like
      *  the land wards' line). Used in boss/BossGrounds. */
     public static final int BOSS_GROUNDS_TEXT = PALETTE_HIGHLIGHT;
+    /** The health tags over the Dross's bosses (/dross health_tags, boss/BossHealthTags): the heart, the numbers by how
+     *  much health is left (over 60%, over 30%, the rest), the slash and full health, and the dark plate behind them. */
+    public static final int BOSS_HEALTH_TAG_HEART = 0xFF3B3B;
+    public static final int BOSS_HEALTH_TAG_HIGH = 0x6BE36B;
+    public static final int BOSS_HEALTH_TAG_MID = 0xFFD23F;
+    public static final int BOSS_HEALTH_TAG_LOW = 0xFF5A3C;
+    public static final int BOSS_HEALTH_TAG_MAX = 0xD0D4DC;
+    public static final int BOSS_HEALTH_TAG_PLATE = 0x000000;
 
     /**
      * The elemental knights' spawn eggs (boss/knight/KnightKind, November 2026): each knight's armour for the egg, its

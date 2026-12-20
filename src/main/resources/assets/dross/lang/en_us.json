@@ -998,5 +998,9 @@
   "subtitles.dross.frostfolk_elder.hurt": "Frostfolk elder hurts",
   "subtitles.dross.frostfolk_elder.death": "Frostfolk elder dies",
   "subtitles.dross.huntsman.bola_release": "Bola flies",
-  "subtitles.dross.huntsman.bola_snare": "Bola snares"
+  "subtitles.dross.huntsman.bola_snare": "Bola snares",
+  "commands.dross.health_tags.on": "Boss health tags on: you'll see each Dross boss's health over its head.",
+  "commands.dross.health_tags.off": "Boss health tags off.",
+  "commands.dross.health_tags.status_on": "Boss health tags are on. /dross health_tags off to hide them.",
+  "commands.dross.health_tags.status_off": "Boss health tags are off. /dross health_tags on to show them."
 }

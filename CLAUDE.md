@@ -253,6 +253,10 @@ rats`).
      barrier falling in front of you): on show only, nobody's quest changes.
    - `quest <action>`: quest progress (`quest status`, `quest reset`, `quest complete`; the Blind Oracle's quests, step 19: `quest skip`, `quest set <quest>`).
    - `rage <action>`: the Rage Wand's teams by command (`rage team <targets> <team>`, `rage clear <targets>`).
+   - `health_tags [on|off]`: each Dross boss's health as numbers over its head, for that player only, off by default,
+     no cheats needed (the boss area's `boss/BossHealthTags`, `BossHealthTagsMessage`, `boss/client/BossHealthTagsClient`;
+     December 19, 2026). Every `DrossBoss` shows one (`showsHealthTag`, `tagHealth`): never a showcase one, the Wild
+     Hunt's shared bar over the moose, none over the Lord of the Flock while its clones are out.
    - `siege <action>`: the Fallen Cathedral's siege (`siege status`, `siege reset`, `siege break`; step 3).
 10. **Making a new boss (or mini-boss): follow [`BOSS_GUIDE.md`](BOSS_GUIDE.md)** step by step: questions up front, a separate linked copy if other sessions are working, a Python generator in `tools/<boss>/` reusing the golem kit, checking every preview yourself, the Java and showcase commands, GameTests, the in-game photo check (`tools/photo_booth/`), the hand-over, and the docs after the user's pick. **Every boss's previews go in its own folder, `boss-previews/<biome>/<boss>/`**, in the folder of the biome it lives in (`cinder_wastes/cinder_colossus/`, `blightwood/rat_king/`, `rimefall/`; the user's request, October 18) (minions in a subfolder); nothing goes straight into `boss-previews/`.
 

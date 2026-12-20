@@ -65,4 +65,22 @@ public interface DrossBoss
     {
         return null;
     }
+
+    /** Whether a health tag shows over it ({@link BossHealthTags}): not for a showcase one. */
+    default boolean showsHealthTag()
+    {
+        return this.followsBossRules();
+    }
+
+    /** The health its tag shows (the Wild Hunt's shared bar, for the pair in stage 1). */
+    default float tagHealth()
+    {
+        return ((LivingEntity) this).getHealth();
+    }
+
+    /** The full health its tag shows. */
+    default float tagMaxHealth()
+    {
+        return ((LivingEntity) this).getMaxHealth();
+    }
 }

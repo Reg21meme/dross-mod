@@ -382,6 +382,14 @@ public final class DrossCommand
                                 // the Rotting Field with a real dormant Lord of the Flock on his post (never locked)
                                 .then(Commands.literal("trickster")
                                         .executes(context -> TricksterFieldCommands.arena(context.getSource())))))
+                // Health tags over the Dross's bosses, for this player only, off by default (the boss area's
+                // BossHealthTags); no cheats needed: it shows nothing the boss bar doesn't.
+                .then(Commands.literal("health_tags")
+                        .executes(context -> com.reg21meme.dross.boss.BossHealthTags.status(context.getSource()))
+                        .then(Commands.literal("on").executes(context ->
+                                com.reg21meme.dross.boss.BossHealthTags.set(context.getSource(), true)))
+                        .then(Commands.literal("off").executes(context ->
+                                com.reg21meme.dross.boss.BossHealthTags.set(context.getSource(), false))))
                 // The Rage Wand's teams by command: rage team <targets> <team>, rage clear <targets> (the logic lives in
                 // the boss area's RageCommands).
                 .then(Commands.literal("rage")

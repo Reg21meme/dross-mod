@@ -756,6 +756,30 @@ public abstract class HuntMob extends PathfinderMob implements GeoEntity, RageLe
         return !this.showcase && this.homeVillage != 0L ? com.reg21meme.dross.quest.oracle.OracleBoss.HUNTSMAN : null;
     }
 
+    /** In the Wild Hunt one tag, the shared bar's, over the moose (him in the saddle has none); after it each its own. */
+    @Override
+    public boolean showsHealthTag()
+    {
+        if (!this.followsBossRules())
+        {
+            return false;
+        }
+        return !this.stage.sharesBar() || this instanceof AlphaMoose || HuntFight.mooseOf(this) == null;
+    }
+
+    @Override
+    public float tagHealth()
+    {
+        AlphaMoose moose = HuntFight.mooseOf(this);
+        return this.stage.sharesBar() && moose != null ? moose.wildHunt : this.getHealth();
+    }
+
+    @Override
+    public float tagMaxHealth()
+    {
+        return this.stage.sharesBar() && HuntFight.mooseOf(this) != null ? HuntFight.wildHuntMax(this) : this.getMaxHealth();
+    }
+
     /** In the Wild Hunt a hit is capped against their shared bar's full health, after it each against its own. */
     @Override
     public float hitCapHealth()

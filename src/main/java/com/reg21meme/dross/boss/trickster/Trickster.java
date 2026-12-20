@@ -308,6 +308,13 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         return out;
     }
 
+    /** No health tag while his clones are out (it would give him away among them). */
+    @Override
+    public boolean showsHealthTag()
+    {
+        return this.followsBossRules() && this.clones().isEmpty();
+    }
+
     /** His look (stage 3's red, or his green) on his clones and his crows out flying (server side). */
     private void shareLook()
     {

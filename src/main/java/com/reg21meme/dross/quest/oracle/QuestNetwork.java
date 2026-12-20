@@ -19,7 +19,8 @@ import org.slf4j.Logger;
  * The quest area's network channel, {@code dross:quest} (the mod's first). Its messages, all server to client:
  * {@link OracleSyncMessage} (a player's quest markers, the Oracle's and the Dross Trader's, which locked lands are open
  * for them and which barriers they've seen fall), {@link OracleSpellMessage} (the Oracle casts his spell), {@link LandFallMessage} (a barrier falls) and the
- * boss area's {@link BossGroundsMessage} (the protected grounds near a player that they may not break).
+ * boss area's {@link BossGroundsMessage} (the protected grounds near a player that they may not break) and
+ * {@code BossHealthTagsMessage} (the Dross bosses' health near a player who turned on /dross health_tags).
  * Registered in common setup (this class's own mod-bus subscriber).
  */
 @Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -28,7 +29,7 @@ public final class QuestNetwork
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Bump when a message's layout changes: client and server must match. */
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Dross.MODID, "quest"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -69,6 +70,11 @@ public final class QuestNetwork
                 .encoder(BossGroundsMessage::encode)
                 .decoder(BossGroundsMessage::decode)
                 .consumerMainThread(BossGroundsMessage::handle)
+                .add();
+        CHANNEL.messageBuilder(com.reg21meme.dross.boss.BossHealthTagsMessage.class, 4, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.reg21meme.dross.boss.BossHealthTagsMessage::encode)
+                .decoder(com.reg21meme.dross.boss.BossHealthTagsMessage::decode)
+                .consumerMainThread(com.reg21meme.dross.boss.BossHealthTagsMessage::handle)
                 .add();
     }
 
