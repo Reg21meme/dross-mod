@@ -1,3 +1,32 @@
+# The Dross 0.5.0: the Lord of the Flock
+
+**Start a new world** for the full update: the Lord of the Flock's rotting fields only appear in land that hasn't been
+made yet.
+
+## A new boss: the Lord of the Flock
+
+- **A scarecrow that hangs on its post in a rotting field in Blightwood**, among dead corn, a broken fence and decoy
+  scarecrows, until you come too close. One field in every three Blightwood areas, out forever.
+- **Three stages, 350 health.** It swipes with its sleeves, dashes in from afar, throws its scythe like a boomerang,
+  lobs poison gourd bombs (one, then two, then three at once), sets its crows on you, and in later stages raises dead
+  corn to stalk you through, fires a line of crows, rips its coat open into a torrent of crows, and turns blood red.
+- **Copies of itself:** a field of scarecrow copies (hit a fake and it bursts into poison), copies hanging on posts round
+  you, and at 10% health the Last Laugh, when seven copies burst out of it and come for you. Only the real one has crows.
+- **The Plague Crow**, its crows, also lives wild in Blightwood, the Silverwood Forest and the Cinder Wastes.
+- **Its quest:** the Blind Oracle sends you after it once the Emberdactyl is beaten. Beat it for **"The Last Laugh"**.
+- **Its trophies:** five poses, right-click to change them.
+- Its own boss bar (three looks), spawn egg and sounds.
+
+## Boss health tags
+
+- Type **`/dross health_tags on`** to see each Dross boss's health as numbers over its head. Only you see them, it
+  works without cheats, and `/dross health_tags off` hides them again.
+
+## Smaller changes
+
+- The Blind Oracle's last words after the Emberdactyl are new.
+- The mod's icon is the Lord of the Flock's head.
+
 # The Dross 0.4.0: the quest update
 
 **Start a new world** for the full update: the knight ruins only appear in land that hasn't been made yet.
