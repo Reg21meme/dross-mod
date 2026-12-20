@@ -388,6 +388,16 @@ JAG_BAND = 24                   # only computed within this many blocks of the s
 # --- The biome gates (how far in climate noise a biome's land shape fades in across its border) ------------------------
 GATE_HALF_WIDTH = 0.05          # heat and rot: +-0.05 round the border (about 110 blocks)
 MOUNTAIN_GATE_WIDTH = 0.10      # the Gravecrags' rock grows in over 0.10 outside its border
+# No small Gravecrags (the user, December 20, 2026: "this small ass gravecrags spawned in ... at least for the gravecrags
+# make sure this doesn't happen"; the other biomes may keep their small patches). A Gravecrags region (connected land
+# above the border) smaller than this is taken out of the climate noise, so its biome AND its rocky uplift go
+# (dross:min_region_area, dimension/worldgen/MinRegionArea.java). 90000 is a 300 x 300 square (a circle 338 across);
+# measured on 16 seeds of 16384 x 16384 blocks it takes out 54% of the regions (every one under 90000, none
+# of the big ranges) and 10% of the Gravecrags' area (see TERRAIN_DESIGN.md).
+MOUNTAIN_MIN_AREA = 90000       # blocks squared: smaller Gravecrags regions don't exist
+MOUNTAIN_REGION_CELL = 16       # the size is measured on a grid this many blocks apart (a multiple of 4; the code samples
+                                # ~MOUNTAIN_MIN_AREA / cell^2 = 352 grid points for a big region, so keep it small enough)
+MOUNTAIN_FLOOR_BELOW = 0.0003   # a removed patch's value is set this far under the border (more than one climate step)
 
 
 # =====================================================================================================================
@@ -554,6 +564,17 @@ def hub_falloff(inner, outer):
               "inner_radius": float(inner), "outer_radius": float(outer)})
 
 
+def min_region_area(f, threshold, floor_below, min_area, cell):
+    """dross:min_region_area (dimension/worldgen/MinRegionArea.java): f without its islands above `threshold` smaller than
+    `min_area` blocks squared (their value becomes threshold - floor_below). `cell` is the size grid the area is measured on."""
+    if f.three_d:
+        fail("min_region_area only works on functions that don't depend on y")
+    if cell % 4 != 0 or cell <= 0:
+        fail(f"min_region_area's cell ({cell}) must be a positive multiple of 4")
+    return F({"type": "dross:min_region_area", "argument": f.json, "threshold": float(threshold),
+              "floor_below": float(floor_below), "min_area": float(min_area), "cell": int(cell)})
+
+
 def flat(f):
     """Cache a 2D function per chunk (Minecraft computes it once per 4x4 column and reuses it)."""
     if f.three_d:
@@ -607,9 +628,13 @@ def terrain(thresholds):
     # heat: zero in the core (neither hot nor cold). (1 - core) comes first so the noise isn't even computed there.
     heat = register("climate/heat", flat(clamp(mul(1.0 - core, climate("heat", CLIMATE_XZ_SCALE)), -lim, lim)))
     rot = register("climate/rot", flat(clamp(climate("rot", CLIMATE_XZ_SCALE) - CORE_PUSH * core, -lim, lim)))
-    mountain = register("climate/mountain", flat(clamp(
+    # (the raw field has no cache of its own: MinRegionArea reads it at many points, and the cached `mountain` below is
+    # what everything else uses)
+    mountain_raw = register("climate/mountain_raw", clamp(
         climate("mountain", CLIMATE_XZ_SCALE) - MOUNTAIN_PUSH * no_mountain + MOUNTAIN_RING_BOOST * mountain_ring,
-        -lim, lim)))
+        -lim, lim))
+    mountain = register("climate/mountain", flat(min_region_area(
+        mountain_raw, quantized(t_mtn) / 10000.0, MOUNTAIN_FLOOR_BELOW, MOUNTAIN_MIN_AREA, MOUNTAIN_REGION_CELL)))
 
     # Gates: how much of each biome's land shape applies (0 to 1), fading in across its border. Priority: Gravecrags,
     # then hot / cold, then rot; each gate is multiplied down by the ones before it.

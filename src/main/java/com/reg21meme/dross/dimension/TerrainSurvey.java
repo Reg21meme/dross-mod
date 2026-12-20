@@ -67,6 +67,9 @@ final class TerrainSurvey
      * @param nearest       how far from the hub each biome's nearest sample is (Double.MAX_VALUE if none within NEAR_HALF)
      * @param heights       each biome's heights (null if too few samples)
      * @param peaks         the top of each mountain range in the height window
+     * @param smallestGravecrags the area (blocks squared) of the smallest Gravecrags region in the far window (8-neighbour
+     *                      connected, leaving out those touching its edge; Double.MAX_VALUE if there is none): the Gravecrags
+     *                      have no small patches (worldgen.py's MOUNTAIN_MIN_AREA)
      * @param minHeight     lowest ground in the height window
      * @param maxHeight     highest
      * @param hubRange      the natural ground under the hub's footprint and margin: highest minus lowest (rounded down)
@@ -74,7 +77,7 @@ final class TerrainSurvey
      * @param hubSlope      ...the biggest difference between two neighbouring columns
      */
     record SeedStats(long seed, double[] shares, double otherShare, Regions[] regions, double[] nearest, Heights[] heights, List<Double> peaks,
-                     double minHeight, double maxHeight, int hubRange, double hubStd, int hubSlope)
+                     double smallestGravecrags, double minHeight, double maxHeight, int hubRange, double hubStd, int hubSlope)
     {
         double allSilverwoodRadius()
         {
@@ -110,6 +113,7 @@ final class TerrainSurvey
             {
                 s.append(String.format(Locale.ROOT, " %s %.0f", name(b), regions[b].weightedSize()));
             }
+            s.append(String.format(Locale.ROOT, "; smallest Gravecrags region %.0f blocks squared", smallestGravecrags));
             s.append(String.format(Locale.ROOT, "; heights %.0f..%.0f; %d mountain ranges, peaks %s; hub ground range %d, std %.2f, steepest step %d",
                     minHeight, maxHeight, peaks.size(), peaks.stream().map(p -> String.valueOf(Math.round(p))).toList(), hubRange, hubStd, hubSlope));
             return s.toString();
@@ -241,7 +245,8 @@ final class TerrainSurvey
                 }
             }
         }
-        return new SeedStats(probe.seed, shares, other, regions, nearest, heights, peaks, min, max, hi - lo, Math.sqrt(var), slope);
+        double smallestGravecrags = smallestRegionArea(far, n, n, GRAVECRAGS, FAR_CELL);
+        return new SeedStats(probe.seed, shares, other, regions, nearest, heights, peaks, smallestGravecrags, min, max, hi - lo, Math.sqrt(var), slope);
     }
 
     /** The biome of every cell of a grid (row by row: index = row * width + column), sampled at each cell's corner. */
@@ -260,7 +265,7 @@ final class TerrainSurvey
     /** The regions of one biome in a grid (4-neighbour connected), leaving out those touching the grid's edge. */
     static Regions regions(int[] grid, int width, int depth, int biome, int cell)
     {
-        List<Integer> sizes = components(grid, width, depth, biome, true, null);
+        List<Integer> sizes = components(grid, width, depth, biome, true, null, false);
         if (sizes.isEmpty())
         {
             return Regions.NONE;
@@ -283,11 +288,18 @@ final class TerrainSurvey
         return new Regions(sizes.size(), diameters[diameters.length / 2], weighted, diameters[diameters.length - 1]);
     }
 
+    /** The area (blocks squared) of the smallest 8-neighbour connected region of one biome in a grid, leaving out those touching the edge. */
+    static double smallestRegionArea(int[] grid, int width, int depth, int biome, int cell)
+    {
+        List<Integer> sizes = components(grid, width, depth, biome, true, null, true);
+        return sizes.isEmpty() ? Double.MAX_VALUE : sizes.stream().mapToInt(Integer::intValue).min().getAsInt() * (double) cell * cell;
+    }
+
     /** The top of every mountain range (a Gravecrags region of at least MOUNTAIN_MIN_SIDE^2 blocks) in a height grid. */
     static List<Double> mountainPeaks(int[] biomes, double[] heights, int size)
     {
         List<int[]> members = new ArrayList<>();
-        components(biomes, size, size, GRAVECRAGS, false, members);
+        components(biomes, size, size, GRAVECRAGS, false, members, false);
         int minCells = MOUNTAIN_MIN_SIDE * MOUNTAIN_MIN_SIDE / (HEIGHT_CELL * HEIGHT_CELL);
         List<Double> peaks = new ArrayList<>();
         for (int[] cells : members)
@@ -308,9 +320,11 @@ final class TerrainSurvey
 
     /**
      * The 4-neighbour connected regions of {@code biome} in the grid: their sizes (cells), and if {@code members} isn't
-     * null each region's cell indexes. {@code dropEdge} leaves out regions touching the grid's edge.
+     * null each region's cell indexes. {@code dropEdge} leaves out regions touching the grid's edge; {@code diagonals} joins
+     * cells that only touch at a corner too (8 neighbours).
      */
-    private static List<Integer> components(int[] grid, int width, int depth, int biome, boolean dropEdge, List<int[]> members)
+    private static List<Integer> components(int[] grid, int width, int depth, int biome, boolean dropEdge, List<int[]> members,
+                                            boolean diagonals)
     {
         boolean[] seen = new boolean[grid.length];
         int[] queue = new int[grid.length];
@@ -342,6 +356,26 @@ final class TerrainSurvey
                     {
                         seen[o] = true;
                         queue[tail++] = o;
+                    }
+                }
+                if (diagonals)
+                {
+                    for (int dz = -1; dz <= 1; dz += 2)
+                    {
+                        for (int dx = -1; dx <= 1; dx += 2)
+                        {
+                            int nx = x + dx;
+                            int nz = z + dz;
+                            if (nx >= 0 && nx < width && nz >= 0 && nz < depth)
+                            {
+                                int o = nz * width + nx;
+                                if (!seen[o] && grid[o] == biome)
+                                {
+                                    seen[o] = true;
+                                    queue[tail++] = o;
+                                }
+                            }
+                        }
                     }
                 }
             }

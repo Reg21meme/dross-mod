@@ -50,6 +50,8 @@ import org.slf4j.Logger;
  *   <li>a column of the generator's own blocks has a gap (air) anywhere under its top block (no caves or overhangs);</li>
  *   <li>at the corners of the generator's 4x4 cells, its own height differs from the noise's height by more than 1 block
  *       where the ground is smooth, or more than 9 on rough rock;</li>
+ *   <li>any Gravecrags region far from the hub (any seed) is smaller than {@value #MIN_GRAVECRAGS_AREA} blocks squared (no small
+ *       Gravecrags: the user, December 20, 2026; {@code MOUNTAIN_MIN_AREA} in worldgen.py);</li>
  *   <li>sampling the same places in a different order on several threads gives a different biome anywhere.</li>
  * </ol>
  * {@link #findNearestFindsEveryBiome} checks {@code /dross goto biome}'s search, and that the Dross registers exactly its
@@ -70,6 +72,8 @@ public final class TerrainSamplingGameTest
     private static final double[] SHARE_MAIN = {0.09D, 0.20D};
     private static final double[] REGION_MAIN = {400.0D, 800.0D};
     private static final int EVERY_BIOME_WITHIN = 1500;
+    /** No Gravecrags region is smaller than this (blocks squared): worldgen.py's MOUNTAIN_MIN_AREA (90000), less a tenth for rounding. */
+    static final int MIN_GRAVECRAGS_AREA = 81000;
     private static final int HEIGHT_MIN = 30;
     private static final int HEIGHT_MAX = 290;
     private static final double[] PEAK_MEDIAN = {225.0D, 265.0D};
@@ -232,6 +236,11 @@ public final class TerrainSamplingGameTest
                             + TerrainSurvey.NEAR_HALF : String.format(Locale.ROOT, "%.0f", stats.nearest()[b])) + " blocks from the hub (at most "
                             + EVERY_BIOME_WITHIN + ")");
                 }
+            }
+            if (stats.smallestGravecrags() < MIN_GRAVECRAGS_AREA)
+            {
+                problems.add(String.format(Locale.ROOT, "%s: a Gravecrags region only %.0f blocks squared (at least %d: no small Gravecrags)", who,
+                        stats.smallestGravecrags(), MIN_GRAVECRAGS_AREA));
             }
             if (stats.hubRange() > HUB_RANGE || stats.hubStd() > HUB_STD || stats.hubSlope() > HUB_STEP)
             {

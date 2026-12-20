@@ -29,6 +29,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "src", "main", "resources", "data")
 WORLDGEN = os.path.join(DATA, "dross", "worldgen")
 COLORS_JAVA = os.path.join(ROOT, "src", "main", "java", "com", "reg21meme", "dross", "DrossColors.java")
+REGION_MARGIN = 1024              # dross:min_region_area looks this far beyond the window for the rest of a region
 MOUNTAIN_MIN_AREA = 256 * 256     # a Gravecrags region at least this big (blocks^2) counts as a mountain range for its peak
 BIOMES = ["silverwood_forest", "cinder_wastes", "blightwood", "rimefall", "gravecrags"]
 PREVIEW_COLOR_NAMES = {"silverwood_forest": "PREVIEW_SILVERWOOD", "cinder_wastes": "PREVIEW_CINDER",
@@ -193,9 +194,32 @@ class World:
             dz = z - node.get("center_z", 0.0)
             s = np.clip((np.sqrt(dx * dx + dz * dz) - node["inner_radius"]) / (node["outer_radius"] - node["inner_radius"]), 0, 1)
             return 1.0 - s * s * (3.0 - 2.0 * s)
+        if t == "min_region_area":
+            return self.min_region_area(node, x, z, cache)
         if t == "constant":
             return np.full(x.shape, float(node["argument"]))
         raise ValueError("unsupported density function " + node["type"])
+
+    def min_region_area(self, node, x, z, cache):
+        """dross:min_region_area (dimension/worldgen/MinRegionArea.java), the same way: the raw field's grid points (`cell`
+        blocks apart) at or above `threshold` are joined to their 8 neighbours; a group of at least min_area / cell^2
+        points is a big region; a column is in one if any of the four grid points round it is. Anything else at or above
+        the threshold is cut down to threshold - floor_below. Regions are only seen inside the window and a margin round
+        it (REGION_MARGIN), so a region the window cuts across may count as small: use windows far bigger than a region."""
+        value = self.evaluate(node["argument"], x, z, cache)
+        thr, cell = node["threshold"], node["cell"]
+        i_lo, i_hi = int(np.floor(x.min() / cell)) - REGION_MARGIN // cell, int(np.floor(x.max() / cell)) + 1 + REGION_MARGIN // cell
+        j_lo, j_hi = int(np.floor(z.min() / cell)) - REGION_MARGIN // cell, int(np.floor(z.max() / cell)) + 1 + REGION_MARGIN // cell
+        gx, gz = np.meshgrid(np.arange(i_lo, i_hi + 1) * float(cell), np.arange(j_lo, j_hi + 1) * float(cell))
+        inside = self.evaluate(node["argument"], gx, gz, {}) >= thr
+        lab, n = ndimage.label(inside, structure=np.ones((3, 3)))
+        counts = np.bincount(lab.ravel(), minlength=n + 1)
+        min_points = max(1, int(math.ceil(node["min_area"] / (cell * cell))))
+        big = (counts[lab] >= min_points) & inside       # rows are z, columns are x
+        i0 = np.floor(x / cell).astype(np.int64) - i_lo
+        j0 = np.floor(z / cell).astype(np.int64) - j_lo
+        near = big[j0, i0] | big[j0, i0 + 1] | big[j0 + 1, i0] | big[j0 + 1, i0 + 1]
+        return np.where((value < thr) | near, value, np.minimum(value, thr - node["floor_below"]))
 
     def spline(self, spl, x, z, cache):
         if isinstance(spl, (int, float)):

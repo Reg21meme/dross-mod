@@ -3,6 +3,7 @@ package com.reg21meme.dross.registry;
 import com.mojang.serialization.MapCodec;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.dimension.worldgen.HubFalloff;
+import com.reg21meme.dross.dimension.worldgen.MinRegionArea;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraftforge.registries.DeferredRegister;
@@ -17,6 +18,10 @@ public final class ModDensityFunctions
     // Dimension area: dross:hub_falloff, 1 near the hub at Dross 0, 0 and 0 far away (shapes the land round the hub)
     public static final RegistryObject<MapCodec<? extends DensityFunction>> HUB_FALLOFF =
             DENSITY_FUNCTION_TYPES.register("hub_falloff", HubFalloff.CODEC::codec);
+
+    // Dimension area: dross:min_region_area, a 2D field without its small islands (no small Gravecrags patches)
+    public static final RegistryObject<MapCodec<? extends DensityFunction>> MIN_REGION_AREA =
+            DENSITY_FUNCTION_TYPES.register("min_region_area", MinRegionArea.CODEC::codec);
 
     private ModDensityFunctions() {}
 }
