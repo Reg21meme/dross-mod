@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.huntsman.trophy;
 
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.core.component.DataComponents;
 import com.reg21meme.dross.boss.trophy.TrophyRewards;
 import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModItems;
@@ -82,7 +84,6 @@ public final class HuntsmanTrophies
     public static final String TOOLTIP_KEY = "block.dross.huntsman_trophy.tooltip";
     public static final String HINT_KEY = "block.dross.huntsman_trophy.hint";
     /** The item tag vanilla uses to give a placed block its properties (and loot tables' copy_state fills in). */
-    private static final String BLOCK_STATE_TAG = BlockItem.BLOCK_STATE_TAG;
 
     /**
      * One trophy design.
@@ -123,9 +124,8 @@ public final class HuntsmanTrophies
         public ItemStack stack()
         {
             ItemStack stack = new ItemStack(ModItems.HUNTSMAN_TROPHY.get());
-            CompoundTag state = new CompoundTag();
-            state.putString(HuntsmanTrophyBlock.DESIGN.getName(), Integer.toString(this.number));
-            stack.getOrCreateTag().put(BLOCK_STATE_TAG, state);
+            // PORT: 1.21 keeps an item's block state in the BLOCK_STATE component (it was the BlockStateTag tag).
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(HuntsmanTrophyBlock.DESIGN, this.number));
             return stack;
         }
 
@@ -178,12 +178,13 @@ public final class HuntsmanTrophies
     /** The design of a trophy item (design 1 if it doesn't say, for example from {@code /give}). */
     public static int designOf(ItemStack stack)
     {
-        CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(BLOCK_STATE_TAG))
+        BlockItemStateProperties props = stack.get(DataComponents.BLOCK_STATE);
+        String name = HuntsmanTrophyBlock.DESIGN.getName();
+        if (props == null || !props.properties().containsKey(name))
         {
             return 1;
         }
-        String value = tag.getCompound(BLOCK_STATE_TAG).getString(HuntsmanTrophyBlock.DESIGN.getName());
+        String value = props.properties().get(name);
         try
         {
             return get(Integer.parseInt(value)).number();

@@ -127,6 +127,12 @@ public class HuntSpear extends AbstractArrow
     }
 
     @Override
+    protected ItemStack getDefaultPickupItem()
+    {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
     protected SoundEvent getDefaultHitGroundSoundEvent()
     {
         return SoundEvents.TRIDENT_HIT_GROUND;

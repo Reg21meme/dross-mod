@@ -11,6 +11,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,7 +54,7 @@ public final class SilverwoodGiants
     @SubscribeEvent
     public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
     {
-        event.register(ModEntities.SILVERWOOD_GIANT.get(), SpawnPlacements.Type.ON_GROUND,
+        event.register(ModEntities.SILVERWOOD_GIANT.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SilverwoodGiants::checkSpawn,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
     }

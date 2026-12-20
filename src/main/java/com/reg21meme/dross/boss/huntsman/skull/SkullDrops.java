@@ -1,6 +1,11 @@
 package com.reg21meme.dross.boss.huntsman.skull;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,6 +26,20 @@ public final class SkullDrops
     public static void always(LivingEntity body, Item skull)
     {
         body.spawnAtLocation(new ItemStack(skull));
+    }
+
+    /**
+     * The killer's Looting level. PORT: 1.21 no longer hands dropCustomDeathLoot a looting number, so it's read from
+     * the attacker's gear here (the same Looting level the old number was).
+     */
+    public static int looting(ServerLevel level, DamageSource source)
+    {
+        if (!(source.getEntity() instanceof LivingEntity attacker))
+        {
+            return 0;
+        }
+        return EnchantmentHelper.getEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.LOOTING), attacker);
     }
 
     /** A bull moose's or a Rimehorn's, rolled. */

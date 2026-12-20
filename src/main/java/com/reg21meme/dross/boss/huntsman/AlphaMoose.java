@@ -7,6 +7,7 @@ import com.reg21meme.dross.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -267,10 +268,11 @@ public class AlphaMoose extends HuntMob
     }
 
     /** The rider's hitbox sits over its back ({@link HuntsmanTuning#RIDER_SEAT}); his model is drawn on its ground. */
+    // PORT: 1.21 replaced getPassengersRidingOffset with attachment points: the same seat height.
     @Override
-    public double getPassengersRidingOffset()
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale)
     {
-        return HuntsmanTuning.RIDER_SEAT;
+        return new Vec3(0.0D, HuntsmanTuning.RIDER_SEAT, 0.0D);
     }
 
     /** The rider sits over its back, facing exactly the way it faces (his body, his head). */
@@ -293,9 +295,10 @@ public class AlphaMoose extends HuntMob
 
     /** Its skull, every time it dies fighting ({@link SkullDrops}: a fight broken off and won again gives another). */
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit)
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit)
     {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        int looting = SkullDrops.looting(level, source);
         if (!this.isShowcase())
         {
             SkullDrops.always(this, ModItems.ALPHA_MOOSE_SKULL.get());

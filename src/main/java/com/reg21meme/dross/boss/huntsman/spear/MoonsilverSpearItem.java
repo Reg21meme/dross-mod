@@ -1,7 +1,5 @@
 package com.reg21meme.dross.boss.huntsman.spear;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 import com.reg21meme.dross.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -13,7 +11,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.Vanishable;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -36,27 +34,20 @@ import java.util.List;
  * like one ({@link ThrownMoonsilverSpear}) and comes back to its thrower. What it hits, either way, is frozen
  * ({@link SpearFreeze}). Repaired with Moonsilver Ingots.
  */
-public class MoonsilverSpearItem extends Item implements Vanishable
+// PORT: 1.21 has no Vanishable: Curse of Vanishing (and Unbreaking, Mending) come from the item tags
+// #minecraft:enchantable/vanishing and /durability, which list the spear.
+public class MoonsilverSpearItem extends Item
 {
-    private final Multimap<Attribute, AttributeModifier> modifiers;
-
     public MoonsilverSpearItem()
     {
-        super(new Item.Properties().durability(SpearTuning.DURABILITY));
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        // (a player's own 1 of damage comes on top of the modifier)
-        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier",
-                SpearTuning.STAB_DAMAGE - 1.0D, AttributeModifier.Operation.ADD_VALUE));
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier",
-                SpearTuning.ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE));
-        this.modifiers = builder.build();
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot)
-    {
-        return slot == EquipmentSlot.MAINHAND ? this.modifiers : super.getDefaultAttributeModifiers(slot);
+        // PORT: the main-hand modifiers are the item's attributes component in 1.21 (the same numbers)
+        super(new Item.Properties().durability(SpearTuning.DURABILITY).attributes(ItemAttributeModifiers.builder()
+                // (a player's own 1 of damage comes on top of the modifier)
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID,
+                        SpearTuning.STAB_DAMAGE - 1.0D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID,
+                        SpearTuning.ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build()));
     }
 
     @Override
@@ -92,13 +83,13 @@ public class MoonsilverSpearItem extends Item implements Vanishable
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int timeLeft)
     {
-        if (!(user instanceof Player player) || this.getUseDuration(stack) - timeLeft < SpearTuning.THROW_CHARGE_TICKS)
+        if (!(user instanceof Player player) || this.getUseDuration(stack, user) - timeLeft < SpearTuning.THROW_CHARGE_TICKS)
         {
             return;
         }
         if (!level.isClientSide)
         {
-            stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
             ThrownMoonsilverSpear spear = new ThrownMoonsilverSpear(level, player, stack);
             spear.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, SpearTuning.THROW_POWER,
                     SpearTuning.THROW_INACCURACY);
@@ -107,7 +98,7 @@ public class MoonsilverSpearItem extends Item implements Vanishable
                 spear.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
             }
             level.addFreshEntity(spear);
-            level.playSound(null, spear, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.1F);
+            level.playSound(null, spear, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.1F);
             if (!player.getAbilities().instabuild)
             {
                 player.getInventory().removeItem(stack);
@@ -120,7 +111,7 @@ public class MoonsilverSpearItem extends Item implements Vanishable
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker)
     {
         SpearFreeze.freeze(target, attacker);
-        stack.hurtAndBreak(1, attacker, a -> a.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
         return true;
     }
 
@@ -129,7 +120,7 @@ public class MoonsilverSpearItem extends Item implements Vanishable
     {
         if (state.getDestroySpeed(level, pos) != 0.0F)
         {
-            stack.hurtAndBreak(2, miner, m -> m.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            stack.hurtAndBreak(2, miner, EquipmentSlot.MAINHAND);
         }
         return true;
     }
@@ -150,12 +141,12 @@ public class MoonsilverSpearItem extends Item implements Vanishable
      * Besides what anything that wears out takes (Unbreaking, Mending, Curse of Vanishing): Sharpness or Smite, Impaling,
      * Looting, Knockback and Channeling, at the enchanting table and from books (the user, October 25, 2026). Not Fire
      * Aspect (it fights the freeze), Riptide (it would throw you, not the spear), Loyalty (it comes back anyway) or
-     * Sweeping Edge (a sword's swing).
+     * Sweeping Edge (a sword's swing). (From books: {@link SpearEnchants}.)
      */
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment)
     {
-        return SpearTuning.EXTRA_ENCHANTMENTS.contains(enchantment) || super.canApplyAtEnchantingTable(stack, enchantment);
+        return SpearEnchants.isExtra(enchantment) || super.canApplyAtEnchantingTable(stack, enchantment);
     }
 
     @Override

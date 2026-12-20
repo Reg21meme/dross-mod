@@ -1,13 +1,13 @@
 package com.reg21meme.dross.boss.frostfolk;
 
 import com.reg21meme.dross.registry.ModEntities;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 
-import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.List;
 
@@ -37,13 +37,14 @@ public class FrostfolkSpawnEggItem extends ForgeSpawnEggItem
         return this.roles;
     }
 
-    /** One of its kind's callings at random (unless the egg's own tag names one). */
+    /** One of its kind's callings at random (unless the egg's own entity data names one). */
+    // PORT: 1.21 keeps the egg's entity in the ENTITY_DATA component (it was the EntityTag tag).
     @Override
-    public EntityType<?> getType(@Nullable CompoundTag tag)
+    public EntityType<?> getType(ItemStack stack)
     {
-        if (tag != null && tag.contains("EntityTag", Tag.TAG_COMPOUND) && tag.getCompound("EntityTag").contains("id"))
+        if (stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY).contains("id"))
         {
-            return super.getType(tag);
+            return super.getType(stack);
         }
         return ModEntities.FROSTFOLK.get(this.roles.get(RANDOM.nextInt(this.roles.size()))).get();
     }

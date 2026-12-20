@@ -101,7 +101,7 @@ public final class HuntsmanFightEvents
     public static void onJump(LivingEvent.LivingJumpEvent event)
     {
         LivingEntity e = event.getEntity();
-        if (e.hasEffect(ModEffects.SNARED.get()))
+        if (e.hasEffect(ModEffects.SNARED.getHolder().get()))
         {
             e.setDeltaMovement(e.getDeltaMovement().x, Math.min(0.0D, e.getDeltaMovement().y), e.getDeltaMovement().z);
         }

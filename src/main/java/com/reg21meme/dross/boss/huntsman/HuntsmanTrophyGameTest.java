@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman;
 
+import net.minecraft.world.level.GameType;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.golem.ColossusGameTest;
 import com.reg21meme.dross.boss.huntsman.trophy.HuntsmanTrophies;
@@ -92,7 +93,7 @@ public final class HuntsmanTrophyGameTest
     {
         Direction facing = Direction.EAST;
         helper.setBlock(MIDDLE, HuntsmanTrophies.get(1).blockState(facing));
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         // Holding a block: the trophy still turns, and the block isn't placed against it.
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 4));
         int expected = 1;
@@ -346,7 +347,7 @@ public final class HuntsmanTrophyGameTest
     /** Every Huntsman trophy item lying in the test's arena. */
     private static List<ItemEntity> trophiesNear(GameTestHelper helper)
     {
-        AABB area = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(ARENA_SIZE, ARENA_HEIGHT, ARENA_SIZE)));
+        AABB area = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)), Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(ARENA_SIZE, ARENA_HEIGHT, ARENA_SIZE))));
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, area.inflate(1.0D),
                 item -> item.isAlive() && item.getItem().is(ModItems.HUNTSMAN_TROPHY.get()));
     }
@@ -357,7 +358,10 @@ public final class HuntsmanTrophyGameTest
         var source = server.createCommandSourceStack().withLevel(level).withPermission(2)
                 .withPosition(new Vec3(column.getX() + 0.5D, feetY, column.getZ() + 0.5D)).withRotation(new Vec2(0.0F, 0.0F))
                 .withSuppressedOutput();
-        return server.getCommands().performPrefixedCommand(source, SHOWCASE_COMMAND);
+        // PORT: performPrefixedCommand returns nothing in 1.21; the command's result comes back through a callback
+        int[] result = {0};
+        server.getCommands().performPrefixedCommand(source.withCallback((ok, r) -> result[0] = r), SHOWCASE_COMMAND);
+        return result[0];
     }
 
     /** The first free block above the ground at {@code column} (its chunk is loaded first). */

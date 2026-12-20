@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.frostfolk;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import com.reg21meme.dross.boss.huntsman.HuntMob;
 import com.reg21meme.dross.boss.rimefall.PondSkater;
 import com.reg21meme.dross.boss.rimefall.RimefallAnims;
@@ -879,7 +881,7 @@ public class Frostfolk extends PathfinderMob implements GeoEntity
     /** An arrow off his bow at {@code t}. */
     void loose(LivingEntity t)
     {
-        Arrow arrow = new Arrow(this.level(), this);
+        Arrow arrow = new Arrow(this.level(), this, new ItemStack(Items.ARROW), null);
         arrow.setBaseDamage(FolkTuning.ARROW_DAMAGE);
         double dx = t.getX() - this.getX();
         double dz = t.getZ() - this.getZ();

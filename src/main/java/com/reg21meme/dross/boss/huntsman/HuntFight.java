@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.huntsman;
 
+import com.reg21meme.dross.Dross;
+import net.minecraft.resources.ResourceLocation;
 import com.reg21meme.dross.boss.BossLocks;
 import com.reg21meme.dross.boss.huntsman.trophy.HuntsmanTrophies;
 import com.reg21meme.dross.boss.huntsman.village.HuntsmanVillages;
@@ -117,7 +119,7 @@ public final class HuntFight
     /** The tag the Cracking Stamp's spikes carry (so ones left over after a restart are cleared away). */
     static final String SPIKE_TAG = "dross_hunt_spike";
     /** The angry one's extra speed (its id fixed so it's never added twice). */
-    private static final UUID ANGRY_SPEED_ID = UUID.fromString("6c1a8a0e-3f9b-4d6e-9a51-2b7f3c8d4e11");
+    private static final ResourceLocation ANGRY_SPEED_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "huntsman_angry");
     /** A volley arrow (into the sky, harmless) is cleared away this long after it's loosed. */
     private static final int VOLLEY_CLEAR_TICKS = 60;
     /** A rain arrow is cleared away this long after it's loosed. */
@@ -546,7 +548,7 @@ public final class HuntFight
         AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && speed.getModifier(ANGRY_SPEED_ID) == null)
         {
-            speed.addPermanentModifier(new AttributeModifier(ANGRY_SPEED_ID, "Huntsman: angry",
+            speed.addPermanentModifier(new AttributeModifier(ANGRY_SPEED_ID,
                     HuntsmanTuning.ANGRY_SPEED - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
@@ -1298,7 +1300,7 @@ public final class HuntFight
         }
         else if (Frost.FREEZE.name().equals(what))
         {
-            victim.addEffect(new MobEffectInstance(ModEffects.SNARED.get(), HuntsmanTuning.AIMED_FREEZE_TICKS, 0));
+            victim.addEffect(new MobEffectInstance(ModEffects.SNARED.getHolder().get(), HuntsmanTuning.AIMED_FREEZE_TICKS, 0));
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HuntsmanTuning.FROST_SLOW_TICKS, 1));
             victim.setTicksFrozen(Math.max(victim.getTicksFrozen(), FREEZE_FROST_TICKS));
         }

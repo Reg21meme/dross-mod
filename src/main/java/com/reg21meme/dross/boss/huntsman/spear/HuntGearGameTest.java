@@ -1,5 +1,8 @@
 package com.reg21meme.dross.boss.huntsman.spear;
 
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.golem.ColossusGameTest;
 import com.reg21meme.dross.boss.huntsman.AlphaMoose;
@@ -77,8 +80,9 @@ public final class HuntGearGameTest
         {
             return;
         }
+        // PORT: 1.21's recipe manager hands back a RecipeHolder
         Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager()
-                .byKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "moonsilver_spear"));
+                .byKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "moonsilver_spear")).map(h -> h.value());
         if (recipe.isEmpty() || !(recipe.get() instanceof ShapedRecipe shaped)
                 || !shaped.getResultItem(helper.getLevel().registryAccess()).is(ModItems.MOONSILVER_SPEAR.get()))
         {
@@ -107,8 +111,15 @@ public final class HuntGearGameTest
             return;
         }
         ItemStack spear = new ItemStack(ModItems.MOONSILVER_SPEAR.get());
-        double damage = spear.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).stream()
-                .mapToDouble(AttributeModifier::getAmount).sum() + 1.0D;
+        double[] modifier = {0.0D};
+        spear.forEachModifier(EquipmentSlot.MAINHAND, (attribute, m) ->
+        {
+            if (attribute.is(Attributes.ATTACK_DAMAGE))
+            {
+                modifier[0] += m.amount();
+            }
+        });
+        double damage = modifier[0] + 1.0D;
         Zombie target = zombie(helper, ColossusGameTest.MIDDLE.offset(2, 0, 0));
         Zombie attacker = zombie(helper, ColossusGameTest.MIDDLE.offset(-2, 0, 0));
         spear.getItem().hurtEnemy(spear, target, attacker);
@@ -188,37 +199,41 @@ public final class HuntGearGameTest
     @GameTest(template = ARENA, batch = "dross_hunt_gear_enchants", timeoutTicks = TIMEOUT)
     public static void spearTakesItsEnchantments(GameTestHelper helper)
     {
+        // PORT: 1.21's enchantments are data (keys and holders); "from books" is SpearEnchants.takes, what the anvil asks
         ItemStack spear = new ItemStack(ModItems.MOONSILVER_SPEAR.get());
-        List<Enchantment> takes = List.of(Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.IMPALING,
-                Enchantments.MOB_LOOTING, Enchantments.KNOCKBACK, Enchantments.CHANNELING, Enchantments.UNBREAKING,
+        var registry = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        List<ResourceKey<Enchantment>> takes = List.of(Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.IMPALING,
+                Enchantments.LOOTING, Enchantments.KNOCKBACK, Enchantments.CHANNELING, Enchantments.UNBREAKING,
                 Enchantments.MENDING);
-        List<Enchantment> refuses = List.of(Enchantments.FIRE_ASPECT, Enchantments.RIPTIDE, Enchantments.LOYALTY,
+        List<ResourceKey<Enchantment>> refuses = List.of(Enchantments.FIRE_ASPECT, Enchantments.RIPTIDE, Enchantments.LOYALTY,
                 Enchantments.SWEEPING_EDGE, Enchantments.BANE_OF_ARTHROPODS);
-        for (Enchantment e : takes)
+        for (ResourceKey<Enchantment> e : takes)
         {
-            if (!e.canEnchant(spear))
+            if (!SpearEnchants.takes(registry.getHolderOrThrow(e), spear))
             {
-                throw new GameTestAssertException("the spear should take " + e.getDescriptionId());
+                throw new GameTestAssertException("the spear should take " + e.location());
             }
         }
-        for (Enchantment e : refuses)
+        for (ResourceKey<Enchantment> e : refuses)
         {
-            if (e.canEnchant(spear))
+            if (SpearEnchants.takes(registry.getHolderOrThrow(e), spear))
             {
-                throw new GameTestAssertException("the spear shouldn't take " + e.getDescriptionId());
+                throw new GameTestAssertException("the spear shouldn't take " + e.location());
             }
         }
-        java.util.Set<Enchantment> table = new java.util.HashSet<>();
+        java.util.Set<ResourceKey<Enchantment>> table = new java.util.HashSet<>();
         for (int i = 0; i < 200; i++)
         {
-            EnchantmentHelper.getAvailableEnchantmentResults(30, spear, false).forEach(r -> table.add(r.enchantment));
+            EnchantmentHelper.getAvailableEnchantmentResults(30, spear,
+                    registry.getTag(EnchantmentTags.IN_ENCHANTING_TABLE).map(set -> set.stream()).orElse(java.util.stream.Stream.empty()))
+                    .forEach(r -> r.enchantment.unwrapKey().ifPresent(table::add));
         }
-        for (Enchantment e : List.of(Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.IMPALING,
-                Enchantments.MOB_LOOTING, Enchantments.KNOCKBACK, Enchantments.CHANNELING, Enchantments.UNBREAKING))
+        for (ResourceKey<Enchantment> e : List.of(Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.IMPALING,
+                Enchantments.LOOTING, Enchantments.KNOCKBACK, Enchantments.CHANNELING, Enchantments.UNBREAKING))
         {
             if (!table.contains(e))
             {
-                throw new GameTestAssertException("the enchanting table should offer " + e.getDescriptionId() + " for it");
+                throw new GameTestAssertException("the enchanting table should offer " + e.location() + " for it");
             }
         }
         if (table.contains(Enchantments.FIRE_ASPECT) || table.contains(Enchantments.RIPTIDE))
@@ -245,7 +260,7 @@ public final class HuntGearGameTest
         target.setHealth(100.0F);
         float before = target.getHealth();
         ItemStack stack = new ItemStack(ModItems.MOONSILVER_SPEAR.get());
-        stack.enchant(Enchantments.IMPALING, 5);
+        stack.enchant(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.IMPALING), 5);
         ThrownMoonsilverSpear spear = new ThrownMoonsilverSpear(level, thrower, stack);
         Vec3 from = thrower.getEyePosition();
         Vec3 to = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);

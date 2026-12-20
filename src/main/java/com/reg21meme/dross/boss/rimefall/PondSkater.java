@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.rimefall;
 
+import com.reg21meme.dross.Dross;
+import net.minecraft.resources.ResourceLocation;
 import com.reg21meme.dross.boss.frostfolk.Frostfolk;
 import com.reg21meme.dross.boss.huntsman.HuntMob;
 import com.reg21meme.dross.registry.ModEntities;
@@ -71,7 +73,7 @@ public class PondSkater extends Monster implements GeoEntity, RimefallAnimal
     private static final EntityDataAccessor<Boolean> DATA_ON_ICE = SynchedEntityData.defineId(PondSkater.class, EntityDataSerializers.BOOLEAN);
     private static final String TAG_SHOWCASE = "Showcase";
     /** The skating speed bonus's id (never saved: it's put on and taken off as it steps on and off the ice). */
-    private static final UUID ICE_SPEED_ID = UUID.fromString("3b6f0c2e-8d41-4f6a-9c2b-71e5a0d4c913");
+    private static final ResourceLocation ICE_SPEED_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "pond_skater_ice_speed");
 
     public static final String MOB = "pondskater";
     public static final RimefallAnims.Anim IDLE = RimefallAnims.loop(MOB, "idle", 0.0D);
@@ -249,7 +251,7 @@ public class PondSkater extends Monster implements GeoEntity, RimefallAnimal
                 boolean has = speed.getModifier(ICE_SPEED_ID) != null;
                 if (ice && !has)
                 {
-                    speed.addTransientModifier(new AttributeModifier(ICE_SPEED_ID, "Pond Skater skating on ice",
+                    speed.addTransientModifier(new AttributeModifier(ICE_SPEED_ID,
                             RimefallMobTuning.SKATER_ICE_SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                 }
                 else if (!ice && has)

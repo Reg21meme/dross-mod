@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
+import net.minecraft.world.level.GameType;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.rimefall.Moose;
 import com.reg21meme.dross.boss.rimefall.Rimehorn;
@@ -207,7 +208,7 @@ public final class HunterCropsGameTest
         // it grows up into its second block, then both halves grow together
         for (int age = 1; age <= RimeberryBushBlock.MAX_AGE; age++)
         {
-            if (!bush.isValidBonemealTarget(level, lower, level.getBlockState(lower), false))
+            if (!bush.isValidBonemealTarget(level, lower, level.getBlockState(lower)))
             {
                 throw new GameTestAssertException("the bush at age " + (age - 1) + " should take bone meal");
             }
@@ -215,9 +216,10 @@ public final class HunterCropsGameTest
             expectBush(level, lower, upper, age);
         }
         // picked from its upper half: both halves' berries, back to age 1
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         BlockState top = level.getBlockState(upper);
-        top.use(level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(upper), Direction.NORTH,
+        // PORT: BlockState.use became useWithoutItem (an empty hand) in 1.21
+        top.useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(upper), Direction.NORTH,
                 upper, false));
         int picked = berriesAround(level, lower);
         if (picked < 4 || picked > 6)
@@ -237,7 +239,7 @@ public final class HunterCropsGameTest
         level.setBlock(blocked.below(), Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         level.setBlock(blocked, bush.defaultBlockState(), Block.UPDATE_CLIENTS);
         level.setBlock(blocked.above(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        if (bush.isValidBonemealTarget(level, blocked, level.getBlockState(blocked), false))
+        if (bush.isValidBonemealTarget(level, blocked, level.getBlockState(blocked)))
         {
             throw new GameTestAssertException("a sprout with a block over it shouldn't be able to grow up");
         }

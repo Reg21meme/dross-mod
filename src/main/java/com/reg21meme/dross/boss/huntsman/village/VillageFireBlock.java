@@ -1,5 +1,8 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +36,10 @@ public class VillageFireBlock extends HorizontalDirectionalBlock
     private static final int SMOKE_ONE_IN = 1;
     private static final int CRACKLE_ONE_IN = 4;
 
+    /** PORT: 1.21 blocks name a codec (only used to describe the block type). */
+    public static final MapCodec<VillageFireBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.BOOL.fieldOf("soul").forGetter(b -> b.soul), propertiesCodec()).apply(i, VillageFireBlock::new));
+
     private final boolean soul;
 
     public VillageFireBlock(boolean soul, Properties properties)
@@ -40,6 +47,12 @@ public class VillageFireBlock extends HorizontalDirectionalBlock
         super(properties);
         this.soul = soul;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, true));
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec()
+    {
+        return CODEC;
     }
 
     @Override

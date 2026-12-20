@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss.giant;
 
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.level.ClientInformation;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.boss.rimefall.Moose;
@@ -60,12 +62,13 @@ public final class GiantSpawnProbeGameTest
         LOGGER.info("[spawn probe] standing at {} (Silverwood all round)", spot);
         int y = dross.getChunkSource().getGenerator().getBaseHeight(spot.getX(), spot.getZ(),
                 Heightmap.Types.WORLD_SURFACE_WG, dross, dross.getChunkSource().randomState());
-        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), new GameProfile(UUID.randomUUID(), "spawn_probe"));
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "spawn_probe");
+        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), profile, ClientInformation.createDefault());
         net.minecraft.world.phys.Vec3 start = helper.absoluteVec(new net.minecraft.world.phys.Vec3(0.5D, 1.0D, 0.5D));
         player.moveTo(start.x, start.y, start.z, 0.0F, 0.0F);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
-        server.getPlayerList().placeNewPlayer(connection, player);
+        server.getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
         player.setGameMode(GameType.SURVIVAL);
         player.getAbilities().invulnerable = true;
         player.teleportTo(dross, spot.getX() + 0.5D, y + 1.0D, spot.getZ() + 0.5D, 0.0F, 0.0F);
@@ -215,7 +218,7 @@ public final class GiantSpawnProbeGameTest
             return;
         }
         net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template = event.getServer()
-                .getStructureManager().getOrCreate(new net.minecraft.resources.ResourceLocation("dross_spawn_probe", "empty"));
+                .getStructureManager().getOrCreate(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("dross_spawn_probe", "empty"));
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         tag.put("size", ints(1, 1, 1));
         net.minecraft.nbt.ListTag palette = new net.minecraft.nbt.ListTag();
