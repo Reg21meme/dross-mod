@@ -548,3 +548,6 @@ stage 3 send crows 35, gourd bombs 40, dash 25. The dash reaches 40 blocks now (
 His crows out flying (circling, going home, going for someone) pass through blocks (`PlagueCrow.phasesThroughBlocks`;
 the user: one got stuck on a fence post in the corn); wild crows don't. The corn's stalk 20% faster in every stage
 (`STALK_SPEED` 0.6, `STALK_TURN` 0.108, `STALK_SPEED_FAST` 0.78, `STALK_TURN_FAST` 0.1404, `STALK_LUNGE_SPEED` 0.66).
+Damage (the user, December 19, 2026): gourd bomb 4.5 hearts (+0.5) and Poison II 5 s on whatever it hits; scythe throw
+4.2 (+1.2) and its poison Poison II; crow line 2 (+0.5); crow peck 2.5 (+1); the Last Laugh's copies' rakes Poison II
+6 s, and the clouds they leave Poison II for 8 s (Poison I, 3 s before).

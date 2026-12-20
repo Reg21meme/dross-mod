@@ -113,6 +113,8 @@ public class RotGourd extends BossProjectile implements GeoEntity
                 {
                     e.hurt(this.damageSources().mobProjectile(this, owner instanceof LivingEntity l ? l : null),
                             TricksterTuning.GOURD_DAMAGE * (owner instanceof Trickster boss ? boss.damageScale() : 1.0F));
+                    e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON,
+                            TricksterTuning.GOURD_HIT_POISON_TICKS, TricksterTuning.GOURD_HIT_POISON_AMPLIFIER), owner);
                 }
             }
             Vec3 ground = settle(level, at);

@@ -612,6 +612,7 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
             if (e.hurt(this.damageSources().mobAttack(this), damage))
             {
                 hit++;
+                this.rakeLanded(e);
                 if (knockback > 0.0D && d > 1.0E-3D)
                 {
                     double resist = 1.0D - e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
@@ -622,6 +623,11 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
             }
         }
         return hit;
+    }
+
+    /** A rake of its own has landed on this one (nothing by default). */
+    protected void rakeLanded(LivingEntity hit)
+    {
     }
 
     // ---------------------------------------------------------------- what can't hurt it, what it can't do

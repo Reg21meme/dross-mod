@@ -188,7 +188,10 @@ public final class TricksterTuning
     /** The gourd's fall (blocks a tick, a tick). */
     public static final double GOURD_GRAVITY = 0.05D;
     /** Its burst: this much within this reach, then a poison cloud this wide for this long, Poison II. */
-    public static final float GOURD_DAMAGE = 8.0F;
+    /** 4.5 hearts (4 until the user's "+0.5", December 19, 2026), and Poison II on whatever it hits, for this long. */
+    public static final float GOURD_DAMAGE = 9.0F;
+    public static final int GOURD_HIT_POISON_TICKS = 100;
+    public static final int GOURD_HIT_POISON_AMPLIFIER = 1;
     public static final double GOURD_BURST_RADIUS = 1.5D;
     public static final float GOURD_CLOUD_RADIUS = 3.0F;
     public static final int GOURD_CLOUD_TICKS = 100;
@@ -269,10 +272,11 @@ public final class TricksterTuning
     /** It hits everything within this of its middle, once each way: 3 hearts (times his stage's scale), a small
      *  knockback, Poison I for 2 s. */
     public static final double SCYTHE_HIT_RADIUS = 1.4D;
-    public static final float SCYTHE_DAMAGE = 6.0F;
+    /** 4.2 hearts (3 until the user's "+1.2", December 19, 2026). */
+    public static final float SCYTHE_DAMAGE = 8.4F;
     public static final double SCYTHE_KNOCKBACK = 0.35D;
     public static final int SCYTHE_POISON_TICKS = 40;
-    public static final int SCYTHE_POISON_AMPLIFIER = 0;
+    public static final int SCYTHE_POISON_AMPLIFIER = 1;
     /** How fast it spins on screens (degrees a tick). */
     public static final float SCYTHE_SPIN = 48.0F;
     /** He waits this long before his next move after a catch, so it plays out (the pause is longer than the catch). */
@@ -393,7 +397,8 @@ public final class TricksterTuning
     public static final double CROW_LINE_REACH = 0.8D;
     public static final double CROW_LINE_PUSH = 0.3D;
     public static final double CROW_LINE_LIFT = 0.12D;
-    public static final float CROW_LINE_DAMAGE = 3.0F;
+    /** 2 hearts (1.5 until the user's "+0.5", December 19, 2026). */
+    public static final float CROW_LINE_DAMAGE = 4.0F;
     /** Back, it flies at his middle this high over his feet and goes into his coat this near it; one out this long is
      *  gone whatever (ticks). */
     public static final double CROW_LINE_HOME_UP = 2.5D;
@@ -429,7 +434,12 @@ public final class TricksterTuning
     public static final float LAST_LAUGH_HEAL = 50.0F;
     /** A copy's cloud of spores when they burst unfound. */
     public static final float LAST_LAUGH_CLOUD_RADIUS = 2.0F;
-    public static final int LAST_LAUGH_CLOUD_TICKS = 60;
+    public static final int LAST_LAUGH_CLOUD_TICKS = 160;
+    /** The Last Laugh's copies poison (the user, December 19, 2026): their clouds Poison II and lasting 8 s (3 before,
+     *  Poison I), and each rake that lands Poison II for 6 s. */
+    public static final int LAST_LAUGH_CLOUD_AMPLIFIER = 1;
+    public static final int LAST_LAUGH_HIT_POISON_TICKS = 120;
+    public static final int LAST_LAUGH_HIT_POISON_AMPLIFIER = 1;
 
     // ---------------------------------------------------------------- the hurt flinch, the death
 
@@ -458,7 +468,8 @@ public final class TricksterTuning
     public static final double CROW_CIRCLE_RADIUS = 3.0D;
     public static final double CROW_PECK_REACH = 1.3D;
     public static final double CROW_PECK_HIT_REACH = 2.0D;
-    public static final float CROW_PECK_DAMAGE = 3.0F;
+    /** 2.5 hearts a peck (1.5 until the user's "+1", December 19, 2026). */
+    public static final float CROW_PECK_DAMAGE = 5.0F;
     /** After a peck it pulls up and away this long before diving again. */
     public static final int CROW_RETREAT_TICKS = 18;
     /** It flies home after this many pecks or this long. */

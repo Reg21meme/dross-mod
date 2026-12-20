@@ -1964,7 +1964,12 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     /** A small cloud of spores on the ground at {@code at} (a posted clone hit, the Last Laugh's copies unfound). */
     void sporeCloud(ServerLevel level, Vec3 at, float radius, int ticks)
     {
-        level.addFreshEntity(PoisonCloud.at(level, at, this, radius, ticks, 0));
+        this.sporeCloud(level, at, radius, ticks, 0);
+    }
+
+    void sporeCloud(ServerLevel level, Vec3 at, float radius, int ticks, int amplifier)
+    {
+        level.addFreshEntity(PoisonCloud.at(level, at, this, radius, ticks, amplifier));
         level.sendParticles(new DustParticleOptions(DrossColors.vector(DrossColors.TRICKSTER_SPORE), 1.5F),
                 at.x, at.y + 0.6D, at.z, 14, 0.6D, 0.4D, 0.6D, 0.02D);
     }

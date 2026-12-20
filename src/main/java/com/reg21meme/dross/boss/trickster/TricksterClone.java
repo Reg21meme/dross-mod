@@ -342,6 +342,17 @@ public class TricksterClone extends TricksterBody
         }
     }
 
+    /** The Last Laugh's copies (the only ones that attack) poison what their rakes hit. */
+    @Override
+    protected void rakeLanded(LivingEntity hit)
+    {
+        if (this.attacker)
+        {
+            hit.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON,
+                    TricksterTuning.LAST_LAUGH_HIT_POISON_TICKS, TricksterTuning.LAST_LAUGH_HIT_POISON_AMPLIFIER), this);
+        }
+    }
+
     /** Stalking with him: round his circle while he glides, up out of the corn when he bursts out, then it pops. */
     private void stalkerTick(Trickster boss)
     {
@@ -409,7 +420,8 @@ public class TricksterClone extends TricksterBody
                         this.poisonRadius > 0.0F ? this.poisonRadius
                                 : posted ? TricksterTuning.POST_POP_CLOUD_RADIUS : TricksterTuning.LAST_LAUGH_CLOUD_RADIUS,
                         this.poisonRadius > 0.0F ? this.poisonTicks
-                                : posted ? TricksterTuning.POST_POP_CLOUD_TICKS : TricksterTuning.LAST_LAUGH_CLOUD_TICKS);
+                                : posted ? TricksterTuning.POST_POP_CLOUD_TICKS : TricksterTuning.LAST_LAUGH_CLOUD_TICKS,
+                        this.poisonRadius > 0.0F || posted ? 0 : TricksterTuning.LAST_LAUGH_CLOUD_AMPLIFIER);
             }
         }
         this.discard();
