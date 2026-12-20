@@ -61,6 +61,8 @@ public final class QuestMarkerRenderer
     private static final float LIFT = 0.8F;
     /** How far off it's seen (blocks from the camera). */
     static final double VIEW_DISTANCE = 48.0D;
+    /** How strongly it shows through blocks in its way (0-255; in the open it's drawn in full over that). */
+    private static final int THROUGH_ALPHA = 150;
     /** It starts growing this far off (blocks)... */
     private static final double GROW_FROM = 12.0D;
     /** ...and is this many times its size from here on, so it's still easy to spot from {@link #VIEW_DISTANCE}. */
@@ -114,12 +116,16 @@ public final class QuestMarkerRenderer
         poseStack.mulPose(dispatcher.cameraOrientation());
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         Matrix4f matrix = poseStack.last().pose();
-        // Drawn like a name tag (the text render type, depth-tested: hidden by walls), full-bright.
-        VertexConsumer consumer = buffers.getBuffer(RenderType.text(SHEET));
         int light = LightTexture.FULL_BRIGHT;
+        // Seen through blocks, faded, like a name tag behind a wall (the user, December 20, 2026: under the hub camp's
+        // roof he had none, the roof hid it; "so players know to talk to him"), then in full where nothing's in the way.
         // (No glow layer round it since the user's "remove the blue glow", November 18, 2026: the sheet keeps it, unused.)
-        quad(consumer, matrix, width, height, LAYER_GAP, column, BODY_ROW, colorOf(marker), light);
-        quad(consumer, matrix, width, height, 2.0F * LAYER_GAP, column, SHINE_ROW, 0xFFFFFF, light);
+        VertexConsumer behind = buffers.getBuffer(RenderType.textSeeThrough(SHEET));
+        quad(behind, matrix, width, height, LAYER_GAP, column, BODY_ROW, colorOf(marker), THROUGH_ALPHA, light);
+        quad(behind, matrix, width, height, 2.0F * LAYER_GAP, column, SHINE_ROW, 0xFFFFFF, THROUGH_ALPHA, light);
+        VertexConsumer consumer = buffers.getBuffer(RenderType.text(SHEET));
+        quad(consumer, matrix, width, height, LAYER_GAP, column, BODY_ROW, colorOf(marker), 255, light);
+        quad(consumer, matrix, width, height, 2.0F * LAYER_GAP, column, SHINE_ROW, 0xFFFFFF, 255, light);
         poseStack.popPose();
     }
 
@@ -162,7 +168,8 @@ public final class QuestMarkerRenderer
     }
 
     /** One layer: a quad from its bottom middle up, {@code z} towards the viewer, its cell tinted {@code rgb}. */
-    private static void quad(VertexConsumer consumer, Matrix4f matrix, float width, float height, float z, int column, int row, int rgb, int light)
+    private static void quad(VertexConsumer consumer, Matrix4f matrix, float width, float height, float z, int column, int row, int rgb,
+                             int alpha, int light)
     {
         float u0 = (column * CELL_WIDTH) / (float) SHEET_WIDTH;
         float u1 = (column * CELL_WIDTH + CELL_WIDTH) / (float) SHEET_WIDTH;
@@ -173,9 +180,9 @@ public final class QuestMarkerRenderer
         int b = rgb & 0xFF;
         float half = width / 2.0F;
         // Counter-clockwise as the viewer sees it (the text render type culls back faces).
-        consumer.addVertex(matrix, -half, 0.0F, z).setColor(r, g, b, 255).setUv(u0, v1).setLight(light);
-        consumer.addVertex(matrix, half, 0.0F, z).setColor(r, g, b, 255).setUv(u1, v1).setLight(light);
-        consumer.addVertex(matrix, half, height, z).setColor(r, g, b, 255).setUv(u1, v0).setLight(light);
-        consumer.addVertex(matrix, -half, height, z).setColor(r, g, b, 255).setUv(u0, v0).setLight(light);
+        consumer.addVertex(matrix, -half, 0.0F, z).setColor(r, g, b, alpha).setUv(u0, v1).setLight(light);
+        consumer.addVertex(matrix, half, 0.0F, z).setColor(r, g, b, alpha).setUv(u1, v1).setLight(light);
+        consumer.addVertex(matrix, half, height, z).setColor(r, g, b, alpha).setUv(u1, v0).setLight(light);
+        consumer.addVertex(matrix, -half, height, z).setColor(r, g, b, alpha).setUv(u0, v0).setLight(light);
     }
 }
