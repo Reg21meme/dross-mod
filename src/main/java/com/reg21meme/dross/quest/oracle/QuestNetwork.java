@@ -117,6 +117,11 @@ public final class QuestNetwork
     {
         if (player.connection == null || !registered)
         {
+            if (!registered)
+            {
+                LOGGER.warn("[quest markers] the quest channel's messages aren't registered: nothing sent to {}",
+                        player.getGameProfile().getName());
+            }
             return;
         }
         try

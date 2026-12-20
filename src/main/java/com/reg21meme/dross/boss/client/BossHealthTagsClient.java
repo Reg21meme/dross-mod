@@ -98,7 +98,7 @@ public final class BossHealthTagsClient
             pose.pushPose();
             pose.translate(x, y, z);
             pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-            pose.scale(-scale, -scale, scale);
+            pose.scale(scale, -scale, scale); // (PORT: 1.21's camera orientation already faces the viewer, as name tags)
             Matrix4f matrix = pose.last().pose();
             float left = -font.width(text) / 2.0F;
             font.drawInBatch(text, left, 0.0F, 0xFFFFFFFF, false, matrix, buffers, Font.DisplayMode.NORMAL, plate,

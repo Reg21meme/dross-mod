@@ -2,7 +2,6 @@ package com.reg21meme.dross.villager.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.quest.oracle.OracleMarker;
@@ -113,8 +112,9 @@ public final class QuestMarkerRenderer
         // Its bottom stays put as it grows, so it never sinks onto his name tag.
         poseStack.translate(0.0D, oracle.getBbHeight() + LIFT + BOB_HEIGHT + bob, 0.0D);
         // Face the camera: x right, y up, z towards the viewer.
+        // (PORT: 1.21's camera orientation already faces the viewer; 1.20's needed a half turn, which now turned it away
+        // and it was culled: no marker at all)
         poseStack.mulPose(dispatcher.cameraOrientation());
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         Matrix4f matrix = poseStack.last().pose();
         int light = LightTexture.FULL_BRIGHT;
         // Seen through blocks, faded, like a name tag behind a wall (the user, December 20, 2026: under the hub camp's

@@ -1,7 +1,6 @@
 package com.reg21meme.dross.boss.knight.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.reg21meme.dross.boss.knight.KnightFireball;
 import com.reg21meme.dross.boss.knight.KnightTuning;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,8 +42,8 @@ public class KnightFireballRenderer extends EntityRenderer<KnightFireball>
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.25D, 0.0D);
         poseStack.scale(scale, scale, scale);
+        // (PORT: 1.21's camera orientation already faces the viewer; vanilla's dragon fireball dropped its half turn too)
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         this.items.renderStatic(ball.getItem(), ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, poseStack,
                 buffers, ball.level(), ball.getId());
         poseStack.popPose();
