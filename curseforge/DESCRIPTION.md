@@ -1,4 +1,4 @@
-![The Dross](https://media.forgecdn.net/attachments/2160/107/dross_banner-png.png)
+![The Dross](https://media.forgecdn.net/attachments/2441/195/dross_banner-png.png)
 
 **Blue portals have appeared across the world, in shapes no one built. Something on the other side wants in.**
 
@@ -6,14 +6,10 @@ The Dross is a dangerous dimension for the mid-to-late game.
 
 ## New update!
 
-*   **A brand-new quest system.** The Blind Oracle leads you through the Dross.
-*   **New ruins across the Overworld and the Nether**, guarded by the elemental knights.
-*   **A new way into the Dross.** Clear the knight ruins, earn a Portal Orb, and break the siege on the Fallen Cathedral.
-*   **New giants in the forest.** The Silverwood Giants roam the woods.
-
-## Upcoming
-
-**A new boss is coming to Rimefall:** a trickster that hides in the fields.
+*   **A new boss: the Lord of the Flock.** A scarecrow that hangs in a rotting field in Blightwood, until you come too close.
+*   **A new quest.** The Blind Oracle sends you after it once the Emberdactyl is beaten.
+*   **New trophies.** Five poses of the Lord of the Flock for everyone who helps beat it.
+*   **Boss health tags.** Type `/dross health_tags on` to see each boss's health over its head. Only you see them.
 
 ## Biomes
 
@@ -21,7 +17,7 @@ The Dross is a dangerous dimension for the mid-to-late game.
 
 ## Bosses
 
-<div class="spoiler"><p>Each boss guards its own lair, and once beaten, it never comes back. Travel further out and you'll find more.</p><p><strong>Trophies</strong>: every player who helps beat a boss gets a trophy. Right-click it to change its pose.</p><p><img src="https://media.forgecdn.net/attachments/2160/103/boss_cinder_colossus-png.png" alt="The Cinder Colossus"></p><p><strong>The Cinder Colossus</strong>: a hulking golem with volcanoes on its back that cracks open into a molten core as you fight it.</p><p><img src="https://media.forgecdn.net/attachments/2160/106/boss_rat_king-png.png" alt="The Rat King"></p><p><strong>The Rat King</strong>: he sleeps on his hoard of gold at the end of the sewers, until you wake him.</p><p><img src="https://media.forgecdn.net/attachments/2160/105/boss_huntsman-png.png" alt="The Huntsman"></p><p><strong>The Huntsman</strong>: he rides his Alpha Moose through frozen Rimefall, and when you knock him off, you fight them both at once.</p><p><img src="https://media.forgecdn.net/attachments/2160/104/boss_emberdactyl-png.png" alt="The Emberdactyl"></p><p><strong>The Emberdactyl</strong>: it circles its volcano in the Cinder Wastes, guarding its egg. Bring it down and the egg hatches.</p></div>
+<div class="spoiler"><p>Each boss guards its own lair, and once beaten, it never comes back. Travel further out and you'll find more.</p><p><strong>Trophies</strong>: every player who helps beat a boss gets a trophy. Right-click it to change its pose.</p><p><img src="https://media.forgecdn.net/attachments/2160/103/boss_cinder_colossus-png.png" alt="The Cinder Colossus"></p><p><strong>The Cinder Colossus</strong>: a hulking golem with volcanoes on its back that cracks open into a molten core as you fight it.</p><p><img src="https://media.forgecdn.net/attachments/2160/106/boss_rat_king-png.png" alt="The Rat King"></p><p><strong>The Rat King</strong>: he sleeps on his hoard of gold at the end of the sewers, until you wake him.</p><p><img src="https://media.forgecdn.net/attachments/2160/105/boss_huntsman-png.png" alt="The Huntsman"></p><p><strong>The Huntsman</strong>: he rides his Alpha Moose through frozen Rimefall, and when you knock him off, you fight them both at once.</p><p><img src="https://media.forgecdn.net/attachments/2160/104/boss_emberdactyl-png.png" alt="The Emberdactyl"></p><p><strong>The Emberdactyl</strong>: it circles its volcano in the Cinder Wastes, guarding its egg. Bring it down and the egg hatches.</p><p><img src="https://media.forgecdn.net/attachments/2441/196/boss_lord_of_the_flock-png.png" alt="The Lord of the Flock"></p><p><strong>The Lord of the Flock</strong>: it hangs on its post in a rotting field in Blightwood, like any other scarecrow. Wake it and it laughs, sets its crows on you, and hides among copies of itself.</p></div>
 
 ## Requirements
 
@@ -38,4 +34,4 @@ The Dross is a dangerous dimension for the mid-to-late game.
 
 This mod is in beta development.
 
-![Thank you!](https://media.forgecdn.net/attachments/2160/109/thank_you-png.png)
+![Thank you!](https://media.forgecdn.net/attachments/2441/194/thank_you-png.png)
