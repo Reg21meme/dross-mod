@@ -136,7 +136,13 @@ What Forge 1.21 changed for the GameTest server (December 20, 2026), all put bac
       area at 20 TPS (the "Can't keep up" lines while 256 new chunks are forced at once, as on 1.20.1).
 
 ### 1f. The user plays it
-- [ ] A new world: the trader's quest, the cathedral, the hub, every boss. Checkpoint commit.
+- [x] A new world: the trader's quest, the cathedral, the hub, every boss (the user, December 20, 2026: "all good").
+      Fixed on the way: the quest markers and every camera-facing picture (1.21's camera already faces the viewer);
+      **GeckoLib 4.9 calls `applyRotations(..., nativeScale)`, the old 5-argument one never** (the Lord of the Flock's
+      death pose and height, his scythe and gourds, the knights' anchor; a reflection check of every override found no
+      other); a frozen mob thaws as it dies (`ThawOnDeath`); a tidy-up's felling takes what lay on what it removed
+      (`TreeFelling`); no Gravecrags region under 90000 blocks squared (`dimension/worldgen/MinRegionArea`); the health
+      tags kept 2.5 s, with log lines if they drop out.
 
 ## Stage 2: NeoForge 1.21.1
 - [ ] Gradle to NeoForge's ModDevGradle; `neoforge.mods.toml`; GeckoLib's NeoForge build.
