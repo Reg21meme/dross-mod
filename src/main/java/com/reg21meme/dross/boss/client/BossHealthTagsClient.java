@@ -32,8 +32,12 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class BossHealthTagsClient
 {
-    /** A tag is dropped this long (ms) after the server last sent it. */
-    private static final long KEEP_MS = 1000L;
+    /** A tag is dropped this long (ms) after the server last sent it (it sends every 4 ticks: a hiccup mustn't blink it out). */
+    private static final long KEEP_MS = 2500L;
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+    /** (to find a blinking tag, December 20, 2026: the longest gap between the server's sends, and tags dropped) */
+    private static volatile long longestGap;
+    private static boolean expiredLogged;
     /** A name tag's size, bigger over bigger bosses (by their height: from 3 blocks up, at most this many times). */
     private static final float BASE_SCALE = 0.03F;
     private static final float MAX_GROW = 2.5F;
@@ -47,8 +51,15 @@ public final class BossHealthTagsClient
 
     public static void set(List<BossHealthTagsMessage.Tag> sent)
     {
+        long now = System.currentTimeMillis();
+        long gap = now - sentAt;
+        if (sentAt != 0L && gap > 600L && gap > longestGap && !sent.isEmpty())
+        {
+            longestGap = gap;
+            LOGGER.info("[health tags] {} ms since the server's last tags", gap);
+        }
         tags = sent;
-        sentAt = System.currentTimeMillis();
+        sentAt = now;
     }
 
     @SubscribeEvent
@@ -66,7 +77,17 @@ public final class BossHealthTagsClient
         }
         List<BossHealthTagsMessage.Tag> now = tags;
         Minecraft mc = Minecraft.getInstance();
-        if (now.isEmpty() || mc.level == null || System.currentTimeMillis() - sentAt > KEEP_MS || mc.options.hideGui)
+        if (!now.isEmpty() && System.currentTimeMillis() - sentAt > KEEP_MS)
+        {
+            if (!expiredLogged)
+            {
+                expiredLogged = true;
+                LOGGER.info("[health tags] dropped: nothing from the server for {} ms", System.currentTimeMillis() - sentAt);
+            }
+            return;
+        }
+        expiredLogged = false;
+        if (now.isEmpty() || mc.level == null || mc.options.hideGui)
         {
             return;
         }
