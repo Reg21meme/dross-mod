@@ -31,18 +31,33 @@ Rules for every session:
 
 ## Stage 1: Minecraft 1.21.1, still on Forge
 
-### 1a. Setup and the shared core (one session, no agents)
-- [ ] Install **Java 21** (Minecraft 1.20.5 and later need it; only Java 17 is installed).
-- [ ] Confirm the versions: Forge's recommended 1.21.1 build, GeckoLib's Forge 1.21.1 build, the Gradle version
-      they need. Update `gradle.properties`, `build.gradle`, `mods.toml` (Java 21, `loaderVersion`, dependencies).
-- [ ] Scripts for the mechanical changes (kept in `tools/port/`):
-  - `new ResourceLocation(a, b)` to `ResourceLocation.fromNamespaceAndPath(a, b)` (235 uses in 116 files).
-  - Data folders renamed to singular: `advancements`, `recipes`, `loot_tables`, `structures`, `tags/items`,
-    `tags/blocks`, `tags/entity_types` (and the 16 Python tools that write into them).
-  - Recipe and advancement JSON to 1.21's format (item results, `count`, `id`).
-- [ ] The shared core every area builds on: registries (`registry/`), the network messages (9 files), `DrossConfig`,
-      `DrossColors`, `BossRules`, `DrossBoss`, the boss base classes (`FireCandidate`, `HuntMob`...), saved data.
-      Done when `registry/` and the core compile.
+### 1a. Setup and the shared core [done December 20, 2026: commits b7b317d5, ca8578ac]
+- [x] Java 21 installed (Temurin 21.0.13, `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`; JAVA_HOME
+      points at it now; Java 17 stays for `release-1.20.1`, whose build asks Gradle for 17).
+- [x] Versions: Forge **52.1.22** (1.21.1's recommended), GeckoLib **4.9.6** (`geckolib-forge-1.21.1`), ForgeGradle 6
+      and Gradle 8.8 kept (Forge's new example uses ForgeGradle 7 and Gradle 9; not worth it before stage 2 replaces
+      the build). `gradle.properties`, Java 21 in `build.gradle`, `pack_format` 34; GeckoLib needs no mclib any more.
+      `build.gradle` lists every compile error (`-Xmaxerrs`), not only the first 100.
+- [x] Scripts (each safe to run again): `tools/port/mc_1_21.py` (`ResourceLocation.fromNamespaceAndPath`/`parse`,
+      238; GeckoLib's packages, 167; `@GameTestDontPrefix`, 184; `defineSynchedData(builder)`, 31 mobs; renames),
+      `tools/port/mc_1_21_b.py` (GeckoLib's packed colour: the render methods take `int colour`, rebuilding the four
+      floats where their bodies use them; saved data's `save(tag, registries)` and `SavedData.Factory`;
+      `finalizeSpawn` without its tag; changed overrides; `mapcodec`: structures, placements, processors, placement
+      modifiers, tree decorators and loot modifiers on `MapCodec`), `tools/port/data_1_21.py` (recipes' `id`,
+      cooking results as objects, advancement icons' `id`, `enchanted_count_increase`, the tool predicates'
+      enchantments; `tools/terrain/block_data.py` writes through it).
+- [x] Data folders in the singular (`advancement`, `recipe`, `loot_table`, `structure`, `tags/block|item|entity_type`;
+      383 files) and the Python tools writing there. **Forge 1.21 uses the `c` tag namespace**: `data/forge/tags` moved
+      to `data/c/tags` and every `#forge:` tag reference to `#c:` (`forge:obj`, `forge:separate_transforms`,
+      `forge:loot_table_id` and `data/forge/loot_modifiers` stay `forge`).
+- [x] The shared core compiles: registries, the `dross:quest` channel on `ChannelBuilder` (protocol 7) and its five
+      messages (`CustomPayloadEvent.Context`), `DrossAdvancements` (`AdvancementHolder`), `BossRules`/`BossScale`
+      (the more-players modifier's id a `ResourceLocation`), step height through `Attributes.STEP_HEIGHT`, running
+      goals, `getDefaultDimensions`, `HuntMob.lerpTo`, the pathfinding in `BossChase` and `CinderMob`.
+- Compile errors: 1,771 at first, **409 left after 1a, all in the areas' own code**: bosses 226, dimension 59,
+  portal 47, quest 34, villager 25, world 12, commands 6. (The compiler finds some errors only once others are
+  fixed, so expect the count to move.) The 196 structure templates still carry 1.20.1's data version: Minecraft
+  upgrades them as it loads them; regenerating them with the Python tools comes later.
 
 ### 1b-1d. The areas (agents, up to 3 at once)
 Each agent fixes its own area's compile errors, then its tests. Game-code lines, December 19, 2026:
