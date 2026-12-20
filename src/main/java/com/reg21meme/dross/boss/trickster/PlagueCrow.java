@@ -605,6 +605,9 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             return;
         }
         Vec3 v = this.getDeltaMovement();
+        // His own crows out flying pass through blocks (the user, December 19, 2026: one got stuck on a fence post in
+        // the corn); a wild one doesn't.
+        this.noPhysics = this.phasesThroughBlocks();
         this.move(MoverType.SELF, v);
         if (this.horizontalCollision && !(this.mode == Mode.WILD && this.wild == Wild.LANDING))
         {
@@ -612,6 +615,13 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
             this.setDeltaMovement(after.x, Math.max(after.y, 0.25D), after.z);
         }
         this.calculateEntityAnimation(true);
+    }
+
+    /** His own crows flying out (circling, going home, going for someone) pass through blocks. */
+    private boolean phasesThroughBlocks()
+    {
+        return this.master != null && (this.mode == Mode.FLOCK || this.mode == Mode.RETURN || this.mode == Mode.LAND_ON
+                || this.mode == Mode.ATTACK);
     }
 
     @Override

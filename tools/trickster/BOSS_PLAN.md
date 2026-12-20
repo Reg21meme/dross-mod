@@ -545,3 +545,6 @@ Very far (over 24 blocks; the user, December 19, 2026): he dashes in from there 
 rained on with bombs: stage 1 send crows 40, gourd bomb 40, dash 20; stage 2 send crows 40, gourd bombs 45, dash 15;
 stage 3 send crows 35, gourd bombs 40, dash 25. The dash reaches 40 blocks now (`DASH_MAX`; 20 before) and lasts up to
 3 s (`DASH_MAX_TICKS` 60; 2 s before), about 40 blocks at its speed.
+His crows out flying (circling, going home, going for someone) pass through blocks (`PlagueCrow.phasesThroughBlocks`;
+the user: one got stuck on a fence post in the corn); wild crows don't. The corn's stalk 20% faster in every stage
+(`STALK_SPEED` 0.6, `STALK_TURN` 0.108, `STALK_SPEED_FAST` 0.78, `STALK_TURN_FAST` 0.1404, `STALK_LUNGE_SPEED` 0.66).

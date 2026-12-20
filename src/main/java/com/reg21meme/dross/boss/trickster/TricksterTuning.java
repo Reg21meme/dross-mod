@@ -301,20 +301,21 @@ public final class TricksterTuning
     public static final double STALK_RADIUS_MAX = 8.0D;
     public static final int STALK_TICKS_MIN = 40;
     public static final int STALK_TICKS_MAX = 80;
-    /** Stalking he glides this fast (blocks a tick); the circle he follows turns this much a tick (radians). */
-    public static final double STALK_SPEED = 0.5D;
-    public static final double STALK_TURN = 0.09D;
+    /** Stalking he glides this fast (blocks a tick); the circle he follows turns this much a tick (radians). All the
+     *  corn's speeds 20% faster than before (the user, December 19, 2026). */
+    public static final double STALK_SPEED = 0.6D;
+    public static final double STALK_TURN = 0.108D;
     /** In stage 2, every corn after his first he stalks this much faster (the user, December 18, 2026: "after the first
      *  corn maze ... he is faster"). */
-    public static final double STALK_SPEED_FAST = 0.65D;
-    public static final double STALK_TURN_FAST = 0.117D;
+    public static final double STALK_SPEED_FAST = 0.78D;
+    public static final double STALK_TURN_FAST = 0.1404D;
     /** Stalking clones by stage: in stage 3 two clones stalk the corn with him, spread round his circle, without
      *  scythes like him; a hit one bursts into a poison cloud where it was, and they burst up out of the corn with him
      *  and pop (the user, December 18, 2026: "for the harder version can you have clones of him that when you hit them
      *  have an area of poison, like the standing clones"). */
     public static final int[] STALK_CLONES = {0, 0, 2};
     /** Bursting out of the corn he lunges at this speed for the animation's length, then swipes. */
-    public static final double STALK_LUNGE_SPEED = 0.55D;
+    public static final double STALK_LUNGE_SPEED = 0.66D;
     /** His hat's top over the ground while he stalks, and how often it sheds corn. */
     public static final double STALK_HAT_HEIGHT = 3.0D;
     public static final int STALK_SHED_EVERY = 2;
