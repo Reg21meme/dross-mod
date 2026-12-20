@@ -6,13 +6,13 @@ The Dross is a dangerous dimension for the mid-to-late game.
 
 ## New update!
 
-*   **A new boss: the Lord of the Flock.** A scarecrow that hangs in a rotting field in Blightwood, until you come too close. Beat it for its quest and its trophies.
+*   **A new boss: the Lord of the Flock.** A scarecrow that hangs in a rotting field in Blightwood!
 *   **Boss health tags.** Type `/dross health_tags on` to see each boss's health over its head. Only you see them.
 
 ## Upcoming
 
 *   **The mod is moving to NeoForge and Minecraft 1.21.1.**
-*   **A new quest screen** when you talk to the villagers.
+*   **A new quest screen** when you talk to the NPCs.
 
 ## Biomes
 
