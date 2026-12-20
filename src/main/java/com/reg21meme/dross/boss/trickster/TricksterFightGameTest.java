@@ -26,7 +26,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,8 +52,7 @@ import java.util.function.Supplier;
  * ColossusGameTest#waitForArena}); a wait that runs out keeps its failure and a watchdog fails the test with it
  * (BOSS_GUIDE.md, Tests).
  */
-@GameTestHolder(TricksterFightGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = TricksterFightGameTest.NAMESPACE, namespace = TricksterFightGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TricksterFightGameTest
 {
@@ -324,7 +322,7 @@ public final class TricksterFightGameTest
      * laughs by version (laugh.v4, .v1, .v3, each in time with its animation), and unregistered they were silent
      * (TricksterNoise skips a name it can't find; the user, December 17, 2026: "no sound for the laughs").
      */
-    @GameTest(template = FIELD, batch = "dross_trickster_sounds")
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_sounds")
     public static void everySoundHeNamesIsRegistered(GameTestHelper helper)
     {
         List<String> missing = new ArrayList<>();
@@ -362,7 +360,7 @@ public final class TricksterFightGameTest
      * playing a once-animation (his hurt) plays it again and again, and one playing an animation that keeps its last
      * pose (his death) does too, after a longer pause; neither goes back to standing idle.
      */
-    @GameTest(template = FIELD, batch = "dross_trickster_row", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_row", timeoutTicks = TIMEOUT)
     public static void theRowLoopsItsAnimations(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::theRowLoopsItsAnimations, run -> {
@@ -393,7 +391,7 @@ public final class TricksterFightGameTest
 
     // ------------------------------------------------------------------ waking
 
-    @GameTest(template = FIELD, batch = "dross_trickster_wake", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_wake", timeoutTicks = TIMEOUT)
     public static void wakesForAPlayerNear(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::wakesForAPlayerNear, run -> {
@@ -427,7 +425,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_hitwake", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_hitwake", timeoutTicks = TIMEOUT)
     public static void aHitWakesHimWithoutDamage(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::aHitWakesHimWithoutDamage, run -> {
@@ -446,7 +444,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_egg", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_egg", timeoutTicks = TIMEOUT)
     public static void spawnEggOneFightsAtOnce(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::spawnEggOneFightsAtOnce, run -> {
@@ -466,7 +464,7 @@ public final class TricksterFightGameTest
 
     // ------------------------------------------------------------------ stages and the Field of Scarecrows
 
-    @GameTest(template = FIELD, batch = "dross_trickster_stages", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_stages", timeoutTicks = TIMEOUT)
     public static void stageLinesBringTheField(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::stageLinesBringTheField, run -> {
@@ -553,7 +551,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_found", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_found", timeoutTicks = TIMEOUT)
     public static void healsInTheFieldUntilFound(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::healsInTheFieldUntilFound, run -> {
@@ -603,7 +601,7 @@ public final class TricksterFightGameTest
      * standing on (round 4, the user, December 18, 2026: "when I hit a clone it shouldn't ... break the others"); then
      * hitting him ends the field and the others pop with no poison.
      */
-    @GameTest(template = FIELD, batch = "dross_trickster_clonehit", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_clonehit", timeoutTicks = TIMEOUT)
     public static void hittingACloneLeavesItsPoison(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::hittingACloneLeavesItsPoison, run -> {
@@ -660,7 +658,7 @@ public final class TricksterFightGameTest
      * Left alone in his Field of Scarecrows he heals, and once he's healed {@link TricksterTuning#FIELD_POISON_HEAL} the
      * clones explode into a poison floor by themselves and he fights on (the user, December 17, 2026).
      */
-    @GameTest(template = FIELD, batch = "dross_trickster_fieldtimer", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_fieldtimer", timeoutTicks = TIMEOUT)
     public static void theFieldExplodesOnItsTimer(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::theFieldExplodesOnItsTimer, run -> {
@@ -697,7 +695,7 @@ public final class TricksterFightGameTest
 
     // ------------------------------------------------------------------ his moves
 
-    @GameTest(template = FIELD, batch = "dross_trickster_swipe", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_swipe", timeoutTicks = TIMEOUT)
     public static void swipesHitWithinReach(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::swipesHitWithinReach, run -> {
@@ -731,7 +729,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_crows", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_crows", timeoutTicks = TIMEOUT)
     public static void crowsLaunchPeckAndReturn(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::crowsLaunchPeckAndReturn, run -> {
@@ -776,7 +774,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_gourd", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_gourd", timeoutTicks = TIMEOUT)
     public static void gourdCloudPoisons(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::gourdCloudPoisons, run -> {
@@ -837,7 +835,7 @@ public final class TricksterFightGameTest
 
     // ------------------------------------------------------------------ death
 
-    @GameTest(template = FIELD, batch = "dross_trickster_death", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_death", timeoutTicks = TIMEOUT)
     public static void deathTakesHisClonesAndCrows(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::deathTakesHisClonesAndCrows, run -> {
@@ -889,7 +887,7 @@ public final class TricksterFightGameTest
         expect(boss.forceMove(move), "he should start " + move + " (" + boss.phase() + ")");
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_opening", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_opening", timeoutTicks = TIMEOUT)
     public static void openingIsTheWhisperLaughAndHealthIs350(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::openingIsTheWhisperLaughAndHealthIs350, run -> {
@@ -910,7 +908,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_scythe", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_scythe", timeoutTicks = TIMEOUT)
     public static void scytheFliesOutAndBack(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::scytheFliesOutAndBack, run -> {
@@ -942,7 +940,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_corn", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_corn", timeoutTicks = TIMEOUT)
     public static void cornRisesStalksAndWithers(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::cornRisesStalksAndWithers, run -> {
@@ -989,7 +987,7 @@ public final class TricksterFightGameTest
      * bursts into a poison cloud where it was; they burst up out of the corn with him and pop; two rounds (round 4, the
      * user, December 18, 2026).
      */
-    @GameTest(template = FIELD, batch = "dross_trickster_stalkers", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_stalkers", timeoutTicks = TIMEOUT)
     public static void stageThreeStalksWithClones(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::stageThreeStalksWithClones, run -> {
@@ -1054,7 +1052,7 @@ public final class TricksterFightGameTest
     }
 
     /** Stage 2: his first corn at the plain stalking speed, every corn after it faster; no clones (round 4). */
-    @GameTest(template = FIELD, batch = "dross_trickster_stalkfast", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_stalkfast", timeoutTicks = TIMEOUT)
     public static void stageTwoStalksFasterAfterItsFirstCorn(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::stageTwoStalksFasterAfterItsFirstCorn, run -> {
@@ -1090,7 +1088,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_fake", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_fake", timeoutTicks = TIMEOUT)
     public static void fakeLaughSinksAndBurstsBehind(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::fakeLaughSinksAndBurstsBehind, run -> {
@@ -1115,7 +1113,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_posts", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_posts", timeoutTicks = TIMEOUT)
     public static void postsAlternateWithTheField(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::postsAlternateWithTheField, run -> {
@@ -1161,7 +1159,7 @@ public final class TricksterFightGameTest
     }
 
     /** His lob throws one bomb in stage 1, two in stage 2 ({@code lob2}), three in stage 3 (round 4, December 18, 2026). */
-    @GameTest(template = FIELD, batch = "dross_trickster_bombs", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_bombs", timeoutTicks = TIMEOUT)
     public static void lobsOneTwoThreeBombsByStage(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::lobsOneTwoThreeBombsByStage, run -> {
@@ -1193,7 +1191,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_torrent", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_torrent", timeoutTicks = TIMEOUT)
     public static void torrentPoursAndHurts(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::torrentPoursAndHurts, run -> {
@@ -1230,7 +1228,7 @@ public final class TricksterFightGameTest
      * then flying back into his coat. A cow stands in for a player (a test player never moves on the server, so its
      * push can't be measured): tough, and too slow to walk off by itself.
      */
-    @GameTest(template = FIELD, batch = "dross_trickster_crowline", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_crowline", timeoutTicks = TIMEOUT)
     public static void crowLineHitsPushesAndComesHome(GameTestHelper helper)
     {
         crowLine(helper, TricksterFightGameTest::crowLineHitsPushesAndComesHome, 12);
@@ -1239,7 +1237,7 @@ public final class TricksterFightGameTest
     /** The crow line close in (6 blocks, its nearest: from his cuff 4 blocks up, the line comes down steeply): it still
      *  meets the cow (a line tilted up to stay out of the ground beyond flew over a cow or a crouching player this
      *  close). */
-    @GameTest(template = FIELD, batch = "dross_trickster_crowline_close", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_crowline_close", timeoutTicks = TIMEOUT)
     public static void crowLineHitsCloseIn(GameTestHelper helper)
     {
         crowLine(helper, TricksterFightGameTest::crowLineHitsCloseIn, 6);
@@ -1348,7 +1346,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_lastlaugh_found", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_lastlaugh_found", timeoutTicks = TIMEOUT)
     public static void lastLaughFoundPopsTheCopies(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::lastLaughFoundPopsTheCopies, run -> {
@@ -1384,7 +1382,7 @@ public final class TricksterFightGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_trickster_lastlaugh_lost", timeoutTicks = TIMEOUT)
+    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + FIELD, batch = "dross_trickster_lastlaugh_lost", timeoutTicks = TIMEOUT)
     public static void lastLaughUnfoundHealsFifty(GameTestHelper helper)
     {
         run(helper, TricksterFightGameTest::lastLaughUnfoundHealsFifty, run -> {

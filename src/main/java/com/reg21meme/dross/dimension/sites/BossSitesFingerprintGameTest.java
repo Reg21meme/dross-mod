@@ -13,7 +13,6 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -24,8 +23,7 @@ import org.slf4j.Logger;
  * namespace like {@link BossSitesSpeedGameTest}:
  * <pre>.\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_speed -PgameTestWorld=&lt;a new folder&gt; --console=plain</pre>
  */
-@GameTestHolder(BossSitesSpeedGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = BossSitesSpeedGameTest.NAMESPACE, namespace = BossSitesSpeedGameTest.NAMESPACE)
 public final class BossSitesFingerprintGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -36,7 +34,7 @@ public final class BossSitesFingerprintGameTest
 
     private BossSitesFingerprintGameTest() {}
 
-    @GameTest(template = "empty", batch = "dross_speed_fingerprint", timeoutTicks = 2_000_000)
+    @GameTest(template = BossSitesSpeedGameTest.NAMESPACE + ":" + "empty", batch = "dross_speed_fingerprint", timeoutTicks = 2_000_000)
     public static void bossSitesFingerprint(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

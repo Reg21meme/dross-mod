@@ -48,7 +48,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -76,8 +75,7 @@ import org.slf4j.Logger;
  * </ul>
  * Nothing is added to the world: the pass only asks Minecraft's spawning rules where a mob would go.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class DrossSpawnsGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -132,7 +130,7 @@ public final class DrossSpawnsGameTest
     // The spawn lists
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_spawn_lists")
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_spawn_lists")
     public static void spawnListsPerBiome(GameTestHelper helper)
     {
         Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
@@ -497,7 +495,7 @@ public final class DrossSpawnsGameTest
     // A natural-spawning pass on real Cinder Wastes ground
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_spawn_cinder", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_spawn_cinder", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void cinderWastesSpawnOnlyItsOwnMobs(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

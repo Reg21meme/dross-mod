@@ -35,7 +35,6 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -52,8 +51,7 @@ import org.slf4j.Logger;
  *       first two males).</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class RimefallLakeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -93,7 +91,7 @@ public final class RimefallLakeGameTest
 
     // ---------------------------------------------------------------- the plan
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_areas", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_areas", timeoutTicks = BACKSTOP_TICKS)
     public static void rimefallAreasArePlanned(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -232,7 +230,7 @@ public final class RimefallLakeGameTest
 
     // ---------------------------------------------------------------- the lake, built
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_lake", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_lake", timeoutTicks = BACKSTOP_TICKS)
     public static void rimefallLakeIsBuilt(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -421,7 +419,7 @@ public final class RimefallLakeGameTest
 
     // ---------------------------------------------------------------- the herds
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_rimehorn_herds", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimehorn_herds", timeoutTicks = BACKSTOP_TICKS)
     public static void rimehornHerdsAreThere(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);

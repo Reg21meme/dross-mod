@@ -22,7 +22,6 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.List;
 
@@ -34,8 +33,7 @@ import java.util.List;
  * <p>
  * Each test has a batch of its own, so no other test's stand-in players are near (they'd count for the bonus).
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class BossRulesGameTest
 {
     private static final String ARENA = ColossusGameTest.ARENA;
@@ -47,7 +45,7 @@ public final class BossRulesGameTest
 
     private BossRulesGameTest() {}
 
-    @GameTest(template = ARENA, batch = "dross_boss_rules_cap", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_boss_rules_cap", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void aHitIsCapped(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossRulesGameTest::aHitIsCapped))
@@ -106,7 +104,7 @@ public final class BossRulesGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_boss_rules_players", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 1200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_boss_rules_players", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 1200)
     public static void morePlayersThenAReset(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossRulesGameTest::morePlayersThenAReset))

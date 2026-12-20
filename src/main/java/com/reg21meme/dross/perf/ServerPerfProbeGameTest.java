@@ -36,7 +36,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -67,8 +66,7 @@ import java.util.function.Supplier;
  * to the log ("[perf]") and to {@code run/perf/server_perf.txt}. The GameTest server runs its ticks back to back (no
  * 50 ms wait), so a tick's time is all work. Other programs running at the same time make the numbers worse.
  */
-@GameTestHolder(ServerPerfProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = ServerPerfProbeGameTest.NAMESPACE, namespace = ServerPerfProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class ServerPerfProbeGameTest
 {
@@ -232,13 +230,13 @@ public final class ServerPerfProbeGameTest
         }
     }
 
-    @GameTest(template = EMPTY, batch = "dross_perf_a", timeoutTicks = TIMEOUT)
+    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_a", timeoutTicks = TIMEOUT)
     public static void a_emptyFloor(GameTestHelper helper)
     {
         run(helper, "empty floor", 22, List.of(), List.of(), false);
     }
 
-    @GameTest(template = EMPTY, batch = "dross_perf_b", timeoutTicks = TIMEOUT)
+    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_b", timeoutTicks = TIMEOUT)
     public static void b_silverwoodGiants(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -250,7 +248,7 @@ public final class ServerPerfProbeGameTest
         run(helper, "6 Silverwood Giants v 6 iron golems", 26, f, List.of(), false);
     }
 
-    @GameTest(template = EMPTY, batch = "dross_perf_c", timeoutTicks = TIMEOUT)
+    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_c", timeoutTicks = TIMEOUT)
     public static void c_cinderWastesMobs(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -277,7 +275,7 @@ public final class ServerPerfProbeGameTest
         run(helper, "3 Pallbearers, 6 Cinder Hermits, 6 golems v 8 iron golems", 30, f, List.of(), false);
     }
 
-    @GameTest(template = EMPTY, batch = "dross_perf_d", timeoutTicks = TIMEOUT)
+    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_d", timeoutTicks = TIMEOUT)
     public static void d_rimefallAndFrostfolk(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -302,7 +300,7 @@ public final class ServerPerfProbeGameTest
                 30, f, List.of(), false);
     }
 
-    @GameTest(template = EMPTY, batch = "dross_perf_e", timeoutTicks = TIMEOUT)
+    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_e", timeoutTicks = TIMEOUT)
     public static void e_threeBosses(GameTestHelper helper)
     {
         List<Fighter> f = List.of(new Fighter(ModEntities.CINDER_COLOSSUS, RageTeam.BLUE),
@@ -311,7 +309,7 @@ public final class ServerPerfProbeGameTest
                 List.of(RageTeam.GREEN), false);
     }
 
-    @GameTest(template = EMPTY, batch = "dross_perf_f", timeoutTicks = TIMEOUT)
+    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_f", timeoutTicks = TIMEOUT)
     public static void f_emberdactyls(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -326,7 +324,7 @@ public final class ServerPerfProbeGameTest
 
     /** The Lord of the Flock in his third stage (where he does the most: 8 clones in his Field and on his Posts, three
      *  gourds at once, the line of crows, the torrent) against 6 iron golems (December 18, 2026). */
-    @GameTest(template = EMPTY, batch = "dross_perf_g", timeoutTicks = TIMEOUT)
+    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_g", timeoutTicks = TIMEOUT)
     public static void g_lordOfTheFlock(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();

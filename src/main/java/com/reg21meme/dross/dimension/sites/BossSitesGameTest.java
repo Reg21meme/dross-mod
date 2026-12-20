@@ -46,7 +46,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -73,8 +72,7 @@ import org.slf4j.Logger;
  *       numbered by distance, their groups of 3, and what each holds.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class BossSitesGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -109,7 +107,7 @@ public final class BossSitesGameTest
     {
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_boss_sites", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_boss_sites", timeoutTicks = BACKSTOP_TICKS)
     public static void plannerGroupsNearestFirst(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -393,7 +391,7 @@ public final class BossSitesGameTest
     private static final int COMPARED_GROUPS = 4;
     private static final int SAMPLER_CHECKS = 20_000;
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_boss_sites_reader", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_boss_sites_reader", timeoutTicks = BACKSTOP_TICKS)
     public static void sameAnswersWithOrWithoutTheBackgroundReader(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -560,7 +558,7 @@ public final class BossSitesGameTest
 
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_boss_sites_world", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_boss_sites_world", timeoutTicks = BACKSTOP_TICKS)
     public static void sewersStartAtTheirPlannedSites(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -646,7 +644,7 @@ public final class BossSitesGameTest
     // The map (terrain-previews/boss_sites.png)
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_boss_sites_map", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_boss_sites_map", timeoutTicks = BACKSTOP_TICKS)
     public static void bossSitesMap(GameTestHelper helper)
     {
         if (!"1".equals(System.getenv(PREVIEW_ENV)) && !"1".equals(System.getenv(TERRAIN_PREVIEW_ENV)))

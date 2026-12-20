@@ -67,7 +67,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless tests (GameTests) for the other biomes' blocks (Cinder Wastes, Blightwood, Rimefall and the Gravecrags; Stage
@@ -97,8 +96,7 @@ import net.minecraftforge.gametest.GameTestDontPrefix;
  * </ul>
  * Each test has its own batch.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BiomeBlocksGameTest
 {
@@ -143,7 +141,7 @@ public final class BiomeBlocksGameTest
     // Cinder Wastes
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_ash_layer", timeoutTicks = TerrainBlocksGameTest.LIGHT_BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_ash_layer", timeoutTicks = TerrainBlocksGameTest.LIGHT_BACKSTOP_TICKS)
     public static void ashLayerNeverMelts(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -190,7 +188,7 @@ public final class BiomeBlocksGameTest
                 });
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_ash_stacks", timeoutTicks = 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_ash_stacks", timeoutTicks = 100)
     public static void ashStacksDropsAndStays(GameTestHelper helper)
     {
         // one Ash Layer per layer, with any tool or none
@@ -229,7 +227,7 @@ public final class BiomeBlocksGameTest
         });
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_never_burn")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_never_burn")
     public static void cinderAndScarBlocksNeverBurn(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -291,7 +289,7 @@ public final class BiomeBlocksGameTest
     /** A plant, the ground it should grow on, and ground it must refuse. */
     private record Ground(Block plant, List<Block> right, List<Block> wrong) {}
 
-    @GameTest(template = ARENA, batch = "dross_terrain_plant_ground")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_plant_ground")
     public static void plantsKeepToTheirGround(GameTestHelper helper)
     {
         List<Ground> cases = List.of(
@@ -372,7 +370,7 @@ public final class BiomeBlocksGameTest
         return plant.defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(pos.above()));
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_gloomcap")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_gloomcap")
     public static void gloomcapNeverSpreads(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -414,7 +412,7 @@ public final class BiomeBlocksGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_sporepod", timeoutTicks = 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_sporepod", timeoutTicks = 200)
     public static void sporepodBurstsAndRefills(GameTestHelper helper)
     {
         BlockPos pod = MIDDLE.above();
@@ -455,7 +453,7 @@ public final class BiomeBlocksGameTest
     // Rimefall
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_icicle")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_icicle")
     public static void icicleHangsAndBreaks(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -501,7 +499,7 @@ public final class BiomeBlocksGameTest
     // Light
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_light", timeoutTicks = TerrainBlocksGameTest.LIGHT_BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_light", timeoutTicks = TerrainBlocksGameTest.LIGHT_BACKSTOP_TICKS)
     public static void glowingBlocksGiveLight(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -561,7 +559,7 @@ public final class BiomeBlocksGameTest
     // Blightwood: the giant blightcap
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_blightcap")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_blightcap")
     public static void blightcapBlocksAreHugeMushrooms(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -650,7 +648,7 @@ public final class BiomeBlocksGameTest
     // The Gravecrags: Storm Lichen and Cragstone
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_storm_lichen")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_storm_lichen")
     public static void stormLichenIsMultiface(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -688,7 +686,7 @@ public final class BiomeBlocksGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_cragstone")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_cragstone")
     public static void cragstoneIsStone(GameTestHelper helper)
     {
         Block cragstone = ModBlocks.CRAGSTONE.get();
@@ -727,7 +725,7 @@ public final class BiomeBlocksGameTest
     // Ground covers, tags, recipes
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_ground_covers")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_ground_covers")
     public static void groundCoversWork(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -811,7 +809,7 @@ public final class BiomeBlocksGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_biome_recipes")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_biome_recipes")
     public static void biomeRecipesAndCompost(GameTestHelper helper)
     {
         expectCrafting(helper, new Item[] {ModItems.FROSTBLOOM.get()}, 1, Items.LIGHT_BLUE_DYE, 1);

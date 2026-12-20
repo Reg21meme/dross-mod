@@ -21,7 +21,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -31,8 +30,7 @@ import org.slf4j.Logger;
  * long it took. For tuning {@link KnightRuinTuning}'s Nether numbers. Its own GameTest namespace:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_nether_ruin_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(NetherRuinProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = NetherRuinProbeGameTest.NAMESPACE, namespace = NetherRuinProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class NetherRuinProbeGameTest
 {
@@ -45,7 +43,7 @@ public final class NetherRuinProbeGameTest
 
     private NetherRuinProbeGameTest() {}
 
-    @GameTest(template = EMPTY, timeoutTicks = 4_000_000)
+    @GameTest(template = NetherRuinProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 4_000_000)
     public static void netherRuinsForManySeeds(GameTestHelper helper)
     {
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);

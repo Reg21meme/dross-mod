@@ -31,7 +31,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -60,8 +59,7 @@ import java.util.Set;
  *       its trophies, pedestals, signs and the floor built in the air afterwards.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class DrossCommandGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -136,7 +134,7 @@ public final class DrossCommandGameTest
     /** Trophies are looked for this many blocks round the showcase spots (X and Z), at every height. */
     private static final int SEARCH_RADIUS = 20;
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_commands")
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_commands")
     public static void commandNames(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -193,7 +191,7 @@ public final class DrossCommandGameTest
         helper.succeed();
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_commands")
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_commands")
     public static void trophyShowcase(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

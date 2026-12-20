@@ -25,7 +25,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -43,8 +42,7 @@ import java.util.List;
  * one a line ("dx dy dz block", from the ground block under its middle), with its egg's and hovering adult's spots and its
  * path. {@code tools/fire/volcano_preview.py} draws the previews from it.
  */
-@GameTestHolder(EmberVolcanoProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = EmberVolcanoProbeGameTest.NAMESPACE, namespace = EmberVolcanoProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = "dross", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class EmberVolcanoProbeGameTest
 {
@@ -60,7 +58,7 @@ public final class EmberVolcanoProbeGameTest
 
     private EmberVolcanoProbeGameTest() {}
 
-    @GameTest(template = EMPTY, batch = "dross_volcano_preview", timeoutTicks = 6000)
+    @GameTest(template = EmberVolcanoProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_volcano_preview", timeoutTicks = 6000)
     public static void volcanoPreview(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();
@@ -88,7 +86,7 @@ public final class EmberVolcanoProbeGameTest
      * {@code run/probe/ember_volcano_land.txt}: {@code python tools/fire/volcano_preview.py run/probe/ember_volcano_land.txt
      * volcano_land} draws it.
      */
-    @GameTest(template = EMPTY, batch = "dross_volcano_land", timeoutTicks = 20000)
+    @GameTest(template = EmberVolcanoProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_volcano_land", timeoutTicks = 20000)
     public static void volcanoOnLand(GameTestHelper helper)
     {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -124,7 +122,7 @@ public final class EmberVolcanoProbeGameTest
      * The nearest volcano's planned columns from its path's foot straight out (as {@code GotoVolcanoGameTest} walks them),
      * each with its neighbours, in the log: where its ground steps more than a block, and why.
      */
-    @GameTest(template = EMPTY, batch = "dross_volcano_way", timeoutTicks = 20000)
+    @GameTest(template = EmberVolcanoProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_volcano_way", timeoutTicks = 20000)
     public static void volcanoWayOnto(GameTestHelper helper)
     {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();

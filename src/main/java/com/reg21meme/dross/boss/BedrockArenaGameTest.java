@@ -22,7 +22,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,8 +37,7 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  * and under its roof the Emberdactyl finds the floor. For 1 to 5 teams the sections are as near the same width as
  * whole blocks allow.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BedrockArenaGameTest
 {
@@ -50,7 +48,7 @@ public final class BedrockArenaGameTest
 
     private BedrockArenaGameTest() {}
 
-    @GameTest(template = TEMPLATE, batch = "dross_bedrock_arena", timeoutTicks = ARENA_WAIT_TICKS + 40)
+    @GameTest(template = Dross.MODID + ":" + TEMPLATE, batch = "dross_bedrock_arena", timeoutTicks = ARENA_WAIT_TICKS + 40)
     public static void nothingSpawnsInTheBedrockArena(GameTestHelper helper)
     {
         // The test framework keeps only 5 x 5 chunks round a test loaded, and the arena reaches past them.

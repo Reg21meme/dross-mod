@@ -31,7 +31,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -55,8 +54,7 @@ import org.slf4j.Logger;
  * and the volcano are removed afterwards. It uses world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and
  * its own batch.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class SteppedLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -95,7 +93,7 @@ public final class SteppedLairGameTest
 
     private SteppedLairGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void steppedLairMatchesAtOnce(GameTestHelper helper)
     {
         Run run = new Run(helper);

@@ -18,7 +18,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -39,8 +38,7 @@ import java.util.TreeSet;
  *       game can read, and none is air.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class RimefallShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -57,7 +55,7 @@ public final class RimefallShowcaseGameTest
 
     private RimefallShowcaseGameTest() {}
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = "dross_rimefall_showcase",
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_rimefall_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void candidatesStayFrozen(GameTestHelper helper)
     {
@@ -122,7 +120,7 @@ public final class RimefallShowcaseGameTest
         });
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_gallery", timeoutTicks = 400)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_gallery", timeoutTicks = 400)
     public static void galleryHoldsEveryCandidate(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -146,7 +144,7 @@ public final class RimefallShowcaseGameTest
         helper.succeed();
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_blocks")
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_blocks")
     public static void candidateBlocksAreRealBlocks(GameTestHelper helper)
     {
         int count = 0;

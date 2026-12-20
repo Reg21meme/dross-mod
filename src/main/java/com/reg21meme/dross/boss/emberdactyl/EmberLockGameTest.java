@@ -11,7 +11,6 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -26,8 +25,7 @@ import org.slf4j.Logger;
  *       or deep under the ground; its blocks protected (the nest, the path's foot), not the land well past it.</li>
  * </ul>
  */
-@GameTestHolder(BossLockGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
 public final class EmberLockGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -42,7 +40,7 @@ public final class EmberLockGameTest
 
     private EmberLockGameTest() {}
 
-    @GameTest(template = BossLockGameTest.EMPTY, batch = "dross_locks_ember", timeoutTicks = 2_000_000)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.EMPTY, batch = "dross_locks_ember", timeoutTicks = 2_000_000)
     public static void homeEmberdactylSleepsThroughALockedPlayer(GameTestHelper helper)
     {
         EmberFightGameTest.Run run = new EmberFightGameTest.Run(helper.getLevel(), 8400, -6800);
@@ -84,7 +82,7 @@ public final class EmberLockGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = BossLockGameTest.EMPTY, batch = "dross_locks_crater", timeoutTicks = 400)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.EMPTY, batch = "dross_locks_crater", timeoutTicks = 400)
     public static void craterWardShape(GameTestHelper helper)
     {
         for (long seed : SEEDS)

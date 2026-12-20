@@ -27,7 +27,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.Locale;
@@ -36,8 +35,7 @@ import java.util.Locale;
  * A quick look at one of his shots on foot, tick by tick (its own namespace, so it runs alone:
  * {@code -PgameTestNamespaces=dross_shotprobe}): what he plays, how far into it he is, and the arrows he looses.
  */
-@GameTestHolder(HuntShotProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = HuntShotProbeGameTest.NAMESPACE, namespace = HuntShotProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class HuntShotProbeGameTest
 {
@@ -50,7 +48,7 @@ public final class HuntShotProbeGameTest
 
     private HuntShotProbeGameTest() {}
 
-    @GameTest(template = EMPTY, batch = "dross_shotprobe", timeoutTicks = 400)
+    @GameTest(template = HuntShotProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_shotprobe", timeoutTicks = 400)
     public static void quickShotOnFoot(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -123,7 +121,7 @@ public final class HuntShotProbeGameTest
     }
 
     /** The post-split fight against a raged Colossus and its golems (HuntProbeGameTest's), alone. */
-    @GameTest(template = EMPTY, batch = "dross_shotprobe_duel", timeoutTicks = 1200)
+    @GameTest(template = HuntShotProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_shotprobe_duel", timeoutTicks = 1200)
     public static void duelVersusColossus(GameTestHelper helper)
     {
         HuntProbeGameTest.ragedVersus(helper, ModEntities.CINDER_COLOSSUS.get(), 215.0F, true);

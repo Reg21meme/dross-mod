@@ -29,7 +29,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -39,8 +38,7 @@ import org.slf4j.Logger;
  * normal run leaves it out:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_trader_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(TraderVillageProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = TraderVillageProbeGameTest.NAMESPACE, namespace = TraderVillageProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TraderVillageProbeGameTest
 {
@@ -53,7 +51,7 @@ public final class TraderVillageProbeGameTest
 
     private TraderVillageProbeGameTest() {}
 
-    @GameTest(template = EMPTY, timeoutTicks = 1_000_000)
+    @GameTest(template = TraderVillageProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 1_000_000)
     public static void traderHomesForManySeeds(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();

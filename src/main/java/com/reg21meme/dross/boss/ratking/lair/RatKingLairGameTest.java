@@ -49,7 +49,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -73,8 +72,7 @@ import org.slf4j.Logger;
  *       pipe goes quiet.</li>
  * </ol>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class RatKingLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -135,7 +133,7 @@ public final class RatKingLairGameTest
     // The king appears asleep on his nest, once, and never comes back after he's beaten
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_lair", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_lair", timeoutTicks = BACKSTOP_TICKS)
     public static void kingAppearsOnceAndNeverReturns(GameTestHelper helper)
     {
         KingRun run = new KingRun(helper.getLevel().getServer());
@@ -377,7 +375,7 @@ public final class RatKingLairGameTest
     // The rat caves' own Plague Ravagers are stronger
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_cave_rats", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_cave_rats", timeoutTicks = BACKSTOP_TICKS)
     public static void caveRavagersAreStronger(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -469,7 +467,7 @@ public final class RatKingLairGameTest
     // The rats' spawn rules
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_spawn_rules", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_spawn_rules", timeoutTicks = BACKSTOP_TICKS)
     public static void ratSpawnRules(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -739,7 +737,7 @@ public final class RatKingLairGameTest
     // His snores at the grand entrance
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_snores", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_snores", timeoutTicks = BACKSTOP_TICKS)
     public static void snoresAtTheGrandEntrance(GameTestHelper helper)
     {
         SnoreRun run = new SnoreRun(helper.getLevel().getServer());

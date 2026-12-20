@@ -9,7 +9,6 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.InputStream;
@@ -24,8 +23,7 @@ import java.util.List;
  * are in the mod; every knight has its idle, grunt, hurt, death and step sounds, and every sound the fight plays
  * ({@link ElementalKnight#knightSound}) is one of them.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class KnightSoundsGameTest
 {
     /** The sounds {@link ElementalKnight}, {@link KnightAnchor} and {@link KnightFireball} play, by knight. */
@@ -46,7 +44,7 @@ public final class KnightSoundsGameTest
 
     private KnightSoundsGameTest() {}
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = "dross_knight_sounds", timeoutTicks = 200)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_knight_sounds", timeoutTicks = 200)
     public static void everyKnightSoundIsInTheMod(GameTestHelper helper)
     {
         JsonObject sounds;

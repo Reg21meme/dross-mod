@@ -45,7 +45,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -77,8 +76,7 @@ import org.slf4j.Logger;
  * </ul>
  * The seeds drawn are the first {@value #PREVIEW_FIXED_SEEDS} of {@link TerrainSamplingGameTest#TEST_SEEDS} and this world's.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class TerrainPreviewGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -118,7 +116,7 @@ public final class TerrainPreviewGameTest
 
     private TerrainPreviewGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_terrain_previews", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_terrain_previews", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void terrainPreviews(GameTestHelper helper)
     {
         if (!"1".equals(System.getenv(ENV)))

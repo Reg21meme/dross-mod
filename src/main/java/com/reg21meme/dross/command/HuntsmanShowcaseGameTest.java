@@ -21,7 +21,6 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -37,8 +36,7 @@ import java.util.List;
  * can't be hurt; when the moose carrying him rears he leaps off and lands on foot to its left; his aimed shot looses a
  * real arrow; his backstep shot leaves him three blocks back once it's over; and a death stays down.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class HuntsmanShowcaseGameTest
 {
     private static final BlockPos AT = new BlockPos(-43000, 200, 39000);
@@ -49,7 +47,7 @@ public final class HuntsmanShowcaseGameTest
 
     private HuntsmanShowcaseGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_huntsman_showcase", timeoutTicks = 40_000)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_huntsman_showcase", timeoutTicks = 40_000)
     public static void huntsmanOnShow(GameTestHelper helper)
     {
         checkFiles(HuntAnims.HUNTSMAN);

@@ -69,7 +69,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -93,8 +92,7 @@ import org.slf4j.Logger;
  * Each test has its own batch, so the trees of one never grow into another's arena. The other biomes' blocks (Cinder
  * Wastes, Blightwood, Rimefall, Gravecrags, and the removed Nether Scar's four blocks) are tested in {@link BiomeBlocksGameTest}.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TerrainBlocksGameTest
 {
@@ -155,7 +153,7 @@ public final class TerrainBlocksGameTest
     // Ores
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_ore_drops")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_ore_drops")
     public static void oresDropTheRightItems(GameTestHelper helper)
     {
         // Duskstone: any pickaxe, drops itself
@@ -271,7 +269,7 @@ public final class TerrainBlocksGameTest
     // Tools
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_axe")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_axe")
     public static void axeStripsSilverwood(GameTestHelper helper)
     {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
@@ -303,7 +301,7 @@ public final class TerrainBlocksGameTest
         }
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_silvermoss_tools")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_silvermoss_tools")
     public static void toolsWorkOnSilvermoss(GameTestHelper helper)
     {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
@@ -336,7 +334,7 @@ public final class TerrainBlocksGameTest
     // Plants and saplings
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_silvermoss_plants")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_silvermoss_plants")
     public static void silvermossGrowsPlants(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -368,7 +366,7 @@ public final class TerrainBlocksGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_sapling", timeoutTicks = 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_sapling", timeoutTicks = 100)
     public static void saplingGrowsSilverwood(GameTestHelper helper)
     {
         helper.setBlock(MIDDLE, ModBlocks.SILVERWOOD_SAPLING.get());
@@ -386,7 +384,7 @@ public final class TerrainBlocksGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_terrain_great_sapling", timeoutTicks = 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_great_sapling", timeoutTicks = 100)
     public static void fourSaplingsGrowGreatSilverwood(GameTestHelper helper)
     {
         BlockPos[] square = {MIDDLE, MIDDLE.east(), MIDDLE.south(), MIDDLE.south().east()};
@@ -435,7 +433,7 @@ public final class TerrainBlocksGameTest
     // Tree shapes
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_tree_shapes", timeoutTicks = 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_tree_shapes", timeoutTicks = 100)
     public static void treeShapesGrow(GameTestHelper helper)
     {
         JsonArray dump = new JsonArray();
@@ -668,7 +666,7 @@ public final class TerrainBlocksGameTest
     // Stormvine
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_stormvine", timeoutTicks = LIGHT_BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_stormvine", timeoutTicks = LIGHT_BACKSTOP_TICKS)
     public static void stormvineGlowsAndNeverSpreads(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -737,7 +735,7 @@ public final class TerrainBlocksGameTest
     // Recipes
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_terrain_recipes")
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_recipes")
     public static void recipesExist(GameTestHelper helper)
     {
         expectCooking(helper, RecipeType.SMELTING, ModItems.RAW_MOONSILVER.get(), ModItems.MOONSILVER_INGOT.get());

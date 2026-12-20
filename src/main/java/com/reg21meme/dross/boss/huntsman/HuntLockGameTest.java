@@ -15,7 +15,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +25,7 @@ import java.util.List;
  * anything off its bar; once their quest reaches it ("The Hunter Hunted", its offer heard) they're a foe, and their blow
  * starts the hunt. A creative player still brings him home (testers see him).
  */
-@GameTestHolder(BossLockGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
 public final class HuntLockGameTest
 {
     private static final BlockPos MIDDLE = ColossusGameTest.MIDDLE;
@@ -47,7 +45,7 @@ public final class HuntLockGameTest
         }
     }
 
-    @GameTest(template = BossLockGameTest.ARENA, batch = "dross_locks_hunt", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 400)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.ARENA, batch = "dross_locks_hunt", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 400)
     public static void homeHuntIgnoresALockedPlayer(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntLockGameTest::homeHuntIgnoresALockedPlayer))

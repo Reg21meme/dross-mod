@@ -16,7 +16,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -40,8 +39,7 @@ import java.util.TreeSet;
  *       replaces them (still one of each).</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class FireShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,7 +56,7 @@ public final class FireShowcaseGameTest
 
     private FireShowcaseGameTest() {}
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = "dross_fire_showcase",
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_fire_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void fireCandidatesStayFrozen(GameTestHelper helper)
     {
@@ -123,7 +121,7 @@ public final class FireShowcaseGameTest
         });
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_fire_gallery", timeoutTicks = 600)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_fire_gallery", timeoutTicks = 600)
     public static void fireGalleryHoldsEveryCandidate(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

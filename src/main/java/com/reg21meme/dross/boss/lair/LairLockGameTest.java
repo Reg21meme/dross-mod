@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +28,7 @@ import java.util.List;
  *       outside it; with no saved way in, the ward's way out is in front of the mouth, outside it.</li>
  * </ul>
  */
-@GameTestHolder(BossLockGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
 public final class LairLockGameTest
 {
     private static final BlockPos MIDDLE = ColossusGameTest.MIDDLE;
@@ -58,7 +56,7 @@ public final class LairLockGameTest
         return new LairKeeper.Volume(FAKE_LAIR, floor.getX(), floor.getZ(), floor.getY(), TUNNEL, MOUTH, floor.getY() + RIM_ABOVE);
     }
 
-    @GameTest(template = BossLockGameTest.ARENA, batch = "dross_locks_lair_rise", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.ARENA, batch = "dross_locks_lair_rise", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void lockedPlayerDoesntRaiseTheColossus(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, LairLockGameTest::lockedPlayerDoesntRaiseTheColossus))
@@ -86,7 +84,7 @@ public final class LairLockGameTest
         helper.succeed();
     }
 
-    @GameTest(template = BossLockGameTest.EMPTY, batch = "dross_locks_lair_ward", timeoutTicks = 200)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.EMPTY, batch = "dross_locks_lair_ward", timeoutTicks = 200)
     public static void cavernWardShape(GameTestHelper helper)
     {
         BlockPos at = helper.absolutePos(BlockPos.ZERO);

@@ -34,7 +34,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -52,8 +51,7 @@ import java.util.Set;
  * stands in a skull, dyed leather and a stone sword, as many as its table says) and all its crops (none popped off when
  * the template went down).
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class HunterIglooShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -69,7 +67,7 @@ public final class HunterIglooShowcaseGameTest
 
     private HunterIglooShowcaseGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_table")
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_table")
     public static void iglooTemplatesMatchTheirTable(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -98,7 +96,7 @@ public final class HunterIglooShowcaseGameTest
         helper.succeed();
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_built",
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_built",
             timeoutTicks = LIGHT_TICKS + (LIGHT_RETRIES + 1) * LIGHT_RETRY_TICKS + GUARD_RETRIES * GUARD_RETRY_TICKS + 400)
     public static void igloosStandAndNeverMelt(GameTestHelper helper)
     {

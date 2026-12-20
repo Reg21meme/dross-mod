@@ -29,7 +29,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -45,8 +44,7 @@ import org.slf4j.Logger;
  *       quest is done the Oracle says his old lore lines.</li>
  * </ul>
  */
-@GameTestHolder(SurvivorTalkGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = SurvivorTalkGameTest.NAMESPACE, namespace = SurvivorTalkGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class SurvivorTalkGameTest
 {
@@ -83,7 +81,7 @@ public final class SurvivorTalkGameTest
     // Lines
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = SurvivorTalkGameTest.NAMESPACE + ":" + SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rightClickSaysALine(GameTestHelper helper)
     {
         if (SurvivorGameTest.waitForArena(helper, SurvivorTalkGameTest::rightClickSaysALine))
@@ -129,7 +127,7 @@ public final class SurvivorTalkGameTest
     // The Oracle's quests
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = SurvivorTalkGameTest.NAMESPACE + ":" + SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void oracleRightClicksMoveTheQuest(GameTestHelper helper)
     {
         if (SurvivorGameTest.waitForArena(helper, SurvivorTalkGameTest::oracleRightClicksMoveTheQuest))

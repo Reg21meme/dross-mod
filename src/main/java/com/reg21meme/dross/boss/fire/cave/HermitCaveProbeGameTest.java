@@ -27,7 +27,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -37,8 +36,7 @@ import org.slf4j.Logger;
  * are hillside and underground ones, how much of a hillside one's shell its hill covers (from the noise), and how long a
  * patch takes to plan.
  */
-@GameTestHolder(HermitCaveProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = HermitCaveProbeGameTest.NAMESPACE, namespace = HermitCaveProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class HermitCaveProbeGameTest
 {
@@ -52,7 +50,7 @@ public final class HermitCaveProbeGameTest
 
     private HermitCaveProbeGameTest() {}
 
-    @GameTest(template = EMPTY, batch = "dross_hermit_probe", timeoutTicks = 2_000_000)
+    @GameTest(template = HermitCaveProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_hermit_probe", timeoutTicks = 2_000_000)
     public static void hermitCavePlans(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -72,13 +70,13 @@ public final class HermitCaveProbeGameTest
     }
 
     /** The nearest real cave of each kind, generated with the land and checked as the main test does (with a slice). */
-    @GameTest(template = EMPTY, batch = "dross_hermit_probe_hill", timeoutTicks = 2_000_000)
+    @GameTest(template = HermitCaveProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_hermit_probe_hill", timeoutTicks = 2_000_000)
     public static void hillsideCaveInTheWorld(GameTestHelper helper)
     {
         HermitCaveGameTest.caveIsBuiltInTheWorld(helper, HermitCaveDesigns.Kind.HILLSIDE);
     }
 
-    @GameTest(template = EMPTY, batch = "dross_hermit_probe_flat", timeoutTicks = 2_000_000)
+    @GameTest(template = HermitCaveProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_hermit_probe_flat", timeoutTicks = 2_000_000)
     public static void undergroundCaveInTheWorld(GameTestHelper helper)
     {
         HermitCaveGameTest.caveIsBuiltInTheWorld(helper, HermitCaveDesigns.Kind.UNDERGROUND);

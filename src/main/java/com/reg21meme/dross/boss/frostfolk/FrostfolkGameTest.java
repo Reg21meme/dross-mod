@@ -30,7 +30,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -55,8 +54,7 @@ import java.util.Set;
  *       running it again replaces them.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class FrostfolkGameTest
 {
     private static final String BATCH = "dross_frostfolk";
@@ -90,7 +88,7 @@ public final class FrostfolkGameTest
         return player;
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void everyCallingIsItsOwnMob(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::everyCallingIsItsOwnMob))
@@ -153,7 +151,7 @@ public final class FrostfolkGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void killingOneTurnsTheVillage(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::killingOneTurnsTheVillage))
@@ -213,7 +211,7 @@ public final class FrostfolkGameTest
 
     /** Hit, a villager fights you back until you're out of its reach; turned by a killing, until you've left its
      * village (the user, October 24, 2026). */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void angerEndsWhenYouLeave(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::angerEndsWhenYouLeave))
@@ -263,7 +261,7 @@ public final class FrostfolkGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void theElderForgives(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::theElderForgives))
@@ -307,7 +305,7 @@ public final class FrostfolkGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void skatersAndHuntersHuntEachOther(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::skatersAndHuntersHuntEachOther))
@@ -337,7 +335,7 @@ public final class FrostfolkGameTest
 
     /** A village's Frostfolk, its home 24 blocks off, fights back a Pond Skater that hurts it there (Minecraft's own rule
      * would have it ignore anything outside its home's reach), and calls a friend near it who isn't fighting. */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void theyFightBackSkatersAwayFromHome(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::theyFightBackSkatersAwayFromHome))
@@ -372,7 +370,7 @@ public final class FrostfolkGameTest
 
     /** A village's villager (its template's {@code VillageFolk} flag) takes the spot it's put on as its home, keeps it
      * through a save, walks back to it, and its Huntsman's and his moose's blows never hurt it. */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void villageFolkKeepToTheirHome(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::villageFolkKeepToTheirHome))
@@ -436,7 +434,7 @@ public final class FrostfolkGameTest
         });
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void theyTalkUnlessAngry(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, FrostfolkGameTest::theyTalkUnlessAngry))
@@ -470,7 +468,7 @@ public final class FrostfolkGameTest
         helper.succeed();
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_frostfolk_showcase", timeoutTicks = 4000)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_frostfolk_showcase", timeoutTicks = 4000)
     public static void showcaseLinesUpEveryCalling(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();

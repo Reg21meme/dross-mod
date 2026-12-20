@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.List;
 
@@ -19,15 +18,14 @@ import java.util.List;
  * Headless check of {@link BossHealthTags}: off for a new player, on and off by its switch, kept on the player; a fighting
  * Colossus shows a tag with its own health.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class BossHealthTagsGameTest
 {
     private static final BlockPos MIDDLE = ColossusGameTest.MIDDLE;
 
     private BossHealthTagsGameTest() {}
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = "dross_health_tags", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_health_tags", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void healthTagsSwitch(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossHealthTagsGameTest::healthTagsSwitch))

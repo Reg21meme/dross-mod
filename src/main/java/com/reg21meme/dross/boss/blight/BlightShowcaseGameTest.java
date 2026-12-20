@@ -16,7 +16,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -35,8 +34,7 @@ import java.util.TreeSet;
  *       straight along a compass direction; running it again replaces them (still one of each).</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class BlightShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -53,7 +51,7 @@ public final class BlightShowcaseGameTest
 
     private BlightShowcaseGameTest() {}
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = "dross_blight_showcase",
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_blight_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void candidatesStayFrozen(GameTestHelper helper)
     {
@@ -118,7 +116,7 @@ public final class BlightShowcaseGameTest
         });
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_blight_gallery", timeoutTicks = 400)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_blight_gallery", timeoutTicks = 400)
     public static void galleryHoldsEveryCandidate(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

@@ -32,7 +32,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -56,8 +55,7 @@ import java.util.concurrent.CompletableFuture;
  *       dying, a new pair; beaten, never again.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class HunterVillageWorldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -96,7 +94,7 @@ public final class HunterVillageWorldGameTest
 
     // ---------------------------------------------------------------- the plan
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_village_plan", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_village_plan", timeoutTicks = BACKSTOP_TICKS)
     public static void hunterVillagesArePlanned(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -250,7 +248,7 @@ public final class HunterVillageWorldGameTest
 
     // ---------------------------------------------------------------- the Huntsman's village, built, and him at home
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_huntsman_village", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_huntsman_village", timeoutTicks = BACKSTOP_TICKS)
     public static void huntsmanVillageIsBuilt(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);

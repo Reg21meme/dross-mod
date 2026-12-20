@@ -38,7 +38,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -57,8 +56,7 @@ import org.slf4j.Logger;
  *       player 80 blocks off; the player near was told it was cleared ({@link KnightRuinClearedEvent}).</li>
  * </ul>
  */
-@GameTestHolder(KnightRuinWorldGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = KnightRuinWorldGameTest.NAMESPACE, namespace = KnightRuinWorldGameTest.NAMESPACE)
 public final class KnightRuinWorldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -80,7 +78,7 @@ public final class KnightRuinWorldGameTest
     // The plan
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = KnightRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void ruinsArePlanned(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);
@@ -186,7 +184,7 @@ public final class KnightRuinWorldGameTest
     // A ruin made with its land, and its knights
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = KnightRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void ruinIsBuiltAndGuarded(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);

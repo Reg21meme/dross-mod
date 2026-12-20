@@ -23,7 +23,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -31,8 +30,7 @@ import org.slf4j.Logger;
  * east (a turned template), each camp's template on top; then every block of each camp's template (air too) is in the
  * world where it belongs, its beds whole, and the spire itself stands round it (its frame).
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class HubCampShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -43,7 +41,7 @@ public final class HubCampShowcaseGameTest
 
     private HubCampShowcaseGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_hub_camp_showcase", timeoutTicks = 600)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hub_camp_showcase", timeoutTicks = 600)
     public static void campsStandAtTheSpiresSteps(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();

@@ -25,7 +25,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,8 +43,7 @@ import java.util.List;
  *       one hurts it.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class RimefallAnimalsGameTest
 {
     private static final String BATCH = "dross_rimefall_animals";
@@ -88,7 +86,7 @@ public final class RimefallAnimalsGameTest
 
     // ---------------------------------------------------------------- the Rimehorn
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rimehornPacksAndCalves(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornPacksAndCalves))
@@ -171,7 +169,7 @@ public final class RimefallAnimalsGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rimehornPackDefendsButNeverItsBreeder(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornPackDefendsButNeverItsBreeder))
@@ -218,7 +216,7 @@ public final class RimefallAnimalsGameTest
         });
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rimehornFlickThrowsUp(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornFlickThrowsUp))
@@ -244,7 +242,7 @@ public final class RimefallAnimalsGameTest
         });
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rimehornRushesFromAfar(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornRushesFromAfar))
@@ -272,7 +270,7 @@ public final class RimefallAnimalsGameTest
      * breeding goal wanted them within 3 blocks, which two Rimehorns pushing against each other never reach: the user saw
      * them "struggle to make a calf").
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rimehornsBreedOnTheirOwn(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornsBreedOnTheirOwn))
@@ -308,7 +306,7 @@ public final class RimefallAnimalsGameTest
      * face's sits about 4 blocks in front of it, out of its main hitbox, turned with it, and hitting it hurts the Rimehorn.
      * The moose's head likewise.
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rimehornAndMooseHeadsAreHitboxes(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornAndMooseHeadsAreHitboxes))
@@ -359,7 +357,7 @@ public final class RimefallAnimalsGameTest
      * anger runs out while it chases (here 2 seconds' worth), and it gives up once it's
      * {@link RimefallMobTuning#RIMEHORN_CHASE_LEASH} blocks from where the chase began.
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rimehornGivesUpTheChase(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornGivesUpTheChase))
@@ -412,7 +410,7 @@ public final class RimefallAnimalsGameTest
      * spawns on Silvermoss in the dark, and never within {@link RimefallMobTuning#MOOSE_SPAWN_SPACING} blocks of another
      * moose (outside the Silverwood Forest; in it {@link RimefallMobTuning#MOOSE_SPAWN_SPACING_SILVERWOOD}).
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void mooseSpawnRules(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::mooseSpawnRules))
@@ -478,7 +476,7 @@ public final class RimefallAnimalsGameTest
     }
 
     /** A bull's ram hurts more than a cow's (the user's request): each rams a pig; the bull's takes more off it. */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void mooseBullHitsHarder(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::mooseBullHitsHarder))
@@ -518,7 +516,7 @@ public final class RimefallAnimalsGameTest
      * A mother goes for a player near her calf, but gives up once she's {@link RimefallMobTuning#MOTHER_LEASH} blocks
      * from it (the user: she "leaves the calf"), and doesn't go for them again while they keep away.
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT + 200)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT + 200)
     public static void mooseMotherKeepsToHerCalf(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::mooseMotherKeepsToHerCalf))
@@ -579,7 +577,7 @@ public final class RimefallAnimalsGameTest
 
     /** (the user, October 25, 2026: "she charges all the way away from her calf") Hit by a player who then runs off,
      * a mother chases them but gives up near her calf, as she does for one who only came near it. */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void hurtMooseMotherKeepsToHerCalf(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::hurtMooseMotherKeepsToHerCalf))
@@ -640,7 +638,7 @@ public final class RimefallAnimalsGameTest
         });
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void mooseMotherAttacks(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::mooseMotherAttacks))
@@ -665,7 +663,7 @@ public final class RimefallAnimalsGameTest
 
     /** Only a moose that spawned in Rimefall wears the frosty coat (the user: one from a spawn egg in the Overworld isn't
      * covered in snow); its calf takes its coat, and the coat is kept through a save. */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void mooseSnowOnlyInRimefall(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::mooseSnowOnlyInRimefall))
@@ -702,7 +700,7 @@ public final class RimefallAnimalsGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void mooseAloneLeavesYouBe(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::mooseAloneLeavesYouBe))
@@ -727,7 +725,7 @@ public final class RimefallAnimalsGameTest
         });
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void mooseRamThrowsBack(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::mooseRamThrowsBack))
@@ -756,7 +754,7 @@ public final class RimefallAnimalsGameTest
 
     // ---------------------------------------------------------------- the Pond Skater
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void pondSkaterSkatesOnIce(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::pondSkaterSkatesOnIce))
@@ -803,7 +801,7 @@ public final class RimefallAnimalsGameTest
         });
     }
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void pondSkaterLegsAreHitboxes(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::pondSkaterLegsAreHitboxes))
@@ -858,7 +856,7 @@ public final class RimefallAnimalsGameTest
      * Rimehorn with its pen's fence line in its own frame (as the village's template saves it, here for one facing west)
      * stays penned in its pen, and once it's out it's a wild animal.
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void penAnimalsTameOnlyInTheirPen(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::penAnimalsTameOnlyInTheirPen))
@@ -920,7 +918,7 @@ public final class RimefallAnimalsGameTest
      * lakes, 2 each, are checked in RimefallLakeGameTest.) Its own batch: the ponds are built over the arena, a little
      * wider than it.
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = "dross_rimefall_ponds", timeoutTicks = TIMEOUT)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_rimefall_ponds", timeoutTicks = TIMEOUT)
     public static void pondSkatersNeedABigPond(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::pondSkatersNeedABigPond)

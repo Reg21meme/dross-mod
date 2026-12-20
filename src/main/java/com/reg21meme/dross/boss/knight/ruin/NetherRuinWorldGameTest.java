@@ -51,7 +51,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -73,8 +72,7 @@ import org.slf4j.Logger;
  *       once nor 10 minutes on with the player near, but do with the player 80 blocks off.</li>
  * </ul>
  */
-@GameTestHolder(NetherRuinWorldGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = NetherRuinWorldGameTest.NAMESPACE, namespace = NetherRuinWorldGameTest.NAMESPACE)
 public final class NetherRuinWorldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -100,7 +98,7 @@ public final class NetherRuinWorldGameTest
     // The plan
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = NetherRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void netherRuinsArePlanned(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);
@@ -259,7 +257,7 @@ public final class NetherRuinWorldGameTest
     // A ruin made with its land, and its knights
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = NetherRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void netherRuinIsBuiltAndGuarded(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);

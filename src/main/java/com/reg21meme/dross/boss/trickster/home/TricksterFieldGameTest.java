@@ -49,7 +49,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -69,8 +68,7 @@ import org.slf4j.Logger;
  *       victors of his death are the players near, not one far off.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class TricksterFieldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -90,7 +88,7 @@ public final class TricksterFieldGameTest
     // The plan
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void fieldsArePlanned(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -176,7 +174,7 @@ public final class TricksterFieldGameTest
     // Built with the land, and him at home
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void fieldIsBuiltAndHomeOfHim(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

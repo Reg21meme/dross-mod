@@ -32,7 +32,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -42,8 +41,7 @@ import org.slf4j.Logger;
  * ruins to {@code run/probe/knight_ruins/} for {@code tools/knights/ruin_map.py} to draw. Its own GameTest namespace:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_ruin_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(KnightRuinProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = KnightRuinProbeGameTest.NAMESPACE, namespace = KnightRuinProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class KnightRuinProbeGameTest
 {
@@ -58,7 +56,7 @@ public final class KnightRuinProbeGameTest
 
     private KnightRuinProbeGameTest() {}
 
-    @GameTest(template = EMPTY, timeoutTicks = 4_000_000)
+    @GameTest(template = KnightRuinProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 4_000_000)
     public static void ruinsForManySeeds(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();

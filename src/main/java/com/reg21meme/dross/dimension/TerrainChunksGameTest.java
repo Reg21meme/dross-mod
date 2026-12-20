@@ -40,7 +40,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -72,8 +71,7 @@ import org.slf4j.Logger;
  * ores). The sites are also what {@link TerrainPreviewGameTest} draws. What grows on the land is checked in detail by
  * {@link TerrainFeaturesGameTest}.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class TerrainChunksGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -133,7 +131,7 @@ public final class TerrainChunksGameTest
 
     private TerrainChunksGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_terrain_chunks", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_terrain_chunks", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void realChunksPerBiome(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

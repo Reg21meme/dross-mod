@@ -32,7 +32,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -53,8 +52,7 @@ import org.slf4j.Logger;
  * </ol>
  * The stand-ins are logged out at the end, also when a check fails.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class GotoLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -68,7 +66,7 @@ public final class GotoLairGameTest
 
     private GotoLairGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_goto_lair", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_lair", timeoutTicks = BACKSTOP_TICKS)
     public static void gotoLair(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel().getServer());
@@ -97,7 +95,7 @@ public final class GotoLairGameTest
      * spot again. The notes are checked by logic. The stand-in is logged out at the end and the cave's king (who appears
      * as the stand-in arrives) removed, also when a check fails.
      */
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_goto_lair_ratking", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_lair_ratking", timeoutTicks = BACKSTOP_TICKS)
     public static void gotoRatKingLair(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -202,7 +200,7 @@ public final class GotoLairGameTest
      * the regular sewer nearest the hub (within its fallback radius, at the height of the ground the pipe stands on), on
      * safe ground, facing the pipe ({@code approachYaw}), with the chat line; run again from there, it's the same sewer.
      */
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_goto_sewer", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_sewer", timeoutTicks = BACKSTOP_TICKS)
     public static void gotoSewer(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

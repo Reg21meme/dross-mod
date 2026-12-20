@@ -25,7 +25,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -68,8 +67,7 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  * The charge tests run on a long runway ({@link #RUNWAY}) and the facing test on a wide square floor ({@link #RING}),
  * both made in memory like the arena.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class ColossusFightGameTest
 {
@@ -137,7 +135,7 @@ public final class ColossusFightGameTest
     // The roar
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_colossus_roar", timeoutTicks = ARENA_WAIT_TICKS + 40)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_roar", timeoutTicks = ARENA_WAIT_TICKS + 40)
     public static void firstHitRoarThrowsPlayers(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusFightGameTest::firstHitRoarThrowsPlayers))
@@ -203,7 +201,7 @@ public final class ColossusFightGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_stage_attacks", timeoutTicks = ARENA_WAIT_TICKS + 600)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_stage_attacks", timeoutTicks = ARENA_WAIT_TICKS + 600)
     public static void stageChangesRoarSummonAndSpew(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusFightGameTest::stageChangesRoarSummonAndSpew))
@@ -408,7 +406,7 @@ public final class ColossusFightGameTest
     // The volcano lob
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_colossus_lob", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_lob", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void lobSpitsTwoThenFour(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusFightGameTest::lobSpitsTwoThenFour))
@@ -488,7 +486,7 @@ public final class ColossusFightGameTest
     // The charge
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = RUNWAY, batch = "dross_colossus_charge_cracking", timeoutTicks = ARENA_WAIT_TICKS + 400)
+    @GameTest(template = Dross.MODID + ":" + RUNWAY, batch = "dross_colossus_charge_cracking", timeoutTicks = ARENA_WAIT_TICKS + 400)
     public static void crackingChargeRunsToTheSpot(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusFightGameTest::crackingChargeRunsToTheSpot, RUNWAY_LENGTH, RUNWAY_WIDTH))
@@ -499,7 +497,7 @@ public final class ColossusFightGameTest
                 ColossusTuning.CRACKING_FIRE_MAX_TICKS, "charge-test-cracking");
     }
 
-    @GameTest(template = RUNWAY, batch = "dross_colossus_charge_core", timeoutTicks = ARENA_WAIT_TICKS + 400)
+    @GameTest(template = Dross.MODID + ":" + RUNWAY, batch = "dross_colossus_charge_core", timeoutTicks = ARENA_WAIT_TICKS + 400)
     public static void coreChargeFireLastsLonger(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusFightGameTest::coreChargeFireLastsLonger, RUNWAY_LENGTH, RUNWAY_WIDTH))
@@ -585,7 +583,7 @@ public final class ColossusFightGameTest
     // Choosing a move
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_colossus_chances", timeoutTicks = 20)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_chances", timeoutTicks = 20)
     public static void moveChancesMatchTheTable(GameTestHelper helper)
     {
         RandomSource random = RandomSource.create(20261013L);
@@ -701,7 +699,7 @@ public final class ColossusFightGameTest
     // Facing its target
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = RING, batch = "dross_colossus_facing",
+    @GameTest(template = Dross.MODID + ":" + RING, batch = "dross_colossus_facing",
             timeoutTicks = ARENA_WAIT_TICKS + 3 * FACING_STAGE_TICKS + 100)
     public static void facesItsTargetMostOfTheTime(GameTestHelper helper)
     {

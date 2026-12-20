@@ -13,7 +13,6 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless checks of the Emberdactyl's boss bar ({@code /dross showcase bossbars emberdactyl}): both looks of the user's
@@ -21,13 +20,12 @@ import net.minecraftforge.gametest.GameTestDontPrefix;
  * their texture in the mod; the showcase shows a player the two bars, named by the fight's keys, and replaces them when
  * shown again.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class EmberdactylBarShowcaseGameTest
 {
     private EmberdactylBarShowcaseGameTest() {}
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = "dross_ember_bars", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_ember_bars", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void emberdactylBarShowcase(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, EmberdactylBarShowcaseGameTest::emberdactylBarShowcase))

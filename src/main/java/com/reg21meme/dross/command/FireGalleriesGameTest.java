@@ -32,7 +32,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -61,8 +60,7 @@ import java.util.TreeSet;
  *       the Pallbearer and the eight Cinder Hermits, each once, in one row from east to west.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class FireGalleriesGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -97,7 +95,7 @@ public final class FireGalleriesGameTest
 
     private FireGalleriesGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_fire_emberdactyl", timeoutTicks = VOLCANO_TIMEOUT_TICKS + LOAD_BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_fire_emberdactyl", timeoutTicks = VOLCANO_TIMEOUT_TICKS + LOAD_BACKSTOP_TICKS)
     public static void emberdactylGalleryAndVolcano(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -158,7 +156,7 @@ public final class FireGalleriesGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_fire_cinder_mobs", timeoutTicks = 6000 + LOAD_BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_fire_cinder_mobs", timeoutTicks = 6000 + LOAD_BACKSTOP_TICKS)
     public static void cinderMobsGallery(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -231,7 +229,7 @@ public final class FireGalleriesGameTest
      * their own file, the Cinder Hermit, in each of them); every frame of fire a model's flames have ({@link
      * FireAnims#FIRE}) is in the mod; every sound its animations make ({@link FireSounds#CUES}) is one the mod has.
      */
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_fire_anims")
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_fire_anims")
     public static void fireAnimationsAreInTheMod(GameTestHelper helper)
     {
         for (FireDesigns.Design design : FireDesigns.ALL)

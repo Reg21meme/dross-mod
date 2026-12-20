@@ -27,7 +27,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.Map;
@@ -41,8 +40,7 @@ import java.util.UUID;
  * The user (November 19, 2026): "I don't see any mooses or giants at all in the forests".
  * <pre>.\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_spawn_probe -PgameTestWorld=&lt;new folder&gt;</pre>
  */
-@GameTestHolder("dross_spawn_probe")
-@GameTestDontPrefix
+@GameTestHolder(value = "dross_spawn_probe", namespace = "dross_spawn_probe")
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = "dross", bus = net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.FORGE)
 public final class GiantSpawnProbeGameTest
 {
@@ -53,7 +51,7 @@ public final class GiantSpawnProbeGameTest
 
     private GiantSpawnProbeGameTest() {}
 
-    @GameTest(template = "empty", batch = "dross_probe_spawns", timeoutTicks = MINUTES * 1200 + 2000)
+    @GameTest(template = "dross_spawn_probe" + ":" + "empty", batch = "dross_probe_spawns", timeoutTicks = MINUTES * 1200 + 2000)
     public static void silverwoodSpawnProbe(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

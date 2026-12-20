@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless tests for the Rotting Field's commands: {@code /dross showcase trickster_field} (the field built in front of
@@ -27,8 +26,7 @@ import net.minecraftforge.gametest.GameTestDontPrefix;
  * with a real, dormant, untagged boss) and {@code /dross goto lair trickster} (to the nearest field's doorstep).
  * Each runs as a stand-in player, so they finish in about a second (the land under the build is made on the way).
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class TricksterFieldCommandsGameTest
 {
     private static final String BATCH = "dross_trickster_field_commands";
@@ -37,7 +35,7 @@ public final class TricksterFieldCommandsGameTest
 
     private TricksterFieldCommandsGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 12_000)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 12_000)
     public static void showcaseAndArena(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -105,7 +103,7 @@ public final class TricksterFieldCommandsGameTest
         helper.succeed();
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 4_000_000)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 4_000_000)
     public static void gotoLairTrickster(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

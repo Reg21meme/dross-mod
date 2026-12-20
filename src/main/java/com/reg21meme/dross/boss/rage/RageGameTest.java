@@ -45,7 +45,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -105,8 +104,7 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  *       team, its rage goals come back, and it goes for its enemy, never its own team.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class RageGameTest
 {
     /** The longest a team fight may take to finish (ticks). */
@@ -145,7 +143,7 @@ public final class RageGameTest
     // The wand's teams
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_wand_teams", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_wand_teams", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void wandCyclesTeamOnUse(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::wandCyclesTeamOnUse))
@@ -192,7 +190,7 @@ public final class RageGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_switch_team", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_switch_team", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void mobTakesTheWandsTeamAndSwitches(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::mobTakesTheWandsTeamAndSwitches))
@@ -226,7 +224,7 @@ public final class RageGameTest
     // Teams fight, never their own; the last team standing stays raged
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_teams", timeoutTicks = ARENA_WAIT_TICKS + WATCH_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_teams", timeoutTicks = ARENA_WAIT_TICKS + WATCH_TICKS + 100)
     public static void teamsFightButNeverTheirOwn(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::teamsFightButNeverTheirOwn))
@@ -281,7 +279,7 @@ public final class RageGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_last_team", timeoutTicks = ARENA_WAIT_TICKS + TEAM_FIGHT_TICKS + STILL_RAGED_AFTER + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_last_team", timeoutTicks = ARENA_WAIT_TICKS + TEAM_FIGHT_TICKS + STILL_RAGED_AFTER + 200)
     public static void lastTeamStandingKeepsItsRage(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::lastTeamStandingKeepsItsRage))
@@ -326,7 +324,7 @@ public final class RageGameTest
     // The team beats natural enmity: teammates never target, chase or hurt each other
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_calm_golem_zombie", timeoutTicks = ARENA_WAIT_TICKS + CALM_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_calm_golem_zombie", timeoutTicks = ARENA_WAIT_TICKS + CALM_TICKS + 100)
     public static void sameTeamGolemAndZombieStayCalm(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::sameTeamGolemAndZombieStayCalm))
@@ -357,7 +355,7 @@ public final class RageGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_calm_late_teammate",
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_calm_late_teammate",
             timeoutTicks = ARENA_WAIT_TICKS + FIGHT_WAIT_TICKS + LET_GO_TICKS + LANDING_TICKS + CALM_TICKS + LET_GO_TICKS + 200)
     public static void teammatesDropAFightTheyStartedBefore(GameTestHelper helper)
     {
@@ -428,7 +426,7 @@ public final class RageGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_calm_after_enemy",
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_calm_after_enemy",
             timeoutTicks = ARENA_WAIT_TICKS + FIGHT_WAIT_TICKS + CALM_AFTER_ENEMY_TICKS + 200)
     public static void teammatesStayCalmAfterAnEnemyLeaves(GameTestHelper helper)
     {
@@ -480,7 +478,7 @@ public final class RageGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_calm_pillager", timeoutTicks = ARENA_WAIT_TICKS + CALM_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_calm_pillager", timeoutTicks = ARENA_WAIT_TICKS + CALM_TICKS + 100)
     public static void sameTeamPillagerAndGolemStayCalm(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::sameTeamPillagerAndGolemStayCalm))
@@ -509,7 +507,7 @@ public final class RageGameTest
     // Players are ignored while there are raged enemies
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_ignores_players", timeoutTicks = ARENA_WAIT_TICKS + WATCH_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_ignores_players", timeoutTicks = ARENA_WAIT_TICKS + WATCH_TICKS + 100)
     public static void ragedZombieIgnoresPlayers(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::ragedZombieIgnoresPlayers))
@@ -556,7 +554,7 @@ public final class RageGameTest
      * raged Red zombie never does, and neither he nor his teammate can hurt the other; {@code /dross rage clear} takes
      * him off. The Dross trader can be raged now ("I want to be able to affect the trader with the Rage Wand").
      */
-    @GameTest(template = ARENA, batch = "dross_rage_player_teams", timeoutTicks = ARENA_WAIT_TICKS + FIGHT_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_player_teams", timeoutTicks = ARENA_WAIT_TICKS + FIGHT_WAIT_TICKS + 100)
     public static void playersFightOnTeams(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::playersFightOnTeams))
@@ -660,7 +658,7 @@ public final class RageGameTest
     // The wand, and no cure
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_wand", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_wand", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void wandHitDoesNoDamageAndRagesForever(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::wandHitDoesNoDamageAndRagesForever))
@@ -723,7 +721,7 @@ public final class RageGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_milk", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_milk", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void milkDoesNotCureRage(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::milkDoesNotCureRage))
@@ -754,7 +752,7 @@ public final class RageGameTest
 
     /** The Rage Burst (the wand's sneak + right-click, the bow's arrows): every mob in its radius onto its team at once,
      *  none outside it (the user, October 31: raging one by one is slow). */
-    @GameTest(template = ARENA, batch = "dross_rage_burst", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_burst", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void burstRagesEveryMobAround(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::burstRagesEveryMobAround))
@@ -784,7 +782,7 @@ public final class RageGameTest
 
     /** The Rage Bow's and the wand's hitscan aim (the user, November 2: "make it a gun ... instantly ... a hitscan"): the
      *  zombie on the line is hit, one just off it (within the aim's slack) too, never one behind a wall. */
-    @GameTest(template = ARENA, batch = "dross_rage_aim", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_aim", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void hitscanAimFindsWhatsOnTheLine(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::hitscanAimFindsWhatsOnTheLine))
@@ -832,7 +830,7 @@ public final class RageGameTest
     // Headbutts
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_headbutt", timeoutTicks = ARENA_WAIT_TICKS + HEADBUTT_WAIT + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_headbutt", timeoutTicks = ARENA_WAIT_TICKS + HEADBUTT_WAIT + 100)
     public static void ragedPigHeadbuttsRagedCow(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::ragedPigHeadbuttsRagedCow))
@@ -870,7 +868,7 @@ public final class RageGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_villager", timeoutTicks = ARENA_WAIT_TICKS + HEADBUTT_WAIT + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_villager", timeoutTicks = ARENA_WAIT_TICKS + HEADBUTT_WAIT + 100)
     public static void ragedVillagerHeadbutts(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::ragedVillagerHeadbutts))
@@ -896,7 +894,7 @@ public final class RageGameTest
     // Bosses: their minions join their side
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_colossus", timeoutTicks = ARENA_WAIT_TICKS + BOSS_WATCH_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_colossus", timeoutTicks = ARENA_WAIT_TICKS + BOSS_WATCH_TICKS + 100)
     public static void ragedColossusGolemsJoinItsTeam(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::ragedColossusGolemsJoinItsTeam))
@@ -965,7 +963,7 @@ public final class RageGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_ratking", timeoutTicks = ARENA_WAIT_TICKS + BOSS_WATCH_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_ratking", timeoutTicks = ARENA_WAIT_TICKS + BOSS_WATCH_TICKS + 100)
     public static void ragedRatKingWakesAndHisRatsJoinHim(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::ragedRatKingWakesAndHisRatsJoinHim))
@@ -1019,7 +1017,7 @@ public final class RageGameTest
     // The warden (its own brain: it roars before it fights)
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_warden_roar", timeoutTicks = ARENA_WAIT_TICKS + FIGHT_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_warden_roar", timeoutTicks = ARENA_WAIT_TICKS + FIGHT_WAIT_TICKS + 100)
     public static void ragedWardenFightsAfterItsRoar(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::ragedWardenFightsAfterItsRoar))
@@ -1068,7 +1066,7 @@ public final class RageGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_rage_warden_ratking",
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_warden_ratking",
             timeoutTicks = ARENA_WAIT_TICKS + 3 * FIGHT_WAIT_TICKS + 100)
     public static void ragedWardenFightsTheRatKingAfterHisBurrow(GameTestHelper helper)
     {
@@ -1141,7 +1139,7 @@ public final class RageGameTest
     // Saving and loading
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_rage_reload", timeoutTicks = ARENA_WAIT_TICKS + WATCH_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_rage_reload", timeoutTicks = ARENA_WAIT_TICKS + WATCH_TICKS + 100)
     public static void rageSurvivesSaveAndLoad(GameTestHelper helper)
     {
         if (waitForArena(helper, RageGameTest::rageSurvivesSaveAndLoad))

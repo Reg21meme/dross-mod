@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import javax.imageio.ImageIO;
@@ -35,8 +34,7 @@ import java.util.concurrent.CompletableFuture;
  * zones' levels, the stairs on its lanes, the world's trees left standing in it). For looking at how each part of a
  * village sits on its own ground.
  */
-@GameTestHolder("dross_probe")
-@GameTestDontPrefix
+@GameTestHolder(value = "dross_probe", namespace = "dross_probe")
 public final class VillageMapProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -45,7 +43,7 @@ public final class VillageMapProbeGameTest
 
     private VillageMapProbeGameTest() {}
 
-    @GameTest(template = "empty", batch = "dross_probe_village_map", timeoutTicks = 72_000)
+    @GameTest(template = "dross_probe" + ":" + "empty", batch = "dross_probe_village_map", timeoutTicks = 72_000)
     public static void villageMaps(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

@@ -33,7 +33,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -96,8 +95,7 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  *       (about a third coarse) in its circle, with clear air above.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class RatKingFightGameTest
 {
@@ -169,7 +167,7 @@ public final class RatKingFightGameTest
     // Waking up
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_ratking_wake_near", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_wake_near", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void wakesWhenAPlayerComesNear(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::wakesWhenAPlayerComesNear))
@@ -211,7 +209,7 @@ public final class RatKingFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_ratking_wake_hit", timeoutTicks = ARENA_WAIT_TICKS + 300)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_wake_hit", timeoutTicks = ARENA_WAIT_TICKS + 300)
     public static void wakesWhenHurtWithoutDamage(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::wakesWhenHurtWithoutDamage))
@@ -262,7 +260,7 @@ public final class RatKingFightGameTest
     // The rage
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_ratking_rage", timeoutTicks = ARENA_WAIT_TICKS + 300)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_rage", timeoutTicks = ARENA_WAIT_TICKS + 300)
     public static void rageStopsAtHalfHealth(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::rageStopsAtHalfHealth))
@@ -310,7 +308,7 @@ public final class RatKingFightGameTest
     // Burrowing and his rats
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_ratking_burrow", timeoutTicks = ARENA_WAIT_TICKS + 1600)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_burrow", timeoutTicks = ARENA_WAIT_TICKS + 1600)
     public static void burrowsWithMoreRatsEachTime(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::burrowsWithMoreRatsEachTime))
@@ -364,7 +362,7 @@ public final class RatKingFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_ratking_rage_burrow", timeoutTicks = ARENA_WAIT_TICKS + 1400)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_rage_burrow", timeoutTicks = ARENA_WAIT_TICKS + 1400)
     public static void rageBurrowsWithMoreEnragedRats(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::rageBurrowsWithMoreEnragedRats))
@@ -503,7 +501,7 @@ public final class RatKingFightGameTest
     // The poison shot and the cloud
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_ratking_cast", timeoutTicks = ARENA_WAIT_TICKS + 300)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_cast", timeoutTicks = ARENA_WAIT_TICKS + 300)
     public static void castsOneBallThenThreeInRage(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::castsOneBallThenThreeInRage))
@@ -555,7 +553,7 @@ public final class RatKingFightGameTest
     // His speed, and which move he makes
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = RAT_ARENA, batch = "dross_ratking_speed", timeoutTicks = ARENA_WAIT_TICKS + 2 * SPEED_TO_TICK + 100)
+    @GameTest(template = Dross.MODID + ":" + RAT_ARENA, batch = "dross_ratking_speed", timeoutTicks = ARENA_WAIT_TICKS + 2 * SPEED_TO_TICK + 100)
     public static void runsAtTheUsersSpeeds(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::runsAtTheUsersSpeeds, RAT_ARENA_SIZE, RAT_ARENA_SIZE))
@@ -613,7 +611,7 @@ public final class RatKingFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = RAT_ARENA, batch = "dross_ratking_move_table", timeoutTicks = ARENA_WAIT_TICKS + 40)
+    @GameTest(template = Dross.MODID + ":" + RAT_ARENA, batch = "dross_ratking_move_table", timeoutTicks = ARENA_WAIT_TICKS + 40)
     public static void movesFollowTheUsersTable(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::movesFollowTheUsersTable, RAT_ARENA_SIZE, RAT_ARENA_SIZE))
@@ -747,7 +745,7 @@ public final class RatKingFightGameTest
     // The spear charge
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = RAT_ARENA, batch = "dross_ratking_charge_miss", timeoutTicks = ARENA_WAIT_TICKS + 400)
+    @GameTest(template = Dross.MODID + ":" + RAT_ARENA, batch = "dross_ratking_charge_miss", timeoutTicks = ARENA_WAIT_TICKS + 400)
     public static void chargeLocksTheSpotAndRunsToIt(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::chargeLocksTheSpotAndRunsToIt, RAT_ARENA_SIZE, RAT_ARENA_SIZE))
@@ -874,7 +872,7 @@ public final class RatKingFightGameTest
                 });
     }
 
-    @GameTest(template = RAT_ARENA, batch = "dross_ratking_charge_hit", timeoutTicks = ARENA_WAIT_TICKS + 400)
+    @GameTest(template = Dross.MODID + ":" + RAT_ARENA, batch = "dross_ratking_charge_hit", timeoutTicks = ARENA_WAIT_TICKS + 400)
     public static void chargeHitsThenSweeps(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::chargeHitsThenSweeps, RAT_ARENA_SIZE, RAT_ARENA_SIZE))
@@ -974,7 +972,7 @@ public final class RatKingFightGameTest
                 });
     }
 
-    @GameTest(template = RAT_ARENA, batch = "dross_ratking_charge_wall", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + RAT_ARENA, batch = "dross_ratking_charge_wall", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void wallStopsTheCharge(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::wallStopsTheCharge, RAT_ARENA_SIZE, RAT_ARENA_SIZE))
@@ -1046,7 +1044,7 @@ public final class RatKingFightGameTest
         return helper.getLevel().getEntitiesOfClass(PlagueBall.class, area, ball -> ball.getOwner() == king).size();
     }
 
-    @GameTest(template = ARENA, batch = "dross_ratking_cloud", timeoutTicks = ARENA_WAIT_TICKS + 300)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_cloud", timeoutTicks = ARENA_WAIT_TICKS + 300)
     public static void cloudPoisonsBrieflyAndSkipsRats(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::cloudPoisonsBrieflyAndSkipsRats))
@@ -1115,7 +1113,7 @@ public final class RatKingFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_ratking_cloud_steady", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_cloud_steady", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void cloudPoisonIsSteady(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::cloudPoisonIsSteady))
@@ -1167,7 +1165,7 @@ public final class RatKingFightGameTest
     // Facing his target
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = RAT_ARENA, batch = "dross_ratking_facing", timeoutTicks = ARENA_WAIT_TICKS + FACING_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + RAT_ARENA, batch = "dross_ratking_facing", timeoutTicks = ARENA_WAIT_TICKS + FACING_TICKS + 100)
     public static void facesHisTargetMostOfTheTime(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::facesHisTargetMostOfTheTime, RAT_ARENA_SIZE, RAT_ARENA_SIZE))
@@ -1281,7 +1279,7 @@ public final class RatKingFightGameTest
     // The rats
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_ratking_bite", timeoutTicks = ARENA_WAIT_TICKS + 40)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_bite", timeoutTicks = ARENA_WAIT_TICKS + 40)
     public static void enragedBitesPoison(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::enragedBitesPoison))
@@ -1323,7 +1321,7 @@ public final class RatKingFightGameTest
         helper.succeed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_ratking_wild_rats", timeoutTicks = ARENA_WAIT_TICKS + 400)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_wild_rats", timeoutTicks = ARENA_WAIT_TICKS + 400)
     public static void wildRatsTargetOnlyIfEnraged(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::wildRatsTargetOnlyIfEnraged))
@@ -1362,7 +1360,7 @@ public final class RatKingFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_ratking_rats_crumble", timeoutTicks = ARENA_WAIT_TICKS + 60)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_rats_crumble", timeoutTicks = ARENA_WAIT_TICKS + 60)
     public static void summonedRatsCrumbleWithTheirKing(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::summonedRatsCrumbleWithTheirKing))
@@ -1412,7 +1410,7 @@ public final class RatKingFightGameTest
     // The end and the boss bar
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_ratking_reward", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_reward", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void downTheDrainForPlayersNear(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::downTheDrainForPlayersNear))
@@ -1479,7 +1477,7 @@ public final class RatKingFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_ratking_bar", timeoutTicks = ARENA_WAIT_TICKS + 300)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_bar", timeoutTicks = ARENA_WAIT_TICKS + 300)
     public static void bossBarOnlyAwakeAndNear(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::bossBarOnlyAwakeAndNear))
@@ -1553,7 +1551,7 @@ public final class RatKingFightGameTest
     // The arena
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = RAT_ARENA, batch = "dross_ratking_arena", timeoutTicks = ARENA_WAIT_TICKS + 40)
+    @GameTest(template = Dross.MODID + ":" + RAT_ARENA, batch = "dross_ratking_arena", timeoutTicks = ARENA_WAIT_TICKS + 40)
     public static void arenaIsDirtAndCoarseDirt(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingFightGameTest::arenaIsDirtAndCoarseDirt, RAT_ARENA_SIZE, RAT_ARENA_SIZE))

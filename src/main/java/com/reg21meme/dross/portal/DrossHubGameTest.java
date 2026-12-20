@@ -75,7 +75,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -110,8 +109,7 @@ import org.slf4j.Logger;
  * A wait never fails by itself (Minecraft retries it until the test's tick limit): a wait that gives up keeps its failure
  * and a watchdog sequence fails the test with it ({@link Run#watch}).
  */
-@GameTestHolder(DrossHubGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = DrossHubGameTest.NAMESPACE, namespace = DrossHubGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DrossHubGameTest
 {
@@ -242,7 +240,7 @@ public final class DrossHubGameTest
     // Nothing at world start
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = EMPTY, batch = BATCH)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH)
     public static void nothingHappensAtWorldStart(GameTestHelper helper)
     {
         List<String> problems = new ArrayList<>();
@@ -263,7 +261,7 @@ public final class DrossHubGameTest
     // The hub, made with the land
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void hubIsMadeWithTheLand(GameTestHelper helper)
     {
         Run run = new Run(helper);
@@ -604,7 +602,7 @@ public final class DrossHubGameTest
     // The survivors come once; the exit is relit
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = EMPTY, batch = RELOAD_BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = RELOAD_BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void survivorsComeOnlyOnce(GameTestHelper helper)
     {
         Run run = new Run(helper);
@@ -639,7 +637,7 @@ public final class DrossHubGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = EMPTY, batch = RELIGHT_BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = RELIGHT_BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void exitIsRelit(GameTestHelper helper)
     {
         Run run = new Run(helper);
@@ -692,7 +690,7 @@ public final class DrossHubGameTest
      * test holds it), the warm-up alone brings it back, here asked again every tick as a player standing in the portal
      * keeps it asked.
      */
-    @GameTest(template = EMPTY, batch = WARM_BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = WARM_BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void warmUpMakesTheLandingChunks(GameTestHelper helper)
     {
         Run run = new Run(helper);
@@ -728,7 +726,7 @@ public final class DrossHubGameTest
     // Arriving
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = EMPTY, batch = BATCH)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH)
     public static void arrivalThroughPortal(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -772,7 +770,7 @@ public final class DrossHubGameTest
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, batch = BATCH)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH)
     public static void gotoHubLandsOnTheStep(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -835,7 +833,7 @@ public final class DrossHubGameTest
     // Safe ground on rough ground
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = EMPTY, batch = BATCH)
+    @GameTest(template = DrossHubGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH)
     public static void safeLandingOnRoughGround(GameTestHelper helper)
     {
         ServerLevel dross = drossOf(helper.getLevel().getServer());

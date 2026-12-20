@@ -26,7 +26,6 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -57,8 +56,7 @@ import org.slf4j.Logger;
  * five surface biomes and the sewers (no leftover biome, like the removed Nether Scar).
  * The sampling runs on a background thread; the server keeps ticking while it waits (at most {@link #TIMEOUT_MILLIS}).
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class TerrainSamplingGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -93,7 +91,7 @@ public final class TerrainSamplingGameTest
 
     private TerrainSamplingGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_terrain_sampling", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_terrain_sampling", timeoutTicks = BACKSTOP_TICKS)
     public static void terrainFromTheNoise(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -132,7 +130,7 @@ public final class TerrainSamplingGameTest
      * biome file, like the removed {@code dross:nether_scar}, would show up here), and the Dross's biome source can't place
      * any other.
      */
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_terrain_find_biome")
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_terrain_find_biome")
     public static void findNearestFindsEveryBiome(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

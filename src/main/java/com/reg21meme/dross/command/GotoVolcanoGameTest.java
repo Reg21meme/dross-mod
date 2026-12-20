@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -42,8 +41,7 @@ import org.slf4j.Logger;
  *   <li>a Cinder Wastes biome teleport keeps clear of it.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class GotoVolcanoGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -60,7 +58,7 @@ public final class GotoVolcanoGameTest
 
     private GotoVolcanoGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_goto_volcano", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_volcano", timeoutTicks = BACKSTOP_TICKS)
     public static void gotoVolcano(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel().getServer());

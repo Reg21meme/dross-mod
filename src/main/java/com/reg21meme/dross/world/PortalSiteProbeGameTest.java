@@ -25,7 +25,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -34,8 +33,7 @@ import org.slf4j.Logger;
  * (to tune {@link SiteRules}). Its own GameTest namespace, so the normal run leaves it out:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_site_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(PortalSiteProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = PortalSiteProbeGameTest.NAMESPACE, namespace = PortalSiteProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class PortalSiteProbeGameTest
 {
@@ -48,7 +46,7 @@ public final class PortalSiteProbeGameTest
 
     private PortalSiteProbeGameTest() {}
 
-    @GameTest(template = EMPTY, timeoutTicks = 1_000_000)
+    @GameTest(template = PortalSiteProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 1_000_000)
     public static void siteSpotsForManySeeds(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();

@@ -47,7 +47,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.io.InputStream;
@@ -79,8 +78,7 @@ import java.util.function.Consumer;
  *   <li>the sync message carries both markers; the progress survives a save and load.</li>
  * </ul>
  */
-@GameTestHolder(TraderQuestGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = TraderQuestGameTest.NAMESPACE, namespace = TraderQuestGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TraderQuestGameTest
 {
@@ -367,7 +365,7 @@ public final class TraderQuestGameTest
 
     // ------------------------------------------------------------------ The files
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void everyLineAdvancementAndItemIsThere(GameTestHelper helper)
     {
         run(helper, TraderQuestGameTest::everyLineAdvancementAndItemIsThere, (h, cast) -> {
@@ -451,7 +449,7 @@ public final class TraderQuestGameTest
 
     // ------------------------------------------------------------------ His offer
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void offerGivesApplesAndStartsTheRuins(GameTestHelper helper)
     {
         run(helper, TraderQuestGameTest::offerGivesApplesAndStartsTheRuins, (h, cast) -> {
@@ -491,7 +489,7 @@ public final class TraderQuestGameTest
 
     // ------------------------------------------------------------------ The ruins
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void firstClearsCountRepeatsDont(GameTestHelper helper)
     {
         run(helper, TraderQuestGameTest::firstClearsCountRepeatsDont, (h, cast) -> {
@@ -534,7 +532,7 @@ public final class TraderQuestGameTest
 
     // ------------------------------------------------------------------ The hand-in
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void handInGivesOneOrbAndTheCathedral(GameTestHelper helper)
     {
         run(helper, TraderQuestGameTest::handInGivesOneOrbAndTheCathedral, (h, cast) -> {
@@ -581,7 +579,7 @@ public final class TraderQuestGameTest
 
     // ------------------------------------------------------------------ A lost orb
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void lostOrbNeedsThreeNewRuins(GameTestHelper helper)
     {
         run(helper, TraderQuestGameTest::lostOrbNeedsThreeNewRuins, (h, cast) -> {
@@ -635,7 +633,7 @@ public final class TraderQuestGameTest
 
     // ------------------------------------------------------------------ After the Dross, and his shop
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void afterTheDrossLinesAndTheShop(GameTestHelper helper)
     {
         run(helper, TraderQuestGameTest::afterTheDrossLinesAndTheShop, (h, cast) -> {
@@ -674,7 +672,7 @@ public final class TraderQuestGameTest
 
     // ------------------------------------------------------------------ The markers' message and the save
 
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void markersAreSentAndProgressIsSaved(GameTestHelper helper)
     {
         run(helper, TraderQuestGameTest::markersAreSentAndProgressIsSaved, (h, cast) -> {
@@ -713,7 +711,7 @@ public final class TraderQuestGameTest
      * After you agree, his second click names the nearest ruin you haven't cleared a moment later (or says he can't feel
      * one): the line comes by itself (waited for by the clock), its X and Z rounded to 10, a ruin you haven't cleared.
      */
-    @GameTest(template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 2 * RUIN_LINE_BACKSTOP_TICKS)
+    @GameTest(template = TraderQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 2 * RUIN_LINE_BACKSTOP_TICKS)
     public static void nearestRuinLineComes(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, TraderQuestGameTest::nearestRuinLineComes))

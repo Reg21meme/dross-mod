@@ -42,7 +42,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,8 +62,7 @@ import java.util.List;
  *       came; deeper in, sent back to their last spot outside; an allowed one and a creative one aren't touched.</li>
  * </ul>
  */
-@GameTestHolder(BossLockGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BossLockGameTest
 {
@@ -177,7 +175,7 @@ public final class BossLockGameTest
 
     // ------------------------------------------------------------------ The tests
 
-    @GameTest(template = ARENA, batch = "dross_locks_hits", timeoutTicks = TIMEOUT)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + ARENA, batch = "dross_locks_hits", timeoutTicks = TIMEOUT)
     public static void homeBossesRefuseLockedHits(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossLockGameTest::homeBossesRefuseLockedHits))
@@ -277,7 +275,7 @@ public final class BossLockGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_locks_rat_wake", timeoutTicks = TIMEOUT)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + ARENA, batch = "dross_locks_rat_wake", timeoutTicks = TIMEOUT)
     public static void homeRatKingSleepsThroughALockedPlayer(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossLockGameTest::homeRatKingSleepsThroughALockedPlayer))
@@ -380,7 +378,7 @@ public final class BossLockGameTest
         }
     }
 
-    @GameTest(template = ARENA, batch = "dross_locks_wards", timeoutTicks = TIMEOUT)
+    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + ARENA, batch = "dross_locks_wards", timeoutTicks = TIMEOUT)
     public static void wardsBounceLockedPlayers(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossLockGameTest::wardsBounceLockedPlayers))

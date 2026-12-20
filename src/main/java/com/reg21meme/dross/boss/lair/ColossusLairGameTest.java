@@ -52,7 +52,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.lair.LairTuning.*;
@@ -87,8 +86,7 @@ import static com.reg21meme.dross.boss.lair.LairTuning.*;
  *       Cleans up after itself (no Colossus left, the lair's boss data reset).</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class ColossusLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -169,7 +167,7 @@ public final class ColossusLairGameTest
     {
     }
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_lair_site_rule", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_lair_site_rule", timeoutTicks = BACKSTOP_TICKS)
     public static void fitTestForFixedSeeds(GameTestHelper helper)
     {
         ServerLevel dross = drossOf(helper);
@@ -341,7 +339,7 @@ public final class ColossusLairGameTest
      * each plain, in 2-block terraces, bumpy, on a mesa top, with a 5- or 12-block cliff or a ditch across the front;
      * every one must be walkable ({@link #checkPlannedWayIn}).
      */
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_lair_way_in", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_lair_way_in", timeoutTicks = BACKSTOP_TICKS)
     public static void wayInIsWalkableOnHardGround(GameTestHelper helper)
     {
         long start = Util.getMillis();
@@ -532,7 +530,7 @@ public final class ColossusLairGameTest
     // The real lair's shape
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_lair_shape", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_lair_shape", timeoutTicks = BACKSTOP_TICKS)
     public static void lairsAreBuiltWhenAPlayerComesNear(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -1628,7 +1626,7 @@ public final class ColossusLairGameTest
     // The Colossus rises once, and never again after it is beaten
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_lair_rise", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_lair_rise", timeoutTicks = BACKSTOP_TICKS)
     public static void colossusRisesOnceAndNeverAgain(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

@@ -49,7 +49,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -72,8 +71,7 @@ import org.slf4j.Logger;
  *   <li>{@link #commandsShowResetAndBreak}: {@code /dross siege status|reset|break}.</li>
  * </ul>
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class CathedralSiegeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -101,7 +99,7 @@ public final class CathedralSiegeGameTest
     // The plan from the seed, the ward's shape, the fall's stretches (arithmetic)
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = PLAN_BATCH)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = PLAN_BATCH)
     public static void guardsComeFromTheSeed(GameTestHelper helper)
     {
         List<String> problems = new ArrayList<>();
@@ -231,7 +229,7 @@ public final class CathedralSiegeGameTest
     // The siege at the cathedral: the ward, the frame, the knights, the fall
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = SIEGE_BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = SIEGE_BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void siegeHoldsThenBreaks(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
@@ -443,7 +441,7 @@ public final class CathedralSiegeGameTest
     // The commands
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = COMMANDS_BATCH)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = COMMANDS_BATCH)
     public static void commandsShowResetAndBreak(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();

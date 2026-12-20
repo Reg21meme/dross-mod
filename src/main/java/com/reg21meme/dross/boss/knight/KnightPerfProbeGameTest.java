@@ -26,7 +26,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -40,8 +39,7 @@ import java.util.List;
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_knight_probe -PgameTestWorld=<a new folder>}. The
  * numbers go to the log ("[knight perf probe]").
  */
-@GameTestHolder(KnightPerfProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = KnightPerfProbeGameTest.NAMESPACE, namespace = KnightPerfProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class KnightPerfProbeGameTest
 {
@@ -58,7 +56,7 @@ public final class KnightPerfProbeGameTest
 
     private KnightPerfProbeGameTest() {}
 
-    @GameTest(template = EMPTY, batch = "dross_knight_probe", timeoutTicks = 20_000)
+    @GameTest(template = KnightPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_knight_probe", timeoutTicks = 20_000)
     public static void knightsFighting(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();

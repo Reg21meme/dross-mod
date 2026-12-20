@@ -48,7 +48,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -90,8 +89,7 @@ import java.util.function.Consumer;
  * The tests that spawn something, look for it or need ticks first wait until their arena has finished loading
  * ({@link #waitForArena}): far from spawn a test can start before its chunks are ready.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class ColossusGameTest
 {
@@ -159,7 +157,7 @@ public final class ColossusGameTest
     // Tests
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = ARENA, batch = "dross_colossus_stages", timeoutTicks = ARENA_WAIT_TICKS + 500)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_stages", timeoutTicks = ARENA_WAIT_TICKS + 500)
     public static void stagesClampAndAdvance(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::stagesClampAndAdvance))
@@ -233,7 +231,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_ranged", timeoutTicks = 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_ranged", timeoutTicks = 100)
     public static void rangedHitsAreWeakerEachStage(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -293,7 +291,7 @@ public final class ColossusGameTest
     }
 
     /** Hits it once at full health (no invulnerability left from the last hit) and says how much health it lost. */
-    @GameTest(template = ARENA, batch = "dross_colossus_pickaxe", timeoutTicks = 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_pickaxe", timeoutTicks = 100)
     public static void pickaxeHitsCrackTheShell(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -370,7 +368,7 @@ public final class ColossusGameTest
         return golem.getMaxHealth() - golem.getHealth();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_minions", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_minions", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void minionsCrumbleWithTheirColossus(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::minionsCrumbleWithTheirColossus))
@@ -403,7 +401,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_pool", timeoutTicks = ARENA_WAIT_TICKS + 300)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_pool", timeoutTicks = ARENA_WAIT_TICKS + 300)
     public static void lavaPoolStaysSmallAndCoolsAway(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::lavaPoolStaysSmallAndCoolsAway))
@@ -463,7 +461,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_fire", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_fire", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void fireTrailGoesOut(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::fireTrailGoesOut))
@@ -483,7 +481,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_rock", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_rock", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void thrownRockPlacesNoBlocks(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::thrownRockPlacesNoBlocks))
@@ -518,7 +516,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_trophy", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_trophy", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void trophyForEveryPlayerInRange(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::trophyForEveryPlayerInRange))
@@ -567,7 +565,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_trophy_full", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_trophy_full", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void trophyDropsInFrontWhenInventoryFull(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::trophyDropsInFrontWhenInventoryFull))
@@ -641,7 +639,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_trophy_kill", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_trophy_kill", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void noTrophyForKillCommand(GameTestHelper helper)
     {
         if (waitForArena(helper, ColossusGameTest::noTrophyForKillCommand))
@@ -672,7 +670,7 @@ public final class ColossusGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = ARENA, batch = "dross_colossus_trophy_cycle", timeoutTicks = 40)
+    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_colossus_trophy_cycle", timeoutTicks = 40)
     public static void rightClickCyclesTrophyDesign(GameTestHelper helper)
     {
         Direction facing = Direction.EAST;

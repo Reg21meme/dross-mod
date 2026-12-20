@@ -35,7 +35,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,8 +60,7 @@ import java.util.function.Supplier;
  * Waits count ticks of the field's own entities; one that runs out keeps its failure and a watchdog fails the test with it
  * (BOSS_GUIDE.md, Tests).
  */
-@GameTestHolder(PlagueCrowGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = PlagueCrowGameTest.NAMESPACE, namespace = PlagueCrowGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class PlagueCrowGameTest
 {
@@ -375,7 +373,7 @@ public final class PlagueCrowGameTest
 
     // ------------------------------------------------------------------ neutral and weak
 
-    @GameTest(template = FIELD, batch = "dross_crow_neutral", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_neutral", timeoutTicks = TIMEOUT)
     public static void neutralBesideAPlayer(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::neutralBesideAPlayer, run -> {
@@ -399,7 +397,7 @@ public final class PlagueCrowGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_peck", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_peck", timeoutTicks = TIMEOUT)
     public static void peckBackIsHalfAHeart(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::peckBackIsHalfAHeart, run -> {
@@ -430,7 +428,7 @@ public final class PlagueCrowGameTest
 
     // ------------------------------------------------------------------ its eyes
 
-    @GameTest(template = FIELD, batch = "dross_crow_eyes", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_eyes", timeoutTicks = TIMEOUT)
     public static void eyesByWhereItComesAndSaved(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::eyesByWhereItComesAndSaved, run -> {
@@ -506,13 +504,13 @@ public final class PlagueCrowGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_perch_tree", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_perch_tree", timeoutTicks = TIMEOUT)
     public static void perchesOnTheEdgeOfATree(GameTestHelper helper)
     {
         perchTest(helper, PlagueCrowGameTest::perchesOnTheEdgeOfATree, false);
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_perch_cap", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_perch_cap", timeoutTicks = TIMEOUT)
     public static void perchesOnTheEdgeOfAMushroomCap(GameTestHelper helper)
     {
         perchTest(helper, PlagueCrowGameTest::perchesOnTheEdgeOfAMushroomCap, true);
@@ -520,7 +518,7 @@ public final class PlagueCrowGameTest
 
     // ------------------------------------------------------------------ stealing
 
-    @GameTest(template = FIELD, batch = "dross_crow_steal", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_steal", timeoutTicks = TIMEOUT)
     public static void stealsACorpsesItemAndStashesItOnATreetop(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::stealsACorpsesItemAndStashesItOnATreetop, run -> {
@@ -587,7 +585,7 @@ public final class PlagueCrowGameTest
         return crow;
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_die", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_die", timeoutTicks = TIMEOUT)
     public static void dyingItDropsItsLoot(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::dyingItDropsItsLoot, run -> {
@@ -611,7 +609,7 @@ public final class PlagueCrowGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_hit", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_hit", timeoutTicks = TIMEOUT)
     public static void hitItLetsGoOfItsLoot(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::hitItLetsGoOfItsLoot, run -> {
@@ -638,7 +636,7 @@ public final class PlagueCrowGameTest
 
     // ------------------------------------------------------------------ the boss's crows never steal
 
-    @GameTest(template = FIELD, batch = "dross_crow_boss", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_boss", timeoutTicks = TIMEOUT)
     public static void theBossesCrowsNeverSteal(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::theBossesCrowsNeverSteal, run -> {
@@ -689,7 +687,7 @@ public final class PlagueCrowGameTest
         return player;
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_circle", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_circle", timeoutTicks = TIMEOUT)
     public static void circlesOverALowPlayerAndLeavesWhenHealed(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::circlesOverALowPlayerAndLeavesWhenHealed, run -> {
@@ -722,7 +720,7 @@ public final class PlagueCrowGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_circle_cap", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_circle_cap", timeoutTicks = TIMEOUT)
     public static void onlyTwoCrowsCircleOnePlayer(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::onlyTwoCrowsCircleOnePlayer, run -> {
@@ -860,7 +858,7 @@ public final class PlagueCrowGameTest
         throw new GameTestAssertException("no spot round " + at + " reads as " + DrossBiomes.name(biome));
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_spawn_rule", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_spawn_rule", timeoutTicks = TIMEOUT)
     public static void naturalSpawnRule(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::naturalSpawnRule, run -> {
@@ -947,7 +945,7 @@ public final class PlagueCrowGameTest
         });
     }
 
-    @GameTest(template = FIELD, batch = "dross_crow_limit", timeoutTicks = TIMEOUT)
+    @GameTest(template = PlagueCrowGameTest.NAMESPACE + ":" + FIELD, batch = "dross_crow_limit", timeoutTicks = TIMEOUT)
     public static void crowsDontCountForTheMonsterLimit(GameTestHelper helper)
     {
         run(helper, PlagueCrowGameTest::crowsDontCountForTheMonsterLimit, run -> {

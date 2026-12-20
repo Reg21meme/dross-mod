@@ -29,7 +29,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -57,8 +56,7 @@ import org.slf4j.Logger;
  * </ul>
  * Both use world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and their own batch.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class GroundFitTagsGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -156,7 +154,7 @@ public final class GroundFitTagsGameTest
     // Which blocks count
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH)
     public static void groundBlocksStillCount(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -259,7 +257,7 @@ public final class GroundFitTagsGameTest
     // Fitting a footprint into bumpy Dross ground
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH)
     public static void bumpyDrossGroundIsFitted(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

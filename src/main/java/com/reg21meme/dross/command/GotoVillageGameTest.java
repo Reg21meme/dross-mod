@@ -17,7 +17,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -31,8 +30,7 @@ import java.util.concurrent.CompletableFuture;
  * {@code goto village <x> <z>} (a [go] button) at the second's; {@code goto lair huntsman} at the nearest Huntsman's
  * village's way in, with its note.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class GotoVillageGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -43,7 +41,7 @@ public final class GotoVillageGameTest
 
     private GotoVillageGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = "dross_goto_village", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_village", timeoutTicks = BACKSTOP_TICKS)
     public static void gotoVillages(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

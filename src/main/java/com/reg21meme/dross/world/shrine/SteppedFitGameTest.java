@@ -25,7 +25,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -46,8 +45,7 @@ import org.slf4j.Logger;
  * Everything happens in one server tick, so nothing else changes the blocks meanwhile, and the patch is removed after.
  * It uses world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and its own batch.
  */
-@GameTestHolder(Dross.MODID)
-@GameTestDontPrefix
+@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
 public final class SteppedFitGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -113,7 +111,7 @@ public final class SteppedFitGameTest
 
     private SteppedFitGameTest() {}
 
-    @GameTest(template = PortalSiteGameTest.EMPTY, batch = BATCH)
+    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH)
     public static void steppedFitMatchesAtOnce(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

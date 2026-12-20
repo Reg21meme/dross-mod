@@ -69,7 +69,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -97,8 +96,7 @@ import org.slf4j.Logger;
  * A wait never fails by itself (Minecraft retries it until the test's tick limit): a wait that gives up keeps its failure
  * and a watchdog sequence fails the test with it ({@link Run#watch}).
  */
-@GameTestHolder(PortalSiteGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = PortalSiteGameTest.NAMESPACE, namespace = PortalSiteGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class PortalSiteGameTest
 {
@@ -108,7 +106,7 @@ public final class PortalSiteGameTest
 
     /**
      * The tests need no blocks: a 1x1x1 air template, made in memory when the server starts (no file needed). Other
-     * areas' tests that need no blocks use it too ({@code @GameTest(template = PortalSiteGameTest.EMPTY)}).
+     * areas' tests that need no blocks use it too ({@code @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY)}).
      */
     public static final String EMPTY = "portal_site_test_empty";
     private static final String BATCH = "dross_portal_site";
@@ -199,7 +197,7 @@ public final class PortalSiteGameTest
     // Nothing at world start, and the spot from the seed
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = EMPTY, batch = BATCH)
+    @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH)
     public static void nothingHappensAtWorldStart(GameTestHelper helper)
     {
         List<String> problems = new ArrayList<>();
@@ -217,7 +215,7 @@ public final class PortalSiteGameTest
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void spotComesFromTheSeed(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
@@ -331,7 +329,7 @@ public final class PortalSiteGameTest
     // The cathedral, made with the land
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void cathedralIsMadeWithTheLand(GameTestHelper helper)
     {
         Run run = new Run(helper);

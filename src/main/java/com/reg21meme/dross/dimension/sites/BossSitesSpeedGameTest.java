@@ -38,7 +38,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -61,8 +60,7 @@ import org.slf4j.Logger;
  *       round it (as if a player had just arrived there): the worst single call, and the time for the whole area.</li>
  * </ol>
  */
-@GameTestHolder(BossSitesSpeedGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = BossSitesSpeedGameTest.NAMESPACE, namespace = BossSitesSpeedGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BossSitesSpeedGameTest
 {
@@ -87,7 +85,7 @@ public final class BossSitesSpeedGameTest
 
     private BossSitesSpeedGameTest() {}
 
-    @GameTest(template = EMPTY, batch = "dross_speed", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(template = BossSitesSpeedGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_speed", timeoutTicks = BACKSTOP_TICKS)
     public static void bossSitesSpeed(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

@@ -31,7 +31,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -54,8 +53,7 @@ import java.util.Locale;
  * logged every second (it only headbutted them until October 24, 2026). {@link #skatersHuntBigGame}: a Pond Skater by a
  * moose, a Rimehorn and the Wild Hunt, logged.
  */
-@GameTestHolder(HuntProbeGameTest.NAMESPACE)
-@GameTestDontPrefix
+@GameTestHolder(value = HuntProbeGameTest.NAMESPACE, namespace = HuntProbeGameTest.NAMESPACE)
 @Mod.EventBusSubscriber(modid = "dross", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HuntProbeGameTest
 {
@@ -79,7 +77,7 @@ public final class HuntProbeGameTest
     {
     }
 
-    @GameTest(template = EMPTY, batch = "dross_probe_shots", timeoutTicks = 60_000)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_shots", timeoutTicks = 60_000)
     public static void saddleShotsProbe(GameTestHelper helper)
     {
         shots(helper, new int[] {6, 12, 20}, 3, 0.0D);
@@ -294,7 +292,7 @@ public final class HuntProbeGameTest
     /** (the user, October 24, 2026: "the Huntsman doesn't seem to attack when I use the Rage Wand on him against the other
      * bosses") A raged Wild Hunt (red) against a raged Rat King (blue), on a floor in the sky; logs every second what
      * each of them does and how much health the king has left. */
-    @GameTest(template = EMPTY, batch = "dross_probe_rage_king", timeoutTicks = RAGE_PROBE_TICKS + 200)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_rage_king", timeoutTicks = RAGE_PROBE_TICKS + 200)
     public static void ragedHuntVersusRatKing(GameTestHelper helper)
     {
         ragedVersus(helper, ModEntities.RAT_KING.get(), 0.0F, false);
@@ -302,7 +300,7 @@ public final class HuntProbeGameTest
 
     /** The same against a raged Cinder Colossus, just over its first stage change (so it erupts and summons its golems
      * soon: the user, October 24, 2026, "make sure the Huntsman, rage-wanded, also fights the golems it spawns"). */
-    @GameTest(template = EMPTY, batch = "dross_probe_rage_colossus", timeoutTicks = RAGE_PROBE_TICKS + 200)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_rage_colossus", timeoutTicks = RAGE_PROBE_TICKS + 200)
     public static void ragedHuntVersusColossus(GameTestHelper helper)
     {
         ragedVersus(helper, ModEntities.CINDER_COLOSSUS.get(), 215.0F, false);
@@ -310,7 +308,7 @@ public final class HuntProbeGameTest
 
     /** The same after the split (the user, October 25, 2026: "the hunter still doesn't target the rock minions like they
      * are attacking him ... during the split part"): the Wild Hunt's pool emptied 2 s in, then the duel on foot. */
-    @GameTest(template = EMPTY, batch = "dross_probe_rage_colossus_duel", timeoutTicks = RAGE_PROBE_TICKS + 200)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_rage_colossus_duel", timeoutTicks = RAGE_PROBE_TICKS + 200)
     public static void ragedDuelVersusColossus(GameTestHelper helper)
     {
         ragedVersus(helper, ModEntities.CINDER_COLOSSUS.get(), 215.0F, true);
@@ -318,7 +316,7 @@ public final class HuntProbeGameTest
 
     /** The Wild Hunt (not raged) against one Pond Skater that can't be hurt, logged every second: which of his moves he
      * makes at it (the user, October 24, 2026: "the Huntsman isn't using his other tool kit against the skater"). */
-    @GameTest(template = EMPTY, batch = "dross_probe_skater_moves", timeoutTicks = RAGE_PROBE_TICKS + 200)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_skater_moves", timeoutTicks = RAGE_PROBE_TICKS + 200)
     public static void huntVersusSkater(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -377,7 +375,7 @@ public final class HuntProbeGameTest
     /** (the user, October 25, 2026: after the split he went for the golems but never hurt them) Him on foot (the duel)
      * against one stone golem that can't die and goes for him, 3 blocks off for 30 s, then 10 off for 30 s: his moves
      * and which of them hurt it. */
-    @GameTest(template = EMPTY, batch = "dross_probe_foot_golem", timeoutTicks = 1400)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_foot_golem", timeoutTicks = 1400)
     public static void footVersusGolem(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -593,7 +591,7 @@ public final class HuntProbeGameTest
      * them aimed at you automatically"): him in the saddle on a floor in the sky, his rain played at a villager 14
      * blocks off (standing, then walking across his line) and at a Pond Skater (standing); logs how many of the arrows
      * hit each time and how far from him every arrow first showed up (all at his bow, none in the sky). */
-    @GameTest(template = EMPTY, batch = "dross_probe_rain", timeoutTicks = 6_000)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_rain", timeoutTicks = 6_000)
     public static void rainProbe(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -741,7 +739,7 @@ public final class HuntProbeGameTest
     /** (the user, October 24, 2026: "make sure Pond Skaters are hostile to the Frostfolk, the Huntsman and the moose and
      * Rimehorns as well") A Pond Skater 6 blocks from a moose, a Rimehorn and the Wild Hunt in turn (each on its own
      * floor in the sky); logs whom it goes for and their health. */
-    @GameTest(template = EMPTY, batch = "dross_probe_skaters", timeoutTicks = SKATER_PROBE_TICKS + 200)
+    @GameTest(template = HuntProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_probe_skaters", timeoutTicks = SKATER_PROBE_TICKS + 200)
     public static void skatersHuntBigGame(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
