@@ -4,6 +4,7 @@ import com.reg21meme.dross.dimension.worldgen.SilverwoodTreeGrower;
 import com.reg21meme.dross.registry.ModBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -149,26 +150,26 @@ public final class TerrainBlocks
     /** Duskstone Coal Ore: drops coal like coal ore (any pickaxe). */
     public static Block duskstoneCoalOre()
     {
-        return new DropExperienceBlock(stone().strength(ORE_HARDNESS, ORE_RESISTANCE), COAL_ORE_XP);
+        return new DropExperienceBlock(COAL_ORE_XP, stone().strength(ORE_HARDNESS, ORE_RESISTANCE));
     }
 
     /** Duskstone Gold Ore: drops 2-6 gold nuggets like nether gold ore (any pickaxe). */
     public static Block duskstoneGoldOre()
     {
-        return new DropExperienceBlock(stone().strength(ORE_HARDNESS, ORE_RESISTANCE), GOLD_ORE_XP);
+        return new DropExperienceBlock(GOLD_ORE_XP, stone().strength(ORE_HARDNESS, ORE_RESISTANCE));
     }
 
     /** Moonsilver Ore: drops raw moonsilver like iron ore (stone pickaxe or better: tag needs_stone_tool). */
     public static Block moonsilverOre()
     {
-        return new DropExperienceBlock(stone().strength(ORE_HARDNESS, ORE_RESISTANCE));
+        return new DropExperienceBlock(ConstantInt.ZERO, stone().strength(ORE_HARDNESS, ORE_RESISTANCE));
     }
 
     /** Stormite Ore: glowing blue crystal veins, drops 1-2 Stormite Shards (iron pickaxe or better: needs_iron_tool). */
     public static Block stormiteOre()
     {
-        return new DropExperienceBlock(stone().strength(ORE_HARDNESS, ORE_RESISTANCE).lightLevel(state -> STORMITE_ORE_LIGHT),
-                STORMITE_ORE_XP);
+        return new DropExperienceBlock(STORMITE_ORE_XP,
+                stone().strength(ORE_HARDNESS, ORE_RESISTANCE).lightLevel(state -> STORMITE_ORE_LIGHT));
     }
 
     private static BlockBehaviour.Properties stone()
@@ -240,7 +241,7 @@ public final class TerrainBlocks
     /** Silverwood Sapling: grows a silverwood (or a tall one); four in a 2x2 square grow a great silverwood. */
     public static Block silverwoodSapling()
     {
-        return new SaplingBlock(new SilverwoodTreeGrower(), BlockBehaviour.Properties.of()
+        return new SaplingBlock(SilverwoodTreeGrower.GROWER, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_BLUE)
                 .noCollission()
                 .randomTicks()
@@ -304,7 +305,7 @@ public final class TerrainBlocks
     /** Wispbloom: a small flower with glowing pale-blue petals. */
     public static Block wispbloom()
     {
-        return new WispbloomBlock(() -> MobEffects.NIGHT_VISION, WISPBLOOM_STEW_SECONDS, BlockBehaviour.Properties.of()
+        return new WispbloomBlock(MobEffects.NIGHT_VISION, WISPBLOOM_STEW_SECONDS, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_LIGHT_BLUE)
                 .noCollission()
                 .instabreak()
@@ -474,7 +475,7 @@ public final class TerrainBlocks
     /** Frostbloom: a pale icy-blue flower with a softly glowing heart; crafts into light blue dye. */
     public static Block frostbloom()
     {
-        return new DrossFlowerBlock(() -> MobEffects.FIRE_RESISTANCE, FROSTBLOOM_STEW_SECONDS, PlantGround.FROSTBLOOM, true,
+        return new DrossFlowerBlock(MobEffects.FIRE_RESISTANCE, FROSTBLOOM_STEW_SECONDS, PlantGround.FROSTBLOOM, true,
                 BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_LIGHT_BLUE)
                         .noCollission()
@@ -530,7 +531,7 @@ public final class TerrainBlocks
     /** Soulwick: a flower whose bloom is a blue soul flame. A flower, not fire: it never burns or hurts. */
     public static Block soulwick()
     {
-        return new SoulwickBlock(() -> MobEffects.SLOW_FALLING, SOULWICK_STEW_SECONDS, BlockBehaviour.Properties.of()
+        return new SoulwickBlock(MobEffects.SLOW_FALLING, SOULWICK_STEW_SECONDS, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_LIGHT_BLUE)
                 .noCollission()
                 .instabreak()
@@ -583,7 +584,7 @@ public final class TerrainBlocks
     /** Crag Thistle: a spiky grey-violet mountain thistle with a pale blue flower head; crafts into light blue dye. */
     public static Block cragThistle()
     {
-        return new DrossFlowerBlock(() -> MobEffects.DAMAGE_RESISTANCE, CRAG_THISTLE_STEW_SECONDS, PlantGround.CRAG_THISTLE, true,
+        return new DrossFlowerBlock(MobEffects.DAMAGE_RESISTANCE, CRAG_THISTLE_STEW_SECONDS, PlantGround.CRAG_THISTLE, true,
                 BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_PURPLE)
                         .noCollission()

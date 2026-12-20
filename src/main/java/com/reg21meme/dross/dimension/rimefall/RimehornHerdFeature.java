@@ -85,7 +85,7 @@ public class RimehornHerdFeature extends Feature<NoneFeatureConfiguration>
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 at.set(x, y, z);
                 if (!level.getBlockState(at.below()).is(RimefallAnimals.ANIMALS_SPAWN_ON) || !level.getFluidState(at).isEmpty()
-                        || !level.noCollision(type.getAABB(x + 0.5D, y, z + 0.5D)))
+                        || !level.noCollision(type.getSpawnAABB(x + 0.5D, y, z + 0.5D)))
                 {
                     continue;
                 }

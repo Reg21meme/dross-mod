@@ -113,7 +113,7 @@ final class SiteLeak
     {
         return state.is(BlockTags.SMALL_FLOWERS)
                 || state.is(BlockTags.TALL_FLOWERS)
-                || state.is(Blocks.GRASS)
+                || state.is(Blocks.SHORT_GRASS)
                 || state.is(Blocks.TALL_GRASS)
                 || state.is(Blocks.FERN)
                 || state.is(Blocks.LARGE_FERN);

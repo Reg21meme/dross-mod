@@ -284,7 +284,10 @@ public final class DrossCommandGameTest
         CommandSourceStack source = server.createCommandSourceStack().withLevel(level).withPermission(2)
                 .withPosition(new Vec3(column.getX() + 0.5D, feetY, column.getZ() + 0.5D)).withRotation(new Vec2(0.0F, 0.0F))
                 .withSuppressedOutput();
-        return server.getCommands().performPrefixedCommand(source, "dross showcase trophies colossus");
+        // PORT: 1.21's performPrefixedCommand returns nothing: the command's result comes back through the source's callback
+        int[] result = {0};
+        server.getCommands().performPrefixedCommand(source.withCallback((success, value) -> result[0] = value), "dross showcase trophies colossus");
+        return result[0];
     }
 
     /** The first free block above the ground at {@code column} (its chunk is loaded first: unloaded, it says the bottom of the world). */

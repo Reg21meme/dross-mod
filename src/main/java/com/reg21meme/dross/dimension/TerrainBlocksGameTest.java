@@ -44,9 +44,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -182,7 +186,7 @@ public final class TerrainBlocksGameTest
         expectDrops(helper, ModBlocks.STORMITE_ORE.get(), new ItemStack(Items.IRON_PICKAXE), ModItems.STORMITE_SHARD.get(), 1, 2);
         expectXp(helper, ModBlocks.STORMITE_ORE.get(), 2, 5);
         ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
-        silk.enchant(Enchantments.SILK_TOUCH, 1);
+        silk.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         expectDrops(helper, ModBlocks.STORMITE_ORE.get(), silk, ModItems.STORMITE_ORE.get(), 1, 1);
 
         // Stormite glows
@@ -197,7 +201,7 @@ public final class TerrainBlocksGameTest
     /** Fails unless a player (in survival) holding {@code tool} (AIR = bare hand) can / can't harvest the block. */
     private static void expectHarvest(GameTestHelper helper, Block block, Item tool, boolean expected)
     {
-        Player player = helper.makeMockSurvivalPlayer();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, tool == Items.AIR ? ItemStack.EMPTY : new ItemStack(tool));
         boolean can = player.hasCorrectToolForDrops(block.defaultBlockState());
         if (can != expected)
@@ -270,7 +274,7 @@ public final class TerrainBlocksGameTest
     @GameTest(template = ARENA, batch = "dross_terrain_axe")
     public static void axeStripsSilverwood(GameTestHelper helper)
     {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
         BlockPos up = MIDDLE;
         BlockPos sideways = MIDDLE.east(2);
@@ -302,7 +306,7 @@ public final class TerrainBlocksGameTest
     @GameTest(template = ARENA, batch = "dross_terrain_silvermoss_tools")
     public static void toolsWorkOnSilvermoss(GameTestHelper helper)
     {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         BlockPos tilled = MIDDLE.below();              // the floor is Silvermoss
         BlockPos flattened = MIDDLE.below().east(2);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_HOE));
@@ -344,7 +348,7 @@ public final class TerrainBlocksGameTest
             }
         }
         // bone meal on the floor sprouts Glimmer Ferns (and now and then a Wispbloom) round about
-        BoneMealItem.applyBonemeal(new ItemStack(Items.BONE_MEAL, 64), level, helper.absolutePos(MIDDLE.below()), helper.makeMockPlayer());
+        BoneMealItem.applyBonemeal(new ItemStack(Items.BONE_MEAL, 64), level, helper.absolutePos(MIDDLE.below()), helper.makeMockPlayer(GameType.CREATIVE));
         int plants = 0;
         for (int x = 0; x < ARENA_SIZE; x++)
         {
@@ -410,7 +414,7 @@ public final class TerrainBlocksGameTest
     private static void boneMealUntilGrown(GameTestHelper helper, BlockPos sapling)
     {
         ServerLevel level = helper.getLevel();
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         ItemStack boneMeal = new ItemStack(Items.BONE_MEAL, 64);
         for (int i = 0; i < MAX_BONE_MEAL && helper.getBlockState(sapling).is(ModBlocks.SILVERWOOD_SAPLING.get()); i++)
         {
@@ -761,8 +765,8 @@ public final class TerrainBlocksGameTest
     private static <T extends AbstractCookingRecipe> void expectCooking(GameTestHelper helper, RecipeType<T> type, Item input, Item output)
     {
         ServerLevel level = helper.getLevel();
-        Optional<T> recipe = level.getRecipeManager().getRecipeFor(type, new SimpleContainer(new ItemStack(input)), level);
-        if (recipe.isEmpty() || !recipe.get().getResultItem(level.registryAccess()).is(output))
+        Optional<RecipeHolder<T>> recipe = level.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(new ItemStack(input)), level);
+        if (recipe.isEmpty() || !recipe.get().value().getResultItem(level.registryAccess()).is(output))
         {
             helper.fail("no " + type + " recipe turns " + name(input) + " into " + name(output));
         }
@@ -779,8 +783,9 @@ public final class TerrainBlocksGameTest
             grid.set(i, new ItemStack(items.get(i)));
         }
         TransientCraftingContainer container = new TransientCraftingContainer(new NoMenu(), width, height, grid);
-        Optional<CraftingRecipe> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, container, level);
-        ItemStack result = recipe.map(r -> r.assemble(container, level.registryAccess())).orElse(ItemStack.EMPTY);
+        CraftingInput input = container.asCraftInput();
+        Optional<RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        ItemStack result = recipe.map(r -> r.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
         if (!result.is(output) || result.getCount() != count)
         {
             helper.fail("crafting " + items.size() + " x " + name(items.get(0)) + " should make " + count + " " + name(output)

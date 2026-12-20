@@ -1,6 +1,6 @@
 package com.reg21meme.dross.dimension.block;
 
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
@@ -25,7 +25,7 @@ public class SoulwickBlock extends DrossFlowerBlock
     /** Where the top of the flame is (blocks above the ground). */
     private static final double FLAME_TOP = 0.78D;
 
-    public SoulwickBlock(Supplier<MobEffect> stewEffect, int stewSeconds, Properties properties)
+    public SoulwickBlock(Holder<MobEffect> stewEffect, int stewSeconds, Properties properties)
     {
         super(stewEffect, stewSeconds, PlantGround.SOULWICK, false, properties);
     }

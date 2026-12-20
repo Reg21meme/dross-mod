@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +20,15 @@ public class GlimmerFernBlock extends BushBlock
 {
     /** The outline: the same size as vanilla grass (12 pixels wide, 13 tall). */
     private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
+
+    /** 1.21: every block type has a codec. */
+    public static final MapCodec<GlimmerFernBlock> CODEC = simpleCodec(GlimmerFernBlock::new);
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec()
+    {
+        return CODEC;
+    }
 
     public GlimmerFernBlock(Properties properties)
     {

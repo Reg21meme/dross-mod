@@ -1,5 +1,7 @@
 package com.reg21meme.dross.dimension.ward;
 
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.network.CommonListenerCookie;
 import com.mojang.authlib.GameProfile;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.dimension.DrossBiomes;
@@ -219,12 +221,13 @@ public final class LandWardGameTest
         ServerPlayer join(String name, GameType mode, Vec3 feet)
         {
             ServerLevel here = helper.getLevel();
-            ServerPlayer player = new ServerPlayer(server, here, new GameProfile(UUID.randomUUID(), name));
+            GameProfile profile = new GameProfile(UUID.randomUUID(), name);
+            ServerPlayer player = new ServerPlayer(server, here, profile, ClientInformation.createDefault());
             Vec3 start = helper.absoluteVec(new Vec3(0.5D, 1.0D, 0.5D));
             player.moveTo(start.x, start.y, start.z, 0.0F, 0.0F);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             EmbeddedChannel channel = new EmbeddedChannel(connection);
-            server.getPlayerList().placeNewPlayer(connection, player);
+            server.getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
             players.add(player);
             channels.put(player, channel);
             lines.put(player, 0);

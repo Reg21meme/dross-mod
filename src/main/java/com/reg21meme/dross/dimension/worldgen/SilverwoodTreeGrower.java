@@ -1,9 +1,8 @@
 package com.reg21meme.dross.dimension.worldgen;
 
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.grower.AbstractMegaTreeGrower;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import java.util.Optional;
+
+import net.minecraft.world.level.block.grower.TreeGrower;
 
 /**
  * What a Silverwood Sapling grows into.
@@ -11,21 +10,21 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
  *   <li>One sapling on its own: a common silverwood, or now and then a tall one ({@link #TALL_CHANCE}).</li>
  *   <li>Four saplings in a 2x2 square: a great silverwood with a 2x2 trunk (like dark oak or giant spruce).</li>
  * </ul>
+ * PORT: 1.21 made tree growers a final data class ({@link TreeGrower}) instead of a class to extend: the same
+ * choice is now its settings (the tall one is the "secondary" tree at {@link #TALL_CHANCE}).
  */
-public class SilverwoodTreeGrower extends AbstractMegaTreeGrower
+public final class SilverwoodTreeGrower
 {
     /** Chance (0 to 1) that a single sapling grows a tall silverwood instead of a common one. */
     public static final float TALL_CHANCE = 0.3F;
 
-    @Override
-    protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers)
-    {
-        return random.nextFloat() < TALL_CHANCE ? DrossTreeFeatures.TALL_SILVERWOOD : DrossTreeFeatures.SILVERWOOD;
-    }
+    /** The one grower every Silverwood Sapling shares (a grower's name must be unique). */
+    public static final TreeGrower GROWER = new TreeGrower("dross_silverwood", TALL_CHANCE,
+            Optional.of(DrossTreeFeatures.GREAT_SILVERWOOD), Optional.empty(),
+            Optional.of(DrossTreeFeatures.SILVERWOOD), Optional.of(DrossTreeFeatures.TALL_SILVERWOOD),
+            Optional.empty(), Optional.empty());
 
-    @Override
-    protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredMegaFeature(RandomSource random)
+    private SilverwoodTreeGrower()
     {
-        return DrossTreeFeatures.GREAT_SILVERWOOD;
     }
 }

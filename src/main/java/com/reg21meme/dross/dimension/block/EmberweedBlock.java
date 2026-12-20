@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +47,15 @@ public class EmberweedBlock extends BushBlock
     /** The ember starts bright orange and cools to a dark red as it drifts up. */
     private static final DustColorTransitionOptions EMBER = new DustColorTransitionOptions(
             DrossColors.vector(DrossColors.EMBERWEED_EMBER), DrossColors.vector(DrossColors.EMBERWEED_EMBER_FADE), EMBER_SIZE);
+
+    /** 1.21: every block type has a codec. */
+    public static final MapCodec<EmberweedBlock> CODEC = simpleCodec(EmberweedBlock::new);
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec()
+    {
+        return CODEC;
+    }
 
     public EmberweedBlock(Properties properties)
     {

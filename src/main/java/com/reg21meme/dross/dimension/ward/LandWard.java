@@ -200,7 +200,7 @@ public final class LandWard
                 || isWardEffect(player.getEffect(MobEffects.HUNGER), HUNGER_AMPLIFIER);
     }
 
-    private static void removeIfWard(ServerPlayer player, MobEffect effect, int amplifier)
+    private static void removeIfWard(ServerPlayer player, Holder<MobEffect> effect, int amplifier)
     {
         if (isWardEffect(player.getEffect(effect), amplifier))
         {

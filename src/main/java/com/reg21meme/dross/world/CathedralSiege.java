@@ -469,7 +469,7 @@ public final class CathedralSiege
         {
             return null;
         }
-        AABB box = type.getAABB(feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D);
+        AABB box = type.getSpawnAABB(feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D);
         return overworld.noCollision(box) && !overworld.containsAnyLiquid(box) ? feet : null;
     }
 

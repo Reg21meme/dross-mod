@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +42,15 @@ public class GloomcapBlock extends BushBlock
     /** A spore starts pale glowing poison green and fades to deep green. */
     private static final DustColorTransitionOptions SPORE = new DustColorTransitionOptions(
             DrossColors.vector(DrossColors.GLOOMCAP_SPORE), DrossColors.vector(DrossColors.GLOOMCAP_SPORE_FADE), SPORE_SIZE);
+
+    /** 1.21: every block type has a codec. */
+    public static final MapCodec<GloomcapBlock> CODEC = simpleCodec(GloomcapBlock::new);
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec()
+    {
+        return CODEC;
+    }
 
     public GloomcapBlock(Properties properties)
     {

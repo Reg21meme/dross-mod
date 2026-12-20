@@ -705,9 +705,9 @@ public final class DrossSpawnsGameTest
     private static boolean wouldSpawnNaturally(ServerLevel level, EntityType<?> type, BlockPos pos, RandomSource random)
     {
         if (type.getCategory() == MobCategory.MISC || !type.canSummon()
-                || !NaturalSpawner.isSpawnPositionOk(SpawnPlacements.getPlacementType(type), level, pos, type)
+                || !SpawnPlacements.isSpawnPositionOk(type, level, pos)
                 || !SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, pos, random)
-                || !level.noCollision(type.getAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D)))
+                || !level.noCollision(type.getSpawnAABB(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D)))
         {
             return false;
         }
