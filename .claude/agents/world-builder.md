@@ -27,7 +27,7 @@ Read `CLAUDE.md` first and follow its "Rules for every agent". In short:
 Not yours: the frame block itself, its look, ambient particles and sound, portal lighting, the portal block, the hub, or teleporting (`portal-builder`); the dimension; the trader; quest progress. You only **place** `portal-builder`'s frame block, `dross:dross_portal_frame` (from `registry/ModBlocks`). Subcommand logic from other areas lives in their packages; you only hook it up.
 
 ## What to build
-The design is in `CLAUDE.md`, "The plan", step 3. Items marked [built] exist and must keep working. Items marked [to build] are your part of the early-game build ("Build order", step 4). Build only what the task you're given describes.
+The design is in `PLAN.md`, step 3. Items marked [built] exist and must keep working. Items marked [to build] are your part of the early-game build ("Build order", step 4). Build only what the task you're given describes.
 
 ### Built (keep working)
 1. **Site location**: chosen once per new world, 3,000–10,000 blocks from spawn, in an allowed biome on nearly flat ground (rules in `world/SiteRules`; search `SiteSearch`, real-world check `SiteCheck`, driver `PortalSitePlacer`, villages `SiteVillages`), saved in `PortalSiteData`. Everyone reads it through the `PortalSite` getters (`getOpeningCenter` etc.), never a fixed X/Z. The cathedral is fitted with `ShrineDesign.startFitted`, a step a tick (`GroundFit`: levelled footprint, staircase blend; `TreeFelling`: whole trees only).

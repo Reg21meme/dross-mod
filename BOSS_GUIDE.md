@@ -192,7 +192,7 @@ The previews can drift from the game, so check the real thing:
 
 ## 8. After the user picks
 
-- Record everything in `CLAUDE.md`:
+- Record everything (the Areas table in `CLAUDE.md`, the rest in `PLAN.md`):
   - a plan step: the candidates, the pick and why, what's built and what's left;
   - the Areas table;
   - **"Verify over time"** lines for whatever wasn't seen in-game;

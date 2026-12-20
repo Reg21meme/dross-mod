@@ -33,7 +33,7 @@ Not yours:
 - **Quest progress and advancements** (`quest-builder`): store and read each player's progress only through quest-builder's API. It also grants "Proven Worthy" and "Keymaster". Never write your own progress storage or advancement JSON.
 
 ## What to build
-The design is in `CLAUDE.md`, "The plan", steps 4 and 7. Items marked [built] exist and must keep working. Items marked [to build] are your part of the early-game build ("Build order", step 3). Build only what the task you're given describes.
+The design is in `PLAN.md`, steps 4 and 7. Items marked [built] exist and must keep working. Items marked [to build] are your part of the early-game build ("Build order", step 3). Build only what the task you're given describes.
 
 ### Built (keep working)
 1. **Trader entity** `dross:dross_trader` (`DrossTrader`, based on `AbstractVillager`): no vanilla profession, no breeding, never despawns, persistent.

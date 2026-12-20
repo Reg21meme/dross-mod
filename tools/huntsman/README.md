@@ -1,6 +1,6 @@
 # tools/huntsman: the Huntsman's generators
 
-Python tools for the Huntsman boss (CLAUDE.md, "The plan", step 14 part 4). Run them from the project folder; they need
+Python tools for the Huntsman boss (PLAN.md, step 14 part 4). Run them from the project folder; they need
 numpy and Pillow.
 
 ## Boss bars: `bossbars.py`

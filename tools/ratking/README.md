@@ -2,7 +2,7 @@
 
 Generates the Rat King design candidates and his rats for the mod: GeckoLib models, textures and animations, the Java
 design lists, the "Zzz" particle sprite, every preview picture, and (`sounds.py`) all their sounds. The Rat King is one
-of the Plague Necromancer's three servants (CLAUDE.md, "The plan", step 9). **Only the looks (and sounds) are built**:
+of the Plague Necromancer's three servants (PLAN.md, step 9). **Only the looks (and sounds) are built**:
 the user picks a design from the showcase; his fight comes later. For how a boss is made in general, see
 `BOSS_GUIDE.md` at the project's root.
 

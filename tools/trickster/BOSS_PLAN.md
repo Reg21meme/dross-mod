@@ -235,7 +235,7 @@ doesn't wake him and can't hurt him; the field's blocks are protected until he's
 post, never locked: for testing), `/dross goto lair trickster` (the nearest field's way in).
 
 ### His Oracle quest
-Every boss has a quest (CLAUDE.md, step 19). **"The Lord of the Flock"** (`the_last_laugh`), a boss quest; since December 19,
+Every boss has a quest (PLAN.md step 19). **"The Lord of the Flock"** (`the_last_laugh`), a boss quest; since December 19,
 2026 right after the Emberdactyl's ("Wings Clipped") and before "Defeat the Dross" (the user: "this boss is going to be
 after the Emberdactyl"; first after the Rat King); Blightwood is already scouted, so no kill quest. He's "it" in every
 line; the lines are the user's edits;
@@ -320,7 +320,7 @@ The user, after playing round 3 (the fight only):
 - Kept in the fight: the Last Laugh and the fake laugh; the stage 3 poison ring has no gaps.
 - His tears thinner (T1), his spawn egg F2-2, his advancement icon L1, his head the mod's icon and logo.
 - His trophies (`dross:trickster_trophy`, `boss/trickster/trophy/`): the user's five picks of fifteen candidates,
-  baked still by `tools/trickster/trophy_game.py` (CLAUDE.md, step 20): 1 Hanging Asleep, 2 Tornado of Crows, 3 The
+  baked still by `tools/trickster/trophy_game.py` (PLAN.md step 20): 1 Hanging Asleep, 2 Tornado of Crows, 3 The
   Split, 4 The Fallen Coat, 5 The Harvest; No. 1 for each victor.
 
 ### Who builds what tonight (worktrees, merged into trickster-designs)

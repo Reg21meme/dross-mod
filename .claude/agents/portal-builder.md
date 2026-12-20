@@ -28,7 +28,7 @@ Not yours: the dimension itself and the hub's no-spawn zone (`dimension-builder`
 Also not yours: advancement JSON files (`data/dross/advancements/`), the Dross advancement tab, the Dross Guide Book item and per-player quest progress. They belong to `quest-builder`. Grant `dross:entered_the_dross` and give the Guide Book through quest-builder's API once it exists; until then the existing grant code in `DrossArrival` stays. If you need an advancement added or changed, report it as "Needs from quest".
 
 ## What to build
-The design is in `CLAUDE.md`, "The plan", steps 2 and 5 (and the "look" section). Items marked [built] exist and must keep working. Items marked [to build] are your part of the early-game build ("Build order", step 1). Build only what the task you're given describes.
+The design is in `PLAN.md`, steps 2 and 5 (and the "look" section). Items marked [built] exist and must keep working. Items marked [to build] are your part of the early-game build ("Build order", step 1). Build only what the task you're given describes.
 
 ### Built (keep working)
 1. **Frame block `dross:dross_portal_frame`**:

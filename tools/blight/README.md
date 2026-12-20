@@ -7,7 +7,7 @@ each"). Two sets (`SETS` in `build.py`), one gallery in the game, `/dross showca
 
 - **`bosses`** (files `blightdesigns/bNN_*.py`, labels "1"-"15"): fifteen possible bosses for the Plague Necromancer's
   two open servant places (the Rat King is the first; the boss-site planner keeps Blightwood slots 1 and 2 free,
-  CLAUDE.md step 12), each a different idea and body shape, from 1.6 to 7 blocks tall.
+  PLAN.md step 12), each a different idea and body shape, from 1.6 to 7 blocks tall.
 - **`mobs`** (files `blightdesigns/mNN_*.py`, labels "M1"-"M5"): five possible regular Blightwood mobs to live beside its
   rats and witches.
 

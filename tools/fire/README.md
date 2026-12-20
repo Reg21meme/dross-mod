@@ -5,7 +5,7 @@ gallery in the game:
 
 - **`servants`** (files `firedesigns/fNN_*.py`, labels "1A"...): the candidate looks for the Fire Necromancer's two
   open servant places (the Cinder Colossus is the first; the boss-site planner keeps Cinder Wastes slots 1 and 2 free,
-  CLAUDE.md step 12). The user asked (October 26, 2026) for **fifteen bosses in a line, each with three or four
+  PLAN.md step 12). The user asked (October 26, 2026) for **fifteen bosses in a line, each with three or four
   variations behind it, models only**, mixed sizes, and left the creative decisions to Claude.
   `/dross showcase boss_designs cinder_wastes`.
 - **`emberdactyl`** (`eNN_*.py`, labels "E1A"...): the user's Rodan-like volcanic pterosaur, the **Emberdactyl**
