@@ -77,7 +77,7 @@ public final class GotoVillageGameTest
                         // the list
                         GotoBiomeGameTest.Chat chat = new GotoBiomeGameTest.Chat();
                         int listed = GotoBiomeGameTest.run(chat, player, "dross locate villages");
-                        long buttons = chat.lines.stream().filter(l -> l.getString().startsWith("[go]")).count();
+                        long buttons = chat.lines.stream().filter(l -> l.getString().startsWith("[go]") || l.getString().startsWith(GotoVillage.LIST_GO)).count();
                         if (listed != villages.size() || buttons != villages.size())
                         {
                             throw new GameTestAssertException("locate villages gave " + listed + " with " + buttons + " [go] lines; "

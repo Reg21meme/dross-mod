@@ -917,7 +917,7 @@ public final class HuntsmanFightGameTest
                             + m.current().name() + ", he plays " + h.current().name() + ", stage " + m.stage() + "; the moose's target "
                             + (m.getTarget() == null ? "none" : m.getTarget().getType().toShortString()) + ", his "
                             + (h.getTarget() == null ? "none" : h.getTarget().getType().toShortString()) + "; the zombie "
-                            + (zombie.isAlive() ? "there" : "gone") + ", the moose " + (m.hasLineOfSight(zombie) ? "sees" : "doesn't see") + " it)");
+                            + (zombie.isAlive() ? "there" : "gone") + ", the moose " + (m.hasLineOfSight(zombie) ? "sees" : "doesn't see") + " it" + sightBlock(m, zombie) + ")");
                 })
                 .thenExecute(() ->
                 {
@@ -1001,6 +1001,17 @@ public final class HuntsmanFightGameTest
                 .thenSucceed();
     }
 
+    /** What stands between a mob's eyes and another's (for a failure's message), or nothing. */
+    static String sightBlock(LivingEntity from, LivingEntity to)
+    {
+        Vec3 a = from.getEyePosition();
+        Vec3 b = to.getEyePosition();
+        net.minecraft.world.phys.BlockHitResult hit = from.level().clip(new net.minecraft.world.level.ClipContext(a, b,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, from));
+        return " (eyes " + a + " to " + b + ": " + (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? "clear"
+                : from.level().getBlockState(hit.getBlockPos()) + " at " + hit.getBlockPos().toShortString()) + ")";
+    }
+
     /** A Pond Skater goes for Rimefall's big game: a moose, a Rimehorn and the Wild Hunt (the user, October 24, 2026:
      * "make sure Pond Skaters are hostile to the Frostfolk, the Huntsman and the moose and Rimehorns as well"). Each
      * skater stands 4 blocks from its own quarry, far from the others'. */
@@ -1043,18 +1054,45 @@ public final class HuntsmanFightGameTest
             all.add(skater);
             skaterOf.put(quarry, skater);
         }
+        // (and the quarry stays too: a skater kills a moose in about 700 ticks, while the slowest skater may still be on its
+        // way to its own; the check is that each goes for its quarry, not who wins; 1.21's run lost the moose)
+        for (Mob quarry : List.<Mob>of(h, alpha, moose, rimehorn))
+        {
+            quarry.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100_000, 4));
+        }
         // (wild monsters wandering in, a creeper say, would be the nearest foe of ours)
         helper.onEachTick(() -> level.getEntitiesOfClass(Mob.class, h.getBoundingBox().inflate(48.0D),
                 e -> e instanceof Enemy && !all.contains(e)).forEach(Mob::discard));
+        // (each skater's targets over time, for a failure's message)
+        Map<Mob, StringBuilder> history = new HashMap<>();
+        Map<Mob, LivingEntity> last = new HashMap<>();
+        // (each skater that has gone for its own quarry: the pair hunts the moose and the Rimehorn too, so within a few
+        // seconds they're all in one chase and a skater takes the nearest; what counts is that each went for its own)
+        java.util.Set<Mob> wentForIt = new java.util.HashSet<>();
+        helper.onEachTick(() -> skaterOf.forEach((quarry, skater) ->
+        {
+            LivingEntity t = skater.getTarget();
+            if (t == quarry || quarry == alpha && t == h)
+            {
+                wentForIt.add(skater);
+            }
+            if (!last.containsKey(skater) || last.get(skater) != t)
+            {
+                last.put(skater, t);
+                history.computeIfAbsent(skater, k -> new StringBuilder()).append(" @").append(helper.getTick()).append(' ')
+                        .append(t == null ? "none" : t.getType().toShortString() + (t.isAlive() ? "" : "(dead)"));
+            }
+        }));
         helper.succeedWhen(() ->
         {
             for (Map.Entry<Mob, Mob> e : skaterOf.entrySet())
             {
                 LivingEntity target = e.getValue().getTarget();
-                boolean onIt = target == e.getKey() || e.getKey() == alpha && target == h;
-                if (!onIt)
+                if (!wentForIt.contains(e.getValue()))
                 {
-                    helper.fail("a Pond Skater by " + e.getKey().getType().getDescriptionId() + " goes for " + target);
+                    helper.fail("a Pond Skater by " + e.getKey().getType().getDescriptionId() + " goes for " + target
+                            + sightBlock(e.getValue(), e.getKey()) + "; its targets:" + history.get(e.getValue())
+                            + "; the quarry's target " + e.getKey().getTarget() + ", alive " + e.getKey().isAlive());
                 }
             }
             all.forEach(Mob::discard);

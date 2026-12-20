@@ -49,8 +49,9 @@ public final class HunterCropsGameTest
     private static final int CROP_SURVIVES_LIGHT = 8;
     /** The longest a test waits for its far-off land's creatures to load (ticks: the test server can run several times
      * faster than the game, and the loading goes at its own pace, so this is generous; once 400 ticks proved too few
-     * and the berries, dropped before the land was ready, were gone). */
-    private static final int READY_TICKS = 4000;
+     * and the berries, dropped before the land was ready, were gone; 1.21's test server got through 4,000 before the land
+     * was loaded). */
+    private static final int READY_TICKS = 40_000;
 
     private HunterCropsGameTest() {}
 

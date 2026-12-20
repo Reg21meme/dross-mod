@@ -103,6 +103,20 @@ dimension/world/commands (77), portal/quest/villager (106). Merged, the whole mo
 - Tests: mock and fake players the 1.21 way; command results through `withCallback`.
 
 ### 1e. Tests
+What Forge 1.21 changed for the GameTest server (December 20, 2026), all put back for the tests only:
+- It starts on a flat world of its own (`GameTestServer.create`: no structures, no Dross, random ticking and fire spread
+  off); 1.20 used the dedicated server's normal world (`run/server.properties`). The test-only mixin
+  `mixin/GameTestWorldMixin` gives it that world again.
+- `thenExecute` records a failed step and runs the next ones (their NullPointerException stopped the whole server), and
+  any other error in a step stopped the server too. `mixin/GameTestSequenceMixin`: once failed, a test's later steps are
+  skipped, and an error fails only its test.
+- The mixins load only in `runGameTestServer` (`--mixin.config dross.mixins.json` in `build.gradle`; Forge 1.21 reads
+  no `[[mixins]]` from `mods.toml`) and the jar leaves them out.
+- A test's relative positions count from its template's corner (forge-common.toml's `fixGameTestBlockPosAsserts`, on
+  by default), one block higher than 1.20's structure block: every test task turns it off first (`build.gradle`).
+- The server has no mod translations: chat read in a test is its keys (`GotoVillageGameTest` reads either).
+- Forge 1.21 picks tests by batch name, and `@GameTestHolder`'s value is a name prefix: `tools/port/gametest_1_21.py`.
+
 - [ ] The whole mod builds.
 - [ ] A full GameTest run passes (`All N required tests passed`).
 - [ ] The performance test.
