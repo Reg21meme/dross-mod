@@ -255,7 +255,7 @@ public final class RiftChapelGameTest
             return;
         }
         net.minecraft.world.level.chunk.ChunkAccess chunk = overworld.getChunk(start.x, start.z,
-                net.minecraft.world.level.chunk.ChunkStatus.STRUCTURE_STARTS, true);
+                net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true);
         StructureStart real = null;
         for (Map.Entry<Structure, StructureStart> entry : chunk.getAllStarts().entrySet())
         {
@@ -704,7 +704,7 @@ public final class RiftChapelGameTest
         trader.mobInteract(player, InteractionHand.MAIN_HAND);
         expect(problems, said(player, "dross.trader.offer.1"), "his first right-click didn't give his offer's first line (told: "
                 + player.messages.stream().map(Component::getString).toList() + ")");
-        int result = player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2), "dross goto trader");
+        int result = runCommand(player.createCommandSourceStack().withPermission(2), "dross goto trader");
         BlockPos door = run.chapel.doorstep();
         double off = Math.sqrt(Mth.square(player.getX() - (door.getX() + 0.5D)) + Mth.square(player.getZ() - (door.getZ() + 0.5D)));
         expect(problems, result == 1 && off < 0.6D && Math.abs(player.getY() - door.getY()) < 1.01D
@@ -726,7 +726,7 @@ public final class RiftChapelGameTest
                     + " " + Math.round(Math.sqrt(other.distanceToSqr(source.getPosition()))) + " blocks off");
         }
         LOGGER.info("[chapel test] Before /dross trader sendhome from {}: the traders loaded: {}", source.getPosition(), loaded);
-        int home = player.server.getCommands().performPrefixedCommand(source, "dross trader sendhome");
+        int home = runCommand(source, "dross trader sendhome");
         BlockPos spot = run.chapel.traderSpot();
         expect(problems, home == 1 && trader.blockPosition().equals(spot), "/dross trader sendhome returned " + home + " and left him ("
                 + trader.getUUID().toString().substring(0, 8) + ") at " + trader.blockPosition().toShortString() + ", not on his spot "
@@ -752,15 +752,32 @@ public final class RiftChapelGameTest
         return false;
     }
 
+    /**
+     * Runs a command and gives its result (0 if it failed), as 1.20's {@code performPrefixedCommand} did.
+     */
+    // PORT: 1.21's Commands.performPrefixedCommand returns nothing, so the test runs it through the dispatcher.
+    private static int runCommand(net.minecraft.commands.CommandSourceStack source, String command)
+    {
+        try
+        {
+            return source.getServer().getCommands().getDispatcher().execute(command, source);
+        }
+        catch (Exception e)
+        {
+            LOGGER.info("[chapel test] /{} failed: {}", command, e.getMessage());
+            return 0;
+        }
+    }
+
     /** The letter names the trader's chapel, rounded to 50, in the village's wording (or the wilds', for a chapel on its own). */
     private static void checkLetter(Run run)
     {
         ItemStack letter = run.heldLetter();
-        ListTag pages = letter.getTag() == null ? new ListTag() : letter.getTag().getList(ReadableItem.PAGES_TAG, Tag.TAG_STRING);
+        ListTag pages = ReadableItem.pageList(letter);
         List<TranslatableContents> keys = new ArrayList<>();
         for (int i = 0; i < pages.size(); i++)
         {
-            Component page = Component.Serializer.fromJson(pages.getString(i));
+            Component page = ReadableItem.parsePage(pages.getString(i));
             if (page != null && page.getContents() instanceof TranslatableContents t)
             {
                 keys.add(t);
@@ -1126,7 +1143,7 @@ public final class RiftChapelGameTest
 
         private TestPlayer(ServerLevel level, String name)
         {
-            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         }
 
         static TestPlayer join(ServerLevel level, String name)
@@ -1134,7 +1151,8 @@ public final class RiftChapelGameTest
             TestPlayer player = new TestPlayer(level, name);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-            level.getServer().getPlayerList().placeNewPlayer(connection, player);
+            level.getServer().getPlayerList().placeNewPlayer(connection, player,
+                    net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
             player.setGameMode(GameType.CREATIVE);
             return player;
         }

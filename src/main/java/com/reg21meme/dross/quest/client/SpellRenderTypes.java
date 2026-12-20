@@ -2,6 +2,7 @@ package com.reg21meme.dross.quest.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
@@ -33,9 +34,11 @@ public final class SpellRenderTypes extends RenderType
     /** A texture tinted by a colour per corner, added on. */
     public static RenderType textured(ResourceLocation texture)
     {
-        return TEXTURED.computeIfAbsent(texture, t -> create("dross_oracle_spell_textured", DefaultVertexFormat.POSITION_COLOR_TEX,
+        // PORT: 1.21 dropped the position-colour-texture format and shader; position-texture-colour is the same data
+        // (1.21's vertex writer puts each part in its slot whatever order it's given in).
+        return TEXTURED.computeIfAbsent(texture, t -> create("dross_oracle_spell_textured", DefaultVertexFormat.POSITION_TEX_COLOR,
                 VertexFormat.Mode.QUADS, 256, false, true, CompositeState.builder()
-                        .setShaderState(POSITION_COLOR_TEX_SHADER)
+                        .setShaderState(new ShaderStateShard(GameRenderer::getPositionTexColorShader))
                         .setTextureState(new TextureStateShard(t, false, false))
                         .setTransparencyState(LIGHTNING_TRANSPARENCY)
                         .setCullState(NO_CULL)

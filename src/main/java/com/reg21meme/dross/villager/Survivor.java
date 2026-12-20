@@ -8,6 +8,7 @@ import com.reg21meme.dross.registry.ModParticles;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -611,7 +612,7 @@ public class Survivor extends PathfinderMob
 
     /** The exit portal is right beside them: they never go through any portal. */
     @Override
-    public boolean canChangeDimensions()
+    public boolean canChangeDimensions(Level from, Level to)
     {
         return false;
     }
@@ -751,10 +752,11 @@ public class Survivor extends PathfinderMob
         return this.getRole().displayName();
     }
 
+    // PORT: 1.21 has no getStandingEyeHeight; the eye height rides on the entity's size instead.
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions)
+    public EntityDimensions getDefaultDimensions(Pose pose)
     {
-        return EYE_HEIGHT;
+        return super.getDefaultDimensions(pose).withEyeHeight(EYE_HEIGHT);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -845,7 +847,12 @@ public class Survivor extends PathfinderMob
             SurvivorGrounds.Clearance kept = tag.contains(TAG_CLEARANCE) ? SurvivorGrounds.Clearance.load(tag.getCompound(TAG_CLEARANCE)) : null;
             // fromCorners: a box saved the wrong way round can't throw.
             BoundingBox saved = BoundingBox.fromCorners(new Vec3i(box[0], box[1], box[2]), new Vec3i(box[3], box[4], box[5]));
-            this.setHome(NbtUtils.readBlockPos(tag.getCompound(TAG_REST)), tag.getFloat(TAG_REST_YAW), saved, list, kept);
+            // PORT: 1.21 saves a BlockPos as an int array (NbtUtils.writeBlockPos), read back by key.
+            Optional<BlockPos> rest = NbtUtils.readBlockPos(tag, TAG_REST);
+            if (rest.isPresent())
+            {
+                this.setHome(rest.get(), tag.getFloat(TAG_REST_YAW), saved, list, kept);
+            }
         }
     }
 

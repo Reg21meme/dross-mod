@@ -1,5 +1,6 @@
 package com.reg21meme.dross.villager;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -8,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.component.Unbreakable;
 import net.minecraftforge.entity.PartEntity;
 
 /**
@@ -20,7 +22,11 @@ public class AdminSwordItem extends SwordItem
 {
     public AdminSwordItem()
     {
-        super(Tiers.NETHERITE, 3, -2.4F, new Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+        // PORT: 1.21 gives a sword its damage and speed as an attribute component, and "never breaks" is the
+        // unbreakable component (its tooltip line hidden) instead of an isDamageable override.
+        super(Tiers.NETHERITE, new Properties().attributes(SwordItem.createAttributes(Tiers.NETHERITE, 3, -2.4F))
+                .stacksTo(1).fireResistant().rarity(Rarity.EPIC)
+                .component(DataComponents.UNBREAKABLE, new Unbreakable(false)));
     }
 
     /** Called (on both sides) when a player hits an entity with this sword. Returning true skips the normal hit. */
@@ -55,12 +61,6 @@ public class AdminSwordItem extends SwordItem
             }
         }
         return true;
-    }
-
-    @Override
-    public boolean isDamageable(ItemStack stack)
-    {
-        return false;
     }
 
     @Override

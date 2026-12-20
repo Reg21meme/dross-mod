@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
@@ -86,7 +88,7 @@ public final class DrossPortalTravel
     public static void onPlayerTick(TickEvent.PlayerTickEvent event)
     {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide
-                || event.player.isSpectator() || !event.player.canChangeDimensions())
+                || event.player.isSpectator() || !event.player.canUsePortal(true)) // PORT: 1.21's canChangeDimensions() is canUsePortal
         {
             return;
         }
@@ -127,7 +129,7 @@ public final class DrossPortalTravel
                 {
                     continue;
                 }
-                if (timer.time++ >= entity.getPortalWaitTime())
+                if (timer.time++ >= portalWaitTime(entity))
                 {
                     TIMERS.remove(entity);
                     teleport(entity, timer.portalPos);
@@ -176,6 +178,23 @@ public final class DrossPortalTravel
         }
     }
 
+    /**
+     * How many ticks an entity stands in the portal before it travels: for players 80 (4 seconds), 1 in creative; for
+     * anything else none.
+     */
+    // PORT: 1.21 removed Entity.getPortalWaitTime(); this is vanilla's nether portal wait (NetherPortalBlock
+    // .getPortalTransitionTime), from the same game rules whose defaults are 1.20's 80 and 1 ticks.
+    private static int portalWaitTime(Entity entity)
+    {
+        if (entity instanceof Player player && entity.level() instanceof ServerLevel level)
+        {
+            return Math.max(1, level.getGameRules().getInt(player.getAbilities().invulnerable
+                    ? GameRules.RULE_PLAYERS_NETHER_PORTAL_CREATIVE_DELAY
+                    : GameRules.RULE_PLAYERS_NETHER_PORTAL_DEFAULT_DELAY));
+        }
+        return 0;
+    }
+
     private static void teleport(Entity entity, BlockPos portalPos)
     {
         if (!(entity.level() instanceof ServerLevel from))
@@ -198,7 +217,7 @@ public final class DrossPortalTravel
         }
 
         entity.setPortalCooldown();
-        Entity arrived = entity.changeDimension(dest, new DrossTeleporter());
+        Entity arrived = entity.changeDimension(new DrossTeleporter().transition(entity, dest));
         if (!inDross && arrived instanceof ServerPlayer player)
         {
             DrossArrival.start(player);

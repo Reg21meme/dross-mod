@@ -3,6 +3,7 @@ package com.reg21meme.dross.portal.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.registry.ModBlocks;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.DeathScreen;
@@ -14,7 +15,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -84,8 +84,12 @@ public final class DrossPortalOverlay
     }
 
     /** Same drawing as vanilla's {@code Gui#renderPortalOverlay}, but with the Dross portal sprite. */
-    public static void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight)
+    // PORT: 1.21's gui layers get (GuiGraphics, DeltaTracker); the screen size and partial tick come from them.
+    public static void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker)
     {
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        int screenWidth = guiGraphics.guiWidth();
+        int screenHeight = guiGraphics.guiHeight();
         float strength = Mth.lerp(partialTick, oIntensity, intensity);
         if (strength <= 0.0F)
         {
@@ -98,7 +102,8 @@ public final class DrossPortalOverlay
             strength = strength * 0.8F + 0.2F;
         }
 
-        gui.setupOverlayRenderState(true, false);
+        RenderSystem.enableBlend(); // what ForgeGui.setupOverlayRenderState(true, false) did
+        RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, strength);

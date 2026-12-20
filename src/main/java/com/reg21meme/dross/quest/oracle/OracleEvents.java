@@ -29,7 +29,7 @@ public final class OracleEvents
         {
             return;
         }
-        ResourceLocation id = event.getAdvancement().getId();
+        ResourceLocation id = event.getAdvancement().id();
         OracleQuest quest = OracleProgress.current(player);
         if (quest.kind() == OracleQuest.Kind.BOSS && OracleProgress.state(player) == OracleState.ACTIVE
                 && id.getNamespace().equals(Dross.MODID) && id.getPath().equals(quest.advancement()))
