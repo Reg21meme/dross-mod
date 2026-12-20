@@ -309,7 +309,7 @@ public final class RiftChapelPiece extends StructurePiece implements PieceBeardi
         trader.setChapel(this.center, this.facing);
         trader.setVillage(this.village);
         trader.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, this.facing.toYRot(), 0.0F);
-        trader.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.STRUCTURE, null, null);
+        trader.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.STRUCTURE, null);
         trader.setPersistenceRequired();
         level.addFreshEntityWithPassengers(trader);
         TRADERS.incrementAndGet();

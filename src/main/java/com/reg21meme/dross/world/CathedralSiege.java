@@ -492,7 +492,7 @@ public final class CathedralSiege
         knight.setYBodyRot(yaw);
         knight.setYHeadRot(yaw);
         knight.guard(knightId(data), home, slot);
-        knight.finalizeSpawn(overworld, overworld.getCurrentDifficultyAt(home), MobSpawnType.STRUCTURE, null, null);
+        knight.finalizeSpawn(overworld, overworld.getCurrentDifficultyAt(home), MobSpawnType.STRUCTURE, null);
         overworld.addFreshEntity(knight);
         data.spawned(slot, knight.getUUID());
         LOGGER.info("The cathedral's siege: its knight {} ({}) comes to {}", slot + 1, kind, home.toShortString());

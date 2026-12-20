@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.worldgen;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.portal.DrossHub;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
  */
 public class NotOnHubFilter extends PlacementFilter
 {
-    public static final Codec<NotOnHubFilter> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<NotOnHubFilter> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("margin").forGetter(filter -> filter.margin),
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("depth").forGetter(filter -> filter.depth)
     ).apply(instance, NotOnHubFilter::new));

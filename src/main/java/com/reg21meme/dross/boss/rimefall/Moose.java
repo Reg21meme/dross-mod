@@ -400,13 +400,13 @@ public class Moose extends Animal implements GeoEntity, NeutralMob, RimefallAnim
      */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
         if (data == null)
         {
             data = new AgeableMob.AgeableMobGroupData(false);
         }
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
         this.setBull(this.random.nextBoolean());
         this.setSnowy(this.inRimefall(level));
         boolean natural = reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
@@ -602,7 +602,7 @@ public class Moose extends Animal implements GeoEntity, NeutralMob, RimefallAnim
     private void dropTarget()
     {
         this.stopBeingAngry();
-        this.targetSelector.getRunningGoals().toList().forEach(WrappedGoal::stop);
+        this.targetSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList().forEach(WrappedGoal::stop);
         this.setTarget(null);
     }
 

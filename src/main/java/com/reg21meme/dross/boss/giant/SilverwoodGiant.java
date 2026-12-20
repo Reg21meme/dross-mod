@@ -163,7 +163,7 @@ public class SilverwoodGiant extends Monster implements GeoEntity, NeutralMob
     {
         super(type, level);
         this.xpReward = GiantTuning.XP;
-        this.setMaxUpStep(GiantTuning.STEP_HEIGHT);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(GiantTuning.STEP_HEIGHT);
         this.moveControl = new TurningMoveControl(this, GiantTuning.MAX_TURN);
     }
 
@@ -485,7 +485,7 @@ public class SilverwoodGiant extends Monster implements GeoEntity, NeutralMob
     public void giveUp()
     {
         this.stopBeingAngry();
-        this.targetSelector.getRunningGoals().toList().forEach(WrappedGoal::stop);
+        this.targetSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList().forEach(WrappedGoal::stop);
         this.setTarget(null);
         this.chaseFrom = null;
         this.throwAt = null;
@@ -1003,13 +1003,13 @@ public class SilverwoodGiant extends Monster implements GeoEntity, NeutralMob
      *  without a {@code Look}; one saved keeps its own: a saved look is read after this). */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
         if (!this.isShowcase())
         {
             this.setLook(GiantMoments.LOOKS.get(this.random.nextInt(GiantMoments.LOOKS.size())));
         }
-        return super.finalizeSpawn(level, difficulty, reason, data, tag);
+        return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
     // ---------------------------------------------------------------- sounds
@@ -1173,7 +1173,7 @@ public class SilverwoodGiant extends Monster implements GeoEntity, NeutralMob
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

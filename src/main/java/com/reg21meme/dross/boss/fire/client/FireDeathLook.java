@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.fire.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.Dross;
@@ -71,8 +72,7 @@ public class FireDeathLook extends GeoRenderLayer<FireCandidate>
         RenderType type = look.glows() ? RenderType.entityTranslucentEmissive(texture)
                 : RenderType.entityTranslucent(texture);
         this.getRenderer().reRender(bakedModel, poseStack, bufferSource, candidate, type, bufferSource.getBuffer(type),
-                partialTick, look.glows() ? LightTexture.FULL_BRIGHT : packedLight, packedOverlay,
-                1.0F, 1.0F, 1.0F, strength);
+                partialTick, look.glows() ? LightTexture.FULL_BRIGHT : packedLight, packedOverlay, FastColor.ARGB32.colorFromFloat(strength, 1.0F, 1.0F, 1.0F));
     }
 
     /** A look's strength at `seconds` into its animation (straight lines between its keys). */

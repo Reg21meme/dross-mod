@@ -1,5 +1,6 @@
 package com.reg21meme.dross;
 
+import net.minecraft.core.HolderLookup;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -92,12 +93,12 @@ public final class DrossWorldSettings extends SavedData
         }
         ServerLevel overworld = level.dimension() == Level.OVERWORLD ? level : server.overworld();
         boolean[] made = {false};
-        DrossWorldSettings data = overworld.getDataStorage().computeIfAbsent(DrossWorldSettings::load, () -> {
+        DrossWorldSettings data = overworld.getDataStorage().computeIfAbsent(new SavedData.Factory<>(() -> {
             made[0] = true;
             DrossWorldSettings fresh = new DrossWorldSettings(Values.fromConfig());
             fresh.setDirty();
             return fresh;
-        }, NAME);
+        }, (tag, registries) -> DrossWorldSettings.load(tag), null), NAME);
         Values values = data.values;
         if (made[0])
         {
@@ -138,7 +139,7 @@ public final class DrossWorldSettings extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         tag.putInt("SiteMinDistance", this.values.siteMinDistance());
         tag.putInt("SiteMaxDistance", this.values.siteMaxDistance());

@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.trickster.home;
 
+import net.minecraft.core.HolderLookup;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -36,7 +37,7 @@ public final class TricksterFieldData extends SavedData
 
     static TricksterFieldData get(MinecraftServer server)
     {
-        return server.overworld().getDataStorage().computeIfAbsent(TricksterFieldData::load, TricksterFieldData::new, NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(TricksterFieldData::new, (tag, registries) -> TricksterFieldData.load(tag), null), NAME);
     }
 
     private static TricksterFieldData load(CompoundTag tag)
@@ -57,7 +58,7 @@ public final class TricksterFieldData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         ListTag list = new ListTag();
         for (Map.Entry<Long, Entry> e : this.fields.entrySet())

@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.ratking.trophy.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.ratking.trophy.RatKingTrophies;
@@ -59,7 +60,7 @@ public class RatKingTrophyLayer<T extends GeoAnimatable> extends GeoRenderLayer<
             return;
         }
         this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
-                partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, strength);
+                partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(strength, 1.0F, 1.0F, 1.0F));
     }
 
     /** True for a bone the design's pose hides (scaled to 0): the renderers skip it and everything on it. */

@@ -1,5 +1,6 @@
 package com.reg21meme.dross.villager;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.registry.ModStructures;
 import java.util.Optional;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public final class RiftChapelStructure extends Structure
 {
-    public static final Codec<RiftChapelStructure> CODEC = simpleCodec(RiftChapelStructure::new);
+    public static final MapCodec<RiftChapelStructure> CODEC = simpleCodec(RiftChapelStructure::new);
 
     public RiftChapelStructure(StructureSettings settings)
     {

@@ -81,7 +81,7 @@ public class SproutingSoilBlock extends Block implements BonemealableBlock
     // ---------------------------------------------------------------------------------------------
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient)
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state)
     {
         return plant != null && level.getBlockState(pos.above()).isAir();
     }

@@ -289,7 +289,7 @@ def build(design):
 
 # ---------------------------------------------------------------- the game's templates
 
-NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structures", "hub_camp")
+NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structure", "hub_camp")
 JAVA = os.path.join(PROJECT, "src", "main", "java", "com", "reg21meme", "dross", "portal", "camp", "HubCampDesigns.java")
 
 

@@ -116,14 +116,14 @@ public class Huntsman extends HuntMob
     /** His hitbox: in the saddle over the moose's back, a little wider than the moose's; asleep, low round his middle
      * as he lies on his bed; on foot his own. */
     @Override
-    public EntityDimensions getDimensions(Pose pose)
+    public EntityDimensions getDefaultDimensions(Pose pose)
     {
         if (this.asleepNow)
         {
             return EntityDimensions.scalable(HuntsmanTuning.SLEEP_WIDTH, HuntsmanTuning.SLEEP_HEIGHT);
         }
         return this.isMounted() ? EntityDimensions.scalable(HuntsmanTuning.RIDER_WIDTH, HuntsmanTuning.RIDER_HEIGHT)
-                : super.getDimensions(pose);
+                : super.getDefaultDimensions(pose);
     }
 
     @Override
@@ -211,9 +211,9 @@ public class Huntsman extends HuntMob
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
-        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
         if (!this.isShowcase() && this.getVehicle() == null)
         {
             AlphaMoose moose = HuntsmanPair.newMoose(level.getLevel(), this.position(), this.getYRot());

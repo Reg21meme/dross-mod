@@ -1,0 +1,28 @@
+{
+  "parent": "dross:beneath_the_rot",
+  "display": {
+    "icon": {
+      "id": "dross:down_the_drain_icon"
+    },
+    "title": {
+      "translate": "advancements.dross.down_the_drain.title"
+    },
+    "description": {
+      "translate": "advancements.dross.down_the_drain.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "defeated": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "defeated"
+    ]
+  ]
+}

@@ -1,5 +1,6 @@
 package com.reg21meme.dross.villager;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.registry.ModStructures;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  */
 public final class RiftChapelPlacement extends StructurePlacement
 {
-    public static final Codec<RiftChapelPlacement> CODEC = RecordCodecBuilder.create(instance -> placementCodec(instance)
+    public static final MapCodec<RiftChapelPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> placementCodec(instance)
             .apply(instance, RiftChapelPlacement::new));
 
     private RiftChapelPlacement(Vec3i locateOffset, FrequencyReductionMethod method, float frequency, int salt, Optional<ExclusionZone> exclusion)

@@ -46,37 +46,34 @@ public class TrophyBlockRenderer extends GeoBlockRenderer<ColossusTrophyBlockEnt
 
     @Override
     public void preRender(PoseStack poseStack, ColossusTrophyBlockEntity trophy, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         if (!isReRender)
         {
             this.glow.findUp(poseStack);
         }
-        super.preRender(poseStack, trophy, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.preRender(poseStack, trophy, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
     /** Bones the design hides are scaled to 0 by its pose: skip them (and everything on them). */
     @Override
     public void renderRecursively(PoseStack poseStack, ColossusTrophyBlockEntity trophy, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick,
-                                  int packedLight, int packedOverlay, float red, float green, float blue, float alpha)
+                                  int packedLight, int packedOverlay, int colour)
     {
         if (TrophyGlow.hidden(bone))
         {
             return;
         }
         super.renderRecursively(poseStack, trophy, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, red, green, blue, alpha);
+                packedLight, packedOverlay, colour);
     }
 
     @Override
     public void createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexConsumer buffer, int packedLight,
-                                     int packedOverlay, float red, float green, float blue, float alpha)
+                                     int packedOverlay, int colour)
     {
-        super.createVerticesOfQuad(quad, poseState, this.glow.lift(normal), buffer, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.createVerticesOfQuad(quad, poseState, this.glow.lift(normal), buffer, packedLight, packedOverlay, colour);
     }
 
     @Override

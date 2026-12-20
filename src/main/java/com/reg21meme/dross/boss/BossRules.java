@@ -1,5 +1,7 @@
 package com.reg21meme.dross.boss;
 
+import com.reg21meme.dross.Dross;
+import net.minecraft.resources.ResourceLocation;
 import com.reg21meme.dross.villager.AdminSwordItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,7 +10,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.UUID;
 
 /**
  * The rules every boss follows (the user's boss buff, November 6-7, 2026: "the bosses should be strong and difficult";
@@ -43,7 +44,7 @@ public final class BossRules
     /** It counts the players in its fight (and looks for anyone near) every this many ticks. */
     public static final int COUNT_EVERY = 10;
     /** Its health modifier for the extra players (one id for every boss). */
-    static final UUID HEALTH_BONUS_ID = UUID.fromString("5c3e9a41-7d0b-4f62-8e1a-0b9d2f6c4a17");
+    static final ResourceLocation HEALTH_BONUS_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "boss_more_players");
 
     private BossRules() {}
 

@@ -72,7 +72,7 @@ public class MoonsilverSpearItem extends Item implements Vanishable
     }
 
     @Override
-    public int getUseDuration(ItemStack stack)
+    public int getUseDuration(ItemStack stack, LivingEntity user)
     {
         return 72000;
     }
@@ -159,7 +159,7 @@ public class MoonsilverSpearItem extends Item implements Vanishable
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag)
     {
         lines.add(Component.translatable("item.dross.moonsilver_spear.hint").withStyle(ChatFormatting.GRAY));
     }

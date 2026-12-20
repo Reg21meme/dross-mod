@@ -1312,7 +1312,7 @@ public final class EmberFightGameTest
             }
             boss.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
             boss.setHome(this.centre, null, null, 0.0F, 0L);
-            boss.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.COMMAND, null, null);
+            boss.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.COMMAND, null);
             this.level.addFreshEntity(boss);
             return boss;
         }

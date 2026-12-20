@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.worldgen;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModTreeDecorators;
@@ -20,8 +21,8 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorTy
  */
 public class IcicleDecorator extends TreeDecorator
 {
-    public static final Codec<IcicleDecorator> CODEC = Codec.floatRange(0.0F, 1.0F).fieldOf("probability")
-            .xmap(IcicleDecorator::new, decorator -> decorator.probability).codec();
+    public static final MapCodec<IcicleDecorator> CODEC = Codec.floatRange(0.0F, 1.0F).fieldOf("probability")
+            .xmap(IcicleDecorator::new, decorator -> decorator.probability);
 
     private final float probability;
 

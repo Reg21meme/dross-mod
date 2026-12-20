@@ -30,8 +30,8 @@ from igloo_designs import plan  # noqa: E402
 from villagekit import writer  # noqa: E402
 
 PROJECT = os.path.normpath(os.path.join(HERE, "..", ".."))
-NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structures", "hunter_igloo")
-DECOR_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structures", "hunter_decor")
+NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structure", "hunter_igloo")
+DECOR_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structure", "hunter_decor")
 PREVIEWS = os.path.join(PROJECT, "boss-previews", "rimefall", "huntsman", "igloos")
 JAVA = os.path.join(PROJECT, "src", "main", "java", "com", "reg21meme", "dross", "boss", "huntsman", "village",
                     "HunterIglooDesigns.java")

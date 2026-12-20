@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.ratking.lair;
 
+import net.minecraft.core.HolderLookup;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -38,7 +39,7 @@ public final class RatKingLairData extends SavedData
 
     static RatKingLairData get(MinecraftServer server)
     {
-        return server.overworld().getDataStorage().computeIfAbsent(RatKingLairData::load, RatKingLairData::new, NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(RatKingLairData::new, (tag, registries) -> RatKingLairData.load(tag), null), NAME);
     }
 
     private static RatKingLairData load(CompoundTag tag)
@@ -58,7 +59,7 @@ public final class RatKingLairData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         ListTag list = new ListTag();
         for (Map.Entry<Long, Entry> e : this.caves.entrySet())

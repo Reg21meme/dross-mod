@@ -87,7 +87,7 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state)
     {
         return new ItemStack(this.berries.get());
     }
@@ -257,7 +257,7 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean client)
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state)
     {
         BlockPos lower = lowerOf(pos, state);
         BlockState lowerState = level.getBlockState(lower);

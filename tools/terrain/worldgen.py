@@ -2373,7 +2373,7 @@ def main():
     configured, placed, tag = rock_faces()
     write_json("configured_feature", "rock_faces", configured)
     write_json("placed_feature", "rock_faces", placed)
-    write_file(os.path.join(DATA, "tags", "blocks", "rock_face_replaceable.json"), tag)
+    write_file(os.path.join(DATA, "tags", "block", "rock_face_replaceable.json"), tag)
 
     ore_tag, pond_tag = features()
     # The sewers biome has exactly Blightwood's features: it's the Blightwood underground (its ores), and Minecraft checks
@@ -2384,8 +2384,8 @@ def main():
         write_json("configured_feature", name, js)
     for name, js in PLACED.items():
         write_json("placed_feature", name, js)
-    write_file(os.path.join(DATA, "tags", "blocks", "ore_replaceables.json"), ore_tag)
-    write_file(os.path.join(DATA, "tags", "blocks", "pond_ground.json"), pond_tag)
+    write_file(os.path.join(DATA, "tags", "block", "ore_replaceables.json"), ore_tag)
+    write_file(os.path.join(DATA, "tags", "block", "pond_ground.json"), pond_tag)
     check_features({"rock_faces"} | set(PLACED))
 
     spawns = base_spawns()

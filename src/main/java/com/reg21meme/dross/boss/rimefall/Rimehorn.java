@@ -302,13 +302,13 @@ public class Rimehorn extends Animal implements GeoEntity, NeutralMob, RimefallA
      */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
         if (data == null)
         {
             data = new AgeableMob.AgeableMobGroupData(0.1F);
         }
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
         boolean pack = reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
         int index = result instanceof AgeableMob.AgeableMobGroupData group ? group.getGroupSize() - 1 : 0;
         this.setMale(pack ? index < RimefallMobTuning.PACK_MALES : this.random.nextBoolean());
@@ -623,7 +623,7 @@ public class Rimehorn extends Animal implements GeoEntity, NeutralMob, RimefallA
             Vec3 home = this.chaseFrom;
             this.stopBeingAngry();
             // (the target goal that picked it would set it again the next tick: stopped too)
-            this.targetSelector.getRunningGoals().toList().forEach(WrappedGoal::stop);
+            this.targetSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList().forEach(WrappedGoal::stop);
             this.setTarget(null);
             this.chaseFrom = null;
             this.getNavigation().moveTo(home.x, home.y, home.z, 1.0D);

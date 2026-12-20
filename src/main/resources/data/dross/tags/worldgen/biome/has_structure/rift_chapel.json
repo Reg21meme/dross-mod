@@ -11,11 +11,11 @@
     "minecraft:meadow",
     "minecraft:cherry_grove",
     {
-      "id": "#forge:is_plains",
+      "id": "#c:is_plains",
       "required": false
     },
     {
-      "id": "#forge:is_desert",
+      "id": "#c:is_desert",
       "required": false
     }
   ]

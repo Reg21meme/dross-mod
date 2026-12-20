@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.trickster.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.ShowcaseOnly;
@@ -114,7 +115,7 @@ public class TricksterCandidateRenderer extends GeoEntityRenderer<TricksterCandi
                 }
             }
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, candidate, type, bufferSource.getBuffer(type),
-                    partialTick, light, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    partialTick, light, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
         }
     }
 }

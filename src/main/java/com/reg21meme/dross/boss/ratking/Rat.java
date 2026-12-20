@@ -272,9 +272,9 @@ public class Rat extends Monster implements GeoEntity
      */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
         if (reason == MobSpawnType.NATURAL && this.isEnraged() && !this.isShowcase()
                 && RatCaves.isInRatCave(level.getLevel(), this.blockPosition()))
         {
@@ -329,7 +329,7 @@ public class Rat extends Monster implements GeoEntity
         rat.setYHeadRot(yaw);
         rat.setYBodyRot(yaw);
         ForgeEventFactory.onFinalizeSpawn(rat, level, level.getCurrentDifficultyAt(BlockPos.containing(feet)),
-                MobSpawnType.MOB_SUMMONED, null, null);
+                MobSpawnType.MOB_SUMMONED, null);
         rat.master = king.getUUID();
         Rage.recruit(rat, king); // the Rage Wand: a raged Rat King's new rat joins his team
         rat.setDeltaMovement(0.0D, RatKingTuning.RAT_HOP, 0.0D);

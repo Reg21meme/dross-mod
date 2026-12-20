@@ -50,8 +50,7 @@ public class TricksterTrophyItemRenderer extends GeoItemRenderer<TricksterTrophy
     /** The middle of the floor of the item's block space (the model is already at the block's size). */
     @Override
     public void preRender(PoseStack poseStack, TricksterTrophyItem item, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         this.itemRenderTranslations = new Matrix4f(poseStack.last().pose());
         if (!isReRender)

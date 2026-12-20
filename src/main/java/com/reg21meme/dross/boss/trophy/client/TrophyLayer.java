@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.trophy.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.trophy.ColossusTrophies;
@@ -114,7 +115,7 @@ public class TrophyLayer<T extends GeoAnimatable> extends GeoRenderLayer<T>
         }
         RenderType type = RenderType.entityTranslucentEmissive(texture);
         this.host.drawGlow(() -> this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type,
-                bufferSource.getBuffer(type), partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, strength));
+                bufferSource.getBuffer(type), partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(strength, 1.0F, 1.0F, 1.0F)));
     }
 
     /** One dissolve pass of the streams: every stream texel whose alpha is at least {@code alpha} (0 to 255). */
@@ -124,7 +125,7 @@ public class TrophyLayer<T extends GeoAnimatable> extends GeoRenderLayer<T>
         // The vertex alpha is stored as a byte: aim for the middle of the wanted step so it can't round to the next.
         float vertexAlpha = (alpha + 0.5F) / 255.0F;
         this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
-                partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, vertexAlpha);
+                partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(vertexAlpha, 1.0F, 1.0F, 1.0F));
     }
 
     /**

@@ -246,7 +246,7 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
         super(type, level);
         this.xpReward = ColossusTuning.XP_REWARD;
         this.moveControl = new ColossusMoveControl(this);
-        this.setMaxUpStep(ColossusTuning.STEP_HEIGHT);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(ColossusTuning.STEP_HEIGHT);
         this.setPathfindingMalus(PathType.LAVA, 0.0F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
         this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
@@ -290,11 +290,11 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
     /** A fighting Colossus (spawn egg, summon command): it never despawns and starts in its Shell stage. */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
         this.setPersistenceRequired();
         this.applyStage(ColossusStage.SHELL);
-        return super.finalizeSpawn(level, difficulty, reason, data, tag);
+        return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
     // ---------------------------------------------------------------- state
@@ -1364,7 +1364,7 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }
@@ -1742,7 +1742,7 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
         golem.yHeadRotO = yaw;
         golem.yBodyRotO = yaw;
         net.minecraftforge.event.ForgeEventFactory.onFinalizeSpawn(golem, level, level.getCurrentDifficultyAt(golem.blockPosition()),
-                MobSpawnType.COMMAND, null, null);
+                MobSpawnType.COMMAND, null);
         level.addFreshEntity(golem);
         return golem;
     }

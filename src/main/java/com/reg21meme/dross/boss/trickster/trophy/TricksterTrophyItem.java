@@ -60,7 +60,7 @@ public class TricksterTrophyItem extends BlockItem implements GeoItem
 
     /** "No. 1: Hanging Asleep", then the hint "Right-click to change its pose". */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
     {
         TricksterTrophies.Design design = TricksterTrophies.get(TricksterTrophies.designOf(stack));
         tooltip.add(Component.translatable(TricksterTrophies.TOOLTIP_KEY, design.number(), design.displayName())

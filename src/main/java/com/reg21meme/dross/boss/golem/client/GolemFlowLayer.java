@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.golem.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.golem.CinderColossus;
@@ -51,12 +52,12 @@ public class GolemFlowLayer extends GeoRenderLayer<CinderColossus>
             }
             RenderType fading = RenderType.entityTranslucentEmissive(CinderColossusModel.files(golem).flow());
             this.renderer.drawGlow(() -> this.getRenderer().reRender(bakedModel, poseStack, bufferSource, golem, fading,
-                    bufferSource.getBuffer(fading), partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, glow));
+                    bufferSource.getBuffer(fading), partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(glow, 1.0F, 1.0F, 1.0F)));
             return;
         }
         float threshold = 1.0F - FLOW_ALPHA_RANGE * Math.min(1.0F, progress);
         RenderType pour = RenderType.dragonExplosionAlpha(CinderColossusModel.files(golem).flow());
         this.getRenderer().reRender(bakedModel, poseStack, bufferSource, golem, pour, bufferSource.getBuffer(pour), partialTick,
-                LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, threshold);
+                LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(threshold, 1.0F, 1.0F, 1.0F));
     }
 }

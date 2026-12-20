@@ -243,7 +243,7 @@ public class RatKing extends Monster implements GeoEntity, RageLeader, DrossBoss
     {
         super(type, level);
         this.xpReward = RatKingTuning.XP;
-        this.setMaxUpStep(RatKingTuning.STEP_HEIGHT);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(RatKingTuning.STEP_HEIGHT);
     }
 
     public static AttributeSupplier.Builder createAttributes()
@@ -324,7 +324,7 @@ public class RatKing extends Monster implements GeoEntity, RageLeader, DrossBoss
     /** A fighting Rat King (spawn egg, summon command, /summon) never despawns and starts asleep. */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
         this.setPersistenceRequired();
         if (!this.isShowcase())
@@ -333,7 +333,7 @@ public class RatKing extends Monster implements GeoEntity, RageLeader, DrossBoss
             this.startAction(RatKingAction.SLEEP);
             this.applyStats();
         }
-        return super.finalizeSpawn(level, difficulty, reason, data, tag);
+        return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
     // ---------------------------------------------------------------- state
@@ -1727,7 +1727,7 @@ public class RatKing extends Monster implements GeoEntity, RageLeader, DrossBoss
         king.yHeadRotO = yaw;
         king.yBodyRotO = yaw;
         ForgeEventFactory.onFinalizeSpawn(king, level, level.getCurrentDifficultyAt(king.blockPosition()),
-                MobSpawnType.COMMAND, null, null);
+                MobSpawnType.COMMAND, null);
         level.addFreshEntity(king);
         return king;
     }
@@ -1804,7 +1804,7 @@ public class RatKing extends Monster implements GeoEntity, RageLeader, DrossBoss
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

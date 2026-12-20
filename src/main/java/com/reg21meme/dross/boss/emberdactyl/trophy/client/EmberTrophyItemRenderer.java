@@ -62,8 +62,7 @@ public class EmberTrophyItemRenderer extends GeoItemRenderer<EmberTrophyItem>
      */
     @Override
     public void preRender(PoseStack poseStack, EmberTrophyItem item, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         this.itemRenderTranslations = new Matrix4f(poseStack.last().pose());
         if (!isReRender)
@@ -78,13 +77,13 @@ public class EmberTrophyItemRenderer extends GeoItemRenderer<EmberTrophyItem>
     @Override
     public void renderRecursively(PoseStack poseStack, EmberTrophyItem item, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick,
-                                  int packedLight, int packedOverlay, float red, float green, float blue, float alpha)
+                                  int packedLight, int packedOverlay, int colour)
     {
         if (EmberTrophyLayer.hidden(bone))
         {
             return;
         }
         super.renderRecursively(poseStack, item, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, red, green, blue, alpha);
+                packedLight, packedOverlay, colour);
     }
 }

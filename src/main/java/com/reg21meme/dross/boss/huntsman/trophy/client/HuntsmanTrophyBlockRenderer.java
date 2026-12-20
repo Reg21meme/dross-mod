@@ -48,13 +48,13 @@ public class HuntsmanTrophyBlockRenderer extends GeoBlockRenderer<HuntsmanTrophy
     @Override
     public void renderRecursively(PoseStack poseStack, HuntsmanTrophyBlockEntity trophy, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick,
-                                  int packedLight, int packedOverlay, float red, float green, float blue, float alpha)
+                                  int packedLight, int packedOverlay, int colour)
     {
         if (HuntsmanTrophyLayer.hidden(bone))
         {
             return;
         }
         super.renderRecursively(poseStack, trophy, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, red, green, blue, alpha);
+                packedLight, packedOverlay, colour);
     }
 }

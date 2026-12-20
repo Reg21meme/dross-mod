@@ -1,5 +1,6 @@
 package com.reg21meme.dross.portal;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.registry.ModStructures;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  */
 public final class DrossHubPlacement extends StructurePlacement
 {
-    public static final Codec<DrossHubPlacement> CODEC = RecordCodecBuilder.create(instance -> placementCodec(instance)
+    public static final MapCodec<DrossHubPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> placementCodec(instance)
             .apply(instance, DrossHubPlacement::new));
 
     private DrossHubPlacement(Vec3i locateOffset, FrequencyReductionMethod method, float frequency, int salt,

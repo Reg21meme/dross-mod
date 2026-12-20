@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.knight.ruin;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.registry.ModStructures;
 import java.util.Optional;
@@ -14,7 +15,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public final class NetherRuinStructure extends Structure
 {
-    public static final Codec<NetherRuinStructure> CODEC = simpleCodec(NetherRuinStructure::new);
+    public static final MapCodec<NetherRuinStructure> CODEC = simpleCodec(NetherRuinStructure::new);
 
     public NetherRuinStructure(StructureSettings settings)
     {

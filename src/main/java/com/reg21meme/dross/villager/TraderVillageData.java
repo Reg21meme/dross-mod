@@ -1,5 +1,6 @@
 package com.reg21meme.dross.villager;
 
+import net.minecraft.core.HolderLookup;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import java.util.UUID;
@@ -38,7 +39,7 @@ public class TraderVillageData extends SavedData
     /** Must be called on the server thread with the Overworld. */
     public static TraderVillageData get(ServerLevel overworld)
     {
-        return overworld.getDataStorage().computeIfAbsent(TraderVillageData::load, TraderVillageData::new, NAME);
+        return overworld.getDataStorage().computeIfAbsent(new SavedData.Factory<>(TraderVillageData::new, (tag, registries) -> TraderVillageData.load(tag), null), NAME);
     }
 
     private static TraderVillageData load(CompoundTag tag)
@@ -56,7 +57,7 @@ public class TraderVillageData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         if (this.trader != null)
         {

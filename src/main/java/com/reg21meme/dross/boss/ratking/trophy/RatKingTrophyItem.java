@@ -61,7 +61,7 @@ public class RatKingTrophyItem extends BlockItem implements GeoItem
 
     /** "No. 5: Belly Up", then the hint "Right-click to change its pose". */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
     {
         RatKingTrophies.Design design = RatKingTrophies.get(RatKingTrophies.designOf(stack));
         tooltip.add(Component.translatable(RatKingTrophies.TOOLTIP_KEY, design.number(), design.displayName())

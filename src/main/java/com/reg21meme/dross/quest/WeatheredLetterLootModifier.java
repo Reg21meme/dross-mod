@@ -1,5 +1,6 @@
 package com.reg21meme.dross.quest;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.registry.ModLootModifiers;
@@ -25,8 +26,8 @@ public class WeatheredLetterLootModifier extends LootModifier
     /** The default chance that a chest gets a letter (0.2 = one chest in five); the game uses config/dross-common.toml's letterChance. */
     public static final float LETTER_CHANCE = (float) com.reg21meme.dross.DrossConfig.DEFAULT_LETTER_CHANCE;
 
-    public static final Codec<WeatheredLetterLootModifier> CODEC =
-            RecordCodecBuilder.create(instance -> codecStart(instance).apply(instance, WeatheredLetterLootModifier::new));
+    public static final MapCodec<WeatheredLetterLootModifier> CODEC =
+            RecordCodecBuilder.mapCodec(instance -> codecStart(instance).apply(instance, WeatheredLetterLootModifier::new));
 
     public WeatheredLetterLootModifier(LootItemCondition[] conditions)
     {
@@ -47,7 +48,7 @@ public class WeatheredLetterLootModifier extends LootModifier
     }
 
     @Override
-    public Codec<? extends IGlobalLootModifier> codec()
+    public MapCodec<? extends IGlobalLootModifier> codec()
     {
         return ModLootModifiers.WEATHERED_LETTER.get();
     }

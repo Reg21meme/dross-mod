@@ -1,5 +1,6 @@
 package com.reg21meme.dross.world;
 
+import net.minecraft.core.HolderLookup;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -36,7 +37,7 @@ final class CathedralSiegeData extends SavedData
     /** Server thread, with the Overworld. */
     static CathedralSiegeData get(ServerLevel overworld)
     {
-        return overworld.getDataStorage().computeIfAbsent(CathedralSiegeData::load, CathedralSiegeData::new, NAME);
+        return overworld.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CathedralSiegeData::new, (tag, registries) -> CathedralSiegeData.load(tag), null), NAME);
     }
 
     boolean broken()
@@ -171,7 +172,7 @@ final class CathedralSiegeData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         tag.putBoolean("Broken", this.broken);
         tag.putLong("BrokenAt", this.brokenAt);

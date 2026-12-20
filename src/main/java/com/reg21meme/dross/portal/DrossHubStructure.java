@@ -1,5 +1,6 @@
 package com.reg21meme.dross.portal;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.registry.ModStructures;
 import java.util.Optional;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public final class DrossHubStructure extends Structure
 {
-    public static final Codec<DrossHubStructure> CODEC = simpleCodec(DrossHubStructure::new);
+    public static final MapCodec<DrossHubStructure> CODEC = simpleCodec(DrossHubStructure::new);
     /** The start's position is given this high (its biome is checked there): always the surface's biome. */
     private static final int SURFACE_BIOME_Y = 319;
 

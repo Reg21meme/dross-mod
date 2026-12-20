@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.cinder;
 
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import com.reg21meme.dross.boss.BossChase;
 import com.reg21meme.dross.boss.fire.FireDesigns;
 import com.reg21meme.dross.boss.fire.ShapedPart;
@@ -149,7 +150,7 @@ public class CinderHermit extends CinderMob
 
     /** Its own box: only for standing and walking, narrower than its shell (CinderMobTuning.HERMIT_STAND_SHARE). */
     @Override
-    public EntityDimensions getDimensions(Pose pose)
+    public EntityDimensions getDefaultDimensions(Pose pose)
     {
         FireDesigns.Design design = this.getDesign();
         return EntityDimensions.scalable(standWidth(design), design.height());
@@ -285,7 +286,7 @@ public class CinderHermit extends CinderMob
     {
         net.minecraft.world.level.pathfinder.Path path = this.getNavigation().getPath();
         StringBuilder goals = new StringBuilder();
-        this.goalSelector.getRunningGoals().forEach(g -> goals.append(g.getGoal().getClass().getSimpleName()).append(' '));
+        this.goalSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).forEach(g -> goals.append(g.getGoal().getClass().getSimpleName()).append(' '));
         return String.format(java.util.Locale.ROOT, "%.1f from its den, on the ground %s, its path %s, done %s, running %s, its animation %s"
                         + " | yaw %.1f, wants %s %.1f %.1f, speed %.3f, zza %.3f, moving %.3f %.3f",
                 this.fromDen(), this.onGround(), path == null ? "none" : path.getNodeCount() + " nodes to " + path.getTarget().toShortString()

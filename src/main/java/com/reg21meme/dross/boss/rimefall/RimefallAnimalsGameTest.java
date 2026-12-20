@@ -108,7 +108,7 @@ public final class RimefallAnimalsGameTest
             }
             member.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(MIDDLE)));
             data = ForgeEventFactory.onFinalizeSpawn(member, level, level.getCurrentDifficultyAt(member.blockPosition()),
-                    MobSpawnType.NATURAL, data, null);
+                    MobSpawnType.NATURAL, data);
             if (member.isMale() != (i < RimefallMobTuning.PACK_MALES))
             {
                 throw new GameTestAssertException("pack member " + (i + 1) + " should be " + (i < RimefallMobTuning.PACK_MALES
@@ -675,7 +675,7 @@ public final class RimefallAnimalsGameTest
         ServerLevel level = helper.getLevel();
         Moose here = spawn(helper, ModEntities.MOOSE.get(), MIDDLE.offset(-3, 0, 0), 0.0F);
         ForgeEventFactory.onFinalizeSpawn(here, level, level.getCurrentDifficultyAt(here.blockPosition()),
-                MobSpawnType.SPAWN_EGG, null, null);
+                MobSpawnType.SPAWN_EGG, null);
         boolean snowy = here.isSnowy();
         here.setSnowy(true);
         Moose calf = (Moose) here.getBreedOffspring(level, here);

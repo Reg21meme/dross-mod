@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.dimension.rimefall.RimefallVillages;
 import com.reg21meme.dross.registry.ModStructures;
@@ -27,7 +28,7 @@ import javax.annotation.Nullable;
 public final class HunterTerrace extends StructureProcessor
 {
     /** (Only made by the village's piece: a saved processor list has none to read.) */
-    public static final Codec<HunterTerrace> CODEC = Codec.unit(() -> new HunterTerrace(null, false, null));
+    public static final MapCodec<HunterTerrace> CODEC = MapCodec.unit(() -> new HunterTerrace(null, false, null));
 
     @Nullable
     private final RimefallVillages.VillagePlan plan;

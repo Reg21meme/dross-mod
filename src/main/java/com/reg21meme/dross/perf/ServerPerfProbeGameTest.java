@@ -386,7 +386,7 @@ public final class ServerPerfProbeGameTest
             float yaw = (float) Math.toDegrees(Math.atan2(-Math.cos(a), Math.sin(a)));
             mob.moveTo(at.x, at.y + (open && !(mob instanceof net.minecraft.world.entity.animal.IronGolem) ? 12.0D : 0.0D),
                     at.z, yaw, 0.0F);
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.SPAWN_EGG, null, null);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.SPAWN_EGG, null);
             if (mob instanceof com.reg21meme.dross.boss.emberdactyl.EmberBoss boss)
             {
                 boss.setHome(middle, null, null, 0.0F, 0L);

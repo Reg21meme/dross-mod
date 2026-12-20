@@ -447,7 +447,7 @@ public final class RatKingLairGameTest
             throw new GameTestAssertException("couldn't make a " + EntityType.getKey(type));
         }
         rat.moveTo(feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D, 0.0F, 0.0F);
-        ForgeEventFactory.onFinalizeSpawn(rat, level, level.getCurrentDifficultyAt(feet), reason, null, null);
+        ForgeEventFactory.onFinalizeSpawn(rat, level, level.getCurrentDifficultyAt(feet), reason, null);
         return rat;
     }
 

@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.golem.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.golem.CinderColossus;
@@ -33,6 +34,6 @@ public class GolemStatueLayer extends GeoRenderLayer<CinderColossus>
         }
         RenderType statue = RenderType.entityTranslucent(CinderColossusModel.files(golem).statue());
         this.getRenderer().reRender(bakedModel, poseStack, bufferSource, golem, statue, bufferSource.getBuffer(statue),
-                partialTick, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, strength);
+                partialTick, packedLight, packedOverlay, FastColor.ARGB32.colorFromFloat(strength, 1.0F, 1.0F, 1.0F));
     }
 }

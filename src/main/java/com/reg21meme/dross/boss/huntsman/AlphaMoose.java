@@ -208,10 +208,10 @@ public class AlphaMoose extends HuntMob
 
     /** Lying asleep in its stall, a lower box. */
     @Override
-    public EntityDimensions getDimensions(Pose pose)
+    public EntityDimensions getDefaultDimensions(Pose pose)
     {
         return this.asleepNow ? EntityDimensions.scalable(HuntsmanTuning.MOOSE_SLEEP_WIDTH, HuntsmanTuning.MOOSE_SLEEP_HEIGHT)
-                : super.getDimensions(pose);
+                : super.getDefaultDimensions(pose);
     }
 
     @Override

@@ -2,7 +2,7 @@ package com.reg21meme.dross.quest;
 
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,7 +84,7 @@ public final class DrossAdvancements
      */
     public static void grant(ServerPlayer player, String id)
     {
-        Advancement advancement = find(player, id);
+        AdvancementHolder advancement = find(player, id);
         if (advancement == null)
         {
             return;
@@ -106,14 +106,14 @@ public final class DrossAdvancements
     /** True if the player has the advancement {@code dross:<id>}. */
     public static boolean has(ServerPlayer player, String id)
     {
-        Advancement advancement = find(player, id);
+        AdvancementHolder advancement = find(player, id);
         return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
     }
 
     /** Takes the advancement {@code dross:<id>} away again (used by {@code /dross quest reset}). */
     public static void revoke(ServerPlayer player, String id)
     {
-        Advancement advancement = find(player, id);
+        AdvancementHolder advancement = find(player, id);
         if (advancement == null)
         {
             return;
@@ -126,10 +126,10 @@ public final class DrossAdvancements
         }
     }
 
-    private static Advancement find(ServerPlayer player, String id)
+    private static AdvancementHolder find(ServerPlayer player, String id)
     {
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(Dross.MODID, id);
-        Advancement advancement = player.server.getAdvancements().getAdvancement(location);
+        AdvancementHolder advancement = player.server.getAdvancements().get(location);
         if (advancement == null)
         {
             LOGGER.warn("Dross advancement {} doesn't exist (is data/dross/advancements/{}.json missing?)", location, id);

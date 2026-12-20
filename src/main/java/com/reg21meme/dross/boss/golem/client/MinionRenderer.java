@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.golem.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.golem.GolemMinion;
@@ -79,7 +80,7 @@ public class MinionRenderer extends GeoEntityRenderer<GolemMinion>
         {
             RenderType glow = RenderType.entityTranslucentEmissive(MinionModel.files(minion).glow());
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, minion, glow, bufferSource.getBuffer(glow),
-                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
         }
     }
 }

@@ -375,13 +375,13 @@ public abstract class EmberBoss extends FireCandidate implements RageLeader, Dro
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
         if (this.home == null)
         {
             this.home = this.position();
         }
-        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
         if (reason == MobSpawnType.SPAWN_EGG)
         {
             this.makeHostile();
@@ -441,11 +441,11 @@ public abstract class EmberBoss extends FireCandidate implements RageLeader, Dro
 
     /** Its body's hitbox (its head, neck, wings and tail are its parts). */
     @Override
-    public EntityDimensions getDimensions(Pose pose)
+    public EntityDimensions getDefaultDimensions(Pose pose)
     {
         // (its own box only as wide as its feet stand: it's what stands on the ground; its pieces are what's hit and,
         // flying, what blocks stop; the user, November 5: a box its body's width stood it on things beside its feet)
-        return this.kind == null ? super.getDimensions(pose)
+        return this.kind == null ? super.getDefaultDimensions(pose)
                 : EntityDimensions.scalable(this.kind == ADULT ? ADULT_STAND_WIDTH : YOUNG_STAND_WIDTH, this.kind.height());
     }
 
@@ -3398,7 +3398,7 @@ public abstract class EmberBoss extends FireCandidate implements RageLeader, Dro
     }
 
     @Override
-    public int getExperienceReward()
+    protected int getBaseExperienceReward()
     {
         return this.xpReward;
     }

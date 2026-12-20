@@ -94,7 +94,7 @@ public class RimehornHerdFeature extends Feature<NoneFeatureConfiguration>
                     return count;
                 }
                 mob.moveTo(x + 0.5D, y, z + 0.5D, random.nextFloat() * 360.0F, 0.0F);
-                group = ForgeEventFactory.onFinalizeSpawn(mob, level, level.getCurrentDifficultyAt(at), MobSpawnType.CHUNK_GENERATION, group, null);
+                group = ForgeEventFactory.onFinalizeSpawn(mob, level, level.getCurrentDifficultyAt(at), MobSpawnType.CHUNK_GENERATION, group);
                 level.addFreshEntityWithPassengers(mob);
                 count++;
                 break;

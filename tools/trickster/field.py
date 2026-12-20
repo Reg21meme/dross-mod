@@ -68,7 +68,7 @@ PATH_X = (27, 29)           # the worn path from the gate to the plaza
 
 SEED = 20261216
 
-NBT_PATH = os.path.join(ROOT, "src", "main", "resources", "data", "dross", "structures", "trickster_field", "rotting_field.nbt")
+NBT_PATH = os.path.join(ROOT, "src", "main", "resources", "data", "dross", "structure", "trickster_field", "rotting_field.nbt")
 PREVIEWS = os.path.join(ROOT, "boss-previews", "blightwood", "trickster", "home")
 JAVA = os.path.join(ROOT, "src", "main", "java", "com", "reg21meme", "dross", "boss", "trickster", "home", "TricksterFieldDesigns.java")
 

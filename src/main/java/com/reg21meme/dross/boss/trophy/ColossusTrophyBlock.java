@@ -206,7 +206,7 @@ public class ColossusTrophyBlock extends BaseEntityBlock
 
     @Override
     @SuppressWarnings("deprecation")
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type)
+    public boolean isPathfindable(BlockState state, PathComputationType type)
     {
         return false;
     }
@@ -227,7 +227,7 @@ public class ColossusTrophyBlock extends BaseEntityBlock
 
     /** Pick-block (middle click in creative) gives a trophy of the same design. */
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state)
     {
         return ColossusTrophies.stack(state.getValue(DESIGN));
     }

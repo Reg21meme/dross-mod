@@ -13,6 +13,14 @@ script only adds (or updates) its own entries and never removes, reorders or rew
 """
 import json
 import os
+
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("data_1_21", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "port", "data_1_21.py"))
+_DATA_1_21 = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(_DATA_1_21)
+
+# Minecraft 1.21 names its tag folders in the singular (data/<ns>/tags/block, item, entity_type).
+TAG_FOLDER = {"blocks": "block", "items": "item", "entity_types": "entity_type"}
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -142,14 +150,14 @@ BLOCK_TAGS = {
     "minecraft:base_stone_overworld": ["dross:duskstone", "dross:cragstone"],
     "minecraft:coal_ores": ["dross:duskstone_coal_ore"],
     "minecraft:gold_ores": ["dross:duskstone_gold_ore"],
-    "forge:ores/coal": ["dross:duskstone_coal_ore"],
-    "forge:ores/gold": ["dross:duskstone_gold_ore"],
-    "forge:ores/moonsilver": ["dross:moonsilver_ore"],
-    "forge:ores/stormite": ["dross:stormite_ore"],
-    "forge:ores": ["#forge:ores/moonsilver", "#forge:ores/stormite"],
-    "forge:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
-    "forge:ore_rates/sparse": ["dross:duskstone_gold_ore"],
-    "forge:ore_rates/dense": ["dross:stormite_ore"],
+    "c:ores/coal": ["dross:duskstone_coal_ore"],
+    "c:ores/gold": ["dross:duskstone_gold_ore"],
+    "c:ores/moonsilver": ["dross:moonsilver_ore"],
+    "c:ores/stormite": ["dross:stormite_ore"],
+    "c:ores": ["#c:ores/moonsilver", "#c:ores/stormite"],
+    "c:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
+    "c:ore_rates/sparse": ["dross:duskstone_gold_ore"],
+    "c:ore_rates/dense": ["dross:stormite_ore"],
     # Wood (leaves decay unless a #minecraft:logs block is near)
     "dross:silverwood_logs": ["dross:silverwood_log", "dross:silverwood_wood", "dross:stripped_silverwood_log",
                               "dross:stripped_silverwood_wood"],
@@ -203,20 +211,20 @@ ITEM_TAGS = {
     "minecraft:stone_crafting_materials": ["dross:duskstone", "dross:cragstone"],  # furnaces from them
     "minecraft:coal_ores": ["dross:duskstone_coal_ore"],
     "minecraft:gold_ores": ["dross:duskstone_gold_ore"],
-    "forge:ores/coal": ["dross:duskstone_coal_ore"],
-    "forge:ores/gold": ["dross:duskstone_gold_ore"],
-    "forge:ores/moonsilver": ["dross:moonsilver_ore"],
-    "forge:ores/stormite": ["dross:stormite_ore"],
-    "forge:ores": ["#forge:ores/moonsilver", "#forge:ores/stormite"],
-    "forge:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
-    "forge:ore_rates/sparse": ["dross:duskstone_gold_ore"],
-    "forge:ore_rates/dense": ["dross:stormite_ore"],
-    "forge:raw_materials/moonsilver": ["dross:raw_moonsilver"],
-    "forge:raw_materials": ["#forge:raw_materials/moonsilver"],
-    "forge:ingots/moonsilver": ["dross:moonsilver_ingot"],
-    "forge:ingots": ["#forge:ingots/moonsilver"],
-    "forge:gems/stormite": ["dross:stormite_shard"],
-    "forge:gems": ["#forge:gems/stormite"],
+    "c:ores/coal": ["dross:duskstone_coal_ore"],
+    "c:ores/gold": ["dross:duskstone_gold_ore"],
+    "c:ores/moonsilver": ["dross:moonsilver_ore"],
+    "c:ores/stormite": ["dross:stormite_ore"],
+    "c:ores": ["#c:ores/moonsilver", "#c:ores/stormite"],
+    "c:ore_rates/singular": ["dross:duskstone_coal_ore", "dross:moonsilver_ore"],
+    "c:ore_rates/sparse": ["dross:duskstone_gold_ore"],
+    "c:ore_rates/dense": ["dross:stormite_ore"],
+    "c:raw_materials/moonsilver": ["dross:raw_moonsilver"],
+    "c:raw_materials": ["#c:raw_materials/moonsilver"],
+    "c:ingots/moonsilver": ["dross:moonsilver_ingot"],
+    "c:ingots": ["#c:ingots/moonsilver"],
+    "c:gems/stormite": ["dross:stormite_shard"],
+    "c:gems": ["#c:gems/stormite"],
     "dross:silverwood_logs": ["dross:silverwood_log", "dross:silverwood_wood", "dross:stripped_silverwood_log",
                               "dross:stripped_silverwood_wood"],
     "minecraft:logs_that_burn": ["#dross:silverwood_logs"],     # also: burns in a furnace, makes charcoal
@@ -644,6 +652,11 @@ written = []
 
 def write_json(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # Minecraft 1.21's formats for recipes, advancements and loot tables (tools/port/data_1_21.py).
+    parts = os.path.normpath(path).split(os.sep)
+    for kind in ("recipe", "advancement", "loot_table"):
+        if kind in parts:
+            obj = _DATA_1_21.convert(obj, kind)
     text = json.dumps(obj, indent=2) + "\n"
     old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
     if old != text:
@@ -654,7 +667,7 @@ def write_json(path, obj):
 
 def tag_path(kind, tag):
     ns, path = tag.split(":", 1)
-    return os.path.join(DATA, ns, "tags", kind, *path.split("/")) + ".json"
+    return os.path.join(DATA, ns, "tags", TAG_FOLDER.get(kind, kind), *path.split("/")) + ".json"
 
 
 def merge_tag(kind, tag, values):
@@ -741,14 +754,14 @@ def main():
             write_json(os.path.join(ASSETS, "models", "block", name + ".json"), model)
         write_json(os.path.join(ASSETS, "blockstates", b["id"] + ".json"), state)
         write_json(os.path.join(ASSETS, "models", "item", b["id"] + ".json"), item)
-        write_json(os.path.join(DATA, MOD, "loot_tables", "blocks", b["id"] + ".json"), loot_table(b))
+        write_json(os.path.join(DATA, MOD, "loot_table", "blocks", b["id"] + ".json"), loot_table(b))
         names[f"block.{MOD}.{b['id']}"] = b["name"]
     for iid, name in ITEMS.items():
         write_json(os.path.join(ASSETS, "models", "item", iid + ".json"),
                    {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{iid}"}})
         names[f"item.{MOD}.{iid}"] = name
     for name, recipe in RECIPES.items():
-        write_json(os.path.join(DATA, MOD, "recipes", name + ".json"), recipe)
+        write_json(os.path.join(DATA, MOD, "recipe", name + ".json"), recipe)
     for tag, values in BLOCK_TAGS.items():
         merge_tag("blocks", tag, values)
     for tag, values in ITEM_TAGS.items():

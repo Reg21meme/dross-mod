@@ -162,7 +162,7 @@ public class Emberdactyl extends EmberBoss
         Vec3 out = this.nest.add(0.0D, 4.0D, 0.0D);
         young.moveTo(out.x, out.y, out.z, this.getYRot(), 0.0F);
         young.setHome(this.nest, this.nest, null, 0.0F, this.volcano);
-        young.finalizeSpawn(level, level.getCurrentDifficultyAt(young.blockPosition()), MobSpawnType.EVENT, null, null);
+        young.finalizeSpawn(level, level.getCurrentDifficultyAt(young.blockPosition()), MobSpawnType.EVENT, null);
         level.addFreshEntity(young);
         // it goes straight for whoever beat its parent (the user: "the young one should be coming over to attack me"),
         // else the nearest player

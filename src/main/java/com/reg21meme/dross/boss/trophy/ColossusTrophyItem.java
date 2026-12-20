@@ -60,7 +60,7 @@ public class ColossusTrophyItem extends BlockItem implements GeoItem
 
     /** "No. 1: Volcano's Wrath", then the hint "Right-click to change its pose". */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
     {
         ColossusTrophies.Design design = ColossusTrophies.get(ColossusTrophies.designOf(stack));
         tooltip.add(Component.translatable(ColossusTrophies.TOOLTIP_KEY, design.number(), design.displayName())

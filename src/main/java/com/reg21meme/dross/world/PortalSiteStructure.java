@@ -1,5 +1,6 @@
 package com.reg21meme.dross.world;
 
+import com.mojang.serialization.MapCodec;
 import com.reg21meme.dross.registry.ModStructures;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public final class PortalSiteStructure extends Structure
 {
-    public static final Codec<PortalSiteStructure> CODEC = simpleCodec(PortalSiteStructure::new);
+    public static final MapCodec<PortalSiteStructure> CODEC = simpleCodec(PortalSiteStructure::new);
 
     public PortalSiteStructure(StructureSettings settings)
     {

@@ -62,7 +62,7 @@ public class Bola extends ThrowableItemProjectile
     }
 
     @Override
-    protected float getGravity()
+    protected double getDefaultGravity()
     {
         return (float) GRAVITY;
     }

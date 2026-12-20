@@ -44,7 +44,7 @@ public class FolkRenderer extends GeoEntityRenderer<Frostfolk>
     @Override
     public void preRender(PoseStack poseStack, Frostfolk folk, BakedGeoModel model, @Nullable MultiBufferSource bufferSource,
                           @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight,
-                          int packedOverlay, float red, float green, float blue, float alpha)
+                          int packedOverlay, int colour)
     {
         if (!isReRender)
         {
@@ -54,7 +54,6 @@ public class FolkRenderer extends GeoEntityRenderer<Frostfolk>
                 model.getBone(gear).ifPresent(bone -> bone.setHidden(!role.shows.contains(gear)));
             }
         }
-        super.preRender(poseStack, folk, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.preRender(poseStack, folk, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 }

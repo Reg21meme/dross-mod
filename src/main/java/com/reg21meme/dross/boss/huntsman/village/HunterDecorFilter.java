@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.registry.ModStructures;
 import net.minecraft.core.BlockPos;
@@ -20,8 +21,8 @@ import java.util.List;
  */
 public final class HunterDecorFilter extends StructureProcessor
 {
-    public static final Codec<HunterDecorFilter> CODEC = BoundingBox.CODEC.listOf().fieldOf("dropped")
-            .xmap(HunterDecorFilter::new, filter -> filter.dropped).codec();
+    public static final MapCodec<HunterDecorFilter> CODEC = BoundingBox.CODEC.listOf().fieldOf("dropped")
+            .xmap(HunterDecorFilter::new, filter -> filter.dropped);
 
     private final List<BoundingBox> dropped;
 

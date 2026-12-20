@@ -1669,7 +1669,7 @@ public final class RatKingFightGameTest
         }
         Vec3 p = helper.absoluteVec(Vec3.atBottomCenterOf(at));
         rat.moveTo(p.x, p.y, p.z, 0.0F, 0.0F);
-        rat.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.NATURAL, null, null);
+        rat.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(p)), MobSpawnType.NATURAL, null);
         rat.setNoAi(noAi);
         rat.setPersistenceRequired();
         level.addFreshEntity(rat);

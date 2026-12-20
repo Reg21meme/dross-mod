@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.knight.ruin;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.registry.ModStructures;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  */
 public final class KnightRuinPlacement extends StructurePlacement
 {
-    public static final Codec<KnightRuinPlacement> CODEC = RecordCodecBuilder.create(instance -> placementCodec(instance)
+    public static final MapCodec<KnightRuinPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> placementCodec(instance)
             .apply(instance, KnightRuinPlacement::new));
 
     private KnightRuinPlacement(Vec3i locateOffset, FrequencyReductionMethod method, float frequency, int salt,

@@ -681,7 +681,7 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

@@ -347,9 +347,9 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
     @Override
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
-        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
         if (reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND || reason == MobSpawnType.DISPENSER
                 || reason == MobSpawnType.MOB_SUMMONED)
         {
@@ -374,7 +374,7 @@ public class Trickster extends TricksterBody implements DrossBoss, RageLeader
         boss.moveTo(ground.x, ground.y + TricksterTuning.HOVER, ground.z, yaw, 0.0F);
         boss.setFacing(yaw);
         ForgeEventFactory.onFinalizeSpawn(boss, level, level.getCurrentDifficultyAt(boss.blockPosition()),
-                dormant ? MobSpawnType.STRUCTURE : MobSpawnType.COMMAND, null, null);
+                dormant ? MobSpawnType.STRUCTURE : MobSpawnType.COMMAND, null);
         boss.home = boss.position();
         level.addFreshEntity(boss);
         return boss;

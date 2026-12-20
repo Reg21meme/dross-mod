@@ -617,7 +617,7 @@ public class Survivor extends PathfinderMob
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

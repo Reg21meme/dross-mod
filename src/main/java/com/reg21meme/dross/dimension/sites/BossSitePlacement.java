@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.sites;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -26,7 +27,7 @@ public final class BossSitePlacement extends StructurePlacement
 {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final Codec<BossSitePlacement> CODEC = RecordCodecBuilder.create(instance -> placementCodec(instance)
+    public static final MapCodec<BossSitePlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> placementCodec(instance)
             .and(ResourceLocation.CODEC.fieldOf("use").forGetter(BossSitePlacement::useId))
             .apply(instance, BossSitePlacement::new));
 

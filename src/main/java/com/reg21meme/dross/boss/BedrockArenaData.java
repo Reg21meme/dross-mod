@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -37,7 +38,7 @@ public final class BedrockArenaData extends SavedData
 
     public static BedrockArenaData get(ServerLevel level)
     {
-        return level.getDataStorage().computeIfAbsent(BedrockArenaData::load, BedrockArenaData::new, NAME);
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(BedrockArenaData::new, (tag, registries) -> BedrockArenaData.load(tag), null), NAME);
     }
 
     /** Records an arena (any older one it was built over is forgotten). */
@@ -94,7 +95,7 @@ public final class BedrockArenaData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         ListTag list = new ListTag();
         for (Arena a : this.arenas)

@@ -97,7 +97,7 @@ public class BlightCandidate extends Mob implements GeoEntity
 
     /** The hitbox: the design's measured size (the long ones get their body's width: a hitbox is square). */
     @Override
-    public EntityDimensions getDimensions(Pose pose)
+    public EntityDimensions getDefaultDimensions(Pose pose)
     {
         BlightDesigns.Design design = this.getDesign();
         return EntityDimensions.scalable(design.width(), design.height());
@@ -140,7 +140,7 @@ public class BlightCandidate extends Mob implements GeoEntity
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

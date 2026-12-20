@@ -69,7 +69,7 @@ public final class EmberCommands
         boss.setYHeadRot(yaw);
         boss.setYBodyRot(yaw);
         boss.setHome(ground, null, null, 0.0F, 0L);
-        boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.COMMAND, null, null);
+        boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.COMMAND, null);
         boss.makeHostile();   // (like a spawn egg's: it fights from the moment it comes)
         level.addFreshEntity(boss);
         LOGGER.info("Summoned the {} for {} at {}", type.getDescription().getString(), source.getTextName(),
@@ -124,7 +124,7 @@ public final class EmberCommands
                 adult.setYHeadRot(perch.yaw());
                 adult.setYBodyRot(perch.yaw());
                 adult.setHome(nest, nest, perch.spot(), perch.yaw(), 0L);
-                adult.finalizeSpawn(level, level.getCurrentDifficultyAt(adult.blockPosition()), MobSpawnType.COMMAND, null, null);
+                adult.finalizeSpawn(level, level.getCurrentDifficultyAt(adult.blockPosition()), MobSpawnType.COMMAND, null);
                 level.addFreshEntity(adult);
             }
         }

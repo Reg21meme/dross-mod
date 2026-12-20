@@ -32,7 +32,7 @@ from villagekit import writer  # noqa: E402
 from cavedesigns import DESIGNS  # noqa: E402
 
 PROJECT = os.path.normpath(os.path.join(HERE, "..", ".."))
-NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structures", "hermit_cave")
+NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structure", "hermit_cave")
 PREVIEWS = os.path.join(PROJECT, "boss-previews", "cinder_wastes", "mobs", "hermit_caves")
 JAVA = os.path.join(PROJECT, "src", "main", "java", "com", "reg21meme", "dross", "boss", "fire", "cave",
                     "HermitCaveDesigns.java")

@@ -4,9 +4,8 @@ import com.reg21meme.dross.quest.client.OracleSpellEffects;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 
-import java.util.function.Supplier;
 
 /**
  * Server to client: the Blind Oracle casts his spell ({@link OracleSpell}); sent to everyone who can see him. The client
@@ -46,9 +45,9 @@ public record OracleSpellMessage(int oracle, double x, double y, double z, float
     }
 
     /** On the client's main thread. The client class is only touched on a client (never loaded on a server). */
-    public void handle(Supplier<NetworkEvent.Context> context)
+    public void handle(CustomPayloadEvent.Context context)
     {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> OracleSpellEffects.start(oracle, x, y, z, dirX, dirZ, distance, delay, big));
-        context.get().setPacketHandled(true);
+        context.setPacketHandled(true);
     }
 }

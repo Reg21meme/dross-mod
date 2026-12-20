@@ -45,12 +45,10 @@ public class KnightMobRenderer extends GeoEntityRenderer<ElementalKnight>
 
     @Override
     public void preRender(PoseStack poseStack, ElementalKnight knight, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         model.getBone("anchor").ifPresent(bone -> bone.setHidden(knight.isAnchorOut()));
-        super.preRender(poseStack, knight, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.preRender(poseStack, knight, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
     @Override

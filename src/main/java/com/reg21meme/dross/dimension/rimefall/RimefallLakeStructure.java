@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.rimefall;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.dimension.sites.BossSites;
 import com.reg21meme.dross.dimension.sites.Site;
@@ -20,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public final class RimefallLakeStructure extends Structure
 {
-    public static final Codec<RimefallLakeStructure> CODEC = simpleCodec(RimefallLakeStructure::new);
+    public static final MapCodec<RimefallLakeStructure> CODEC = simpleCodec(RimefallLakeStructure::new);
     /** The start's position is given this high (its biome is checked there): always the surface's biome. */
     private static final int SURFACE_BIOME_Y = 319;
 

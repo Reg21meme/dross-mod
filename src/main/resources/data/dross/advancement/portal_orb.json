@@ -1,0 +1,28 @@
+{
+  "parent": "dross:knightfall",
+  "display": {
+    "icon": {
+      "id": "dross:portal_orb"
+    },
+    "title": {
+      "translate": "advancements.dross.portal_orb.title"
+    },
+    "description": {
+      "translate": "advancements.dross.portal_orb.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "orb_made": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "orb_made"
+    ]
+  ]
+}

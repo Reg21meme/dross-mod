@@ -1,5 +1,6 @@
 package com.reg21meme.dross.portal;
 
+import net.minecraft.world.level.LevelReader;
 import com.reg21meme.dross.registry.ModParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -113,7 +114,7 @@ public class DrossPortalBlock extends Block
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state)
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state)
     {
         return ItemStack.EMPTY;
     }

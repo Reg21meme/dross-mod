@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "dross:silverwood_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "dross:silverwood_planks"
+  }
+}

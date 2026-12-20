@@ -246,7 +246,7 @@ public final class SilverwoodGiantGameTest
             for (int i = 0; i < n; i++)
             {
                 SilverwoodGiant g = ModEntities.SILVERWOOD_GIANT.get().create(lvl);
-                g.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(g.blockPosition()), MobSpawnType.SPAWN_EGG, null, null);
+                g.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(g.blockPosition()), MobSpawnType.SPAWN_EGG, null);
                 made.merge(g.look().id(), 1, Integer::sum);
                 g.discard();
             }

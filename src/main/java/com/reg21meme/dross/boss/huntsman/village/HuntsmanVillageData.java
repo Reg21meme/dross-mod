@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -50,7 +51,7 @@ public final class HuntsmanVillageData extends SavedData
 
     public static HuntsmanVillageData get(ServerLevel dross)
     {
-        return dross.getDataStorage().computeIfAbsent(HuntsmanVillageData::load, HuntsmanVillageData::new, NAME);
+        return dross.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HuntsmanVillageData::new, (tag, registries) -> HuntsmanVillageData.load(tag), null), NAME);
     }
 
     /** The village's record (a new, empty one if it has none). */
@@ -123,7 +124,7 @@ public final class HuntsmanVillageData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         ListTag list = new ListTag();
         for (Map.Entry<Long, Entry> en : this.villages.entrySet())

@@ -6,11 +6,10 @@ import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * Server to client (the quest area's channel, {@code quest.oracle.QuestNetwork}): the protected grounds near this player
@@ -64,9 +63,9 @@ public record BossGroundsMessage(List<GroundsShape> shapes)
     }
 
     /** On the client's main thread. The client class is only touched on a client (never loaded on a server). */
-    public void handle(Supplier<NetworkEvent.Context> context)
+    public void handle(CustomPayloadEvent.Context context)
     {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> BossGroundsClient.set(shapes));
-        context.get().setPacketHandled(true);
+        context.setPacketHandled(true);
     }
 }

@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman.trophy.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.huntsman.trophy.HuntsmanTrophies;
@@ -66,7 +67,7 @@ public class HuntsmanTrophyLayer<T extends GeoAnimatable> extends GeoRenderLayer
                       MultiBufferSource bufferSource, float partialTick, int packedOverlay)
     {
         this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
-                partialTick, light, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+                partialTick, light, packedOverlay, FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
     }
 
     /** True for a bone the design's pose hides (scaled to 0): the renderers skip it and everything on it. */

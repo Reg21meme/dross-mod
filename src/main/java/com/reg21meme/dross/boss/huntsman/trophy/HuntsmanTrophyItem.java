@@ -62,7 +62,7 @@ public class HuntsmanTrophyItem extends BlockItem implements GeoItem
 
     /** "No. 1: Riding Down", then the hint "Right-click to change its pose". */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
     {
         HuntsmanTrophies.Design design = HuntsmanTrophies.get(HuntsmanTrophies.designOf(stack));
         tooltip.add(Component.translatable(HuntsmanTrophies.TOOLTIP_KEY, design.number(), design.displayName())

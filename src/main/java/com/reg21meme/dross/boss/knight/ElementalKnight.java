@@ -175,7 +175,7 @@ public class ElementalKnight extends Monster implements GeoEntity
         super(type, level);
         this.kind = kind;
         this.anims = KnightAnims.ANIMS.getOrDefault(kind.model, List.of());
-        this.setMaxUpStep(1.0F);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0F);
         this.xpReward = KnightTuning.XP;
     }
 

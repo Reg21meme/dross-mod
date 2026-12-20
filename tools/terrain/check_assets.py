@@ -21,6 +21,9 @@ It prints the problems and exits with code 1 if there are any (warnings alone do
 import glob
 import json
 import os
+
+# Minecraft 1.21 names its tag folders in the singular (data/<ns>/tags/block, item, entity_type).
+TAG_FOLDER = {"blocks": "block", "items": "item", "entity_types": "entity_type"}
 import re
 import sys
 import zipfile
@@ -219,8 +222,8 @@ def check_data(blocks, items):
             for v in obj:
                 walk_names(v, found, blocks_found)
 
-    for f in glob.glob(os.path.join(DATA, MOD, "loot_tables", "blocks", "*.json")) + \
-            glob.glob(os.path.join(DATA, MOD, "recipes", "*.json")):
+    for f in glob.glob(os.path.join(DATA, MOD, "loot_table", "blocks", "*.json")) + \
+            glob.glob(os.path.join(DATA, MOD, "recipe", "*.json")):
         with open(f, encoding="utf-8") as fh:
             data = json.load(fh)
         names, block_names = [], []
@@ -234,17 +237,17 @@ def check_data(blocks, items):
         tags = re.findall(r'"tag":\s*"([a-z0-9_]+:[a-z0-9_/]+)"', json.dumps(data))
         for t in tags:
             ns, path = t.split(":", 1)
-            if not os.path.exists(os.path.join(DATA, ns, "tags", "items", *path.split("/")) + ".json") and ns == MOD:
+            if not os.path.exists(os.path.join(DATA, ns, "tags", "item", *path.split("/")) + ".json") and ns == MOD:
                 error(f"{os.path.relpath(f, ROOT)} uses item tag #{t}, which doesn't exist")
     for kind, ids in (("blocks", block_ids), ("items", item_ids)):
-        for f in glob.glob(os.path.join(DATA, "*", "tags", kind, "**", "*.json"), recursive=True):
+        for f in glob.glob(os.path.join(DATA, "*", "tags", TAG_FOLDER.get(kind, kind), "**", "*.json"), recursive=True):
             with open(f, encoding="utf-8") as fh:
                 data = json.load(fh)
             for v in data.get("values", []):
                 v = v["id"] if isinstance(v, dict) else v
                 if v.startswith("#"):
                     ns, path = v[1:].split(":", 1)
-                    if ns == MOD and not os.path.exists(os.path.join(DATA, ns, "tags", kind, *path.split("/")) + ".json"):
+                    if ns == MOD and not os.path.exists(os.path.join(DATA, ns, "tags", TAG_FOLDER.get(kind, kind), *path.split("/")) + ".json"):
                         error(f"{os.path.relpath(f, ROOT)} includes tag {v}, which doesn't exist")
                 elif v.startswith(MOD + ":") and v not in ids:
                     error(f"{os.path.relpath(f, ROOT)} names {v}, which isn't a registered {kind[:-1]}")
@@ -322,7 +325,7 @@ def main():
         key = f"block.{MOD}.{b}"
         if key not in lang:
             (warn if b in NO_ITEM else error)(f"{owner}: no English name ({key})" + (f" [{NO_ITEM[b]}]" if b in NO_ITEM else ""))
-        if b not in NO_LOOT and not os.path.exists(os.path.join(DATA, MOD, "loot_tables", "blocks", b + ".json")):
+        if b not in NO_LOOT and not os.path.exists(os.path.join(DATA, MOD, "loot_table", "blocks", b + ".json")):
             error(f"{owner}: no loot table (data/dross/loot_tables/blocks/{b}.json); add it to NO_LOOT if it drops nothing on purpose")
         if b not in NO_ITEM and b not in items:
             warn(f"{owner}: no item registered with the same id")

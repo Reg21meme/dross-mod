@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.sewer;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -34,7 +35,7 @@ import org.slf4j.Logger;
  */
 public final class SewerStructure extends Structure
 {
-    public static final Codec<SewerStructure> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<SewerStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             settingsCodec(instance),
             Codec.BOOL.fieldOf("rat_cave").forGetter(SewerStructure::hasRatCave),
             Codec.INT.fieldOf("min_cover").forGetter(SewerStructure::minCover),

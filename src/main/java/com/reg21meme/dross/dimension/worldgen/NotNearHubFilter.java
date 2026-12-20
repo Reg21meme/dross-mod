@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.worldgen;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.portal.DrossHub;
 import com.reg21meme.dross.registry.ModPlacementModifiers;
@@ -24,8 +25,8 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
  */
 public class NotNearHubFilter extends PlacementFilter
 {
-    public static final Codec<NotNearHubFilter> CODEC = ExtraCodecs.NON_NEGATIVE_INT.fieldOf("radius")
-            .xmap(NotNearHubFilter::new, filter -> filter.radius).codec();
+    public static final MapCodec<NotNearHubFilter> CODEC = ExtraCodecs.NON_NEGATIVE_INT.fieldOf("radius")
+            .xmap(NotNearHubFilter::new, filter -> filter.radius);
 
     private final int radius;
 

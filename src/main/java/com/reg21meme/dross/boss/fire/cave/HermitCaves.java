@@ -137,7 +137,7 @@ public final class HermitCaves
             }
             crab.setShell(CAVE_SHELLS.get(level.getRandom().nextInt(CAVE_SHELLS.size())));
             crab.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, level.getRandom().nextFloat() * 360.0F, 0.0F);
-            crab.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.STRUCTURE, null, null);
+            crab.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.STRUCTURE, null);
             crab.setPersistenceRequired();
             crab.setDen(spot);
             level.addFreshEntityWithPassengers(crab);

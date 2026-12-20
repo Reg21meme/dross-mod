@@ -10,7 +10,7 @@
     "minecraft:meadow",
     "minecraft:cherry_grove",
     {
-      "id": "#forge:is_plains",
+      "id": "#c:is_plains",
       "required": false
     }
   ]

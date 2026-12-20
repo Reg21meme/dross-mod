@@ -330,7 +330,7 @@ public class FireCandidate extends PathfinderMob implements GeoEntity
 
     /** The hitbox: the design's measured size (the very wide ones get their body's width: a hitbox is square). */
     @Override
-    public EntityDimensions getDimensions(Pose pose)
+    public EntityDimensions getDefaultDimensions(Pose pose)
     {
         FireDesigns.Design design = this.getDesign();
         return EntityDimensions.scalable(design.width(), design.height());
@@ -380,7 +380,7 @@ public class FireCandidate extends PathfinderMob implements GeoEntity
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

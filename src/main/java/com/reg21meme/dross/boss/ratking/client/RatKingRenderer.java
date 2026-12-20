@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.ratking.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.ratking.RatKing;
@@ -73,8 +74,7 @@ public class RatKingRenderer extends GeoEntityRenderer<RatKing>
 
     @Override
     public void preRender(PoseStack poseStack, RatKing king, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         if (!isReRender)
         {
@@ -88,8 +88,7 @@ public class RatKingRenderer extends GeoEntityRenderer<RatKing>
         // draw (the layers' too): GeckoLib shares the bones between every Rat King of the same design.
         boolean hole = showsHole(king.getAction());
         model.getBone(HOLE_BONE).ifPresent(bone -> bone.setHidden(!hole));
-        super.preRender(poseStack, king, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.preRender(poseStack, king, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
     /** True while his dirt hole may show: while he burrows, is under the ground, or pops up (a showcase king too). */
@@ -100,11 +99,9 @@ public class RatKingRenderer extends GeoEntityRenderer<RatKing>
 
     @Override
     public void postRender(PoseStack poseStack, RatKing king, BakedGeoModel model, MultiBufferSource bufferSource,
-                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                           float red, float green, float blue, float alpha)
+                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
-        super.postRender(poseStack, king, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.postRender(poseStack, king, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
         if (!isReRender)
         {
             Vec3 zzz = spot(model, "zzz");
@@ -155,7 +152,7 @@ public class RatKingRenderer extends GeoEntityRenderer<RatKing>
             }
             RenderType glow = RenderType.entityTranslucentEmissive(RatKingModel.files(king).glow());
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, king, glow, bufferSource.getBuffer(glow),
-                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
         }
     }
 
@@ -178,7 +175,7 @@ public class RatKingRenderer extends GeoEntityRenderer<RatKing>
             }
             RenderType rage = RenderType.entityTranslucentEmissive(RatKingModel.files(king).rage());
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, king, rage, bufferSource.getBuffer(rage),
-                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, strength);
+                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(strength, 1.0F, 1.0F, 1.0F));
         }
     }
 }

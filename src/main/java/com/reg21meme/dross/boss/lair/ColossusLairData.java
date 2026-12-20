@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.lair;
 
+import net.minecraft.core.HolderLookup;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -148,7 +149,7 @@ public final class ColossusLairData extends SavedData
 
     static ColossusLairData get(MinecraftServer server)
     {
-        return server.overworld().getDataStorage().computeIfAbsent(ColossusLairData::load, ColossusLairData::new, NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(ColossusLairData::new, (tag, registries) -> ColossusLairData.load(tag), null), NAME);
     }
 
     private static ColossusLairData load(CompoundTag tag)
@@ -181,7 +182,7 @@ public final class ColossusLairData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         ListTag list = new ListTag();
         for (Entry e : lairs.values())

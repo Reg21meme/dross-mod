@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.fire.cave;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.dimension.sites.BossSites;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  */
 public final class HermitCavePlacement extends StructurePlacement
 {
-    public static final Codec<HermitCavePlacement> CODEC = RecordCodecBuilder.create(instance -> placementCodec(instance)
+    public static final MapCodec<HermitCavePlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> placementCodec(instance)
             .apply(instance, HermitCavePlacement::new));
 
     private HermitCavePlacement(Vec3i locateOffset, FrequencyReductionMethod method, float frequency, int salt,

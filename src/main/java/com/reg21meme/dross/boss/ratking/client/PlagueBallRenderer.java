@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.ratking.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.Dross;
@@ -72,7 +73,7 @@ public class PlagueBallRenderer extends GeoEntityRenderer<PlagueBall>
         {
             RenderType glow = RenderType.entityTranslucentEmissive(GLOW);
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, ball, glow, bufferSource.getBuffer(glow),
-                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
         }
     }
 }

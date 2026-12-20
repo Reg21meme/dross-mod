@@ -119,7 +119,7 @@ public final class BossChase
         for (int dy : new int[] {0, 1, -1})
         {
             pos.set(bx, by + dy, bz);
-            PathType type = WalkNodeEvaluator.getBlockPathTypeStatic(boss.level(), pos);
+            PathType type = WalkNodeEvaluator.getPathTypeStatic(boss, pos);
             if (type != PathType.OPEN && type != PathType.BLOCKED && boss.getPathfindingMalus(type) == 0.0F)
             {
                 return true;

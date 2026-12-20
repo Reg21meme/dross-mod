@@ -33,7 +33,7 @@ from PIL import Image  # noqa: E402
 from villagekit import checks, lighting, walk, writer  # noqa: E402
 
 PROJECT = os.path.normpath(os.path.join(HERE, "..", ".."))
-NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structures", "hunter_village")
+NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structure", "hunter_village")
 PREVIEWS = os.path.join(PROJECT, "boss-previews", "rimefall", "huntsman", "villages")
 JAVA = os.path.join(PROJECT, "src", "main", "java", "com", "reg21meme", "dross", "boss", "huntsman", "village",
                     "HunterVillageDesigns.java")

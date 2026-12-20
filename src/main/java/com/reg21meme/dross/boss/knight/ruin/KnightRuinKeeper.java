@@ -224,7 +224,7 @@ public final class KnightRuinKeeper
         knight.setYBodyRot(yaw);
         knight.setYHeadRot(yaw);
         knight.guard(site.id(), cell, slot);
-        knight.finalizeSpawn(level, level.getCurrentDifficultyAt(cell), MobSpawnType.STRUCTURE, null, null);
+        knight.finalizeSpawn(level, level.getCurrentDifficultyAt(cell), MobSpawnType.STRUCTURE, null);
         level.addFreshEntity(knight);
         data.spawned(site.id(), slot, knight.getUUID());
         return knight;

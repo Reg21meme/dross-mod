@@ -121,7 +121,7 @@ public class Frostfolk extends PathfinderMob implements GeoEntity
     {
         super(type, level);
         this.role = role;
-        this.setMaxUpStep(1.0F);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes(FolkRole role)

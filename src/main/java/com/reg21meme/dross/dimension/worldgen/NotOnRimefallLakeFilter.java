@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.worldgen;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.dimension.ModDimensions;
 import com.reg21meme.dross.dimension.rimefall.RimefallAreas;
@@ -27,7 +28,7 @@ public class NotOnRimefallLakeFilter extends PlacementFilter
     /** A feature keeps this far off a hunter village's courtyards, lanes, igloos, pens and decorations too (a tree's
      * crown, a boulder's spread). */
     private static final int VILLAGE_MARGIN = 6;
-    public static final Codec<NotOnRimefallLakeFilter> CODEC = Codec.unit(() -> INSTANCE);
+    public static final MapCodec<NotOnRimefallLakeFilter> CODEC = MapCodec.unit(() -> INSTANCE);
 
     private NotOnRimefallLakeFilter() {}
 

@@ -455,9 +455,9 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     /** A wild one (its spawn egg, {@code /summon}, a natural spawn): its eyes by where it comes. */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data, tag);
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
         this.setBlight(inBlightwood(level, this.blockPosition()));
         return result;
     }
@@ -2081,7 +2081,7 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

@@ -344,7 +344,7 @@ public final class EmberKeeper
         adult.setYHeadRot(perch.yaw());
         adult.setYBodyRot(perch.yaw());
         adult.setHome(volcano.egg(), volcano.egg(), perch.spot(), perch.yaw(), volcano.id());
-        adult.finalizeSpawn(level, level.getCurrentDifficultyAt(adult.blockPosition()), MobSpawnType.STRUCTURE, null, null);
+        adult.finalizeSpawn(level, level.getCurrentDifficultyAt(adult.blockPosition()), MobSpawnType.STRUCTURE, null);
         level.addFreshEntity(adult);
         LOGGER.info("Emberdactyl volcanoes: the Emberdactyl perches on its volcano at {} (patch {}), guarding its egg.",
                 volcano.ground().toShortString(), volcano.id());
@@ -362,7 +362,7 @@ public final class EmberKeeper
         Vec3 over = volcano.egg().add(0.0D, 16.0D, 0.0D);
         young.moveTo(over.x, over.y, over.z, 0.0F, 0.0F);
         young.setHome(volcano.egg(), volcano.egg(), null, 0.0F, volcano.id());
-        young.finalizeSpawn(level, level.getCurrentDifficultyAt(young.blockPosition()), MobSpawnType.STRUCTURE, null, null);
+        young.finalizeSpawn(level, level.getCurrentDifficultyAt(young.blockPosition()), MobSpawnType.STRUCTURE, null);
         level.addFreshEntity(young);
         return young;
     }

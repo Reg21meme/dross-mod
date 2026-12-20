@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.knight.ruin;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.registry.ModStructures;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  */
 public final class NetherRuinPlacement extends StructurePlacement
 {
-    public static final Codec<NetherRuinPlacement> CODEC = RecordCodecBuilder.create(instance -> placementCodec(instance)
+    public static final MapCodec<NetherRuinPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> placementCodec(instance)
             .apply(instance, NetherRuinPlacement::new));
 
     private NetherRuinPlacement(Vec3i locateOffset, FrequencyReductionMethod method, float frequency, int salt,

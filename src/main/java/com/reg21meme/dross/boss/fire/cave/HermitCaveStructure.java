@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.fire.cave;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.dimension.sites.BossSites;
 import com.reg21meme.dross.registry.ModStructures;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public final class HermitCaveStructure extends Structure
 {
-    public static final Codec<HermitCaveStructure> CODEC = simpleCodec(HermitCaveStructure::new);
+    public static final MapCodec<HermitCaveStructure> CODEC = simpleCodec(HermitCaveStructure::new);
 
     public HermitCaveStructure(StructureSettings settings)
     {

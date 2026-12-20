@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.worldgen;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.registry.ModBlocks;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorTy
  */
 public class StormvineDecorator extends TreeDecorator
 {
-    public static final Codec<StormvineDecorator> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<StormvineDecorator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(decorator -> decorator.probability),
             Codec.floatRange(0.0F, 1.0F).fieldOf("trunk_density").forGetter(decorator -> decorator.trunkDensity),
             Codec.floatRange(0.0F, 1.0F).fieldOf("trunk_continue").forGetter(decorator -> decorator.trunkContinue),

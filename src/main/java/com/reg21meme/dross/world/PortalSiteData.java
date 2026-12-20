@@ -1,5 +1,6 @@
 package com.reg21meme.dross.world;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +23,7 @@ public class PortalSiteData extends SavedData
     /** Must be called on the server thread with the Overworld. */
     public static PortalSiteData get(ServerLevel overworld)
     {
-        return overworld.getDataStorage().computeIfAbsent(PortalSiteData::load, PortalSiteData::new, NAME);
+        return overworld.getDataStorage().computeIfAbsent(new SavedData.Factory<>(PortalSiteData::new, (tag, registries) -> PortalSiteData.load(tag), null), NAME);
     }
 
     private static PortalSiteData load(CompoundTag tag)
@@ -35,7 +36,7 @@ public class PortalSiteData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         tag.putBoolean("Tidied", tidied);
         tag.putLong("TidiedFrame", tidiedFrame.asLong());

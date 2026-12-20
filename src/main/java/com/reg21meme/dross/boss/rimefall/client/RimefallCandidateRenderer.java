@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.rimefall.client;
 
+import net.minecraft.util.FastColor;
 import com.reg21meme.dross.boss.ShowcaseOnly;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -116,7 +117,7 @@ public class RimefallCandidateRenderer extends GeoEntityRenderer<RimefallCandida
                 }
             }
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, candidate, type, bufferSource.getBuffer(type),
-                    partialTick, light, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    partialTick, light, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
         }
     }
 }

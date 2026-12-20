@@ -353,7 +353,7 @@ public final class RageAi
      */
     static void stopTargetGoalsOn(Mob mob, LivingEntity mate, boolean mateIsTarget)
     {
-        List<WrappedGoal> running = mob.targetSelector.getRunningGoals().toList();
+        List<WrappedGoal> running = mob.targetSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList();
         for (WrappedGoal wrapped : running)
         {
             Goal goal = wrapped.getGoal();
@@ -378,7 +378,7 @@ public final class RageAi
         {
             return;
         }
-        List<WrappedGoal> running = mob.targetSelector.getRunningGoals().toList();
+        List<WrappedGoal> running = mob.targetSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList();
         for (WrappedGoal wrapped : running)
         {
             if (!(wrapped.getGoal() instanceof RageTargetGoal) && wrapped.getFlags().contains(Goal.Flag.TARGET))

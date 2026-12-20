@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.trickster.trophy.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.reg21meme.dross.boss.trickster.trophy.TricksterTrophies;
@@ -65,7 +66,7 @@ public class TricksterTrophyLayer<T extends GeoAnimatable> extends GeoRenderLaye
                 continue;
             }
             this.getRenderer().reRender(part, poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
-                    partialTick, light, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+                    partialTick, light, packedOverlay, FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
         }
     }
 }

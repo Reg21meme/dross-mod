@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.emberdactyl.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -61,7 +62,7 @@ public class FireTornadoRenderer extends GeoEntityRenderer<FireTornado>
             {
                 RenderType glow = RenderType.entityTranslucentEmissive(GLOW);
                 this.getRenderer().reRender(bakedModel, poseStack, bufferSource, tornado, glow, bufferSource.getBuffer(glow),
-                        partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                        partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
             }
         });
     }

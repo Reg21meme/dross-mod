@@ -10,9 +10,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.SimpleChannel;
 import org.slf4j.Logger;
 
 /**
@@ -29,10 +29,10 @@ public final class QuestNetwork
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Bump when a message's layout changes: client and server must match. */
-    private static final String PROTOCOL = "6";
+    private static final int PROTOCOL = 7;
 
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "quest"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+    public static final SimpleChannel CHANNEL = ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "quest"))
+            .networkProtocolVersion(PROTOCOL).simpleChannel();
 
     private static volatile boolean registered;
 
@@ -87,7 +87,7 @@ public final class QuestNetwork
         }
         try
         {
-            CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), message);
+            CHANNEL.send(message, PacketDistributor.TRACKING_ENTITY.with(entity));
         }
         catch (RuntimeException e)
         {
@@ -104,7 +104,7 @@ public final class QuestNetwork
         }
         try
         {
-            CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> player), message);
+            CHANNEL.send(message, PacketDistributor.TRACKING_ENTITY.with(player));
         }
         catch (RuntimeException e)
         {
@@ -121,7 +121,7 @@ public final class QuestNetwork
         }
         try
         {
-            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+            CHANNEL.send(message, PacketDistributor.PLAYER.with(player));
         }
         catch (RuntimeException e)
         {

@@ -51,7 +51,7 @@ public abstract class ReadableItem extends Item
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag)
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
     {
         tooltip.add(Component.translatable("tooltip.dross.readable").withStyle(DrossColors.READABLE_TOOLTIP));
     }

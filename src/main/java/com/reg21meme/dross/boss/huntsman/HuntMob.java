@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.boss.BossScale;
 import com.reg21meme.dross.boss.DrossBoss;
@@ -183,7 +184,7 @@ public abstract class HuntMob extends PathfinderMob implements GeoEntity, RageLe
     {
         super(type, level);
         this.setPersistenceRequired();
-        this.setMaxUpStep(1.0F);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0F);
         this.moveControl = new HuntMoveControl(this, moveTurn);
     }
 
@@ -604,15 +605,15 @@ public abstract class HuntMob extends PathfinderMob implements GeoEntity, RageLe
      * landed).
      */
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport)
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps)
     {
         if (this.position().distanceToSqr(x, y, z) > SNAP * SNAP)
         {
             this.moveTo(x, y, z, yRot, xRot);
-            super.lerpTo(x, y, z, yRot, xRot, 1, teleport);
+            super.lerpTo(x, y, z, yRot, xRot, 1);
             return;
         }
-        super.lerpTo(x, y, z, yRot, xRot, steps, teleport);
+        super.lerpTo(x, y, z, yRot, xRot, steps);
     }
 
     /**
@@ -922,7 +923,7 @@ public abstract class HuntMob extends PathfinderMob implements GeoEntity, RageLe
     }
 
     @Override
-    public int getExperienceReward()
+    protected int getBaseExperienceReward()
     {
         return this.showcase ? 0 : HuntsmanTuning.XP_EACH;
     }
@@ -971,7 +972,7 @@ public abstract class HuntMob extends PathfinderMob implements GeoEntity, RageLe
     }
 
     @Override
-    public boolean canBeLeashed(Player player)
+    public boolean canBeLeashed()
     {
         return false;
     }

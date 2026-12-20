@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.reg21meme.dross.dimension.rimefall.RimefallVillages;
@@ -24,7 +25,7 @@ import java.util.Optional;
  */
 public final class HunterVillageStructure extends Structure
 {
-    public static final Codec<HunterVillageStructure> CODEC = RecordCodecBuilder.create(i -> i.group(
+    public static final MapCodec<HunterVillageStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             settingsCodec(i),
             Codec.BOOL.fieldOf("huntsman").forGetter(s -> s.huntsman)
     ).apply(i, HunterVillageStructure::new));

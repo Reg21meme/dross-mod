@@ -88,7 +88,7 @@ public abstract class CinderMob extends FireCandidate implements NeutralMob
     {
         super(type, level, false);
         this.xpReward = xp;
-        this.setMaxUpStep(CinderMobTuning.STEP_HEIGHT);
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(CinderMobTuning.STEP_HEIGHT);
         this.moveControl = new TurningMoveControl(this, maxTurn);
     }
 
@@ -200,7 +200,7 @@ public abstract class CinderMob extends FireCandidate implements NeutralMob
     public void giveUp()
     {
         this.stopBeingAngry();
-        this.targetSelector.getRunningGoals().toList().forEach(WrappedGoal::stop);
+        this.targetSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).toList().forEach(WrappedGoal::stop);
         this.setTarget(null);
         this.chaseFrom = null;
     }
@@ -216,10 +216,10 @@ public abstract class CinderMob extends FireCandidate implements NeutralMob
     /** Settles it where its whole body fits ({@link #settle}), then Minecraft's own. */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag)
+                                        @Nullable SpawnGroupData data)
     {
         this.settle(level);
-        return super.finalizeSpawn(level, difficulty, reason, data, tag);
+        return super.finalizeSpawn(level, difficulty, reason, data);
     }
 
     /**
@@ -678,11 +678,11 @@ public abstract class CinderMob extends FireCandidate implements NeutralMob
         }
 
         @Override
-        public Target getGoal(double x, double y, double z)
+        public Target getTarget(double x, double y, double z)
         {
             // (x, z) is the corner of the block asked for: its middle is half a block in
             double half = this.half();
-            return super.getGoal(x + 1.0D - half, y, z + 1.0D - half);
+            return super.getTarget(x + 1.0D - half, y, z + 1.0D - half);
         }
     }
 

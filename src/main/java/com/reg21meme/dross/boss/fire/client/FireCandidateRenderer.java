@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.fire.client;
 
+import net.minecraft.util.FastColor;
 import com.reg21meme.dross.boss.ShowcaseOnly;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -56,21 +57,19 @@ public class FireCandidateRenderer extends GeoEntityRenderer<FireCandidate>
     /** The Emberdactyl's wing markers: tracked while it's drawn, for the fire falling from its wings (EmberWingFire). */
     @Override
     public void preRender(PoseStack poseStack, FireCandidate candidate, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         EmberWingFire.prepare(model, isReRender);
         super.preRender(poseStack, candidate, model, bufferSource, buffer, isReRender, partialTick, packedLight,
-                packedOverlay, red, green, blue, alpha);
+                packedOverlay, colour);
     }
 
     @Override
     public void postRender(PoseStack poseStack, FireCandidate candidate, BakedGeoModel model, MultiBufferSource bufferSource,
-                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                           float red, float green, float blue, float alpha)
+                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         super.postRender(poseStack, candidate, model, bufferSource, buffer, isReRender, partialTick, packedLight,
-                packedOverlay, red, green, blue, alpha);
+                packedOverlay, colour);
         EmberWingFire.capture(candidate, model, isReRender);
     }
 
@@ -153,7 +152,7 @@ public class FireCandidateRenderer extends GeoEntityRenderer<FireCandidate>
                 }
             }
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, candidate, type, bufferSource.getBuffer(type),
-                    partialTick, light, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    partialTick, light, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
         }
     }
 }

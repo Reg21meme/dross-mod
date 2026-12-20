@@ -320,7 +320,7 @@ public final class WildLavaGolemTopUp
         {
             return null;
         }
-        ForgeEventFactory.onFinalizeSpawn(golem, level, level.getCurrentDifficultyAt(spot), MobSpawnType.NATURAL, null, null);
+        ForgeEventFactory.onFinalizeSpawn(golem, level, level.getCurrentDifficultyAt(spot), MobSpawnType.NATURAL, null);
         if (golem.isSpawnCancelled())
         {
             return null;

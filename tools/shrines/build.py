@@ -20,7 +20,7 @@ import template
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.normpath(os.path.join(HERE, "..", ".."))
-NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structures", "shrine")
+NBT_DIR = os.path.join(PROJECT, "src", "main", "resources", "data", "dross", "structure", "shrine")
 PREVIEW_DIR = os.path.join(PROJECT, "shrine-previews")
 OUT_DIR = os.path.join(HERE, "out")
 SCRATCH = os.environ.get("SHRINE_SCRATCH", os.path.join(HERE, "out", "check"))

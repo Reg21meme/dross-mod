@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.knight.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -130,7 +131,7 @@ public class KnightAnchorRenderer extends GeoEntityRenderer<KnightAnchor>
         {
             RenderType type = RenderType.entityTranslucentEmissive(GLOW);
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, anchor, type, bufferSource.getBuffer(type),
-                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    partialTick, LightTexture.FULL_BRIGHT, packedOverlay, FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
         }
     }
 

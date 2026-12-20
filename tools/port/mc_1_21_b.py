@@ -52,12 +52,14 @@ def split_top(s):
         c = s[i]
         if c in "\"'":
             q = c; j = i + 1
-            while s[j] != q:
+            while j < len(s) and s[j] != q:
                 j += 2 if s[j] == "\\" else 1
+            if j >= len(s):
+                raise ValueError("can't read the arguments")
             cur.append(s[i:j + 1]); i = j + 1; continue
-        if c in "([{<":
+        if c in "([{":
             depth += 1
-        elif c in ")]}>":
+        elif c in ")]}":
             depth -= 1
         if c == "," and depth == 0:
             parts.append("".join(cur)); cur = []
@@ -77,7 +79,7 @@ def add_import(t, imp):
 
 
 DECL = re.compile(r"(?P<head>(?:public|protected|private)[^;{}()=]*?\b(?P<name>\w+))\s*\((?=[^;{}]*\)\s*(?:throws [\w., ]+)?\{)")
-CALL = re.compile(r"(?<![\w.])(?:(?:super|this|\w+(?:\(\))?)\.)?(?P<name>\w+)\s*\(")
+CALL = re.compile(r"\b(?P<name>\w+)\s*\(")
 
 
 def each_decl(t):
@@ -238,15 +240,51 @@ def main():
             path = os.path.join(d, f)
             t = io.open(path, encoding="utf-8", newline="").read()
             o = t
-            t = gecko_colour(t, stats)
-            t = saved_data(t, stats)
-            t = finalize_spawn(t, stats)
-            t = simple_overrides(t, stats)
+            for step in (gecko_colour, saved_data, finalize_spawn, simple_overrides):
+                try:
+                    t = step(t, stats)
+                except ValueError as e:
+                    print("skipped", step.__name__, "in", path, ":", e)
             if t != o:
                 io.open(path, "w", encoding="utf-8", newline="").write(t)
                 stats["files"] += 1
     print(stats)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and len(__import__("sys").argv) == 1:
     main()
+
+
+# ---- run on its own: python tools/port/mc_1_21_b.py mapcodec
+# Structures, structure placements, processors, placement modifiers, tree decorators and loot modifiers are
+# registered by a MapCodec in 1.21 (features keep their Codec).
+MAPCODEC_KINDS = re.compile(r"extends (Structure|StructurePlacement|RandomSpreadStructurePlacement|StructureProcessor|"
+                            r"PlacementFilter|PlacementModifier|TreeDecorator|LootModifier)\b")
+
+
+def mapcodec(t):
+    if not MAPCODEC_KINDS.search(t):
+        return t
+    t = re.sub(r"\bCodec<(\w+)> CODEC = simpleCodec\(", r"MapCodec<\1> CODEC = simpleCodec(", t)
+    t = re.sub(r"\bCodec<(\w+)> CODEC =(\s*)RecordCodecBuilder\.create\(", r"MapCodec<\1> CODEC =\2RecordCodecBuilder.mapCodec(", t)
+    t = re.sub(r"\bCodec<(\w+)> CODEC = Codec\.unit\(", r"MapCodec<\1> CODEC = MapCodec.unit(", t)
+    m = re.search(r"\bCodec<(\w+)> CODEC = ([^;]*?\.fieldOf\([^;]*?)\.codec\(\);", t, re.S)
+    if m:
+        t = t[:m.start()] + "MapCodec<%s> CODEC = %s;" % (m.group(1), m.group(2)) + t[m.end():]
+    t = t.replace("public Codec<? extends IGlobalLootModifier> codec()", "public MapCodec<? extends IGlobalLootModifier> codec()")
+    if "MapCodec" in t:
+        t = add_import(t, "com.mojang.serialization.MapCodec")
+    return t
+
+
+if __name__ == "__main__" and len(__import__("sys").argv) > 1 and __import__("sys").argv[1] == "mapcodec":
+    n = 0
+    for d, _, fs in os.walk(ROOT):
+        for f in fs:
+            if f.endswith(".java"):
+                p = os.path.join(d, f)
+                t = io.open(p, encoding="utf-8", newline="").read()
+                t2 = mapcodec(t)
+                if t2 != t:
+                    io.open(p, "w", encoding="utf-8", newline="").write(t2); n += 1
+    print("mapcodec files", n)

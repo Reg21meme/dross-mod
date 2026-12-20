@@ -1,5 +1,6 @@
 package com.reg21meme.dross.dimension.worldgen;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.reg21meme.dross.dimension.ModDimensions;
 import com.reg21meme.dross.dimension.sewer.SewerSites;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 public class NotNearSewerEntranceFilter extends PlacementFilter
 {
     public static final NotNearSewerEntranceFilter INSTANCE = new NotNearSewerEntranceFilter();
-    public static final Codec<NotNearSewerEntranceFilter> CODEC = Codec.unit(() -> INSTANCE);
+    public static final MapCodec<NotNearSewerEntranceFilter> CODEC = MapCodec.unit(() -> INSTANCE);
 
     private NotNearSewerEntranceFilter() {}
 

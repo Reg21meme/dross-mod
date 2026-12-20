@@ -1,5 +1,6 @@
 package com.reg21meme.dross.quest;
 
+import net.minecraft.core.HolderLookup;
 import com.reg21meme.dross.quest.oracle.OracleRecord;
 import com.reg21meme.dross.quest.trader.TraderRecord;
 import net.minecraft.nbt.CompoundTag;
@@ -44,7 +45,7 @@ public class QuestProgressData extends SavedData
 
     public static QuestProgressData get(ServerLevel overworld)
     {
-        return overworld.getDataStorage().computeIfAbsent(QuestProgressData::load, QuestProgressData::new, NAME);
+        return overworld.getDataStorage().computeIfAbsent(new SavedData.Factory<>(QuestProgressData::new, (tag, registries) -> QuestProgressData.load(tag), null), NAME);
     }
 
     /** This player's progress (an empty one if they haven't started). Call {@link #setDirty()} after changing it. */
@@ -132,7 +133,7 @@ public class QuestProgressData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         tag.putBoolean("CathedralLit", cathedralLit);
         ListTag list = new ListTag();

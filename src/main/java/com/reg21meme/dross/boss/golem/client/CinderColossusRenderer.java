@@ -86,8 +86,7 @@ public class CinderColossusRenderer extends GeoEntityRenderer<CinderColossus>
 
     @Override
     public void preRender(PoseStack poseStack, CinderColossus golem, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         if (!isReRender)
         {
@@ -105,17 +104,14 @@ public class CinderColossusRenderer extends GeoEntityRenderer<CinderColossus>
                 }
             }
         }
-        super.preRender(poseStack, golem, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.preRender(poseStack, golem, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
     @Override
     public void postRender(PoseStack poseStack, CinderColossus golem, BakedGeoModel model, MultiBufferSource bufferSource,
-                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                           float red, float green, float blue, float alpha)
+                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
-        super.postRender(poseStack, golem, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.postRender(poseStack, golem, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
         if (!isReRender)
         {
             // Bones are shared by every golem with this model, so read them now, straight after drawing this one.
@@ -175,26 +171,26 @@ public class CinderColossusRenderer extends GeoEntityRenderer<CinderColossus>
     @Override
     public void renderRecursively(PoseStack poseStack, CinderColossus golem, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick,
-                                  int packedLight, int packedOverlay, float red, float green, float blue, float alpha)
+                                  int packedLight, int packedOverlay, int colour)
     {
         if (!golem.showsBone(bone.getName(), partialTick))
         {
             return;
         }
         super.renderRecursively(poseStack, golem, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, red, green, blue, alpha);
+                packedLight, packedOverlay, colour);
     }
 
     @Override
     public void createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexConsumer buffer, int packedLight,
-                                     int packedOverlay, float red, float green, float blue, float alpha)
+                                     int packedOverlay, int colour)
     {
         if (this.glowPass)
         {
             normal = new Vector3f(normal).add(this.viewUp.x() * GLOW_NORMAL_LIFT, this.viewUp.y() * GLOW_NORMAL_LIFT,
                     this.viewUp.z() * GLOW_NORMAL_LIFT).normalize();
         }
-        super.createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        super.createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, colour);
     }
 
     /** Runs a draw with the glow pass's softer lighting (used by {@link GolemGlowLayer} and {@link GolemFlowLayer}). */

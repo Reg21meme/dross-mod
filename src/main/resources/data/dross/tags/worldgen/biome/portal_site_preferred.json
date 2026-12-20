@@ -4,7 +4,7 @@
     "#minecraft:is_forest",
     "#minecraft:is_taiga",
     {
-      "id": "#forge:is_snowy",
+      "id": "#c:is_snowy",
       "required": false
     },
     "minecraft:dark_forest",

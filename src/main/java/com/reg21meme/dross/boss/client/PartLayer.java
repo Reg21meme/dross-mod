@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.client;
 
+import net.minecraft.util.FastColor;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -106,7 +107,7 @@ public final class PartLayer<T extends GeoAnimatable> extends GeoRenderLayer<T>
             }
             // (what GeckoLib's renderCubesOfBone does, box by box)
             poseStack.pushPose();
-            this.getRenderer().renderCube(poseStack, cube, pass, light, packedOverlay, 1.0F, 1.0F, 1.0F, Math.min(1.0F, a));
+            this.getRenderer().renderCube(poseStack, cube, pass, light, packedOverlay, FastColor.ARGB32.colorFromFloat(Math.min(1.0F, a), 1.0F, 1.0F, 1.0F));
             poseStack.popPose();
         }
         if (pass != null)

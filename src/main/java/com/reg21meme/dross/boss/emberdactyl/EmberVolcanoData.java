@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.emberdactyl;
 
+import net.minecraft.core.HolderLookup;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -125,7 +126,7 @@ public final class EmberVolcanoData extends SavedData
 
     public static EmberVolcanoData get(MinecraftServer server)
     {
-        return server.overworld().getDataStorage().computeIfAbsent(EmberVolcanoData::load, EmberVolcanoData::new, NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(EmberVolcanoData::new, (tag, registries) -> EmberVolcanoData.load(tag), null), NAME);
     }
 
     /** The volcano of this patch, if it's built. */
@@ -184,7 +185,7 @@ public final class EmberVolcanoData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         ListTag list = new ListTag();
         for (Volcano volcano : this.volcanoes.values())

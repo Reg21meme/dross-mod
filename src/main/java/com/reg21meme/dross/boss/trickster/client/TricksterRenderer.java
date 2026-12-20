@@ -76,8 +76,7 @@ public class TricksterRenderer<T extends TricksterBody> extends GeoEntityRendere
 
     @Override
     public void preRender(PoseStack poseStack, T entity, BakedGeoModel model, MultiBufferSource bufferSource,
-                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha)
+                          VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour)
     {
         if (!isReRender)
         {
@@ -93,8 +92,7 @@ public class TricksterRenderer<T extends TricksterBody> extends GeoEntityRendere
                 model.getBone(name).ifPresent(bone -> bone.setHidden(scytheOut));
             }
         }
-        super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,
-                red, green, blue, alpha);
+        super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
     @Override

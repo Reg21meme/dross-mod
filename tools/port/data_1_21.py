@@ -1,0 +1,84 @@
+"""The data files' formats for Minecraft 1.21.1 (PORT_PLAN.md, stage 1a). Run from the project folder:
+    python tools/port/data_1_21.py
+Rewrites src/main/resources/data in place (and is safe to run twice):
+  - recipes: a crafting result's "item" is "id"; a smelting/blasting/smoking/campfire result is an object {"id": ...}.
+  - advancements: an icon's "item" is "id".
+  - loot tables: "minecraft:looting_enchant" is "minecraft:enchanted_count_increase" (with the looting enchantment);
+    an item predicate's "enchantments" list moves to "predicates": {"minecraft:enchantments": [...]}, each entry's
+    "enchantment" becoming "enchantments".
+The Python generators that write these files (tools/terrain/block_data.py and others) must write the new format too.
+"""
+import io, json, os
+
+ROOT = os.path.join("src", "main", "resources", "data")
+COOKING = {"minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking"}
+
+
+def fix_item_predicate(p):
+    if isinstance(p, dict) and "enchantments" in p and isinstance(p["enchantments"], list):
+        ench = []
+        for e in p.pop("enchantments"):
+            e = dict(e)
+            if "enchantment" in e:
+                e["enchantments"] = e.pop("enchantment")
+            ench.append(e)
+        p.setdefault("predicates", {})["minecraft:enchantments"] = ench
+    return p
+
+
+def walk(o):
+    if isinstance(o, dict):
+        if o.get("function") == "minecraft:looting_enchant":
+            o["function"] = "minecraft:enchanted_count_increase"
+            o.setdefault("enchantment", "minecraft:looting")
+        if o.get("condition") == "minecraft:match_tool" and "predicate" in o:
+            fix_item_predicate(o["predicate"])
+        for v in o.values():
+            walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            walk(v)
+
+
+def convert(data, kind):
+    """Brings one data file's JSON (kind: recipe, advancement or loot_table) to 1.21's format, in place."""
+    if kind == "recipe":
+        r = data.get("result")
+        if data.get("type") in COOKING and isinstance(r, str):
+            data["result"] = {"id": r}
+        elif isinstance(r, dict) and "item" in r:
+            r["id"] = r.pop("item")
+    elif kind == "advancement":
+        icon = data.get("display", {}).get("icon")
+        if isinstance(icon, dict) and "item" in icon:
+            icon["id"] = icon.pop("item")
+    walk(data)
+    return data
+
+
+def fix(path, kind):
+    raw = io.open(path, encoding="utf-8").read()
+    data = json.loads(raw)
+    before = json.dumps(data, sort_keys=True)
+    convert(data, kind)
+    if json.dumps(data, sort_keys=True) != before:
+        indent = 2 if raw.startswith("{\n  ") or raw.startswith("{\r\n  ") else 2
+        io.open(path, "w", encoding="utf-8", newline="\n").write(json.dumps(data, indent=indent) + "\n")
+        return 1
+    return 0
+
+
+def main():
+    n = {"recipe": 0, "advancement": 0, "loot_table": 0}
+    for ns in os.listdir(ROOT):
+        for kind in n:
+            base = os.path.join(ROOT, ns, kind)
+            for d, _, fs in os.walk(base):
+                for f in fs:
+                    if f.endswith(".json"):
+                        n[kind] += fix(os.path.join(d, f), kind)
+    print("changed", n)
+
+
+if __name__ == "__main__":
+    main()

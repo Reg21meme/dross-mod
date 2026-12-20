@@ -41,7 +41,7 @@ import render  # noqa: E402
 import template  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
-NBT_DIR = os.path.join(ROOT, "src", "main", "resources", "data", "dross", "structures", "knight_ruin")
+NBT_DIR = os.path.join(ROOT, "src", "main", "resources", "data", "dross", "structure", "knight_ruin")
 PREVIEWS = os.path.join(ROOT, "boss-previews", "knights", "ruins")
 JAVA = os.path.join(ROOT, "src", "main", "java", "com", "reg21meme", "dross", "boss", "knight", "KnightRuinDesigns.java")
 

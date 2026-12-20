@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.knight.ruin;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -72,7 +73,7 @@ public final class KnightRuinData extends SavedData
 
     public static KnightRuinData get(ServerLevel overworld)
     {
-        return overworld.getDataStorage().computeIfAbsent(KnightRuinData::load, KnightRuinData::new, NAME);
+        return overworld.getDataStorage().computeIfAbsent(new SavedData.Factory<>(KnightRuinData::new, (tag, registries) -> KnightRuinData.load(tag), null), NAME);
     }
 
     public Entry entry(String ruin)
@@ -184,7 +185,7 @@ public final class KnightRuinData extends SavedData
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag)
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries)
     {
         ListTag list = new ListTag();
         this.ruins.forEach((id, e) ->
