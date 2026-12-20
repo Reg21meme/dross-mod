@@ -3,11 +3,8 @@ package com.reg21meme.dross.quest.client;
 import com.reg21meme.dross.quest.ReadableItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -21,59 +18,24 @@ public final class QuestClient
     /** Opens the vanilla book screen showing the pages stored in this item. */
     public static void openBook(ItemStack stack)
     {
-        Minecraft.getInstance().setScreen(new BookViewScreen(new ItemPages(stack)));
+        // PORT: 1.21's BookViewScreen.BookAccess is a record of pages (it was an interface).
+        Minecraft.getInstance().setScreen(new BookViewScreen(new BookViewScreen.BookAccess(pages(stack))));
     }
 
-    /** Reads the pages (JSON text components) from the item's tag. */
-    private static final class ItemPages implements BookViewScreen.BookAccess
+    /** Reads the pages (JSON text components) from the item. */
+    private static List<Component> pages(ItemStack stack)
     {
-        private final List<FormattedText> pages = new ArrayList<>();
-
-        ItemPages(ItemStack stack)
+        List<Component> pages = new ArrayList<>();
+        ListTag list = ReadableItem.pageList(stack);
+        for (int i = 0; i < list.size(); i++)
         {
-            CompoundTag tag = stack.getTag();
-            if (tag != null)
-            {
-                ListTag list = tag.getList(ReadableItem.PAGES_TAG, Tag.TAG_STRING);
-                for (int i = 0; i < list.size(); i++)
-                {
-                    pages.add(parse(list.getString(i)));
-                }
-            }
-            if (pages.isEmpty())
-            {
-                // Not written yet (it gets its text a moment after it lands in an inventory).
-                pages.add(Component.translatable("book.dross.blank"));
-            }
+            pages.add(ReadableItem.parsePage(list.getString(i)));
         }
-
-        private static FormattedText parse(String json)
+        if (pages.isEmpty())
         {
-            try
-            {
-                Component component = Component.Serializer.fromJson(json);
-                if (component != null)
-                {
-                    return component;
-                }
-            }
-            catch (Exception ignored)
-            {
-                // Not JSON: show it as plain text below.
-            }
-            return FormattedText.of(json);
+            // Not written yet (it gets its text a moment after it lands in an inventory).
+            pages.add(Component.translatable("book.dross.blank"));
         }
-
-        @Override
-        public int getPageCount()
-        {
-            return pages.size();
-        }
-
-        @Override
-        public FormattedText getPageRaw(int index)
-        {
-            return pages.get(index);
-        }
+        return pages;
     }
 }

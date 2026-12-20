@@ -19,7 +19,6 @@ import com.reg21meme.dross.villager.DrossTrader;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.Util;
-import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -196,7 +195,7 @@ public final class TraderQuestGameTest
 
         private TestPlayer(ServerLevel level, String name)
         {
-            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         }
 
         static TestPlayer join(GameTestHelper helper, String name, BlockPos at)
@@ -207,7 +206,8 @@ public final class TraderQuestGameTest
             player.moveTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-            level.getServer().getPlayerList().placeNewPlayer(connection, player);
+            level.getServer().getPlayerList().placeNewPlayer(connection, player,
+                    net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
             if (player.serverLevel() != level || player.position().distanceToSqr(pos) > 0.01D)
             {
                 player.teleportTo(level, pos.x, pos.y, pos.z, 0.0F, 0.0F);
@@ -421,16 +421,17 @@ public final class TraderQuestGameTest
             String parent = DrossAdvancements.WEATHERED_LETTER;
             for (String id : List.of(DrossAdvancements.KNIGHTFALL, DrossAdvancements.PORTAL_ORB, DrossAdvancements.ENTERED_THE_DROSS))
             {
-                Advancement advancement = advancements.getAdvancement(ResourceLocation.fromNamespaceAndPath(Dross.MODID, id));
+                // PORT: 1.21's advancements come as holders, and an advancement names its parent by id.
+                net.minecraft.advancements.AdvancementHolder advancement = advancements.get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, id));
                 expect(advancement != null, "the advancement dross:" + id + " doesn't exist");
-                expect(advancement.getParent() != null && advancement.getParent().getId().equals(ResourceLocation.fromNamespaceAndPath(Dross.MODID, parent)),
+                expect(advancement.value().parent().isPresent() && advancement.value().parent().get().equals(ResourceLocation.fromNamespaceAndPath(Dross.MODID, parent)),
                         "dross:" + id + "'s parent should be dross:" + parent + ", but it's "
-                                + (advancement.getParent() == null ? "none" : advancement.getParent().getId()));
+                                + advancement.value().parent().map(Object::toString).orElse("none"));
                 parent = id;
             }
             for (String gone : List.of("proven_worthy", "keymaster"))
             {
-                expect(advancements.getAdvancement(ResourceLocation.fromNamespaceAndPath(Dross.MODID, gone)) == null, "dross:" + gone + " should be gone");
+                expect(advancements.get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, gone)) == null, "dross:" + gone + " should be gone");
             }
 
             // The Portal Orb in, the Rift Key and the Dross Compass out; the orb fireproof, one to a stack, never despawning.
@@ -440,7 +441,7 @@ public final class TraderQuestGameTest
                 expect(!BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, gone)), "dross:" + gone + " should be gone");
             }
             ItemStack orb = new ItemStack(ModItems.PORTAL_ORB.get());
-            expect(orb.getMaxStackSize() == 1 && ModItems.PORTAL_ORB.get().isFireResistant()
+            expect(orb.getMaxStackSize() == 1 && orb.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)
                     && orb.getEntityLifespan(h.getLevel()) == Integer.MAX_VALUE, "the Portal Orb should stack to 1, be fireproof and never despawn");
             expect(TraderProgress.rounded(7531, TraderProgress.CATHEDRAL_ROUNDING) == 7500
                     && TraderProgress.rounded(1234, TraderProgress.CATHEDRAL_ROUNDING) == 1200
@@ -697,7 +698,7 @@ public final class TraderQuestGameTest
             acceptOffer(trader, player);
             clear(player, fakeRuin(), true);
             ServerLevel overworld = h.getLevel().getServer().overworld();
-            CompoundTag saved = QuestProgressData.get(overworld).save(new CompoundTag());
+            CompoundTag saved = QuestProgressData.get(overworld).save(new CompoundTag(), overworld.registryAccess());
             TraderRecord loaded = QuestProgressData.load(saved).trader(player.getUUID());
             expect(loaded.state() == TraderState.RUINS && loaded.ruins() == 1 && loaded.round() == 1 && loaded.orbs() == 0,
                     "after a save and load the trader quest is " + loaded.state() + ", " + loaded.ruins() + " ruins, round " + loaded.round());

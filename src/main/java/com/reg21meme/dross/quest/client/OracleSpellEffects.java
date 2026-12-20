@@ -455,7 +455,9 @@ public final class OracleSpellEffects
         Camera camera = event.getCamera();
         Vec3 cam = camera.getPosition();
         float partial = event.getPartialTick();
-        PoseStack pose = event.getPoseStack();
+        // PORT: in 1.21 the camera's turn is already in RenderSystem's model-view matrix while the level draws (the
+        // event hands over that matrix, not a PoseStack), so the spell's stack starts empty, as vanilla's entities do.
+        PoseStack pose = new PoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
@@ -880,13 +882,13 @@ public final class OracleSpellEffects
 
     private static void vertex(VertexConsumer vc, Matrix4f m, Vec3 p, float[] rgb, float alpha)
     {
-        vc.vertex(m, (float) p.x, (float) p.y, (float) p.z).color(rgb[0], rgb[1], rgb[2], Mth.clamp(alpha, 0.0F, 1.0F)).endVertex();
+        vc.addVertex(m, (float) p.x, (float) p.y, (float) p.z).setColor(rgb[0], rgb[1], rgb[2], Mth.clamp(alpha, 0.0F, 1.0F));
     }
 
     private static void vertexTex(VertexConsumer vc, Matrix4f m, float x, float y, float z, float[] rgb, float alpha, float u,
                                   float v)
     {
-        vc.vertex(m, x, y, z).color(rgb[0], rgb[1], rgb[2], Mth.clamp(alpha, 0.0F, 1.0F)).uv(u, v).endVertex();
+        vc.addVertex(m, x, y, z).setColor(rgb[0], rgb[1], rgb[2], Mth.clamp(alpha, 0.0F, 1.0F)).setUv(u, v);
     }
 
     private static float[] rgb(int color)

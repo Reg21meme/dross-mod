@@ -43,6 +43,7 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
@@ -56,6 +57,7 @@ import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The Dross trader: a villager-like NPC who gives the quest into the Dross (PRE_DROSS_PLAN.md: his story, three knight
@@ -438,7 +440,7 @@ public class DrossTrader extends AbstractVillager
 
     /** He never goes through portals (his home is in the Overworld). */
     @Override
-    public boolean canChangeDimensions()
+    public boolean canChangeDimensions(Level from, Level to)
     {
         return false;
     }
@@ -488,12 +490,18 @@ public class DrossTrader extends AbstractVillager
                         new Vec3i(corners[0], corners[1], corners[2]),
                         new Vec3i(corners[3], corners[4], corners[5]));
             }
-            this.setHome(NbtUtils.readBlockPos(tag.getCompound(TAG_HOME)), hut);
+            // PORT: 1.21 saves a BlockPos as an int array (NbtUtils.writeBlockPos), read back by key.
+            Optional<BlockPos> homePos = NbtUtils.readBlockPos(tag, TAG_HOME);
+            if (homePos.isPresent())
+            {
+                this.setHome(homePos.get(), hut);
+            }
         }
         this.chapelTidied = tag.getBoolean(TAG_TIDIED);
-        if (tag.contains(TAG_CHAPEL_CENTER, Tag.TAG_COMPOUND))
+        Optional<BlockPos> chapelCenter = NbtUtils.readBlockPos(tag, TAG_CHAPEL_CENTER);
+        if (chapelCenter.isPresent())
         {
-            this.setChapel(NbtUtils.readBlockPos(tag.getCompound(TAG_CHAPEL_CENTER)), Direction.from2DDataValue(tag.getInt(TAG_CHAPEL_FACING)));
+            this.setChapel(chapelCenter.get(), Direction.from2DDataValue(tag.getInt(TAG_CHAPEL_FACING)));
         }
         this.village = tag.contains(TAG_VILLAGE, Tag.TAG_LONG) ? tag.getLong(TAG_VILLAGE) : null;
     }
@@ -612,7 +620,7 @@ public class DrossTrader extends AbstractVillager
         if (DrossAdvancements.has(player, DrossAdvancements.ENTERED_THE_DROSS))
         {
             offers.add(new MerchantOffer(
-                    new ItemStack(Items.BOOK, GUIDE_BOOK_COST_BOOKS),
+                    new ItemCost(Items.BOOK, GUIDE_BOOK_COST_BOOKS),
                     DrossGuideBookItem.create(),   // a book with its pages already written in
                     SHOP_MAX_USES,
                     0,

@@ -173,9 +173,9 @@ public final class QuestMarkerRenderer
         int b = rgb & 0xFF;
         float half = width / 2.0F;
         // Counter-clockwise as the viewer sees it (the text render type culls back faces).
-        consumer.vertex(matrix, -half, 0.0F, z).color(r, g, b, 255).uv(u0, v1).uv2(light).endVertex();
-        consumer.vertex(matrix, half, 0.0F, z).color(r, g, b, 255).uv(u1, v1).uv2(light).endVertex();
-        consumer.vertex(matrix, half, height, z).color(r, g, b, 255).uv(u1, v0).uv2(light).endVertex();
-        consumer.vertex(matrix, -half, height, z).color(r, g, b, 255).uv(u0, v0).uv2(light).endVertex();
+        consumer.addVertex(matrix, -half, 0.0F, z).setColor(r, g, b, 255).setUv(u0, v1).setLight(light);
+        consumer.addVertex(matrix, half, 0.0F, z).setColor(r, g, b, 255).setUv(u1, v1).setLight(light);
+        consumer.addVertex(matrix, half, height, z).setColor(r, g, b, 255).setUv(u1, v0).setLight(light);
+        consumer.addVertex(matrix, -half, height, z).setColor(r, g, b, 255).setUv(u0, v0).setLight(light);
     }
 }

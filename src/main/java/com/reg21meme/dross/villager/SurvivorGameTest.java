@@ -737,7 +737,7 @@ public final class SurvivorGameTest
 
         private TestPlayer(ServerLevel level, String name)
         {
-            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         }
 
         static TestPlayer join(ServerLevel level, String name)
@@ -745,7 +745,8 @@ public final class SurvivorGameTest
             TestPlayer player = new TestPlayer(level, name);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-            level.getServer().getPlayerList().placeNewPlayer(connection, player);
+            level.getServer().getPlayerList().placeNewPlayer(connection, player,
+                    net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
             return player;
         }
 

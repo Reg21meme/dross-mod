@@ -109,7 +109,7 @@ public class WeatheredLetterItem extends ReadableItem
         {
             return false;
         }
-        ListTag pages = stack.getTag().getList(PAGES_TAG, Tag.TAG_STRING);
+        ListTag pages = pageList(stack);
         for (int i = 0; i < pages.size(); i++)
         {
             if (pages.getString(i).contains(UNKNOWN_KEY))

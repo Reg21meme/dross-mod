@@ -229,7 +229,7 @@ public final class DrossHubGameTest
             // A probe, not a check: the first arrival in a new world, as a player's first trip makes it (its chunks made then).
             ArmorStand stand = EntityType.ARMOR_STAND.create(server.overworld());
             long arriving = System.nanoTime();
-            net.minecraft.world.level.portal.PortalInfo info = DrossHub.arrival(dross, stand);
+            DrossTeleporter.PortalInfo info = DrossHub.arrival(dross, stand);
             LOGGER.info("[hub test] probe: the first arrival in this world took {} ms (the hub's chunks made then and there), landing at {}; "
                             + "{} of the hub's chunks built", (System.nanoTime() - arriving) / 1_000_000L, info.pos, DrossHubPiece.timing()[0]);
         }
@@ -743,7 +743,7 @@ public final class DrossHubGameTest
         Entity arrived;
         try
         {
-            arrived = stand.changeDimension(dross, new DrossTeleporter());
+            arrived = stand.changeDimension(new DrossTeleporter().transition(stand, dross));
         }
         finally
         {
@@ -1294,7 +1294,7 @@ public final class DrossHubGameTest
     {
         private TestPlayer(ServerLevel level, String name)
         {
-            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
         }
 
         static TestPlayer join(ServerLevel level, String name)
@@ -1302,7 +1302,8 @@ public final class DrossHubGameTest
             TestPlayer player = new TestPlayer(level, name);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             new EmbeddedChannel(connection); // opens the in-memory channel; packets sent to him just pile up in it
-            level.getServer().getPlayerList().placeNewPlayer(connection, player);
+            level.getServer().getPlayerList().placeNewPlayer(connection, player,
+                    net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false));
             return player;
         }
 

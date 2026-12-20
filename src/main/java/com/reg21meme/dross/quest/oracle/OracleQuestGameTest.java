@@ -13,7 +13,6 @@ import com.reg21meme.dross.quest.DrossAdvancements;
 import com.reg21meme.dross.quest.QuestCommands;
 import com.reg21meme.dross.quest.QuestProgressData;
 import com.reg21meme.dross.registry.ModEntities;
-import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -288,11 +287,12 @@ public final class OracleQuestGameTest
             String parent = DrossAdvancements.ENTERED_THE_DROSS;
             for (OracleQuest quest : OracleQuests.ALL)
             {
-                Advancement advancement = advancements.getAdvancement(ResourceLocation.fromNamespaceAndPath(Dross.MODID, quest.advancement()));
+                // PORT: 1.21's advancements come as holders, and an advancement names its parent by id.
+                net.minecraft.advancements.AdvancementHolder advancement = advancements.get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, quest.advancement()));
                 expect(advancement != null, "the advancement dross:" + quest.advancement() + " doesn't exist");
-                expect(advancement.getParent() != null && advancement.getParent().getId().equals(ResourceLocation.fromNamespaceAndPath(Dross.MODID, parent)),
+                expect(advancement.value().parent().isPresent() && advancement.value().parent().get().equals(ResourceLocation.fromNamespaceAndPath(Dross.MODID, parent)),
                         "dross:" + quest.advancement() + "'s parent should be dross:" + parent + ", but it's "
-                                + (advancement.getParent() == null ? "none" : advancement.getParent().getId()));
+                                + advancement.value().parent().map(Object::toString).orElse("none"));
                 parent = quest.advancement();
             }
 
@@ -796,7 +796,7 @@ public final class OracleQuestGameTest
             expect(OracleProgress.hasSeenFall(player, DrossBiomes.SILVERWOOD_FOREST), "a land no quest locks has no barrier to fall");
 
             ServerLevel overworld = h.getLevel().getServer().overworld();
-            CompoundTag saved = QuestProgressData.get(overworld).save(new CompoundTag());
+            CompoundTag saved = QuestProgressData.get(overworld).save(new CompoundTag(), overworld.registryAccess());
             OracleRecord loaded = QuestProgressData.load(saved).oracle(player.getUUID());
             expect(loaded.fallen() == OracleProgress.fallenLandsMask(player), "the fallen barriers should survive a save and load: "
                     + loaded.fallen() + " loaded, " + OracleProgress.fallenLandsMask(player) + " saved");
@@ -852,7 +852,7 @@ public final class OracleQuestGameTest
             click(talker);
 
             ServerLevel overworld = h.getLevel().getServer().overworld();
-            CompoundTag saved = QuestProgressData.get(overworld).save(new CompoundTag());
+            CompoundTag saved = QuestProgressData.get(overworld).save(new CompoundTag(), overworld.registryAccess());
             QuestProgressData loaded = QuestProgressData.load(saved);
             OracleRecord hunterAgain = loaded.oracle(hunter.getUUID());
             expect(hunterAgain.quest() == OracleQuests.FIRST_FROST && hunterAgain.state() == OracleState.ACTIVE

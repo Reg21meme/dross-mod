@@ -3,6 +3,7 @@ package com.reg21meme.dross.villager;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -31,13 +32,14 @@ final class SurvivorNavigation extends GroundPathNavigation
     private static final class KeepClearNodeEvaluator extends WalkNodeEvaluator
     {
         @Override
-        public PathType getBlockPathType(BlockGetter level, int x, int y, int z)
+        public PathType getPathType(PathfindingContext context, int x, int y, int z)
         {
-            if (this.mob instanceof Survivor survivor && survivor.keepsOutOf(level, x, y, z))
+            // PORT: 1.21 asks the path type through a PathfindingContext (it was a BlockGetter).
+            if (this.mob instanceof Survivor survivor && survivor.keepsOutOf(context.level(), x, y, z))
             {
                 return PathType.BLOCKED;
             }
-            return super.getBlockPathType(level, x, y, z);
+            return super.getPathType(context, x, y, z);
         }
     }
 }

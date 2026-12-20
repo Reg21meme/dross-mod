@@ -21,7 +21,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.portal.PortalInfo;
+import com.reg21meme.dross.portal.DrossTeleporter.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 

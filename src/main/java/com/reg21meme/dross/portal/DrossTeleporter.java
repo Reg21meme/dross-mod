@@ -31,11 +31,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.util.ITeleporter;
 import org.slf4j.Logger;
 
 /**
@@ -56,7 +55,7 @@ import org.slf4j.Logger;
  * {@link #findSafeSpot} finds a safe place to stand on the ground near any column (other areas use it too, for
  * example to teleport players to a place in the Dross).
  */
-public class DrossTeleporter implements ITeleporter
+public class DrossTeleporter
 {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** How far around the castle frame to look for a lit Dross portal, if the frame isn't where PortalSite says. */
@@ -71,26 +70,39 @@ public class DrossTeleporter implements ITeleporter
     /** The size used when there's no entity to measure: a standing player (0.6 wide, 1.8 tall). */
     static final EntityDimensions PLAYER_SIZE = EntityType.PLAYER.getDimensions();
 
-    @Override
-    public boolean isVanilla()
+    /**
+     * Where an entity lands and how it faces: what Minecraft 1.20's {@code PortalInfo} held (1.21 has none; its
+     * {@link DimensionTransition} also names the level). Same fields, so the landing code reads as before.
+     */
+    // PORT: 1.21 removed PortalInfo and ITeleporter; this small class stands in for PortalInfo and
+    // transition(...) builds the DimensionTransition that Entity.changeDimension now takes.
+    public static final class PortalInfo
     {
-        return false;
+        public final Vec3 pos;
+        public final Vec3 speed;
+        public final float yRot;
+        public final float xRot;
+
+        public PortalInfo(Vec3 pos, Vec3 speed, float yRot, float xRot)
+        {
+            this.pos = pos;
+            this.speed = speed;
+            this.yRot = yRot;
+            this.xRot = xRot;
+        }
     }
 
-    @Override
-    public boolean playTeleportSound(ServerPlayer player, ServerLevel sourceWorld, ServerLevel destWorld)
+    /**
+     * The trip through a Dross portal to {@code destWorld}, for {@code Entity.changeDimension}: where it lands
+     * ({@link #getPortalInfo}), with the normal "portal travel" whoosh for players.
+     */
+    public DimensionTransition transition(Entity entity, ServerLevel destWorld)
     {
-        return true; // the normal "portal travel" whoosh
+        PortalInfo info = getPortalInfo(entity, destWorld, level -> null);
+        return new DimensionTransition(destWorld, info.pos, info.speed, info.yRot, info.xRot,
+                DimensionTransition.PLAY_PORTAL_SOUND);
     }
 
-    @Override
-    public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel destWorld, float yaw, Function<Boolean, Entity> repositionEntity)
-    {
-        // false = don't let vanilla build anything (it only does that for the End anyway).
-        return repositionEntity.apply(false);
-    }
-
-    @Override
     public PortalInfo getPortalInfo(Entity entity, ServerLevel destWorld, Function<ServerLevel, PortalInfo> defaultPortalInfo)
     {
         if (destWorld.dimension() == ModDimensions.DROSS_LEVEL)

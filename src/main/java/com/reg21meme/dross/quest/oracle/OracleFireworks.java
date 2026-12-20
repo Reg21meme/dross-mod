@@ -10,7 +10,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -153,23 +157,19 @@ public final class OracleFireworks
     }
 
     /** One firework rocket item: the palette's blue, fading to deep cobalt, with a trail and twinkle. */
+    // PORT: 1.21 keeps a rocket's flight and explosions in the FIREWORKS component (it was the item's NBT).
     private static ItemStack rocket(int number)
     {
-        CompoundTag explosion = new CompoundTag();
-        explosion.putByte("Type", SHAPES[number % SHAPES.length]);
-        explosion.putIntArray("Colors", number % 2 == 0
-                ? new int[] {DrossColors.ORACLE_FIREWORK_MAIN, DrossColors.ORACLE_FIREWORK_SPARK}
-                : new int[] {DrossColors.ORACLE_FIREWORK_SPARK, DrossColors.ORACLE_FIREWORK_MAIN});
-        explosion.putIntArray("FadeColors", new int[] {DrossColors.ORACLE_FIREWORK_FADE});
-        explosion.putBoolean("Trail", true);
-        explosion.putBoolean("Flicker", number % 2 == 1);
-        ListTag explosions = new ListTag();
-        explosions.add(explosion);
-        CompoundTag fireworks = new CompoundTag();
-        fireworks.putByte("Flight", FLIGHT);
-        fireworks.put("Explosions", explosions);
+        FireworkExplosion explosion = new FireworkExplosion(
+                FireworkExplosion.Shape.byId(SHAPES[number % SHAPES.length]),
+                IntList.of(number % 2 == 0
+                        ? new int[] {DrossColors.ORACLE_FIREWORK_MAIN, DrossColors.ORACLE_FIREWORK_SPARK}
+                        : new int[] {DrossColors.ORACLE_FIREWORK_SPARK, DrossColors.ORACLE_FIREWORK_MAIN}),
+                IntList.of(DrossColors.ORACLE_FIREWORK_FADE),
+                true,
+                number % 2 == 1);
         ItemStack stack = new ItemStack(Items.FIREWORK_ROCKET);
-        stack.getOrCreateTag().put("Fireworks", fireworks);
+        stack.set(DataComponents.FIREWORKS, new Fireworks(FLIGHT, List.of(explosion)));
         return stack;
     }
 }
