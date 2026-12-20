@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public class RimefallCandidateModel extends GeoModel<RimefallCandidate>
 {
-    private static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
+    private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/rimefall/candidate.animation.json");
     private static final Map<String, Files> FILES = new HashMap<>();
 
@@ -29,11 +29,11 @@ public class RimefallCandidateModel extends GeoModel<RimefallCandidate>
     public static Files files(RimefallCandidate candidate)
     {
         return FILES.computeIfAbsent(candidate.getDesign().id(), id -> new Files(
-                new ResourceLocation(Dross.MODID, "geo/entity/rimefall/" + id + ".geo.json"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rimefall/" + id + ".png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rimefall/" + id + "_glow.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rimefall/" + id + "_ice.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rimefall/" + id + "_iceglow.png")));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/rimefall/" + id + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rimefall/" + id + ".png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rimefall/" + id + "_glow.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rimefall/" + id + "_ice.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rimefall/" + id + "_iceglow.png")));
     }
 
     @Override

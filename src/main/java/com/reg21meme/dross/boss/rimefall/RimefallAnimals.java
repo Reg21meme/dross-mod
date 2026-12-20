@@ -48,10 +48,10 @@ import net.minecraftforge.fml.common.Mod;
 public final class RimefallAnimals
 {
     /** The ground Rimefall's animals spawn on. */
-    public static final TagKey<Block> ANIMALS_SPAWN_ON = BlockTags.create(new ResourceLocation(Dross.MODID, "rimefall_animals_spawnable_on"));
+    public static final TagKey<Block> ANIMALS_SPAWN_ON = BlockTags.create(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rimefall_animals_spawnable_on"));
     /** The ground a moose spawns on: Rimefall's, and Silverwood Forest's (the user, October 19: moose "in the main Dross
      * forest too, with less probability"; how often is worldgen.py's). */
-    public static final TagKey<Block> MOOSE_SPAWN_ON = BlockTags.create(new ResourceLocation(Dross.MODID, "moose_spawnable_on"));
+    public static final TagKey<Block> MOOSE_SPAWN_ON = BlockTags.create(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "moose_spawnable_on"));
 
     private RimefallAnimals() {}
 

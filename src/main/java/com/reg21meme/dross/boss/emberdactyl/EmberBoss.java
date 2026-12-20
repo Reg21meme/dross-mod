@@ -544,7 +544,7 @@ public abstract class EmberBoss extends FireCandidate implements RageLeader, Dro
 
     protected static SoundEvent sound(String event)
     {
-        return SoundEvent.createVariableRangeEvent(new ResourceLocation(Dross.MODID, event));
+        return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Dross.MODID, event));
     }
 
     // ---------------------------------------------------------------- moving (it flies)
@@ -2225,7 +2225,7 @@ public abstract class EmberBoss extends FireCandidate implements RageLeader, Dro
         {
             if (this.hitThisMove.add(e.getUUID()) && e.hurt(this.damageSources().mobAttack(this), STRAFE_DAMAGE))
             {
-                e.setSecondsOnFire(STRAFE_FIRE_SECONDS);
+                e.igniteForSeconds(STRAFE_FIRE_SECONDS);
             }
         }
     }

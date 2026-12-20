@@ -80,12 +80,12 @@ public final class GroundFit
      * Dross's Silvermoss, Ash, Sporeloam, Hoarfrost, Scarred Netherrack and Cragstone). New ground keeps its column's own
      * top block when it's one of these, and one that ends up buried becomes the column's soil, like grass.
      */
-    public static final TagKey<Block> FIT_SURFACE = TagKey.create(Registries.BLOCK, new ResourceLocation(Dross.MODID, "fit_surface"));
+    public static final TagKey<Block> FIT_SURFACE = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "fit_surface"));
     /**
      * Ground under the top block besides vanilla's (block tag {@code dross:fit_soil}, filled by the Dimension area: the
      * Dross's Duskstone, Cragstone and Ash). New ground in a column keeps its own one of these under its top block.
      */
-    public static final TagKey<Block> FIT_SOIL = TagKey.create(Registries.BLOCK, new ResourceLocation(Dross.MODID, "fit_soil"));
+    public static final TagKey<Block> FIT_SOIL = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "fit_soil"));
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();

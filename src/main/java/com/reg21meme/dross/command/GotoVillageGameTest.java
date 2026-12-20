@@ -17,7 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -32,7 +32,7 @@ import java.util.concurrent.CompletableFuture;
  * village's way in, with its note.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class GotoVillageGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

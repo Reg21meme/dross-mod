@@ -36,7 +36,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -68,14 +68,14 @@ import java.util.function.Supplier;
  * 50 ms wait), so a tick's time is all work. Other programs running at the same time make the numbers worse.
  */
 @GameTestHolder(ServerPerfProbeGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class ServerPerfProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String NAMESPACE = "dross_perf";
     private static final String EMPTY = "empty";
-    private static final ResourceLocation EMPTY_ID = new ResourceLocation(NAMESPACE, EMPTY);
+    private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY);
 
     /** A fight's mean tick may be at most this (ms)... */
     private static final double MAX_MEAN_MS = 25.0D;

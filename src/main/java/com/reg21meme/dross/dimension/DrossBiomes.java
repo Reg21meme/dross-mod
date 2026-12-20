@@ -147,6 +147,6 @@ public final class DrossBiomes
 
     private static ResourceKey<Biome> key(String name)
     {
-        return ResourceKey.create(Registries.BIOME, new ResourceLocation(Dross.MODID, name));
+        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Dross.MODID, name));
     }
 }

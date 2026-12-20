@@ -26,11 +26,11 @@ public class RatKingModel extends GeoModel<RatKing>
     public static Files files(RatKing king)
     {
         return FILES.computeIfAbsent(king.getDesign().id(), id -> new Files(
-                new ResourceLocation(Dross.MODID, "geo/entity/rat_king/" + id + ".geo.json"),
-                new ResourceLocation(Dross.MODID, "animations/entity/rat_king/" + id + ".animation.json"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rat_king/" + id + ".png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rat_king/" + id + "_glow.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rat_king/" + id + "_rage.png")));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/rat_king/" + id + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/rat_king/" + id + ".animation.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rat_king/" + id + ".png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rat_king/" + id + "_glow.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rat_king/" + id + "_rage.png")));
     }
 
     @Override

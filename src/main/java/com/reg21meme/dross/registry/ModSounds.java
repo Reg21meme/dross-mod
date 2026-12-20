@@ -230,7 +230,7 @@ public final class ModSounds
 
     private static RegistryObject<SoundEvent> register(String name)
     {
-        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Dross.MODID, name)));
+        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Dross.MODID, name)));
     }
 
     private ModSounds() {}

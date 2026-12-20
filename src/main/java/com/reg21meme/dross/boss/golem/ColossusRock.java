@@ -67,10 +67,10 @@ public class ColossusRock extends BossProjectile
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        this.entityData.define(DATA_MOLTEN, false);
-        this.entityData.define(DATA_BOULDER, 0.0F);
+        builder.define(DATA_MOLTEN, false);
+        builder.define(DATA_BOULDER, 0.0F);
     }
 
     /** A boulder's size (blocks across), or 0 for the Colossus's plain rock. */
@@ -148,7 +148,7 @@ public class ColossusRock extends BossProjectile
             target.hurtMarked = true;
             if (this.isMolten())
             {
-                target.setSecondsOnFire(ColossusTuning.CORE_FIRE_SECONDS);
+                target.igniteForSeconds(ColossusTuning.CORE_FIRE_SECONDS);
             }
         }
         this.shatter();

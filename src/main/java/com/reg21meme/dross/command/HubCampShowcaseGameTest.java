@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -32,7 +32,7 @@ import org.slf4j.Logger;
  * world where it belongs, its beds whole, and the spire itself stands round it (its frame).
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class HubCampShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -78,7 +78,7 @@ public final class HubCampShowcaseGameTest
     {
         List<String> problems = new ArrayList<>();
         StructureTemplate template = level.getStructureManager()
-                .get(new ResourceLocation(Dross.MODID, plot.camp().template())).orElseThrow();
+                .get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, plot.camp().template())).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings()
                 .setRotation(HubCampShowcase.rotation(plan.front()))
                 .setRotationPivot(HubCampShowcase.pivot());

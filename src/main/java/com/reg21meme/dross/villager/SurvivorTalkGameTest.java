@@ -29,7 +29,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -46,7 +46,7 @@ import org.slf4j.Logger;
  * </ul>
  */
 @GameTestHolder(SurvivorTalkGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class SurvivorTalkGameTest
 {
@@ -75,7 +75,7 @@ public final class SurvivorTalkGameTest
             return;
         }
         StructureTemplate template = event.getServer().getStructureManager()
-                .getOrCreate(new ResourceLocation(NAMESPACE, SurvivorGameTest.ARENA));
+                .getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, SurvivorGameTest.ARENA));
         template.load(event.getServer().registryAccess().lookupOrThrow(Registries.BLOCK), SurvivorGameTest.arenaTag());
     }
 

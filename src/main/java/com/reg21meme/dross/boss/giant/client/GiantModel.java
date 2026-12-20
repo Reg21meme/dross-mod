@@ -4,8 +4,8 @@ import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.giant.GiantMoments;
 import com.reg21meme.dross.boss.giant.SilverwoodGiant;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.HashMap;
@@ -24,7 +24,7 @@ public class GiantModel extends GeoModel<SilverwoodGiant>
 
     private ResourceLocation file(String path)
     {
-        return this.files.computeIfAbsent(path, p -> new ResourceLocation(Dross.MODID, p));
+        return this.files.computeIfAbsent(path, p -> ResourceLocation.fromNamespaceAndPath(Dross.MODID, p));
     }
 
     @Override
@@ -58,7 +58,7 @@ public class GiantModel extends GeoModel<SilverwoodGiant>
         boolean throwing = "throw".equals(giant.action());
         for (String name : giant.look().hiddenBones())
         {
-            CoreGeoBone bone = this.getAnimationProcessor().getBone(name);
+            GeoBone bone = this.getAnimationProcessor().getBone(name);
             if (bone != null)
             {
                 bone.setHidden(!throwing);

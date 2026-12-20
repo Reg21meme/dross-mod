@@ -83,7 +83,7 @@ public final class OracleQuest
     static OracleQuest kill(String id, int offerLines, int doneLines, String tagName, int count, boolean adultsOnly,
                             ResourceKey<Biome>... opens)
     {
-        TagKey<EntityType<?>> tag = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(Dross.MODID, "oracle/" + tagName));
+        TagKey<EntityType<?>> tag = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "oracle/" + tagName));
         return new OracleQuest(id, Kind.KILL, offerLines, doneLines, tag, count, adultsOnly, id, null, List.of(opens));
     }
 

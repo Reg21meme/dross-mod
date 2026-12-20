@@ -47,9 +47,9 @@ final class SiteRules
     static final long SPOT_SALT = 1104202602L;
 
     /** Biomes the site likes: forests, dark forests, taigas, snowy land ({@code data/dross/tags/worldgen/biome/}). */
-    static final TagKey<Biome> PREFERRED = TagKey.create(Registries.BIOME, new ResourceLocation(Dross.MODID, "portal_site_preferred"));
+    static final TagKey<Biome> PREFERRED = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "portal_site_preferred"));
     /** Dry land it may take if no preferred spot is near: the preferred ones plus plains, deserts, savannas, meadows... */
-    static final TagKey<Biome> ALLOWED = TagKey.create(Registries.BIOME, new ResourceLocation(Dross.MODID, "portal_site_allowed"));
+    static final TagKey<Biome> ALLOWED = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "portal_site_allowed"));
 
     /** The most the natural ground under the footprint may vary (highest minus lowest sample), in blocks. */
     static final int MAX_VARIATION = 5;

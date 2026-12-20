@@ -547,7 +547,7 @@ public final class HuntFight
         if (speed != null && speed.getModifier(ANGRY_SPEED_ID) == null)
         {
             speed.addPermanentModifier(new AttributeModifier(ANGRY_SPEED_ID, "Huntsman: angry",
-                    HuntsmanTuning.ANGRY_SPEED - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                    HuntsmanTuning.ANGRY_SPEED - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 

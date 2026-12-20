@@ -25,10 +25,10 @@ public class MinionModel extends GeoModel<GolemMinion>
     public static Files files(GolemMinion minion)
     {
         return FILES.computeIfAbsent(minion.design().id(), id -> new Files(
-                new ResourceLocation(Dross.MODID, "geo/entity/golem_minion/" + id + ".geo.json"),
-                new ResourceLocation(Dross.MODID, "animations/entity/golem_minion/" + id + ".animation.json"),
-                new ResourceLocation(Dross.MODID, "textures/entity/golem_minion/" + id + ".png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/golem_minion/" + id + "_glow.png")));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/golem_minion/" + id + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/golem_minion/" + id + ".animation.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/golem_minion/" + id + ".png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/golem_minion/" + id + "_glow.png")));
     }
 
     @Override

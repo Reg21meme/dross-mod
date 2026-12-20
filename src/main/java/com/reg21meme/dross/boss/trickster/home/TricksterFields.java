@@ -28,7 +28,7 @@ import com.reg21meme.dross.Dross;
 public final class TricksterFields
 {
     /** The fields' structure ({@code dross:trickster_field}). */
-    public static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(Dross.MODID, "trickster_field"));
+    public static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "trickster_field"));
     /** How far {@link #nearest} looks (blocks). */
     public static final int SEARCH_RADIUS = 12_000;
 

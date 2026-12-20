@@ -41,7 +41,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -69,7 +69,7 @@ import java.util.function.Consumer;
  * namespace too ({@link #onServerStarted}).
  */
 @GameTestHolder(SilverwoodGiantGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class SilverwoodGiantGameTest
 {
@@ -95,7 +95,7 @@ public final class SilverwoodGiantGameTest
         {
             return;
         }
-        StructureTemplate template = event.getServer().getStructureManager().getOrCreate(new ResourceLocation(NAMESPACE, FIELD));
+        StructureTemplate template = event.getServer().getStructureManager().getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, FIELD));
         template.load(event.getServer().registryAccess().lookupOrThrow(Registries.BLOCK),
                 ColossusGameTest.floorTemplate(FIELD_SIZE, FIELD_SIZE));
         if (!NAMESPACE.equals(Dross.MODID))
@@ -103,7 +103,7 @@ public final class SilverwoodGiantGameTest
             // Run alone under a namespace of their own, the spawn lists' test (DrossSpawnsGameTest, set to it too) needs
             // the portal site tests' empty template there as well: a single air block, made in memory.
             StructureTemplate empty = event.getServer().getStructureManager()
-                    .getOrCreate(new ResourceLocation(NAMESPACE, PortalSiteGameTest.EMPTY));
+                    .getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, PortalSiteGameTest.EMPTY));
             CompoundTag tag = new CompoundTag();
             tag.put("size", ints(1, 1, 1));
             ListTag palette = new ListTag();

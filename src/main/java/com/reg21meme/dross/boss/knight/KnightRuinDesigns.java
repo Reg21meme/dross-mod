@@ -42,7 +42,7 @@ public final class KnightRuinDesigns
 
         public ResourceLocation template()
         {
-            return new ResourceLocation(Dross.MODID, "knight_ruin/" + this.id);
+            return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "knight_ruin/" + this.id);
         }
     }
 

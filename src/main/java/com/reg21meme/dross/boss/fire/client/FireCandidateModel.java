@@ -23,7 +23,7 @@ import java.util.Map;
  */
 public class FireCandidateModel extends GeoModel<FireCandidate>
 {
-    private static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
+    private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/fire/candidate.animation.json");
     private static final Map<String, Files> FILES = new HashMap<>();
 
@@ -47,16 +47,16 @@ public class FireCandidateModel extends GeoModel<FireCandidate>
             for (int k = 0; k < frames; k++)
             {
                 String name = k == 0 ? id : id + "_fire" + k;
-                fire[k] = new ResourceLocation(Dross.MODID, "textures/entity/" + folder + name + ".png");
-                fireGlow[k] = new ResourceLocation(Dross.MODID, "textures/entity/" + folder + name + "_glow.png");
+                fire[k] = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + folder + name + ".png");
+                fireGlow[k] = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + folder + name + "_glow.png");
             }
             return new Files(
-                    new ResourceLocation(Dross.MODID, "geo/entity/" + folder + id + ".geo.json"),
-                    new ResourceLocation(Dross.MODID, "textures/entity/" + folder + id + ".png"),
-                    new ResourceLocation(Dross.MODID, "textures/entity/" + folder + id + "_glow.png"),
-                    new ResourceLocation(Dross.MODID, "textures/entity/" + folder + id + "_clear.png"),
-                    new ResourceLocation(Dross.MODID, "textures/entity/" + folder + id + "_clearglow.png"),
-                    design.animated() ? new ResourceLocation(Dross.MODID, "animations/entity/firemob/"
+                    ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/" + folder + id + ".geo.json"),
+                    ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + folder + id + ".png"),
+                    ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + folder + id + "_glow.png"),
+                    ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + folder + id + "_clear.png"),
+                    ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + folder + id + "_clearglow.png"),
+                    design.animated() ? ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/firemob/"
                             + (mob != null && mob.perModel() ? id : design.mob()) + ".animation.json") : ANIMATIONS,
                     fire, fireGlow);
         });

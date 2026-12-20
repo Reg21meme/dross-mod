@@ -23,13 +23,13 @@ import javax.annotation.Nullable;
  */
 public class RotGourdRenderer extends GeoEntityRenderer<RotGourd>
 {
-    static final ResourceLocation GEO = new ResourceLocation(Dross.MODID, "geo/entity/trickmob/rot_gourd.geo.json");
-    static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/entity/trickmob/rot_gourd.png");
-    static final ResourceLocation GLOW = new ResourceLocation(Dross.MODID, "textures/entity/trickmob/rot_gourd_glow.png");
+    static final ResourceLocation GEO = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/trickmob/rot_gourd.geo.json");
+    static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/trickmob/rot_gourd.png");
+    static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/trickmob/rot_gourd_glow.png");
     /** In his stage 3 (made by tools/trickster/looks.py). */
-    static final ResourceLocation GLOW_RED = new ResourceLocation(Dross.MODID,
+    static final ResourceLocation GLOW_RED = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "textures/entity/trickmob/rot_gourd_glow_red.png");
-    static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
+    static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/trickmob/rot_gourd.animation.json");
     /** Degrees it tumbles a tick. */
     private static final float TUMBLE = 18.0F;

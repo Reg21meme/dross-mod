@@ -56,9 +56,9 @@ public final class RiftChapels
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** The structure set that places it ({@code data/dross/worldgen/structure_set/rift_chapel.json}). */
-    public static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, new ResourceLocation(Dross.MODID, "rift_chapel"));
+    public static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rift_chapel"));
     /** The biomes a chapel on its own (no village had room) may stand in ({@code data/dross/tags/worldgen/biome/has_structure/rift_chapel.json}). */
-    public static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, new ResourceLocation(Dross.MODID, "has_structure/rift_chapel"));
+    public static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "has_structure/rift_chapel"));
 
     // ---- Tuning ----
     /** A chapel on its own has its middle this many blocks into its chunk (X and Z): the chunk's middle. */

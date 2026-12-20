@@ -38,7 +38,7 @@ public final class HermitCaveDesigns
     {
         public ResourceLocation template()
         {
-            return new ResourceLocation(Dross.MODID, "hermit_cave/" + id);
+            return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "hermit_cave/" + id);
         }
 
         public BlockPos probe()

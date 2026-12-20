@@ -492,7 +492,7 @@ final class TraderVillages
         }
         BoundingBox first = start.getPieces().get(0).getBoundingBox();
         BlockPos middle = new BlockPos((first.minX() + first.maxX()) / 2, first.minY(), (first.minZ() + first.maxZ()) / 2);
-        ResourceLocation type = chosen.structure().unwrapKey().map(ResourceKey::location).orElse(new ResourceLocation("unknown"));
+        ResourceLocation type = chosen.structure().unwrapKey().map(ResourceKey::location).orElse(ResourceLocation.parse("unknown"));
         return new Village(type, chunk, middle, all, List.copyOf(houses), List.copyOf(streets), cell.distanceSqr());
     }
 

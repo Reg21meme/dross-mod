@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.trickster;
 
+import net.minecraft.network.syncher.SynchedEntityData;
 import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.registry.ModEntities;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -16,8 +17,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.HashSet;
@@ -70,7 +71,7 @@ public class TricksterScythe extends Projectile implements GeoEntity
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
     }
 

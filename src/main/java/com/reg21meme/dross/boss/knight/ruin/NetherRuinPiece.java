@@ -302,7 +302,7 @@ public final class NetherRuinPiece extends StructurePiece implements PieceBeardi
 
     private static BlockState block(String id, BlockState fallback)
     {
-        Block block = BuiltInRegistries.BLOCK.get(new ResourceLocation(id));
+        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id));
         return block == Blocks.AIR ? fallback : block.defaultBlockState();
     }
 

@@ -202,10 +202,10 @@ public class Survivor extends PathfinderMob
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ROLE, (byte) SurvivorRole.MENTOR.ordinal());
+        super.defineSynchedData(builder);
+        builder.define(DATA_ROLE, (byte) SurvivorRole.MENTOR.ordinal());
     }
 
     @Override

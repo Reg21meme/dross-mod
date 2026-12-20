@@ -26,7 +26,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +54,7 @@ import java.util.function.Supplier;
  * (BOSS_GUIDE.md, Tests).
  */
 @GameTestHolder(TricksterFightGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TricksterFightGameTest
 {
@@ -84,7 +84,7 @@ public final class TricksterFightGameTest
         {
             return;
         }
-        StructureTemplate template = event.getServer().getStructureManager().getOrCreate(new ResourceLocation(NAMESPACE, FIELD));
+        StructureTemplate template = event.getServer().getStructureManager().getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, FIELD));
         template.load(event.getServer().registryAccess().lookupOrThrow(Registries.BLOCK),
                 ColossusGameTest.floorTemplate(FIELD_SIZE, FIELD_SIZE));
     }

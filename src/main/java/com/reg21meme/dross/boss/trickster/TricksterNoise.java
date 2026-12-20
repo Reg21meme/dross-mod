@@ -31,7 +31,7 @@ public final class TricksterNoise
     public static SoundEvent get(String name)
     {
         return FOUND.computeIfAbsent(name,
-                n -> Optional.ofNullable(ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(Dross.MODID, n)))
+                n -> Optional.ofNullable(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.fromNamespaceAndPath(Dross.MODID, n)))
                         .filter(e -> e.getLocation().getNamespace().equals(Dross.MODID)
                                 && e.getLocation().getPath().equals(n)))
                 .orElse(null);

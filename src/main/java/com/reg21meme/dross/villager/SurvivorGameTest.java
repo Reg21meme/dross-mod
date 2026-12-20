@@ -48,7 +48,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -83,7 +83,7 @@ import org.slf4j.Logger;
  * test passed or failed: the hub's chunk ticket, the test's mobs and its stand-in player.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class SurvivorGameTest
 {
@@ -92,7 +92,7 @@ public final class SurvivorGameTest
 
     // ---- The arena: a smooth stone floor inside barrier walls under a barrier roof, made in memory ----
     static final String ARENA = "survivor_test_arena";
-    private static final ResourceLocation ARENA_ID = new ResourceLocation(Dross.MODID, ARENA);
+    private static final ResourceLocation ARENA_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, ARENA);
     /** Width and depth, walls included (the floor inside is 21 x 21). */
     private static final int ARENA_SIZE = 23;
     /** Layers: the floor (0), air with the walls round it, the roof (the last). */

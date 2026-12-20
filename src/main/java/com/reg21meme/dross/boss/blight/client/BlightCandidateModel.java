@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public class BlightCandidateModel extends GeoModel<BlightCandidate>
 {
-    private static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
+    private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/blight/candidate.animation.json");
     private static final Map<String, Files> FILES = new HashMap<>();
 
@@ -29,11 +29,11 @@ public class BlightCandidateModel extends GeoModel<BlightCandidate>
     public static Files files(BlightCandidate candidate)
     {
         return FILES.computeIfAbsent(candidate.getDesign().id(), id -> new Files(
-                new ResourceLocation(Dross.MODID, "geo/entity/blight/" + id + ".geo.json"),
-                new ResourceLocation(Dross.MODID, "textures/entity/blight/" + id + ".png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/blight/" + id + "_glow.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/blight/" + id + "_clear.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/blight/" + id + "_clearglow.png")));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/blight/" + id + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/blight/" + id + ".png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/blight/" + id + "_glow.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/blight/" + id + "_clear.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/blight/" + id + "_clearglow.png")));
     }
 
     @Override

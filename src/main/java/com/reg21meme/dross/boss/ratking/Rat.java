@@ -49,12 +49,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -151,12 +151,12 @@ public class Rat extends Monster implements GeoEntity
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_DESIGN, DEFAULT_DESIGN);
-        this.entityData.define(DATA_RUNNING, false);
-        this.entityData.define(DATA_SHOWCASE, false);
+        super.defineSynchedData(builder);
+        builder.define(DATA_DESIGN, DEFAULT_DESIGN);
+        builder.define(DATA_RUNNING, false);
+        builder.define(DATA_SHOWCASE, false);
     }
 
     @Override
@@ -298,7 +298,7 @@ public class Rat extends Monster implements GeoEntity
         if (attribute != null && attribute.getModifier(id) == null)
         {
             // MULTIPLY_BASE adds base x amount: base x 1.5 needs an amount of 0.5.
-            attribute.addPermanentModifier(new AttributeModifier(id, name, multiplier - 1.0D, AttributeModifier.Operation.MULTIPLY_BASE));
+            attribute.addPermanentModifier(new AttributeModifier(id, name, multiplier - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 

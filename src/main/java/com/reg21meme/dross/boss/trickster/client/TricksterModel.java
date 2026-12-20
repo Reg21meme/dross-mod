@@ -10,8 +10,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import software.bernie.geckolib.cache.GeckoLibCache;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.HashSet;
@@ -45,7 +45,7 @@ public class TricksterModel<T extends TricksterBody> extends GeoModel<T>
 
     private static ResourceLocation file(String folder, String end)
     {
-        return new ResourceLocation(Dross.MODID, folder + TricksterAnims.MODEL + end);
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, folder + TricksterAnims.MODEL + end);
     }
 
     /**
@@ -86,7 +86,7 @@ public class TricksterModel<T extends TricksterBody> extends GeoModel<T>
             this.headTurn.remove(entity);
             return;
         }
-        CoreGeoBone head = this.getAnimationProcessor().getBone("head");
+        GeoBone head = this.getAnimationProcessor().getBone("head");
         if (head == null)
         {
             return;

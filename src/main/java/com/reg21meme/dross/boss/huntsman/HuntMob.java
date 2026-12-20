@@ -32,11 +32,11 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -188,14 +188,14 @@ public abstract class HuntMob extends PathfinderMob implements GeoEntity, RageLe
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ANIM, "");
-        this.entityData.define(DATA_COUNT, 0);
-        this.entityData.define(DATA_ANCHOR, 0L);
-        this.entityData.define(DATA_PACE, 1.0F);
-        this.entityData.define(DATA_ASLEEP, false);
+        super.defineSynchedData(builder);
+        builder.define(DATA_ANIM, "");
+        builder.define(DATA_COUNT, 0);
+        builder.define(DATA_ANCHOR, 0L);
+        builder.define(DATA_PACE, 1.0F);
+        builder.define(DATA_ASLEEP, false);
     }
 
     // ---------------------------------------------------------------- asleep at home

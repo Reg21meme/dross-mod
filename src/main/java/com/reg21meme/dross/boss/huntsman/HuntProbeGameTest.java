@@ -31,7 +31,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -55,14 +55,14 @@ import java.util.Locale;
  * moose, a Rimehorn and the Wild Hunt, logged.
  */
 @GameTestHolder(HuntProbeGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = "dross", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HuntProbeGameTest
 {
     static final String NAMESPACE = "dross_probe";
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String EMPTY = "empty";
-    private static final ResourceLocation EMPTY_ID = new ResourceLocation(NAMESPACE, EMPTY);
+    private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY);
     /** The floor: this high (an absolute height), this far each way from its middle. */
     private static final int SKY_Y = 250;
     private static final int FLOOR_HALF = 26;

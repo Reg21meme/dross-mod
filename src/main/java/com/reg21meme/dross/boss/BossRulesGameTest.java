@@ -22,7 +22,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.List;
 
@@ -35,7 +35,7 @@ import java.util.List;
  * Each test has a batch of its own, so no other test's stand-in players are near (they'd count for the bonus).
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class BossRulesGameTest
 {
     private static final String ARENA = ColossusGameTest.ARENA;

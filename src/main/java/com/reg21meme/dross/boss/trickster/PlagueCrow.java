@@ -45,8 +45,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -251,15 +251,15 @@ public class PlagueCrow extends Monster implements GeoEntity, TricksterControlle
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
+        super.defineSynchedData(builder);
         AnimSync.define(this.entityData, DATA_ANIM, DATA_COUNT, DATA_ANCHOR, DATA_PACE, DATA_BLEND,
                 TricksterAnims.CROW_IDLE.name());
-        this.entityData.define(DATA_SHOWCASE, false);
-        this.entityData.define(DATA_BLIGHT, false);
-        this.entityData.define(DATA_RED_EYES, false);
-        this.entityData.define(DATA_HELD, ItemStack.EMPTY);
+        builder.define(DATA_SHOWCASE, false);
+        builder.define(DATA_BLIGHT, false);
+        builder.define(DATA_RED_EYES, false);
+        builder.define(DATA_HELD, ItemStack.EMPTY);
     }
 
     @Override

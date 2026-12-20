@@ -25,7 +25,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -69,14 +69,14 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  * both made in memory like the arena.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class ColossusFightGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** A long, narrow test floor for the charge (same floor, roof and height as the arena). */
     static final String RUNWAY = "colossus_test_runway";
-    private static final ResourceLocation RUNWAY_ID = new ResourceLocation(Dross.MODID, RUNWAY);
+    private static final ResourceLocation RUNWAY_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, RUNWAY);
     private static final int RUNWAY_LENGTH = 40;
     private static final int RUNWAY_WIDTH = 11;
     /** Where the Colossus stands on the runway (it charges along +x). */
@@ -108,7 +108,7 @@ public final class ColossusFightGameTest
     private static final double SHARE_TOLERANCE = 0.02D;
     /** A wide, square test floor for the facing test (same floor, roof and height as the arena). */
     static final String RING = "colossus_test_ring";
-    private static final ResourceLocation RING_ID = new ResourceLocation(Dross.MODID, RING);
+    private static final ResourceLocation RING_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, RING);
     private static final int RING_SIZE = 33;
     /**
      * The facing tests (the user's wish: each boss faces the player it fights about 90% of the time): a body counts as

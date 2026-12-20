@@ -41,11 +41,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.PartEntity;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -123,13 +123,13 @@ public class PondSkater extends Monster implements GeoEntity, RimefallAnimal
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ACTION, -1);
-        this.entityData.define(DATA_ACTION_COUNT, 0);
-        this.entityData.define(DATA_SHOWCASE, false);
-        this.entityData.define(DATA_ON_ICE, false);
+        super.defineSynchedData(builder);
+        builder.define(DATA_ACTION, -1);
+        builder.define(DATA_ACTION_COUNT, 0);
+        builder.define(DATA_SHOWCASE, false);
+        builder.define(DATA_ON_ICE, false);
     }
 
     @Override
@@ -250,7 +250,7 @@ public class PondSkater extends Monster implements GeoEntity, RimefallAnimal
                 if (ice && !has)
                 {
                     speed.addTransientModifier(new AttributeModifier(ICE_SPEED_ID, "Pond Skater skating on ice",
-                            RimefallMobTuning.SKATER_ICE_SPEED_BONUS, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                            RimefallMobTuning.SKATER_ICE_SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                 }
                 else if (!ice && has)
                 {

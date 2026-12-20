@@ -29,7 +29,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -58,7 +58,7 @@ import org.slf4j.Logger;
  * Both use world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and their own batch.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class GroundFitTagsGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

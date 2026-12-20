@@ -61,7 +61,7 @@ final class RuinAreas
 
     private static TagKey<Biome> tag(String name)
     {
-        return TagKey.create(Registries.BIOME, new ResourceLocation(Dross.MODID, "knight_ruin/" + name));
+        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "knight_ruin/" + name));
     }
 
     /** The cell code for a biome. */

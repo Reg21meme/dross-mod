@@ -18,9 +18,9 @@ import net.minecraft.resources.ResourceLocation;
 public class IceArrowRenderer extends ArrowRenderer<IceArrow>
 {
     public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Dross.MODID, "textures/entity/huntsman/ice_arrow.png");
+            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/huntsman/ice_arrow.png");
     public static final ResourceLocation GLOW =
-            new ResourceLocation(Dross.MODID, "textures/entity/huntsman/ice_arrow_glow.png");
+            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/huntsman/ice_arrow_glow.png");
 
     public IceArrowRenderer(EntityRendererProvider.Context context)
     {

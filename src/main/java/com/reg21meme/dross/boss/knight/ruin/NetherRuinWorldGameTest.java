@@ -51,7 +51,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -74,7 +74,7 @@ import org.slf4j.Logger;
  * </ul>
  */
 @GameTestHolder(NetherRuinWorldGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class NetherRuinWorldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

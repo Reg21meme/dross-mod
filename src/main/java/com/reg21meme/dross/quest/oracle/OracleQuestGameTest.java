@@ -44,7 +44,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -76,7 +76,7 @@ import java.util.function.Consumer;
  * </ul>
  */
 @GameTestHolder(OracleQuestGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class OracleQuestGameTest
 {
@@ -103,7 +103,7 @@ public final class OracleQuestGameTest
             return;
         }
         StructureTemplate template = event.getServer().getStructureManager()
-                .getOrCreate(new ResourceLocation(NAMESPACE, ColossusGameTest.ARENA));
+                .getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, ColossusGameTest.ARENA));
         template.load(event.getServer().registryAccess().lookupOrThrow(Registries.BLOCK),
                 ColossusGameTest.floorTemplate(17, 17));
     }
@@ -288,9 +288,9 @@ public final class OracleQuestGameTest
             String parent = DrossAdvancements.ENTERED_THE_DROSS;
             for (OracleQuest quest : OracleQuests.ALL)
             {
-                Advancement advancement = advancements.getAdvancement(new ResourceLocation(Dross.MODID, quest.advancement()));
+                Advancement advancement = advancements.getAdvancement(ResourceLocation.fromNamespaceAndPath(Dross.MODID, quest.advancement()));
                 expect(advancement != null, "the advancement dross:" + quest.advancement() + " doesn't exist");
-                expect(advancement.getParent() != null && advancement.getParent().getId().equals(new ResourceLocation(Dross.MODID, parent)),
+                expect(advancement.getParent() != null && advancement.getParent().getId().equals(ResourceLocation.fromNamespaceAndPath(Dross.MODID, parent)),
                         "dross:" + quest.advancement() + "'s parent should be dross:" + parent + ", but it's "
                                 + (advancement.getParent() == null ? "none" : advancement.getParent().getId()));
                 parent = quest.advancement();

@@ -67,7 +67,7 @@ public class FireDeathLook extends GeoRenderLayer<FireCandidate>
             return;
         }
         ResourceLocation texture = TEXTURES.computeIfAbsent(design.id() + look.suffix(),
-                name -> new ResourceLocation(Dross.MODID, "textures/entity/firemob/" + name + ".png"));
+                name -> ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/firemob/" + name + ".png"));
         RenderType type = look.glows() ? RenderType.entityTranslucentEmissive(texture)
                 : RenderType.entityTranslucent(texture);
         this.getRenderer().reRender(bakedModel, poseStack, bufferSource, candidate, type, bufferSource.getBuffer(type),

@@ -32,7 +32,7 @@ public final class QuestNetwork
     private static final String PROTOCOL = "6";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(Dross.MODID, "quest"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "quest"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
     private static volatile boolean registered;
 

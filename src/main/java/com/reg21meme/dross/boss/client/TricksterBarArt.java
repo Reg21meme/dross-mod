@@ -34,7 +34,7 @@ public final class TricksterBarArt
         }
     }
 
-    public static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/gui/trickster_bar.png");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/gui/trickster_bar.png");
     public static final int TEXTURE_WIDTH = 256;
     public static final int TEXTURE_HEIGHT = 256;
 

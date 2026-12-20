@@ -21,7 +21,7 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -38,7 +38,7 @@ import java.util.List;
  * real arrow; his backstep shot leaves him three blocks back once it's over; and a death stays down.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class HuntsmanShowcaseGameTest
 {
     private static final BlockPos AT = new BlockPos(-43000, 200, 39000);

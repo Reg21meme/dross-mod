@@ -12,7 +12,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless checks of the Huntsman's boss bars ({@code /dross showcase bossbars huntsman}): all five looks (the user's
@@ -21,7 +21,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
  * looks, named by their keys, and replaces them when shown again.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class HuntsmanBarShowcaseGameTest
 {
     private HuntsmanBarShowcaseGameTest() {}

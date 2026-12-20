@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.golem;
 
+import net.minecraft.network.syncher.SynchedEntityData;
 import com.reg21meme.dross.boss.rage.Rage;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -160,7 +161,7 @@ public abstract class BossProjectile extends Projectile
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
     }
 

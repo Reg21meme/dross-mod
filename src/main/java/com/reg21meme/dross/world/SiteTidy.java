@@ -207,7 +207,7 @@ public final class SiteTidy
     static boolean madeWithTheLand(ServerLevel overworld, SiteSpot spot)
     {
         Structure site = overworld.registryAccess().registryOrThrow(Registries.STRUCTURE)
-                .get(new ResourceLocation(Dross.MODID, "portal_site"));
+                .get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "portal_site"));
         return site != null && overworld.getChunk(spot.startChunk().x, spot.startChunk().z).getStartForStructure(site) != null;
     }
 

@@ -37,12 +37,12 @@ public final class HunterVillageDesigns
     {
         public ResourceLocation template()
         {
-            return new ResourceLocation(Dross.MODID, "hunter_village/" + id);
+            return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "hunter_village/" + id);
         }
 
         public ResourceLocation decorTemplate()
         {
-            return new ResourceLocation(Dross.MODID, "hunter_village/" + id + "_decor");
+            return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "hunter_village/" + id + "_decor");
         }
 
         /** Each decoration's box (the template's own coordinates, layer 0 at the bottom). */

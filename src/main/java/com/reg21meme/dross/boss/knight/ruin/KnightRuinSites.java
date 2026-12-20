@@ -71,7 +71,7 @@ public final class KnightRuinSites
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** The structure set that places the ruins ({@code data/dross/worldgen/structure_set/knight_ruin.json}). */
-    public static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, new ResourceLocation(Dross.MODID, "knight_ruin"));
+    public static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "knight_ruin"));
 
     /** The ruins' own salt (the seed's choices of patch, spot, way and layout). */
     private static final long SALT = 0x4B6E52756E733131L;

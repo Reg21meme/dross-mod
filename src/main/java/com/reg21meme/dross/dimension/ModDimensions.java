@@ -19,7 +19,7 @@ public final class ModDimensions
 {
     /** The Dross dimension itself (dross:dross). Used by the portal to teleport players. */
     public static final ResourceKey<Level> DROSS_LEVEL =
-            ResourceKey.create(Registries.DIMENSION, new ResourceLocation(Dross.MODID, "dross"));
+            ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "dross"));
 
     private ModDimensions() {}
 }

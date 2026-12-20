@@ -48,7 +48,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.io.InputStream;
@@ -81,7 +81,7 @@ import java.util.function.Consumer;
  * </ul>
  */
 @GameTestHolder(TraderQuestGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TraderQuestGameTest
 {
@@ -113,7 +113,7 @@ public final class TraderQuestGameTest
             return;
         }
         StructureTemplate template = event.getServer().getStructureManager()
-                .getOrCreate(new ResourceLocation(NAMESPACE, ColossusGameTest.ARENA));
+                .getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, ColossusGameTest.ARENA));
         template.load(event.getServer().registryAccess().lookupOrThrow(Registries.BLOCK),
                 ColossusGameTest.floorTemplate(17, 17));
     }
@@ -421,23 +421,23 @@ public final class TraderQuestGameTest
             String parent = DrossAdvancements.WEATHERED_LETTER;
             for (String id : List.of(DrossAdvancements.KNIGHTFALL, DrossAdvancements.PORTAL_ORB, DrossAdvancements.ENTERED_THE_DROSS))
             {
-                Advancement advancement = advancements.getAdvancement(new ResourceLocation(Dross.MODID, id));
+                Advancement advancement = advancements.getAdvancement(ResourceLocation.fromNamespaceAndPath(Dross.MODID, id));
                 expect(advancement != null, "the advancement dross:" + id + " doesn't exist");
-                expect(advancement.getParent() != null && advancement.getParent().getId().equals(new ResourceLocation(Dross.MODID, parent)),
+                expect(advancement.getParent() != null && advancement.getParent().getId().equals(ResourceLocation.fromNamespaceAndPath(Dross.MODID, parent)),
                         "dross:" + id + "'s parent should be dross:" + parent + ", but it's "
                                 + (advancement.getParent() == null ? "none" : advancement.getParent().getId()));
                 parent = id;
             }
             for (String gone : List.of("proven_worthy", "keymaster"))
             {
-                expect(advancements.getAdvancement(new ResourceLocation(Dross.MODID, gone)) == null, "dross:" + gone + " should be gone");
+                expect(advancements.getAdvancement(ResourceLocation.fromNamespaceAndPath(Dross.MODID, gone)) == null, "dross:" + gone + " should be gone");
             }
 
             // The Portal Orb in, the Rift Key and the Dross Compass out; the orb fireproof, one to a stack, never despawning.
-            expect(BuiltInRegistries.ITEM.containsKey(new ResourceLocation(Dross.MODID, "portal_orb")), "dross:portal_orb isn't registered");
+            expect(BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "portal_orb")), "dross:portal_orb isn't registered");
             for (String gone : List.of("rift_key", "dross_compass"))
             {
-                expect(!BuiltInRegistries.ITEM.containsKey(new ResourceLocation(Dross.MODID, gone)), "dross:" + gone + " should be gone");
+                expect(!BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, gone)), "dross:" + gone + " should be gone");
             }
             ItemStack orb = new ItemStack(ModItems.PORTAL_ORB.get());
             expect(orb.getMaxStackSize() == 1 && ModItems.PORTAL_ORB.get().isFireResistant()

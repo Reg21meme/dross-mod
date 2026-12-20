@@ -34,7 +34,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.HashMap;
 import java.util.List;
@@ -54,7 +54,7 @@ import java.util.Map;
  * village pair's chase has its leash, and a foe who gets away is let go (they don't vanish).
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class HuntsmanFightGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

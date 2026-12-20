@@ -29,13 +29,13 @@ import javax.annotation.Nullable;
  */
 public class KnightAnchorRenderer extends GeoEntityRenderer<KnightAnchor>
 {
-    private static final ResourceLocation GEO = new ResourceLocation(Dross.MODID, "geo/entity/knightmob/wreck_anchor.geo.json");
-    private static final ResourceLocation TEX = new ResourceLocation(Dross.MODID, "textures/entity/knightmob/wreck_anchor.png");
-    private static final ResourceLocation GLOW = new ResourceLocation(Dross.MODID,
+    private static final ResourceLocation GEO = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/knightmob/wreck_anchor.geo.json");
+    private static final ResourceLocation TEX = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/knightmob/wreck_anchor.png");
+    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "textures/entity/knightmob/wreck_anchor_glow.png");
-    private static final ResourceLocation ANIM = new ResourceLocation(Dross.MODID,
+    private static final ResourceLocation ANIM = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/knightmob/wreck_anchor.animation.json");
-    private static final ResourceLocation CHAIN = new ResourceLocation("minecraft", "textures/block/chain.png");
+    private static final ResourceLocation CHAIN = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/chain.png");
     /** The chain's width (blocks) and the share of its texture across that is the links. */
     private static final float CHAIN_WIDTH = 0.19F;
     private static final float CHAIN_U = 3.0F / 16.0F;

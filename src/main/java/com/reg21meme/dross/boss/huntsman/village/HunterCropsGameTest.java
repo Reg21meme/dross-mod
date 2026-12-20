@@ -28,7 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ import java.util.List;
  * but not stone; Rimeberries breed Rimehorns, Snow Lichen breeds moose (a bull and a cow).
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class HunterCropsGameTest
 {
     /** Where the tests build: far from spawn and the other tests, in the air. */

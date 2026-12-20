@@ -9,7 +9,7 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.InputStream;
@@ -25,7 +25,7 @@ import java.util.List;
  * ({@link ElementalKnight#knightSound}) is one of them.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class KnightSoundsGameTest
 {
     /** The sounds {@link ElementalKnight}, {@link KnightAnchor} and {@link KnightFireball} play, by knight. */
@@ -65,7 +65,7 @@ public final class KnightSoundsGameTest
         List<String> problems = new ArrayList<>();
         for (KnightSounds.Sound sound : KnightSounds.ALL)
         {
-            if (!ForgeRegistries.SOUND_EVENTS.containsKey(new ResourceLocation(Dross.MODID, sound.event())))
+            if (!ForgeRegistries.SOUND_EVENTS.containsKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, sound.event())))
             {
                 problems.add(sound.event() + " isn't registered");
             }

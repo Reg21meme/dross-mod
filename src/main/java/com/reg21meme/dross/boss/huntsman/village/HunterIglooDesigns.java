@@ -26,7 +26,7 @@ public final class HunterIglooDesigns
     {
         public ResourceLocation template()
         {
-            return new ResourceLocation(Dross.MODID, "hunter_igloo/" + id);
+            return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "hunter_igloo/" + id);
         }
 
         public BlockPos probe()
@@ -40,7 +40,7 @@ public final class HunterIglooDesigns
     {
         public ResourceLocation template()
         {
-            return new ResourceLocation(Dross.MODID, "hunter_decor/" + id);
+            return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "hunter_decor/" + id);
         }
     }
 

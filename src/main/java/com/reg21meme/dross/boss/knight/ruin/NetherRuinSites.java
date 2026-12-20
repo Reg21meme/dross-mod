@@ -77,9 +77,9 @@ public final class NetherRuinSites
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** The structure set that places them ({@code data/dross/worldgen/structure_set/nether_knight_ruin.json}). */
-    public static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, new ResourceLocation(Dross.MODID, "nether_knight_ruin"));
+    public static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "nether_knight_ruin"));
     /** Their structure ({@code data/dross/worldgen/structure/nether_knight_ruin.json}). */
-    public static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(Dross.MODID, "nether_knight_ruin"));
+    public static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "nether_knight_ruin"));
 
     /** The Nether ruins' own salt (the seed's choices of spot, floor, layout and way in). */
     private static final long SALT = 0x4E65746865725275L;

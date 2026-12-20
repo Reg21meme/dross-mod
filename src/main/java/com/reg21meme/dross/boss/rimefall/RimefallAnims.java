@@ -2,8 +2,8 @@ package com.reg21meme.dross.boss.rimefall;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.List;
 
@@ -65,7 +65,7 @@ public final class RimefallAnims
     }
 
     /** Plays a gait at the speed that matches {@code speed} (blocks a second). */
-    public static <T extends software.bernie.geckolib.core.animatable.GeoAnimatable> void matchSpeed(
+    public static <T extends software.bernie.geckolib.animatable.GeoAnimatable> void matchSpeed(
             AnimationController<T> controller, Anim gait, double speed)
     {
         controller.setAnimationSpeed(gait.speed() > 0 ? Mth.clamp(speed / gait.speed(), MIN_SPEEDUP, MAX_SPEEDUP) : 1.0D);

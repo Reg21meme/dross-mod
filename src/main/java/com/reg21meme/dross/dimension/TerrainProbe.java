@@ -57,7 +57,7 @@ final class TerrainProbe
         this.randomState = randomState;
         this.biomeSource = noise.getBiomeSource();
         this.sampler = randomState.sampler();
-        this.height = wired(new ResourceLocation(Dross.MODID, "terrain/height"));
+        this.height = wired(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "terrain/height"));
     }
 
     /** The terrain of a world with this seed (not necessarily the running world's). */
@@ -96,7 +96,7 @@ final class TerrainProbe
     /** A 2D density function of the Dross's terrain ({@code dross:<path>}), wired to this seed, ready to {@link #at}. */
     DensityFunction function(String path)
     {
-        return wired(new ResourceLocation(Dross.MODID, path));
+        return wired(ResourceLocation.fromNamespaceAndPath(Dross.MODID, path));
     }
 
     /** The value of a 2D function from {@link #function} at a column. */

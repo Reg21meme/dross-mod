@@ -13,7 +13,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless checks of the Emberdactyl's boss bar ({@code /dross showcase bossbars emberdactyl}): both looks of the user's
@@ -22,7 +22,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
  * shown again.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class EmberdactylBarShowcaseGameTest
 {
     private EmberdactylBarShowcaseGameTest() {}

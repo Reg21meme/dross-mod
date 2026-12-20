@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -47,7 +47,7 @@ import org.slf4j.Logger;
  * It uses world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and its own batch.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class SteppedFitGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -273,7 +273,7 @@ public final class SteppedFitGameTest
         var features = dross.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
         for (Grow tree : FOREST)
         {
-            ResourceKey<ConfiguredFeature<?, ?>> key = ResourceKey.create(Registries.CONFIGURED_FEATURE, new ResourceLocation("minecraft", tree.feature()));
+            ResourceKey<ConfiguredFeature<?, ?>> key = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("minecraft", tree.feature()));
             Holder<ConfiguredFeature<?, ?>> feature = features.getHolder(key)
                     .orElseThrow(() -> new GameTestAssertException("there's no configured feature " + key.location()));
             BlockPos base = a.at(tree.fx(), a.ground + natural(tree.fx(), tree.fz()) + 1, tree.fz());

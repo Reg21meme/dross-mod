@@ -59,11 +59,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -203,13 +203,13 @@ public class ElementalKnight extends Monster implements GeoEntity
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ACTION, -1);
-        this.entityData.define(DATA_ACTION_COUNT, 0);
-        this.entityData.define(DATA_SHOWCASE, false);
-        this.entityData.define(DATA_ANCHOR_OUT, false);
+        super.defineSynchedData(builder);
+        builder.define(DATA_ACTION, -1);
+        builder.define(DATA_ACTION_COUNT, 0);
+        builder.define(DATA_SHOWCASE, false);
+        builder.define(DATA_ANCHOR_OUT, false);
     }
 
     @Override
@@ -578,7 +578,7 @@ public class ElementalKnight extends Monster implements GeoEntity
                     for (LivingEntity hit : this.strike(KnightTuning.HAMMER_ARC, KnightTuning.HAMMER_REACH,
                             KnightTuning.HAMMER_DAMAGE, KnightTuning.HAMMER_KNOCK))
                     {
-                        hit.setSecondsOnFire(KnightTuning.HAMMER_FIRE_SECONDS);
+                        hit.igniteForSeconds(KnightTuning.HAMMER_FIRE_SECONDS);
                     }
                     this.hammerFire(level);
                 }
@@ -877,7 +877,7 @@ public class ElementalKnight extends Monster implements GeoEntity
             double d = Math.sqrt(hit.distanceToSqr(at.x, hit.getY(), at.z));
             float share = 1.0F - 0.5F * (float) Mth.clamp(d / r, 0.0D, 1.0D);
             this.hurtFoe(hit, KnightTuning.SLAM_DAMAGE * share);
-            hit.setSecondsOnFire(KnightTuning.SLAM_FIRE_SECONDS);
+            hit.igniteForSeconds(KnightTuning.SLAM_FIRE_SECONDS);
             hit.knockback(KnightTuning.SLAM_KNOCK * share, at.x - hit.getX(), at.z - hit.getZ());
             this.launch(hit, KnightTuning.SLAM_LAUNCH * share);
         }
@@ -1392,7 +1392,7 @@ public class ElementalKnight extends Monster implements GeoEntity
         String id = KnightSounds.event(kind, name);
         RegistryObject<SoundEvent> sound = ModSounds.KNIGHT_SOUNDS.get(id);
         return sound != null && sound.isPresent() ? sound.get()
-                : SoundEvent.createVariableRangeEvent(new ResourceLocation(Dross.MODID, id));
+                : SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Dross.MODID, id));
     }
 
     /** The wind-up sound at the start of the move going on (a heavy blow's build-up), or null if it has none. */

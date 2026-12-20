@@ -13,7 +13,7 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import java.util.concurrent.CompletableFuture;
  * <pre>.\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_speed -PgameTestWorld=&lt;a new folder&gt; --console=plain</pre>
  */
 @GameTestHolder(BossSitesSpeedGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class VillageFitProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

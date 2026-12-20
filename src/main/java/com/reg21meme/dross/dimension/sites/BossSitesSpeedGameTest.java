@@ -38,7 +38,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -62,7 +62,7 @@ import org.slf4j.Logger;
  * </ol>
  */
 @GameTestHolder(BossSitesSpeedGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BossSitesSpeedGameTest
 {
@@ -71,7 +71,7 @@ public final class BossSitesSpeedGameTest
     /** The probe's own GameTest namespace (so the normal run, which runs only "dross", leaves it out). */
     public static final String NAMESPACE = "dross_speed";
     private static final String EMPTY = "empty";
-    private static final ResourceLocation EMPTY_ID = new ResourceLocation(NAMESPACE, EMPTY);
+    private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY);
     /** The distances asked about (blocks from the hub). */
     private static final int[] DISTANCES = {2_000, 5_000, 8_000, 12_000};
     /** Samples timed for the sampling cost. */

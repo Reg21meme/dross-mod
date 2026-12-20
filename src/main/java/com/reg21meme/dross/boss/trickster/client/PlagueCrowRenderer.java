@@ -36,7 +36,7 @@ public class PlagueCrowRenderer extends GeoEntityRenderer<PlagueCrow>
 
     private static ResourceLocation file(String folder, String end)
     {
-        return new ResourceLocation(Dross.MODID, folder + TricksterAnims.CROW_MODEL + end);
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, folder + TricksterAnims.CROW_MODEL + end);
     }
 
     public PlagueCrowRenderer(EntityRendererProvider.Context context)

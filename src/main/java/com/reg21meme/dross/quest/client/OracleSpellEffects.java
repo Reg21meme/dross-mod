@@ -61,8 +61,8 @@ import static com.reg21meme.dross.quest.oracle.OracleSpellTuning.*;
 @Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class OracleSpellEffects
 {
-    private static final ResourceLocation CIRCLE = new ResourceLocation(Dross.MODID, "textures/effect/oracle_spell_circle.png");
-    private static final ResourceLocation RING = new ResourceLocation(Dross.MODID, "textures/effect/oracle_spell_ring.png");
+    private static final ResourceLocation CIRCLE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/effect/oracle_spell_circle.png");
+    private static final ResourceLocation RING = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/effect/oracle_spell_ring.png");
     /** The flash and the rings are drawn with this many segments round. */
     private static final int SEGMENTS = 40;
     /** Knots of light running up the beam at once. */

@@ -101,10 +101,10 @@ public class CinderHermit extends CinderMob
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_HIDDEN, false);
+        super.defineSynchedData(builder);
+        builder.define(DATA_HIDDEN, false);
     }
 
     // ---------------------------------------------------------------- its shell

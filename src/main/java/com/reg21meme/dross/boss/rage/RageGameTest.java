@@ -45,7 +45,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -106,7 +106,7 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  * </ul>
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class RageGameTest
 {
     /** The longest a team fight may take to finish (ticks). */

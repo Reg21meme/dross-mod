@@ -75,7 +75,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -111,7 +111,7 @@ import org.slf4j.Logger;
  * and a watchdog sequence fails the test with it ({@link Run#watch}).
  */
 @GameTestHolder(DrossHubGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DrossHubGameTest
 {
@@ -120,7 +120,7 @@ public final class DrossHubGameTest
     private static final Logger LOGGER = LogUtils.getLogger();
     /** The tests' own empty template (a block of air), made when the test server starts. */
     private static final String EMPTY = "hub_test_empty";
-    private static final ResourceLocation EMPTY_ID = new ResourceLocation(NAMESPACE, EMPTY);
+    private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY);
     private static final String BATCH = "dross_hub";
     private static final String RELOAD_BATCH = "dross_hub_reload";
     private static final String RELIGHT_BATCH = "dross_hub_relight";
@@ -311,7 +311,7 @@ public final class DrossHubGameTest
         expect(problems, camp != null && layout.restSpots().equals(List.of(camp.mentor(), camp.student())),
                 "the rest spots " + layout.restSpots() + " aren't the camp's");
         Structure hub = run.dross.registryAccess().registryOrThrow(Registries.STRUCTURE)
-                .get(new ResourceLocation(Dross.MODID, "dross_hub"));
+                .get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "dross_hub"));
         ChunkPos middle = new ChunkPos(DrossHub.spireCenter(g));
         expect(problems, hub != null && run.dross.getChunk(middle.x, middle.z).getStartForStructure(hub) != null,
                 "there's no dross:dross_hub structure start in the spire's middle chunk " + middle);
@@ -337,7 +337,7 @@ public final class DrossHubGameTest
         var spire = DrossHub.spire();
         Map<BlockPos, BlockState> spireBlocks = templateBlocks(dross, spire.template(),
                 center.offset(-spire.width() / 2, -spire.groundLayer(), -spire.depth() / 2), new BlockPos(spire.width() / 2, 0, spire.depth() / 2));
-        Map<BlockPos, BlockState> campBlocks = templateBlocks(dross, new ResourceLocation(Dross.MODID, HubCamp.hubCamp().template()),
+        Map<BlockPos, BlockState> campBlocks = templateBlocks(dross, ResourceLocation.fromNamespaceAndPath(Dross.MODID, HubCamp.hubCamp().template()),
                 HubCamp.origin(center), HubCamp.pivot());
         List<BlockPos> opening = openingCells(layout.exit());
         spireBlocks.keySet().removeAll(campBlocks.keySet()); // the camp goes on over the spire
@@ -1189,7 +1189,7 @@ public final class DrossHubGameTest
     /** True if the chunk holding the spire's middle has the hub's structure start. */
     private static boolean madeWithTheLand(ServerLevel dross, ChunkPos middle)
     {
-        Structure hub = dross.registryAccess().registryOrThrow(Registries.STRUCTURE).get(new ResourceLocation(Dross.MODID, "dross_hub"));
+        Structure hub = dross.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "dross_hub"));
         return hub != null && dross.getChunk(middle.x, middle.z).getStartForStructure(hub) != null;
     }
     // ---------------------------------------------------------------------------------------------

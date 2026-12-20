@@ -65,9 +65,9 @@ public class KnightFireball extends BossProjectile implements ItemSupplier
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        this.entityData.define(DATA_GREAT, false);
+        builder.define(DATA_GREAT, false);
     }
 
     @Override
@@ -129,7 +129,7 @@ public class KnightFireball extends BossProjectile implements ItemSupplier
         else if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity living)
         {
             living.hurt(ElementalKnight.typed(level, DamageTypes.MOB_PROJECTILE, this, owner), KnightTuning.FIREBALL_DAMAGE);
-            living.setSecondsOnFire(KnightTuning.FIREBALL_FIRE_SECONDS);
+            living.igniteForSeconds(KnightTuning.FIREBALL_FIRE_SECONDS);
             level.sendParticles(ParticleTypes.FLAME, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, 12,
                     0.25D, 0.25D, 0.25D, 0.05D);
         }
@@ -161,7 +161,7 @@ public class KnightFireball extends BossProjectile implements ItemSupplier
                 continue;
             }
             living.hurt(ElementalKnight.typed(level, DamageTypes.MOB_PROJECTILE, this, owner), KnightTuning.FIREBALL_SPLASH_DAMAGE);
-            living.setSecondsOnFire(KnightTuning.FIREBALL_FIRE_SECONDS);
+            living.igniteForSeconds(KnightTuning.FIREBALL_FIRE_SECONDS);
         }
     }
 
@@ -186,7 +186,7 @@ public class KnightFireball extends BossProjectile implements ItemSupplier
             }
             float share = 1.0F - 0.5F * (float) (d / r);
             living.hurt(ElementalKnight.typed(level, DamageTypes.EXPLOSION, this, owner), KnightTuning.GREAT_DAMAGE * share);
-            living.setSecondsOnFire(KnightTuning.GREAT_FIRE_SECONDS);
+            living.igniteForSeconds(KnightTuning.GREAT_FIRE_SECONDS);
             Vec3 away = living.position().subtract(at).multiply(1.0D, 0.0D, 1.0D);
             away = away.lengthSqr() < 1.0E-4D ? new Vec3(1.0D, 0.0D, 0.0D) : away.normalize();
             living.knockback(KnightTuning.GREAT_KNOCK * share, -away.x, -away.z);

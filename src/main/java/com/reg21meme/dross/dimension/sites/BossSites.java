@@ -224,7 +224,7 @@ public final class BossSites
 
     private static ResourceLocation id(String path)
     {
-        return new ResourceLocation(Dross.MODID, path);
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, path);
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -21,7 +21,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public final class RageWandClient
 {
     /** The item model property the overrides read. */
-    public static final ResourceLocation TEAM_PROPERTY = new ResourceLocation(Dross.MODID, "rage_team");
+    public static final ResourceLocation TEAM_PROPERTY = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rage_team");
 
     private RageWandClient() {}
 
@@ -32,10 +32,10 @@ public final class RageWandClient
             ItemProperties.register(ModItems.RAGE_WAND.get(), TEAM_PROPERTY,
                     (stack, level, entity, seed) -> RageWandItem.teamOf(stack).modelValue());
             // the Rage Bow drawn back, like Minecraft's bow (its own "pull" and "pulling", which Minecraft gives only its bow)
-            ItemProperties.register(ModItems.RAGE_BOW.get(), new ResourceLocation("pull"), (stack, level, entity, seed) ->
+            ItemProperties.register(ModItems.RAGE_BOW.get(), ResourceLocation.parse("pull"), (stack, level, entity, seed) ->
                     entity == null || entity.getUseItem() != stack ? 0.0F
                             : (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F);
-            ItemProperties.register(ModItems.RAGE_BOW.get(), new ResourceLocation("pulling"), (stack, level, entity, seed) ->
+            ItemProperties.register(ModItems.RAGE_BOW.get(), ResourceLocation.parse("pulling"), (stack, level, entity, seed) ->
                     entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
         });
     }

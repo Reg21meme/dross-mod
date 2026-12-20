@@ -27,7 +27,7 @@ public class HuntModel<T extends HuntMob> extends GeoModel<T>
 
     private ResourceLocation file(String path)
     {
-        return this.cache.computeIfAbsent(path, p -> new ResourceLocation(Dross.MODID, p));
+        return this.cache.computeIfAbsent(path, p -> ResourceLocation.fromNamespaceAndPath(Dross.MODID, p));
     }
 
     /** A texture layer: "" (the solid parts), "_glow", "_ice" or "_iceglow". */

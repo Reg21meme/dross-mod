@@ -1,11 +1,11 @@
 package com.reg21meme.dross.boss.huntsman;
 
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animatable.model.CoreGeoModel;
-import software.bernie.geckolib.core.animation.Animation;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.state.BoneSnapshot;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.animation.Animation;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.state.BoneSnapshot;
 
 import java.util.Map;
 import java.util.function.ToDoubleBiFunction;
@@ -40,7 +40,7 @@ final class HuntController<T extends HuntMob> extends AnimationController<T>
     }
 
     @Override
-    public void process(CoreGeoModel<T> model, AnimationState<T> state, Map<String, CoreGeoBone> bones,
+    public void process(GeoModel<T> model, AnimationState<T> state, Map<String, GeoBone> bones,
                         Map<String, BoneSnapshot> snapshots, double seekTime, boolean crashWhenCantFindBone)
     {
         this.now = this.animatable.level().getGameTime() + state.getPartialTick();

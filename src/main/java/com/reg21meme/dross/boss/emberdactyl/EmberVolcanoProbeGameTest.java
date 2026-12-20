@@ -25,7 +25,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -44,14 +44,14 @@ import java.util.List;
  * path. {@code tools/fire/volcano_preview.py} draws the previews from it.
  */
 @GameTestHolder(EmberVolcanoProbeGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = "dross", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class EmberVolcanoProbeGameTest
 {
     static final String NAMESPACE = "dross_volcano";
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String EMPTY = "empty";
-    private static final ResourceLocation EMPTY_ID = new ResourceLocation(NAMESPACE, EMPTY);
+    private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY);
     private static final int PROBE_X = 9000;
     private static final int PROBE_Z = 9000;
     /** The flat plain reaches this far past the volcano's plan, this deep. */

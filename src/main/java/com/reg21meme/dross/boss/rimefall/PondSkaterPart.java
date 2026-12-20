@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.rimefall;
 
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -27,7 +28,7 @@ public class PondSkaterPart extends PartEntity<PondSkater>
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
     }
 

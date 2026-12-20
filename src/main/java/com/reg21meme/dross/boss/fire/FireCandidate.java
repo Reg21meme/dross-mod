@@ -28,12 +28,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -121,12 +121,12 @@ public class FireCandidate extends PathfinderMob implements GeoEntity
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_DESIGN, 1);
-        this.entityData.define(DATA_ANIM, "");
-        this.entityData.define(DATA_ANIM_COUNT, 0);
+        super.defineSynchedData(builder);
+        builder.define(DATA_DESIGN, 1);
+        builder.define(DATA_ANIM, "");
+        builder.define(DATA_ANIM_COUNT, 0);
     }
 
     /** The design it shows. Works on both sides. */
@@ -212,7 +212,7 @@ public class FireCandidate extends PathfinderMob implements GeoEntity
             if (cue.tick() == at)
             {
                 SoundEvent sound = SOUNDS.computeIfAbsent(this.versionOf(cue.event()), event ->
-                        SoundEvent.createVariableRangeEvent(new ResourceLocation(Dross.MODID, event)));
+                        SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Dross.MODID, event)));
                 this.level().playSound(null, this.getX(), this.getY() + this.getBbHeight() / 2.0D, this.getZ(), sound,
                         SoundSource.HOSTILE, this.cueVolume(mob, cue.event()), 1.0F);
             }

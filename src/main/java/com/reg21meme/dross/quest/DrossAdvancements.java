@@ -128,7 +128,7 @@ public final class DrossAdvancements
 
     private static Advancement find(ServerPlayer player, String id)
     {
-        ResourceLocation location = new ResourceLocation(Dross.MODID, id);
+        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(Dross.MODID, id);
         Advancement advancement = player.server.getAdvancements().getAdvancement(location);
         if (advancement == null)
         {

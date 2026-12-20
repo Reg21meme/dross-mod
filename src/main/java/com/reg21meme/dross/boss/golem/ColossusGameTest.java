@@ -48,7 +48,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -91,13 +91,13 @@ import java.util.function.Consumer;
  * ({@link #waitForArena}): far from spawn a test can start before its chunks are ready.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class ColossusGameTest
 {
     /** The arena: a flat floor under a roof, made in memory when the server starts (no structure file needed). */
     public static final String ARENA = "colossus_test_arena";
-    private static final ResourceLocation ARENA_ID = new ResourceLocation(Dross.MODID, ARENA);
+    private static final ResourceLocation ARENA_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, ARENA);
     /** Arena width and depth (blocks), and height (floor included): room for the 4 x 5 Colossus. */
     static final int ARENA_SIZE = 17;
     static final int ARENA_HEIGHT = 10;

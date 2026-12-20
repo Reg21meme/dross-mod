@@ -27,12 +27,12 @@ public class KnightMobModel extends GeoModel<ElementalKnight>
     public static Files files(KnightKind kind)
     {
         return FILES.computeIfAbsent(kind, k -> new Files(
-                new ResourceLocation(Dross.MODID, "geo/entity/knightmob/" + k.model + ".geo.json"),
-                new ResourceLocation(Dross.MODID, "animations/entity/knightmob/" + k.model + ".animation.json"),
-                new ResourceLocation(Dross.MODID, "textures/entity/knightmob/" + k.model + ".png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/knightmob/" + k.model + "_glow.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/knightmob/" + k.model + "_ice.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/knightmob/" + k.model + "_iceglow.png")));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/knightmob/" + k.model + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/knightmob/" + k.model + ".animation.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/knightmob/" + k.model + ".png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/knightmob/" + k.model + "_glow.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/knightmob/" + k.model + "_ice.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/knightmob/" + k.model + "_iceglow.png")));
     }
 
     @Override

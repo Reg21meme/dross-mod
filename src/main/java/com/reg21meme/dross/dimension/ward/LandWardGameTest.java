@@ -38,7 +38,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,7 +61,7 @@ import java.util.UUID;
  * </ul>
  */
 @GameTestHolder(LandWardGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class LandWardGameTest
 {
@@ -95,7 +95,7 @@ public final class LandWardGameTest
             return;
         }
         StructureTemplate template = event.getServer().getStructureManager()
-                .getOrCreate(new ResourceLocation(NAMESPACE, PortalSiteGameTest.EMPTY));
+                .getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, PortalSiteGameTest.EMPTY));
         CompoundTag tag = new CompoundTag();
         tag.put("size", ints(1, 1, 1));
         ListTag palette = new ListTag();

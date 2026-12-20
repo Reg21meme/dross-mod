@@ -5,8 +5,8 @@ import com.reg21meme.dross.boss.golem.CinderColossus;
 import com.reg21meme.dross.boss.golem.GolemAction;
 import com.reg21meme.dross.boss.golem.GolemDesigns;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.HashMap;
@@ -34,13 +34,13 @@ public class CinderColossusModel extends GeoModel<CinderColossus>
     {
         String id = golem.getDesign().id();
         return FILES.computeIfAbsent(id, key -> new Files(
-                new ResourceLocation(Dross.MODID, "geo/entity/cinder_colossus/" + key + ".geo.json"),
-                new ResourceLocation(Dross.MODID, "animations/entity/cinder_colossus/" + key + ".animation.json"),
-                new ResourceLocation(Dross.MODID, "textures/entity/cinder_colossus/" + key + ".png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_glow.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_flow.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_statue.png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_cracks.png")));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/cinder_colossus/" + key + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/cinder_colossus/" + key + ".animation.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/cinder_colossus/" + key + ".png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_glow.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_flow.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_statue.png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/cinder_colossus/" + key + "_cracks.png")));
     }
 
     @Override
@@ -86,7 +86,7 @@ public class CinderColossusModel extends GeoModel<CinderColossus>
             {
                 continue;
             }
-            CoreGeoBone bone = this.getAnimationProcessor().getBone(plate.bone());
+            GeoBone bone = this.getAnimationProcessor().getBone(plate.bone());
             if (bone == null)
             {
                 continue;

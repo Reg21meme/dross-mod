@@ -46,7 +46,7 @@ public final class RimefallAreas
 {
     /** The big lake's structure ({@code data/dross/worldgen/structure/rimefall_lake.json}, written by worldgen.py). */
     public static final ResourceKey<Structure> LAKE_STRUCTURE = ResourceKey.create(Registries.STRUCTURE,
-            new ResourceLocation(Dross.MODID, "rimefall_lake"));
+            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rimefall_lake"));
 
     private RimefallAreas() {}
 

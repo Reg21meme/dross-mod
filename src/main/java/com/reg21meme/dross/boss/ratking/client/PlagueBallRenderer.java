@@ -21,11 +21,11 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  */
 public class PlagueBallRenderer extends GeoEntityRenderer<PlagueBall>
 {
-    private static final ResourceLocation MODEL = new ResourceLocation(Dross.MODID, "geo/entity/plague_ball/plague_ball.geo.json");
-    private static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
+    private static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/plague_ball/plague_ball.geo.json");
+    private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/plague_ball/plague_ball.animation.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/entity/plague_ball/plague_ball.png");
-    private static final ResourceLocation GLOW = new ResourceLocation(Dross.MODID, "textures/entity/plague_ball/plague_ball_glow.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/plague_ball/plague_ball.png");
+    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/plague_ball/plague_ball_glow.png");
     /** Its shadow (blocks). */
     private static final float SHADOW_RADIUS = 0.25F;
 

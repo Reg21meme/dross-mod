@@ -65,7 +65,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -90,7 +90,7 @@ import org.slf4j.Logger;
  * Wastes, Blightwood, Rimefall, Gravecrags, and the removed Nether Scar's four blocks) are tested in {@link BiomeBlocksGameTest}.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TerrainBlocksGameTest
 {
@@ -102,7 +102,7 @@ public final class TerrainBlocksGameTest
 
     /** The arena: a Silvermoss floor with air above, made in memory when the server starts. */
     static final String ARENA = "dross_terrain_arena";
-    private static final ResourceLocation ARENA_ID = new ResourceLocation(Dross.MODID, ARENA);
+    private static final ResourceLocation ARENA_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, ARENA);
     /** Width and depth (blocks): room for a great silverwood's canopy and branches all round. */
     static final int ARENA_SIZE = 31;
     /** Height (blocks, floor included): a great silverwood is up to 28 blocks tall, plus its canopy. */

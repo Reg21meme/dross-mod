@@ -67,7 +67,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -96,7 +96,7 @@ import org.slf4j.Logger;
  * and a watchdog sequence fails the test with it ({@link Run#watch}).
  */
 @GameTestHolder(PortalSiteGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class PortalSiteGameTest
 {
@@ -159,10 +159,10 @@ public final class PortalSiteGameTest
             return;
         }
         MinecraftServer server = event.getServer();
-        registerEmpty(server, new ResourceLocation(Dross.MODID, EMPTY));
+        registerEmpty(server, ResourceLocation.fromNamespaceAndPath(Dross.MODID, EMPTY));
         if (!NAMESPACE.equals(Dross.MODID))
         {
-            registerEmpty(server, new ResourceLocation(NAMESPACE, EMPTY));
+            registerEmpty(server, ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY));
         }
         ServerLevel overworld = server.overworld();
         AtStart.available = SiteFinder.available(overworld);

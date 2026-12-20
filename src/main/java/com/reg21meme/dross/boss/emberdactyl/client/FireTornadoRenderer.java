@@ -22,10 +22,10 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  */
 public class FireTornadoRenderer extends GeoEntityRenderer<FireTornado>
 {
-    private static final ResourceLocation MODEL = new ResourceLocation(Dross.MODID, "geo/entity/fire/firestorma.geo.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/entity/fire/firestorma.png");
-    private static final ResourceLocation GLOW = new ResourceLocation(Dross.MODID, "textures/entity/fire/firestorma_glow.png");
-    private static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID, "animations/entity/fire/candidate.animation.json");
+    private static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/fire/firestorma.geo.json");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/fire/firestorma.png");
+    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/fire/firestorma_glow.png");
+    private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/fire/candidate.animation.json");
     /** Degrees a tick it spins. */
     private static final float SPIN = 24.0F;
 

@@ -26,6 +26,6 @@ public final class DrossTreeFeatures
 
     private static ResourceKey<ConfiguredFeature<?, ?>> key(String name)
     {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, new ResourceLocation(Dross.MODID, name));
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, name));
     }
 }

@@ -48,7 +48,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -77,7 +77,7 @@ import org.slf4j.Logger;
  * Nothing is added to the world: the pass only asks Minecraft's spawning rules where a mob would go.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class DrossSpawnsGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

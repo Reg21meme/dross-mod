@@ -2,7 +2,7 @@ package com.reg21meme.dross.boss.huntsman.trophy.client;
 
 import com.reg21meme.dross.Dross;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.model.GeoModel;
 
 /**
@@ -15,9 +15,9 @@ import software.bernie.geckolib.model.GeoModel;
  */
 public class HuntsmanTrophyGeoModel<T extends GeoAnimatable> extends GeoModel<T>
 {
-    public static final ResourceLocation BLOCK_MODEL = new ResourceLocation(Dross.MODID, "geo/block/huntsman_trophy.geo.json");
-    public static final ResourceLocation ITEM_MODEL = new ResourceLocation(Dross.MODID, "geo/item/huntsman_trophy.geo.json");
-    public static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID, "animations/block/huntsman_trophy.animation.json");
+    public static final ResourceLocation BLOCK_MODEL = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/block/huntsman_trophy.geo.json");
+    public static final ResourceLocation ITEM_MODEL = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/item/huntsman_trophy.geo.json");
+    public static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/block/huntsman_trophy.animation.json");
     /** The trophy's textures: the solid parts, their glow, the clear ice and the ice's own glow. */
     public static final ResourceLocation TEXTURE = texture("");
     public static final ResourceLocation GLOW = texture("_glow");
@@ -26,7 +26,7 @@ public class HuntsmanTrophyGeoModel<T extends GeoAnimatable> extends GeoModel<T>
 
     private static ResourceLocation texture(String suffix)
     {
-        return new ResourceLocation(Dross.MODID, "textures/block/huntsman_trophy/huntsman_trophy" + suffix + ".png");
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/block/huntsman_trophy/huntsman_trophy" + suffix + ".png");
     }
 
     private final ResourceLocation model;

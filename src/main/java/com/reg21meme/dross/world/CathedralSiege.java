@@ -223,7 +223,7 @@ public final class CathedralSiege
             return false;
         }
         Structure site = overworld.registryAccess().registryOrThrow(Registries.STRUCTURE)
-                .get(new ResourceLocation(Dross.MODID, "portal_site"));
+                .get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "portal_site"));
         built = site != null && chunk.getStartForStructure(site) != null;
         if (!built)
         {

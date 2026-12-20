@@ -63,10 +63,10 @@ public class LavaGolem extends GolemMinion
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FUSE, ColossusTuning.LAVA_GOLEM_FUSE_TICKS);
+        super.defineSynchedData(builder);
+        builder.define(DATA_FUSE, ColossusTuning.LAVA_GOLEM_FUSE_TICKS);
     }
 
     @Override
@@ -183,7 +183,7 @@ public class LavaGolem extends GolemMinion
             double share = 1.0D - dist / radius;
             if (victim.hurt(source, (float) (ColossusTuning.LAVA_GOLEM_BLAST_DAMAGE * (0.35D + 0.65D * share))))
             {
-                victim.setSecondsOnFire(ColossusTuning.LAVA_GOLEM_BLAST_FIRE_SECONDS);
+                victim.igniteForSeconds(ColossusTuning.LAVA_GOLEM_BLAST_FIRE_SECONDS);
             }
             Vec3 away = victim.position().subtract(this.position()).multiply(1.0D, 0.0D, 1.0D);
             away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 0.0D) : away.normalize();
@@ -206,7 +206,7 @@ public class LavaGolem extends GolemMinion
         boolean hit = super.doHurtTarget(target);
         if (hit)
         {
-            target.setSecondsOnFire(ColossusTuning.LAVA_GOLEM_FIRE_SECONDS);
+            target.igniteForSeconds(ColossusTuning.LAVA_GOLEM_FIRE_SECONDS);
         }
         return hit;
     }

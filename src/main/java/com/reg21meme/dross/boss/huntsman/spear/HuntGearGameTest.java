@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +47,7 @@ import java.util.Optional;
  * mounted skulls as blocks, and who drops a skull.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class HuntGearGameTest
 {
     private static final String ARENA = ColossusGameTest.ARENA;
@@ -78,7 +78,7 @@ public final class HuntGearGameTest
             return;
         }
         Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager()
-                .byKey(new ResourceLocation(Dross.MODID, "moonsilver_spear"));
+                .byKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "moonsilver_spear"));
         if (recipe.isEmpty() || !(recipe.get() instanceof ShapedRecipe shaped)
                 || !shaped.getResultItem(helper.getLevel().registryAccess()).is(ModItems.MOONSILVER_SPEAR.get()))
         {

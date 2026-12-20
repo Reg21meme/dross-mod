@@ -2,7 +2,7 @@ package com.reg21meme.dross.boss.trickster.trophy.client;
 
 import com.reg21meme.dross.Dross;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.function.ToIntFunction;
@@ -16,7 +16,7 @@ import java.util.function.ToIntFunction;
 public class TricksterTrophyGeoModel<T extends GeoAnimatable> extends GeoModel<T>
 {
     /** GeckoLib wants an animation file: this one is empty (the designs are baked still). */
-    public static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID, "animations/block/trickster_trophy.animation.json");
+    public static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/block/trickster_trophy.animation.json");
 
     private ToIntFunction<T> design = t -> 1;
 
@@ -30,13 +30,13 @@ public class TricksterTrophyGeoModel<T extends GeoAnimatable> extends GeoModel<T
     /** A design's model: {@code layer} "" for its solid parts, else "glow", "overlay" or "clear". */
     public static ResourceLocation model(int design, String layer)
     {
-        return new ResourceLocation(Dross.MODID, "geo/block/trickster_trophy/design_" + design + suffix(layer) + ".geo.json");
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/block/trickster_trophy/design_" + design + suffix(layer) + ".geo.json");
     }
 
     /** A design's texture for that layer. */
     public static ResourceLocation texture(int design, String layer)
     {
-        return new ResourceLocation(Dross.MODID, "textures/block/trickster_trophy/design_" + design + suffix(layer) + ".png");
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/block/trickster_trophy/design_" + design + suffix(layer) + ".png");
     }
 
     private static String suffix(String layer)

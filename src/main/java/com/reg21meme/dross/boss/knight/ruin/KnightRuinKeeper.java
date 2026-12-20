@@ -60,7 +60,7 @@ import java.util.UUID;
 public final class KnightRuinKeeper
 {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(Dross.MODID, "knight_ruin"));
+    public static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "knight_ruin"));
 
     @SubscribeEvent
     public static void onLevelLoad(LevelEvent.Load event)

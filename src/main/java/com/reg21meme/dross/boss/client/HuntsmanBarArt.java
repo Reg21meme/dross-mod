@@ -33,7 +33,7 @@ public final class HuntsmanBarArt
         }
     }
 
-    public static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/gui/huntsman_bar.png");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/gui/huntsman_bar.png");
     public static final int TEXTURE_WIDTH = 256;
     public static final int TEXTURE_HEIGHT = 512;
 

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -119,8 +119,8 @@ public final class BossChase
         for (int dy : new int[] {0, 1, -1})
         {
             pos.set(bx, by + dy, bz);
-            BlockPathTypes type = WalkNodeEvaluator.getBlockPathTypeStatic(boss.level(), pos);
-            if (type != BlockPathTypes.OPEN && type != BlockPathTypes.BLOCKED && boss.getPathfindingMalus(type) == 0.0F)
+            PathType type = WalkNodeEvaluator.getBlockPathTypeStatic(boss.level(), pos);
+            if (type != PathType.OPEN && type != PathType.BLOCKED && boss.getPathfindingMalus(type) == 0.0F)
             {
                 return true;
             }

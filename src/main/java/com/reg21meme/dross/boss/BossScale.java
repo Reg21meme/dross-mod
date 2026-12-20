@@ -132,7 +132,7 @@ public final class BossScale
         if (extraPlayers > 0)
         {
             max.addPermanentModifier(new AttributeModifier(BossRules.HEALTH_BONUS_ID, "Dross boss: more players",
-                    BossRules.HEALTH_PER_PLAYER * extraPlayers, AttributeModifier.Operation.MULTIPLY_BASE));
+                    BossRules.HEALTH_PER_PLAYER * extraPlayers, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
         boss.setHealth(share * boss.getMaxHealth());
     }

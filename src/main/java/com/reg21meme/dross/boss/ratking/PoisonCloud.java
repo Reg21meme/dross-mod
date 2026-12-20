@@ -94,9 +94,9 @@ public class PoisonCloud extends Entity
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        this.entityData.define(DATA_RADIUS, RatKingTuning.CLOUD_RADIUS);
+        builder.define(DATA_RADIUS, RatKingTuning.CLOUD_RADIUS);
     }
 
     /** How wide it is now (blocks, from its middle). */

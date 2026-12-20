@@ -40,7 +40,7 @@ import org.joml.Matrix4f;
  */
 public final class QuestMarkerRenderer
 {
-    private static final ResourceLocation SHEET = new ResourceLocation(Dross.MODID, "textures/gui/quest_markers.png");
+    private static final ResourceLocation SHEET = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/gui/quest_markers.png");
 
     // ---- The sheet's layout: the same as tools/skins/quest_markers.py (CELL_W, CELL_H, SHEET_W, SHEET_H) ----
     /** One marker's cell, in texture pixels. Column 0 the "?", 1 the "...", 2 the "!". */

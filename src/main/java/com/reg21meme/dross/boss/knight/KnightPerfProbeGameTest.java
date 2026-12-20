@@ -26,7 +26,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -41,14 +41,14 @@ import java.util.List;
  * numbers go to the log ("[knight perf probe]").
  */
 @GameTestHolder(KnightPerfProbeGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class KnightPerfProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String NAMESPACE = "dross_knight_probe";
     private static final String EMPTY = "empty";
-    private static final ResourceLocation EMPTY_ID = new ResourceLocation(NAMESPACE, EMPTY);
+    private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY);
     /** The floor's half-width (blocks) and its walls' height. */
     private static final int HALF = 22;
     private static final int WALL = 5;

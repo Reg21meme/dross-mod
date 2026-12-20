@@ -55,7 +55,7 @@ final class SiteFinder
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** The structure set that places the site ({@code data/dross/worldgen/structure_set/portal_site.json}). */
-    static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, new ResourceLocation(Dross.MODID, "portal_site"));
+    static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "portal_site"));
 
     /**
      * What the work reads: the Overworld's generator, its noise and its structure placements, and the spawn point it

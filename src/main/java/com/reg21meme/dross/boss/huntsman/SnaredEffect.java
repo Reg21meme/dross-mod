@@ -18,6 +18,6 @@ public class SnaredEffect extends MobEffect
     public SnaredEffect()
     {
         super(MobEffectCategory.HARMFUL, DrossColors.HUNTSMAN_SNARED);
-        this.addAttributeModifier(Attributes.MOVEMENT_SPEED, SPEED_ID, -1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        this.addAttributeModifier(Attributes.MOVEMENT_SPEED, SPEED_ID, -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 }

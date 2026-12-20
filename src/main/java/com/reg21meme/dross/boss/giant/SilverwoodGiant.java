@@ -52,12 +52,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -180,13 +180,13 @@ public class SilverwoodGiant extends Monster implements GeoEntity, NeutralMob
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_LOOK, GiantMoments.LOOKS.indexOf(GiantMoments.DEFAULT));
-        this.entityData.define(DATA_ACTION, -1);
-        this.entityData.define(DATA_ACTION_COUNT, 0);
-        this.entityData.define(DATA_SHOWCASE, false);
+        super.defineSynchedData(builder);
+        builder.define(DATA_LOOK, GiantMoments.LOOKS.indexOf(GiantMoments.DEFAULT));
+        builder.define(DATA_ACTION, -1);
+        builder.define(DATA_ACTION_COUNT, 0);
+        builder.define(DATA_SHOWCASE, false);
     }
 
     // ---------------------------------------------------------------- its look

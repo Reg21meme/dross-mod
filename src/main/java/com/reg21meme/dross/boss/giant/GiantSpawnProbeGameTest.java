@@ -25,7 +25,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.Map;
@@ -40,7 +40,7 @@ import java.util.UUID;
  * <pre>.\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_spawn_probe -PgameTestWorld=&lt;new folder&gt;</pre>
  */
 @GameTestHolder("dross_spawn_probe")
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = "dross", bus = net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.FORGE)
 public final class GiantSpawnProbeGameTest
 {

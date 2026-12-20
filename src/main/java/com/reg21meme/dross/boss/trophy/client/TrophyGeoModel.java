@@ -3,7 +3,7 @@ package com.reg21meme.dross.boss.trophy.client;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.trophy.TrophyModels;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.model.GeoModel;
 
 /**
@@ -14,9 +14,9 @@ import software.bernie.geckolib.model.GeoModel;
  */
 public class TrophyGeoModel<T extends GeoAnimatable> extends GeoModel<T>
 {
-    public static final ResourceLocation BLOCK_MODEL = new ResourceLocation(Dross.MODID, "geo/block/colossus_trophy.geo.json");
-    public static final ResourceLocation ITEM_MODEL = new ResourceLocation(Dross.MODID, "geo/item/colossus_trophy.geo.json");
-    public static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID, "animations/block/colossus_trophy.animation.json");
+    public static final ResourceLocation BLOCK_MODEL = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/block/colossus_trophy.geo.json");
+    public static final ResourceLocation ITEM_MODEL = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/item/colossus_trophy.geo.json");
+    public static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/block/colossus_trophy.animation.json");
     /** The boss's textures: its look, the glowing parts and the Cracking stage's cracks. */
     public static final ResourceLocation TEXTURE = boss("");
     public static final ResourceLocation GLOW = boss("_glow");
@@ -24,13 +24,13 @@ public class TrophyGeoModel<T extends GeoAnimatable> extends GeoModel<T>
 
     private static ResourceLocation boss(String suffix)
     {
-        return new ResourceLocation(Dross.MODID, "textures/entity/cinder_colossus/" + TrophyModels.DESIGN_ID + suffix + ".png");
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/cinder_colossus/" + TrophyModels.DESIGN_ID + suffix + ".png");
     }
 
     /** A design's lava streams: hot (the bright bands sliding down) or cool (between them). */
     public static ResourceLocation flow(int design, boolean hot)
     {
-        return new ResourceLocation(Dross.MODID, "textures/block/colossus_trophy/design_" + design + (hot ? "_flow.png" : "_flow_base.png"));
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/block/colossus_trophy/design_" + design + (hot ? "_flow.png" : "_flow_base.png"));
     }
 
     private final ResourceLocation model;

@@ -70,7 +70,7 @@ public final class TraderSkins
     private static TraderSkin skin(int number, String id, String name)
     {
         String path = String.format(Locale.ROOT, "textures/entity/trader/skin_%02d_%s.png", number, id);
-        return new TraderSkin(number, name, new ResourceLocation(Dross.MODID, path));
+        return new TraderSkin(number, name, ResourceLocation.fromNamespaceAndPath(Dross.MODID, path));
     }
 
     private TraderSkins() {}

@@ -108,7 +108,7 @@ public final class HubCamp
      */
     public static boolean place(ServerLevel level, HubCampDesigns.Camp camp, BlockPos spireCenter, Direction front, int flags)
     {
-        ResourceLocation id = new ResourceLocation(Dross.MODID, camp.template());
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Dross.MODID, camp.template());
         Optional<StructureTemplate> found = level.getStructureManager().get(id);
         if (found.isEmpty())
         {

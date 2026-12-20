@@ -63,7 +63,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless tests (GameTests) for the other biomes' blocks (Cinder Wastes, Blightwood, Rimefall and the Gravecrags; Stage
@@ -94,7 +94,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
  * Each test has its own batch.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BiomeBlocksGameTest
 {
@@ -104,7 +104,7 @@ public final class BiomeBlocksGameTest
 
     /** The arena: a Cragstone floor with air above, made in memory when the server starts. */
     static final String ARENA = "dross_terrain_biome_arena";
-    private static final ResourceLocation ARENA_ID = new ResourceLocation(Dross.MODID, ARENA);
+    private static final ResourceLocation ARENA_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, ARENA);
     /** Width and depth (blocks). */
     private static final int ARENA_SIZE = 16;
     /** Height (blocks, floor included): room for a doubled-height giant blightcap (up to 12 tall). */
@@ -741,8 +741,8 @@ public final class BiomeBlocksGameTest
             helper.fail("Sporeloam should be in #minecraft:mushroom_grow_block");
         }
         // the ground kinds the hub and site fitting will look for
-        TagKey<Block> fitSurface = TagKey.create(Registries.BLOCK, new ResourceLocation(Dross.MODID, "fit_surface"));
-        TagKey<Block> fitSoil = TagKey.create(Registries.BLOCK, new ResourceLocation(Dross.MODID, "fit_soil"));
+        TagKey<Block> fitSurface = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "fit_surface"));
+        TagKey<Block> fitSoil = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "fit_soil"));
         for (Block block : List.of(ModBlocks.ASH.get(), sporeloam, hoarfrost, ModBlocks.SCARRED_NETHERRACK.get(),
                 ModBlocks.CRAGSTONE.get(), ModBlocks.SILVERMOSS.get()))
         {

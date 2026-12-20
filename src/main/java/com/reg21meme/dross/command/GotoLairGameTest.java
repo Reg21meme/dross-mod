@@ -32,7 +32,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -54,7 +54,7 @@ import org.slf4j.Logger;
  * The stand-ins are logged out at the end, also when a check fails.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class GotoLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

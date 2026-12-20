@@ -197,7 +197,7 @@ public final class RageAi
             if (extra > 0.0D)
             {
                 follow.addTransientModifier(new AttributeModifier(FOLLOW_RANGE_ID, FOLLOW_RANGE_NAME, extra,
-                        AttributeModifier.Operation.ADDITION));
+                        AttributeModifier.Operation.ADD_VALUE));
             }
         }
     }

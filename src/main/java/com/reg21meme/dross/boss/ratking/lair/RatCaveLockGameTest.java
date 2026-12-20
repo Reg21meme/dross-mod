@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ import java.util.List;
  * ("Down the Drain", its offer heard) and the creative one are still where they were.
  */
 @GameTestHolder(BossLockGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class RatCaveLockGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

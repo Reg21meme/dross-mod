@@ -52,7 +52,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.lair.LairTuning.*;
@@ -88,7 +88,7 @@ import static com.reg21meme.dross.boss.lair.LairTuning.*;
  * </ul>
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class ColossusLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

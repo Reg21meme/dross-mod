@@ -86,7 +86,7 @@ public class LavaBlob extends BossProjectile
         DamageSource source = this.damageSources().mobProjectile(this, owner instanceof LivingEntity living ? living : null);
         if (target.hurt(source, this.damage))
         {
-            target.setSecondsOnFire(ColossusTuning.CORE_FIRE_SECONDS);
+            target.igniteForSeconds(ColossusTuning.CORE_FIRE_SECONDS);
         }
         this.splash(target.blockPosition());
     }

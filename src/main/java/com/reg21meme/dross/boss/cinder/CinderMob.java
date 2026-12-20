@@ -523,7 +523,7 @@ public abstract class CinderMob extends FireCandidate implements NeutralMob
 
     protected static SoundEvent sound(String event)
     {
-        return SoundEvent.createVariableRangeEvent(new ResourceLocation(Dross.MODID, event));
+        return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Dross.MODID, event));
     }
 
     @Nullable

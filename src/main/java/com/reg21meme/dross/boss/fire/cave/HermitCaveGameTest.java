@@ -38,7 +38,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -62,7 +62,7 @@ import org.slf4j.Logger;
  * </ul>
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class HermitCaveGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -140,7 +140,7 @@ public final class HermitCaveGameTest
         for (StructureTemplate.StructureBlockInfo info : found)
         {
             String table = info.nbt() == null ? "" : info.nbt().getString("LootTable");
-            if (table.isEmpty() || level.getServer().getLootData().getLootTable(new ResourceLocation(table)) == LootTable.EMPTY)
+            if (table.isEmpty() || level.getServer().getLootData().getLootTable(ResourceLocation.parse(table)) == LootTable.EMPTY)
             {
                 throw new GameTestAssertException(cave.name() + "'s " + block.getName().getString()
                         + " has no loot table that's in the game (" + table + ")");

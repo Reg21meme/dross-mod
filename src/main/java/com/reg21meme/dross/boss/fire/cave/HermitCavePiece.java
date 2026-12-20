@@ -76,7 +76,7 @@ public final class HermitCavePiece extends TemplateStructurePiece
                             BoundingBox box, ChunkPos chunk, BlockPos pos)
     {
         super.postProcess(level, structures, generator, random, box, chunk, pos);
-        HermitCaveDesigns.Cave cave = byTemplate(new ResourceLocation(this.templateName));
+        HermitCaveDesigns.Cave cave = byTemplate(ResourceLocation.parse(this.templateName));
         HermitCaves.spawnCrabs(level, cave.crabs().stream()
                 .map(local -> StructureTemplate.calculateRelativePosition(this.placeSettings, local).offset(this.templatePosition))
                 .toList(), box);

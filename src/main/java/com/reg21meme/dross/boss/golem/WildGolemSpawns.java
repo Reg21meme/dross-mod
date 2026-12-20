@@ -18,7 +18,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -87,7 +87,7 @@ public final class WildGolemSpawns
 
     /** The hermit crab caves' structure ({@code data/dross/worldgen/structure/hermit_cave.json}). */
     private static final ResourceKey<Structure> HERMIT_CAVE = ResourceKey.create(Registries.STRUCTURE,
-            new ResourceLocation(Dross.MODID, "hermit_cave"));
+            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "hermit_cave"));
 
     /**
      * Vanilla's rule for monsters that ignore light (not Peaceful, standing on a block a mob may spawn on; a spawner

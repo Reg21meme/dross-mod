@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import javax.imageio.ImageIO;
@@ -36,7 +36,7 @@ import java.util.concurrent.CompletableFuture;
  * village sits on its own ground.
  */
 @GameTestHolder("dross_probe")
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class VillageMapProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

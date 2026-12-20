@@ -23,14 +23,14 @@ import javax.annotation.Nullable;
  */
 public class TricksterScytheRenderer extends GeoEntityRenderer<TricksterScythe>
 {
-    static final ResourceLocation GEO = new ResourceLocation(Dross.MODID, "geo/entity/trickmob/trickster_scythe.geo.json");
-    static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/entity/trickmob/trickster_scythe.png");
-    static final ResourceLocation GLOW = new ResourceLocation(Dross.MODID,
+    static final ResourceLocation GEO = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/trickmob/trickster_scythe.geo.json");
+    static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/trickmob/trickster_scythe.png");
+    static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "textures/entity/trickmob/trickster_scythe_glow.png");
     /** In his stage 3 (made by tools/trickster/looks.py). */
-    static final ResourceLocation GLOW_RED = new ResourceLocation(Dross.MODID,
+    static final ResourceLocation GLOW_RED = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "textures/entity/trickmob/trickster_scythe_glow_red.png");
-    static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
+    static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/trickmob/trickster_scythe.animation.json");
 
     public TricksterScytheRenderer(EntityRendererProvider.Context context)

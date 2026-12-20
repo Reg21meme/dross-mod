@@ -43,6 +43,6 @@ public final class PlantGround
 
     private static TagKey<Block> tag(String name)
     {
-        return TagKey.create(Registries.BLOCK, new ResourceLocation(Dross.MODID, name));
+        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Dross.MODID, name));
     }
 }

@@ -29,7 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -119,11 +119,11 @@ public final class BossGrounds
 
     /** The Huntsman's villages' structure (the boss area's {@code HunterVillageStructure}). */
     public static final ResourceKey<Structure> HUNTSMAN_VILLAGE = ResourceKey.create(Registries.STRUCTURE,
-            new ResourceLocation(Dross.MODID, "huntsman_village"));
+            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "huntsman_village"));
 
     /** The Lord of the Flock's Rotting Fields' structure (the boss area's {@code TricksterFieldStructure}). */
     public static final ResourceKey<Structure> TRICKSTER_FIELD = ResourceKey.create(Registries.STRUCTURE,
-            new ResourceLocation(Dross.MODID, "trickster_field"));
+            ResourceLocation.fromNamespaceAndPath(Dross.MODID, "trickster_field"));
     /** A player has beaten the Lord of the Flock once they hold this advancement ("The Last Laugh"); until then his field's blocks are protected. */
     public static final String TRICKSTER_ADVANCEMENT = "the_last_laugh";
 

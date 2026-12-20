@@ -46,9 +46,9 @@ public class MoonsilverSpearItem extends Item implements Vanishable
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
         // (a player's own 1 of damage comes on top of the modifier)
         builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier",
-                SpearTuning.STAB_DAMAGE - 1.0D, AttributeModifier.Operation.ADDITION));
+                SpearTuning.STAB_DAMAGE - 1.0D, AttributeModifier.Operation.ADD_VALUE));
         builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier",
-                SpearTuning.ATTACK_SPEED, AttributeModifier.Operation.ADDITION));
+                SpearTuning.ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE));
         this.modifiers = builder.build();
     }
 

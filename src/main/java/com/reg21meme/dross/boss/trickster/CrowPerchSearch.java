@@ -42,7 +42,7 @@ final class CrowPerchSearch
     }
 
     /** Blocks it perches on the top of. */
-    static final TagKey<Block> PERCHES = TagKey.create(Registries.BLOCK, new ResourceLocation(Dross.MODID, "plague_crow_perches"));
+    static final TagKey<Block> PERCHES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "plague_crow_perches"));
 
     /** A perch: the block it stands on, its open side (an edge's or a branch's; null: none), and how good it is. */
     record Perch(BlockPos block, @Nullable Direction open, double score)

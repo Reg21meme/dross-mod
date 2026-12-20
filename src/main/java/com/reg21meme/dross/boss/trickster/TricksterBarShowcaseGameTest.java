@@ -12,7 +12,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless checks of the Lord of the Flock's boss bar ({@code /dross showcase bossbars trickster}): his three stages'
@@ -21,7 +21,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
  * again. (The fight's bar following his stage is checked in {@code TricksterFightGameTest.stageLinesBringTheField}.)
  */
 @GameTestHolder(TricksterFightGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class TricksterBarShowcaseGameTest
 {
     private TricksterBarShowcaseGameTest() {}

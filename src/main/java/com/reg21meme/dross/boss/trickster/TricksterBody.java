@@ -20,8 +20,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
@@ -119,16 +119,16 @@ public abstract class TricksterBody extends Monster implements GeoEntity, Tricks
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
+        super.defineSynchedData(builder);
         AnimSync.define(this.entityData, DATA_ANIM, DATA_COUNT, DATA_ANCHOR, DATA_PACE, DATA_BLEND, TricksterAnims.IDLE.name());
-        this.entityData.define(DATA_CROWS, 0);
-        this.entityData.define(DATA_SHOWCASE, false);
-        this.entityData.define(DATA_SCYTHE_OUT, false);
-        this.entityData.define(DATA_POSTED, false);
-        this.entityData.define(DATA_EVIL, false);
-        this.entityData.define(DATA_SCYTHE_STOWED, false);
+        builder.define(DATA_CROWS, 0);
+        builder.define(DATA_SHOWCASE, false);
+        builder.define(DATA_SCYTHE_OUT, false);
+        builder.define(DATA_POSTED, false);
+        builder.define(DATA_EVIL, false);
+        builder.define(DATA_SCYTHE_STOWED, false);
     }
 
     @Override

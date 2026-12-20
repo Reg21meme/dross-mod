@@ -26,7 +26,7 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -58,7 +58,7 @@ import org.slf4j.Logger;
  * The sampling runs on a background thread; the server keeps ticking while it waits (at most {@link #TIMEOUT_MILLIS}).
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class TerrainSamplingGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();

@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.rimefall;
 
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -68,7 +69,7 @@ public class RimefallBodyPart<T extends Mob> extends PartEntity<T>
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
     }
 

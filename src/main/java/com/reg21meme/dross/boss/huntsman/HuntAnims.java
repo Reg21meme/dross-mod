@@ -1,6 +1,6 @@
 package com.reg21meme.dross.boss.huntsman;
 
-import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.List;
 

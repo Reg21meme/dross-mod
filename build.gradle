@@ -12,8 +12,8 @@ base {
     archivesName = mod_id
 }
 
-// Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+// Minecraft 1.20.5 and later run on Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 minecraft {
@@ -156,8 +156,6 @@ dependencies {
     // GeckoLib, the animation engine for the boss models (version in gradle.properties).
     // Players need GeckoLib installed too: mods.toml lists it as a required dependency.
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
-    // GeckoLib's maths library (GeckoLib's install guide for Forge 1.20.1 asks for it).
-    implementation "com.eliotlash.mclib:mclib:20"
 
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
@@ -286,4 +284,6 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    // The port to 1.21.1: list every error, not only the first 100.
+    options.compilerArgs += ['-Xmaxerrs', '100000']
 }

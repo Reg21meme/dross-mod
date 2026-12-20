@@ -31,16 +31,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -102,10 +102,10 @@ public abstract class GolemMinion extends Monster implements GeoEntity
         super(type, level);
         this.xpReward = XP;
         // Fire-proof: magma floors and flames don't scare them (the Cinder Wastes are full of magma)...
-        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
         // ...but they never walk into lava (Minecraft's, or a Colossus's pools): they'd only wade, sink and get stuck.
-        this.setPathfindingMalus(BlockPathTypes.LAVA, -1.0F);
+        this.setPathfindingMalus(PathType.LAVA, -1.0F);
     }
 
     /** Its model, animations and timings (GolemDesigns.STONE_GOLEM or LAVA_GOLEM). */
@@ -118,11 +118,11 @@ public abstract class GolemMinion extends Monster implements GeoEntity
     protected abstract double walkSpeed();
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_EMERGING, false);
-        this.entityData.define(DATA_ATTACK_SERIAL, 0);
+        super.defineSynchedData(builder);
+        builder.define(DATA_EMERGING, false);
+        builder.define(DATA_ATTACK_SERIAL, 0);
     }
 
     @Override

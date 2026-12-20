@@ -72,7 +72,7 @@ public final class RiftChapelPathPiece extends StructurePiece implements PieceBe
             read.add(new BlockPos(ChunkPos.getX(packed), 0, ChunkPos.getZ(packed)));
         }
         this.line = List.copyOf(read);
-        Block block = tag.contains("Block", Tag.TAG_STRING) ? BuiltInRegistries.BLOCK.get(new ResourceLocation(tag.getString("Block"))) : Blocks.DIRT_PATH;
+        Block block = tag.contains("Block", Tag.TAG_STRING) ? BuiltInRegistries.BLOCK.get(ResourceLocation.parse(tag.getString("Block"))) : Blocks.DIRT_PATH;
         this.pathBlock = block == Blocks.AIR ? Blocks.DIRT_PATH : block;
         this.floorY = tag.getInt("FloorY");
     }

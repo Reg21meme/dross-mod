@@ -92,7 +92,7 @@ public final class ShrineDesign
         this.frameAxis = frameAxis;
         this.openingWidth = openingWidth;
         this.openingHeight = openingHeight;
-        this.template = new ResourceLocation(Dross.MODID, "shrine/" + id);
+        this.template = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "shrine/" + id);
     }
 
     /** The design with this template id (for example {@code "fallen_cathedral"} or {@code "shattered_spire"}). */

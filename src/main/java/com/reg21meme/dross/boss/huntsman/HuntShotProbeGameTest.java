@@ -27,7 +27,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import java.util.Locale;
@@ -37,14 +37,14 @@ import java.util.Locale;
  * {@code -PgameTestNamespaces=dross_shotprobe}): what he plays, how far into it he is, and the arrows he looses.
  */
 @GameTestHolder(HuntShotProbeGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class HuntShotProbeGameTest
 {
     static final String NAMESPACE = "dross_shotprobe";
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String EMPTY = "empty";
-    private static final ResourceLocation EMPTY_ID = new ResourceLocation(NAMESPACE, EMPTY);
+    private static final ResourceLocation EMPTY_ID = ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY);
     private static final int SKY_Y = 250;
     private static final int HALF = 20;
 

@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 /**
  * Headless tests for the Rotting Field's commands: {@code /dross showcase trickster_field} (the field built in front of
@@ -28,7 +28,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
  * Each runs as a stand-in player, so they finish in about a second (the land under the build is made on the way).
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class TricksterFieldCommandsGameTest
 {
     private static final String BATCH = "dross_trickster_field_commands";

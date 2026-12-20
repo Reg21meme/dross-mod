@@ -48,7 +48,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -83,7 +83,7 @@ import org.slf4j.Logger;
  * safe spots), and the ores found.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 public final class TerrainFeaturesGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -620,8 +620,8 @@ public final class TerrainFeaturesGameTest
         ServerLevel level = helper.getLevel();
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         Registry<ConfiguredFeature<?, ?>> features = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
-        ConfiguredFeature<?, ?> pond = features.get(new ResourceLocation(Dross.MODID, "pond_silverwood"));
-        ConfiguredFeature<?, ?> lavaPool = features.get(new ResourceLocation(Dross.MODID, "lava_pool"));
+        ConfiguredFeature<?, ?> pond = features.get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "pond_silverwood"));
+        ConfiguredFeature<?, ?> lavaPool = features.get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "lava_pool"));
         if (pond == null || lavaPool == null)
         {
             throw new GameTestAssertException("the configured features dross:pond_silverwood and dross:lava_pool should exist");

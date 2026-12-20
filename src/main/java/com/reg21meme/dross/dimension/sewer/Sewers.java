@@ -22,7 +22,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -49,7 +49,7 @@ public final class Sewers
 
     public static final ResourceKey<Structure> SEWERS = key("sewers");
     public static final ResourceKey<Structure> RAT_CAVE = key("rat_cave");
-    public static final TagKey<Structure> ALL = TagKey.create(Registries.STRUCTURE, new ResourceLocation(Dross.MODID, "sewers"));
+    public static final TagKey<Structure> ALL = TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "sewers"));
 
     /** How far {@link #findNearest(ServerLevel, BlockPos)} looks (blocks from where it starts). */
     public static final int SEARCH_RADIUS = 12_000;
@@ -58,7 +58,7 @@ public final class Sewers
 
     private static ResourceKey<Structure> key(String name)
     {
-        return ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(Dross.MODID, name));
+        return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, name));
     }
 
     /**

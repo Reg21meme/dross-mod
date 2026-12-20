@@ -81,7 +81,7 @@ public final class SiteTerrain
         this.sampler = randomState.sampler();
         this.heights = dross;
         this.registryAccess = dross.registryAccess();
-        this.height = wired(new ResourceLocation(Dross.MODID, "terrain/height"));
+        this.height = wired(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "terrain/height"));
         ThreadLocal<Climate.Sampler> quick = ThreadLocal.withInitial(() -> rememberingSampler(randomState));
         this.quick = sameAsMinecraft(quick.get()) ? quick : null;
     }

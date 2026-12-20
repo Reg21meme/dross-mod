@@ -25,10 +25,10 @@ public class RatModel extends GeoModel<Rat>
     public static Files files(Rat rat)
     {
         return FILES.computeIfAbsent(rat.getDesign().id(), id -> new Files(
-                new ResourceLocation(Dross.MODID, "geo/entity/rat/" + id + ".geo.json"),
-                new ResourceLocation(Dross.MODID, "animations/entity/rat/" + id + ".animation.json"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rat/" + id + ".png"),
-                new ResourceLocation(Dross.MODID, "textures/entity/rat/" + id + "_glow.png")));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/rat/" + id + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/rat/" + id + ".animation.json"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rat/" + id + ".png"),
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/rat/" + id + "_glow.png")));
     }
 
     @Override

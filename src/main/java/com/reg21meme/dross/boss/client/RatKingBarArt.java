@@ -49,7 +49,7 @@ public final class RatKingBarArt
     }
 
     /** The texture ({@code textures/gui/rat_king_bar.png}) and its size (for blit). */
-    public static final ResourceLocation TEXTURE = new ResourceLocation(Dross.MODID, "textures/gui/rat_king_bar.png");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/gui/rat_king_bar.png");
     public static final int TEXTURE_WIDTH = 256;
     public static final int TEXTURE_HEIGHT = 128;
     /** The usual look (sickly green). */

@@ -3,9 +3,9 @@ package com.reg21meme.dross.boss.rimefall.client;
 import com.reg21meme.dross.Dross;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.HashMap;
@@ -37,8 +37,8 @@ public class RimefallMobModel<T extends LivingEntity & GeoAnimatable> extends Ge
         this.toggled = toggled;
         this.hidden = hidden;
         this.babyHead = babyHead;
-        this.model = new ResourceLocation(Dross.MODID, "geo/entity/" + mob + "/" + mob + ".geo.json");
-        this.animations = new ResourceLocation(Dross.MODID, "animations/entity/" + mob + "/" + mob + ".animation.json");
+        this.model = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/" + mob + "/" + mob + ".geo.json");
+        this.animations = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "animations/entity/" + mob + "/" + mob + ".animation.json");
     }
 
     private final String mob;
@@ -54,7 +54,7 @@ public class RimefallMobModel<T extends LivingEntity & GeoAnimatable> extends Ge
     public ResourceLocation texture(T animal, String layer)
     {
         return this.textures.computeIfAbsent(this.texture.apply(animal) + layer, name ->
-                new ResourceLocation(Dross.MODID, "textures/entity/" + this.mob + "/" + name + ".png"));
+                ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + this.mob + "/" + name + ".png"));
     }
 
     @Override
@@ -86,7 +86,7 @@ public class RimefallMobModel<T extends LivingEntity & GeoAnimatable> extends Ge
         Set<String> hide = this.hidden.apply(animal);
         for (String name : this.toggled)
         {
-            CoreGeoBone bone = this.getAnimationProcessor().getBone(name);
+            GeoBone bone = this.getAnimationProcessor().getBone(name);
             if (bone != null)
             {
                 bone.setHidden(hide.contains(name));
@@ -94,7 +94,7 @@ public class RimefallMobModel<T extends LivingEntity & GeoAnimatable> extends Ge
         }
         if (animal.isBaby() && this.babyHead != 1.0F)
         {
-            CoreGeoBone head = this.getAnimationProcessor().getBone("head");
+            GeoBone head = this.getAnimationProcessor().getBone("head");
             if (head != null)
             {
                 head.setScaleX(head.getScaleX() * this.babyHead);

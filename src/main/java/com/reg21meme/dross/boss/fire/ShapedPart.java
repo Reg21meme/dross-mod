@@ -1,5 +1,6 @@
 package com.reg21meme.dross.boss.fire;
 
+import net.minecraft.network.syncher.SynchedEntityData;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -100,7 +101,7 @@ public class ShapedPart<T extends Mob> extends PartEntity<T>
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
     }
 

@@ -29,7 +29,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -40,7 +40,7 @@ import org.slf4j.Logger;
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_trader_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
 @GameTestHolder(TraderVillageProbeGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class TraderVillageProbeGameTest
 {
@@ -115,7 +115,7 @@ public final class TraderVillageProbeGameTest
         {
             return;
         }
-        StructureTemplate template = event.getServer().getStructureManager().getOrCreate(new ResourceLocation(NAMESPACE, EMPTY));
+        StructureTemplate template = event.getServer().getStructureManager().getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY));
         CompoundTag tag = new CompoundTag();
         ListTag size = new ListTag();
         ListTag pos = new ListTag();

@@ -42,7 +42,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +64,7 @@ import java.util.List;
  * </ul>
  */
 @GameTestHolder(BossLockGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BossLockGameTest
 {
@@ -101,9 +101,9 @@ public final class BossLockGameTest
             return;
         }
         MinecraftServer server = event.getServer();
-        server.getStructureManager().getOrCreate(new ResourceLocation(NAMESPACE, ARENA))
+        server.getStructureManager().getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, ARENA))
                 .load(server.registryAccess().lookupOrThrow(Registries.BLOCK), ColossusGameTest.floorTemplate(17, 17));
-        StructureTemplate empty = server.getStructureManager().getOrCreate(new ResourceLocation(NAMESPACE, EMPTY));
+        StructureTemplate empty = server.getStructureManager().getOrCreate(ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY));
         CompoundTag tag = new CompoundTag();
         tag.put("size", ints(1, 1, 1));
         ListTag palette = new ListTag();

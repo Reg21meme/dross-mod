@@ -115,7 +115,7 @@ public final class DrossHubPiece extends StructurePiece
         {
             place(level, box, chunk, spire.template(), center.offset(-spire.width() / 2, -spire.groundLayer(), -spire.depth() / 2),
                     turn, new BlockPos(spire.width() / 2, 0, spire.depth() / 2));
-            place(level, box, chunk, new ResourceLocation(Dross.MODID, HubCamp.hubCamp().template()), HubCamp.origin(center), turn,
+            place(level, box, chunk, ResourceLocation.fromNamespaceAndPath(Dross.MODID, HubCamp.hubCamp().template()), HubCamp.origin(center), turn,
                     HubCamp.pivot());
         }
         portal(level, box, layout.exit());

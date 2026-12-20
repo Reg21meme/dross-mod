@@ -1,7 +1,7 @@
 package com.reg21meme.dross.boss;
 
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animation.AnimationController;
 
 /**
  * A GeckoLib controller whose animation goes on from the moment it's at when its speed changes (the user, November 3,

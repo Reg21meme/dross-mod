@@ -64,7 +64,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -93,7 +93,7 @@ import org.slf4j.Logger;
  * and a watchdog sequence fails the test with it ({@link Run#watch}).
  */
 @GameTestHolder(RiftChapelGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class RiftChapelGameTest
 {
@@ -104,7 +104,7 @@ public final class RiftChapelGameTest
     /** The tests need no blocks: a 1x1x1 air template, made in memory when the server starts. */
     static final String EMPTY = "rift_chapel_test_empty";
     private static final String BATCH = "dross_rift_chapel";
-    private static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(Dross.MODID, "rift_chapel"));
+    private static final ResourceKey<Structure> STRUCTURE = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "rift_chapel"));
     private static final TicketType<ChunkPos> TICKET = TicketType.create("dross_chapel_test", Comparator.comparingLong(ChunkPos::toLong));
     /** The chapel's land is held this many chunks round its middle (its trader ticks, the tidy-up's land loaded). */
     private static final int TICKET_RADIUS = 4;
@@ -147,10 +147,10 @@ public final class RiftChapelGameTest
             return;
         }
         MinecraftServer server = event.getServer();
-        registerEmpty(server, new ResourceLocation(Dross.MODID, EMPTY));
+        registerEmpty(server, ResourceLocation.fromNamespaceAndPath(Dross.MODID, EMPTY));
         if (!NAMESPACE.equals(Dross.MODID))
         {
-            registerEmpty(server, new ResourceLocation(NAMESPACE, EMPTY));
+            registerEmpty(server, ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY));
         }
         ServerLevel overworld = server.overworld();
         AtStart.homeReady = RiftChapels.homeIfReady(overworld) != null;

@@ -34,7 +34,7 @@ public class DrossSkyEffects extends DimensionSpecialEffects
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** The dimension type whose look this is ({@code data/dross/dimension_type/dross.json}'s {@code "effects"}). */
-    public static final ResourceLocation EFFECTS_ID = new ResourceLocation(Dross.MODID, "dross");
+    public static final ResourceLocation EFFECTS_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "dross");
 
     // Switches (false = Minecraft's own Overworld behaviour for that part)
     /** Use these effects at all (false: the Dross looks like the Overworld at midnight, as before). */

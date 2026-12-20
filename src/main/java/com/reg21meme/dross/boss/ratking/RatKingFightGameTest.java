@@ -33,7 +33,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -97,14 +97,14 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  * </ul>
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class RatKingFightGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** A wide test floor for the arena test (the arena is 31 across), made in memory like the Colossus's. */
     static final String RAT_ARENA = "rat_king_test_arena";
-    private static final ResourceLocation RAT_ARENA_ID = new ResourceLocation(Dross.MODID, RAT_ARENA);
+    private static final ResourceLocation RAT_ARENA_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, RAT_ARENA);
     private static final int RAT_ARENA_SIZE = 2 * RatKingArena.RADIUS + 3;
     /** Where the king usually stands (west side of the arena), facing east, and where his target stands. */
     private static final BlockPos KING_AT = new BlockPos(2, FLOOR_Y + 1, 8);

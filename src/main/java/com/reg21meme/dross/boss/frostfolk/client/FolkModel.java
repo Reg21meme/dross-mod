@@ -19,8 +19,8 @@ import java.util.Map;
 public class FolkModel extends GeoModel<Frostfolk>
 {
     private static final String M = FolkAnims.MOB;
-    private static final ResourceLocation GEO = new ResourceLocation(Dross.MODID, "geo/entity/" + M + "/" + M + ".geo.json");
-    private static final ResourceLocation ANIMATIONS = new ResourceLocation(Dross.MODID,
+    private static final ResourceLocation GEO = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "geo/entity/" + M + "/" + M + ".geo.json");
+    private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Dross.MODID,
             "animations/entity/" + M + "/" + M + ".animation.json");
     private static final Map<FolkRole, ResourceLocation> TEXTURES = new EnumMap<>(FolkRole.class);
     private static final Map<FolkRole, ResourceLocation> GLOWS = new EnumMap<>(FolkRole.class);
@@ -29,8 +29,8 @@ public class FolkModel extends GeoModel<Frostfolk>
     {
         for (FolkRole role : FolkRole.values())
         {
-            TEXTURES.put(role, new ResourceLocation(Dross.MODID, "textures/entity/" + M + "/" + role.key + ".png"));
-            GLOWS.put(role, new ResourceLocation(Dross.MODID, "textures/entity/" + M + "/" + role.key + "_glow.png"));
+            TEXTURES.put(role, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + M + "/" + role.key + ".png"));
+            GLOWS.put(role, ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/entity/" + M + "/" + role.key + "_glow.png"));
         }
     }
 

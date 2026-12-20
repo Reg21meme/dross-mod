@@ -31,7 +31,7 @@ public final class TricksterFieldDesigns
 
     public static ResourceLocation template()
     {
-        return new ResourceLocation(Dross.MODID, "trickster_field/rotting_field");
+        return ResourceLocation.fromNamespaceAndPath(Dross.MODID, "trickster_field/rotting_field");
     }
 
     private TricksterFieldDesigns() {}

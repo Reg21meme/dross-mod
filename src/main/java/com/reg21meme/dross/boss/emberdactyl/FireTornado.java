@@ -27,8 +27,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import static com.reg21meme.dross.boss.emberdactyl.EmberTuning.*;
@@ -86,9 +86,9 @@ public class FireTornado extends Entity implements GeoEntity
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        this.entityData.define(DATA_SIZE, 1.0F);
+        builder.define(DATA_SIZE, 1.0F);
     }
 
     public float getSize()
@@ -189,7 +189,7 @@ public class FireTornado extends Entity implements GeoEntity
                 this.lastHurt.put(e.getUUID(), now);
                 if (e.hurt(this.damageSources().mobAttack(owner instanceof LivingEntity living ? living : null), TORNADO_DAMAGE))
                 {
-                    e.setSecondsOnFire(TORNADO_FIRE_SECONDS);
+                    e.igniteForSeconds(TORNADO_FIRE_SECONDS);
                 }
             }
             if (d <= TORNADO_CORE * Math.max(0.7D, size) && now - this.lastLift.getOrDefault(e.getUUID(), -1000) >= TORNADO_LIFT_EVERY)

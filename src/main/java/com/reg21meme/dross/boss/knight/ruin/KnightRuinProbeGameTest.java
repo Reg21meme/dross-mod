@@ -32,7 +32,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import org.slf4j.Logger;
 
 /**
@@ -43,7 +43,7 @@ import org.slf4j.Logger;
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_ruin_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
 @GameTestHolder(KnightRuinProbeGameTest.NAMESPACE)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class KnightRuinProbeGameTest
 {
@@ -181,11 +181,11 @@ public final class KnightRuinProbeGameTest
         {
             return;
         }
-        emptyTemplate(event.getServer(), new ResourceLocation(NAMESPACE, EMPTY));
+        emptyTemplate(event.getServer(), ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY));
         if (!KnightRuinWorldGameTest.NAMESPACE.equals(com.reg21meme.dross.Dross.MODID))
         {
             // (the world tests' own namespace, to run only them: the empty template they're built on)
-            emptyTemplate(event.getServer(), new ResourceLocation(KnightRuinWorldGameTest.NAMESPACE,
+            emptyTemplate(event.getServer(), ResourceLocation.fromNamespaceAndPath(KnightRuinWorldGameTest.NAMESPACE,
                     com.reg21meme.dross.world.PortalSiteGameTest.EMPTY));
         }
     }

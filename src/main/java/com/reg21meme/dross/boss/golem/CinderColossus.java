@@ -60,16 +60,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -247,10 +247,10 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
         this.xpReward = ColossusTuning.XP_REWARD;
         this.moveControl = new ColossusMoveControl(this);
         this.setMaxUpStep(ColossusTuning.STEP_HEIGHT);
-        this.setPathfindingMalus(BlockPathTypes.LAVA, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.WATER, 8.0F);
+        this.setPathfindingMalus(PathType.LAVA, 0.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.WATER, 8.0F);
     }
 
     /** Its attributes; armour and speed change with the stage ({@link ColossusStage}). */
@@ -266,14 +266,14 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
     }
 
     @Override
-    protected void defineSynchedData()
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
-        super.defineSynchedData();
-        this.entityData.define(DATA_DESIGN, 1);
-        this.entityData.define(DATA_PHASE, GolemPhase.DORMANT.ordinal());
-        this.entityData.define(DATA_ACTION, GolemAction.IDLE.ordinal());
-        this.entityData.define(DATA_ACTION_SERIAL, 0);
-        this.entityData.define(DATA_SHOWCASE, false);
+        super.defineSynchedData(builder);
+        builder.define(DATA_DESIGN, 1);
+        builder.define(DATA_PHASE, GolemPhase.DORMANT.ordinal());
+        builder.define(DATA_ACTION, GolemAction.IDLE.ordinal());
+        builder.define(DATA_ACTION_SERIAL, 0);
+        builder.define(DATA_SHOWCASE, false);
     }
 
     @Override
@@ -1323,7 +1323,7 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
     {
         if (this.stage() == ColossusStage.LAVA_CORE)
         {
-            victim.setSecondsOnFire(ColossusTuning.CORE_FIRE_SECONDS);
+            victim.igniteForSeconds(ColossusTuning.CORE_FIRE_SECONDS);
         }
     }
 

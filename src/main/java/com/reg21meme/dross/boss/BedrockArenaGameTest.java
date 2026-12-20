@@ -22,7 +22,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,12 +39,12 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  * whole blocks allow.
  */
 @GameTestHolder(Dross.MODID)
-@PrefixGameTestTemplate(false)
+@GameTestDontPrefix
 @Mod.EventBusSubscriber(modid = Dross.MODID)
 public final class BedrockArenaGameTest
 {
     private static final String TEMPLATE = "bedrock_test_arena";
-    private static final ResourceLocation TEMPLATE_ID = new ResourceLocation(Dross.MODID, TEMPLATE);
+    private static final ResourceLocation TEMPLATE_ID = ResourceLocation.fromNamespaceAndPath(Dross.MODID, TEMPLATE);
     /** The arena and its walls, and a block's margin. */
     private static final int SIZE = BedrockArena.SIZE + 4;
 
