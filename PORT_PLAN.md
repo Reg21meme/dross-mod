@@ -114,6 +114,13 @@ What Forge 1.21 changed for the GameTest server (December 20, 2026), all put bac
   no `[[mixins]]` from `mods.toml`) and the jar leaves them out.
 - A test's relative positions count from its template's corner (forge-common.toml's `fixGameTestBlockPosAsserts`, on
   by default), one block higher than 1.20's structure block: every test task turns it off first (`build.gradle`).
+- Tests ran at a random spot up to 15 million blocks out (1.20: the world's middle), the land kept running round the
+  spawn point is a game rule, `spawnChunkRadius`, 2 chunks (1.20: 10), and each test's area is walled in with barrier
+  blocks: `mixin/GameTestPlaceMixin` and `GameTestWallsMixin` put back 1.20's (mobs some tests stand just past their
+  area froze or stood in a barrier). The mod's own code uses the spawn point only as a place to measure from, so the
+  smaller spawn area changes nothing in play.
+- The test server gets through ticks faster than far land loads: a wait counted in ticks needs room
+  (`HunterCropsGameTest`'s 40,000).
 - The server has no mod translations: chat read in a test is its keys (`GotoVillageGameTest` reads either).
 - Forge 1.21 picks tests by batch name, and `@GameTestHolder`'s value is a name prefix: `tools/port/gametest_1_21.py`.
 

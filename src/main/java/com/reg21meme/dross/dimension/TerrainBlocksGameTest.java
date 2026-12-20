@@ -495,7 +495,7 @@ public final class TerrainBlocksGameTest
             }
             if (scan.touchesEdge)
             {
-                problems.add(name + " #" + i + " reached the edge of the test arena (the test arena is too small)");
+                problems.add(name + " #" + i + " reached the edge of the test arena (the test arena is too small): " + scan.edgeBlock);
             }
             if (twoByTwo && scan.trunkColumns < 4)
             {
@@ -529,6 +529,7 @@ public final class TerrainBlocksGameTest
         int height;
         int trunkColumns;
         boolean touchesEdge;
+        String edgeBlock = "";
         final JsonArray blocks = new JsonArray();
     }
 
@@ -574,6 +575,7 @@ public final class TerrainBlocksGameTest
                     if (x == 0 || z == 0 || x == ARENA_SIZE - 1 || z == ARENA_SIZE - 1 || y == TOP)
                     {
                         scan.touchesEdge = true;
+                        scan.edgeBlock = BlockStateParser.serialize(state) + " at " + x + ", " + y + ", " + z;
                     }
                     JsonArray block = new JsonArray();
                     block.add(pos.getX() - origin.getX());

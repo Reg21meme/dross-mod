@@ -874,7 +874,14 @@ public final class PlagueCrowGameTest
                             BlockPos from = biome.equals(DrossBiomes.SILVERWOOD_FOREST) ? new BlockPos(400, 64, 400) : new BlockPos(0, 64, 0);
                             BlockPos spot = spawnSpot(run, dross, biome, from);
                             expect(PlagueCrowSpawns.refusal(dross, spot) == null, DrossBiomes.name(biome) + ": the ground spot should be allowed");
-                            BlockPos high = spot.above(30);
+                            // (up to 30 blocks up, still in the same biome: biomes are 3D, and near a border 30 up can
+                            // read as the next one's)
+                            int up = 30;
+                            while (up > 3 && !dross.getBiome(spot.above(up)).is(biome))
+                            {
+                                up--;
+                            }
+                            BlockPos high = spot.above(up);
                             BlockPos leaf = high.below();
                             BlockState before = dross.getBlockState(leaf);
                             dross.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState(), 2);
