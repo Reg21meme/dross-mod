@@ -79,6 +79,29 @@ What changes in 1.21 (the list each agent gets): item NBT to data components (19
 (24), GeckoLib's renderer methods (36), damage and `hurt` (166), spawn placement events (97), client render events
 (44), chunk generator and `RandomState` code (211), GameTests (511).
 
+### 1b-1d done December 20, 2026 (merged: 94cd949e, d427ef3e, 9ef08e1f, c2f712b8; build d691935b)
+Four agents at once (the user's go: usage was no worry that day), one per area, each in its own worktree, every one
+briefed by `tools/port/AGENT_BRIEF.md`: Huntsman/Rimefall/Frostfolk/giant (101 errors to 0), the other bosses (125),
+dimension/world/commands (77), portal/quest/villager (106). Merged, the whole mod compiles with 0 errors and
+`.\gradlew.bat build` makes `dross-0.5.0-1.21.1-beta.jar` (no `reobfJar` and no refmap remapping on Forge 1.21).
+**What works differently now (each a `// PORT:` comment in the code; check in-game):**
+- Portal: `DrossTeleporter` builds a `DimensionTransition`, keeps its own `PortalInfo`; the wait time reads vanilla's
+  portal game rules (80 ticks, 1 in creative); the blue swirl is a GUI layer above the camera overlays.
+- The Weathered Letter's and the Guide Book's pages in `CUSTOM_DATA` (same "pages" key); the Oracle's fireworks on the
+  `FIREWORKS` component; the Oracle's spell drawn with the level's matrix (`POSITION_TEX_COLOR`).
+- The Admin Sword: an attribute component and the unbreakable component.
+- Block positions saved as int arrays (old saves don't read them: new worlds only).
+- Milk: Forge 1.21 has no curative items, so `RageEvents` cancels removing the Rage while a mob drinks milk.
+- The Rage Wand's team in `CUSTOM_DATA` (`RageTeam`); trophies' designs in the `BLOCK_STATE` component.
+- The Colossus never drowns through `canDrownInFluidType` (`canBreatheUnderwater` is final).
+- The Moonsilver Spear's enchantments: item tags `minecraft:enchantable/durability` and `vanishing`, Forge's
+  `canApplyAtEnchantingTable`, and `spear/SpearEnchants` (an `AnvilUpdateEvent` copying vanilla's anvil for books with
+  its extras; too expensive shows nothing, not "Too Expensive!"); the thrown spear's damage through
+  `EnchantmentHelper.modifyDamage` plus Impaling on everything; Looting for skull drops read from the killer.
+- The Silverwood sapling: a shared 1.21 `TreeGrower` (same trees); the sewer's tattered banners' patterns by id.
+- The sky glow and health tags drawn from the event's matrix.
+- Tests: mock and fake players the 1.21 way; command results through `withCallback`.
+
 ### 1e. Tests
 - [ ] The whole mod builds.
 - [ ] A full GameTest run passes (`All N required tests passed`).
