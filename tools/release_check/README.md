@@ -5,16 +5,16 @@ part of the mod or its jar.
 
 ## A real Forge server: `server_test.py`
 
-Runs the built jar on a real Forge 1.20.1 dedicated server (not the dev setup), makes a new world and drives it through
+Runs the built jar on a real Forge dedicated server (the Minecraft and Forge versions in `gradle.properties`) (not the dev setup), makes a new world and drives it through
 its console: the cathedral's, the trader's and the hub's land is forceloaded and checked with commands (the frame's
 blocks, exactly one trader, the hub's two survivors and its portal), six areas of 256 Dross chunks and one of the
 Overworld are generated, `/forge tps` is read after each, and the log is searched for errors, exceptions and crash
 reports. It writes `<out dir>/report.txt` (its last line `RESULT: ALL GOOD` or the problems) and keeps the logs.
 
 1. Install a server once, in a folder outside the project:
-   `java -jar forge-1.20.1-47.4.10-installer.jar --installServer <server dir>` (the installer from
+   `java -jar forge-<minecraft_version>-<forge_version>-installer.jar --installServer <server dir>` (on 1.21.1: `forge-1.21.1-52.1.22-installer.jar`, with Java 21; set `JAVA_HOME` to it and the test uses that java) (the installer from
    maven.minecraftforge.net).
-2. Put GeckoLib (`geckolib-forge-1.20.1-4.8.4.jar`) in one folder and the built Dross jar (`build/libs/`) in another
+2. Put GeckoLib (`geckolib-forge-<minecraft_version>-<geckolib_version>.jar`) in one folder and the built Dross jar (`build/libs/`) in another
    (`fetch_mods.py <folder> geckolib` downloads GeckoLib from Modrinth and checks its sha1).
 3. `python -I server_test.py <server dir> <out dir> <seed> <geckolib folder> <dross folder>` (about 5 minutes). Add
    more folders for more mods (a modpack test), `--config test-config.toml` to start with a changed settings file, and

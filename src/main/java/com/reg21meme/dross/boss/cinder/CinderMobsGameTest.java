@@ -27,6 +27,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -439,16 +440,16 @@ public final class CinderMobsGameTest
                     ServerLevel level = run.level;
                     // The eggs.
                     if (!(ModItems.PALLBEARER_SPAWN_EGG.get() instanceof SpawnEggItem pallbearerEgg)
-                            || pallbearerEgg.getType(null) != ModEntities.PALLBEARER.get())
+                            || pallbearerEgg.getType(ItemStack.EMPTY) != ModEntities.PALLBEARER.get())
                     {
                         throw new GameTestAssertException("the Pallbearer Spawn Egg should make a Pallbearer");
                     }
                     if (!(ModItems.CINDER_HERMIT_SPAWN_EGG.get() instanceof SpawnEggItem hermitEgg)
-                            || hermitEgg.getType(null) != ModEntities.CINDER_HERMIT.get())
+                            || hermitEgg.getType(ItemStack.EMPTY) != ModEntities.CINDER_HERMIT.get())
                     {
                         throw new GameTestAssertException("the Cinder Hermit Spawn Egg should make a Cinder Hermit");
                     }
-                    Entity hatched = hermitEgg.getType(null).spawn(level, run.at(-14, 14), MobSpawnType.SPAWN_EGG);
+                    Entity hatched = hermitEgg.getType(ItemStack.EMPTY).spawn(level, run.at(-14, 14), MobSpawnType.SPAWN_EGG);
                     if (!(hatched instanceof CinderHermit eggHermit) || !CinderHermit.SHELLS.contains(eggHermit.getShell()))
                     {
                         throw new GameTestAssertException("the hermit's egg should make a hermit in one of its shells, not " + hatched);

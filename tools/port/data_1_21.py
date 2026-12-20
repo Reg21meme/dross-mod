@@ -120,7 +120,7 @@ def main():
                        (os.path.join(ROOT, "dross", "dimension_type"), "worldgen"),
                        (os.path.join(ROOT, "dross", "dimension"), "worldgen"),
                        (os.path.join("src", "main", "resources", "assets", "dross", "models"), "model")):
-        n[kind] = 0
+        n.setdefault(kind, 0)
         for d, _, fs in os.walk(base):
             for f in fs:
                 if f.endswith(".json"):

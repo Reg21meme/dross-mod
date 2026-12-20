@@ -103,6 +103,9 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', (project.findProperty('gameTestNamespaces') ?: mod_id)
             // -PgameTestWorld=<folder> runs the tests in run/<folder> instead of run/world.
             // A folder that doesn't exist yet gives a brand-new world, so nothing has to be moved aside.
+            // A test-only mixin (com.reg21meme.dross.mixin, PORT_PLAN.md 1e): a test stops its steps once it has failed.
+            // Loaded only here (Forge 1.21 reads no [[mixins]] from mods.toml), and kept out of the jar below.
+            args '--mixin.config', 'dross.mixins.json'
             if (project.hasProperty('gameTestWorld')) {
                 args '--world', project.property('gameTestWorld')
             }
@@ -220,6 +223,7 @@ tasks.named('jar', Jar).configure {
     // don't need them: keep them out of the mod jar. No game class uses them (checked with jdeps, October 2026), so
     // nothing breaks without them; runGameTestServer still runs them from build/classes.
     exclude '**/*GameTest.class', '**/*GameTest$*.class'
+    exclude 'com/reg21meme/dross/mixin/**', 'dross.mixins.json'
     exclude 'com/reg21meme/dross/dimension/TerrainProbe*.class'
     exclude 'com/reg21meme/dross/dimension/TerrainSurvey*.class'
 
