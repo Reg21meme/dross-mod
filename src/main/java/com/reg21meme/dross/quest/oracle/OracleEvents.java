@@ -75,10 +75,7 @@ public final class OracleEvents
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (true)
-        {
-            OracleFireworks.tick(event.getServer());
-        }
+        OracleFireworks.tick(event.getServer());
     }
 
     /** The Oracle's rockets never hurt anyone (a rocket bursting on the camp's roof would hit the player under it). */

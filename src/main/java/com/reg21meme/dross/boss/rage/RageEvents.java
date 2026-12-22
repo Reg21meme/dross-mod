@@ -66,10 +66,7 @@ public final class RageEvents
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (true)
-        {
-            RageBars.sweep();
-        }
+        RageBars.sweep();
     }
 
     @SubscribeEvent

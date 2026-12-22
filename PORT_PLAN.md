@@ -191,7 +191,15 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
       `/neoforge tps`), the README's versions and the mod's description (the Portal Orb; no Necromancy).
 
 ### 2b. Tests
-- [ ] Full GameTest run on a new world.
+- [x] Full GameTest runs on new worlds (December 22, 2026): the first, 6 failures. **One a real port bug:
+      NeoForge's `actuallyHurt` ignores the amount it's given** and reads the damage container: the Colossus's shell
+      rules (ranged hits halved, pickaxes doubled) were silently off; it now writes its amount there first. The rest
+      were the tests: a Rage test's golem still burning from a burning zombie's punch before the two were teammates
+      (the fire put out with the landing), a Rimefall land sample with a Frostfolk village on it on that seed (village
+      columns left out, like the lakes), the crow line's wait asking him to be idle (he can dash straight into a swipe:
+      now "the line is over"), and a Rimehorn herd of 3 (as on November 5 under 1.20.1: seed-bound). The second
+      (`neo_gt_2`): **1 failure, `theyAttackAtOnce`** (the moose and the Huntsman in a move at once within 30 s: luck;
+      it failed 10 times in November and passed in the first run); every earlier failure passed.
 - [ ] The performance test.
 - [ ] The jar on a real NeoForge 1.21.1 server (`tools/release_check/`).
 

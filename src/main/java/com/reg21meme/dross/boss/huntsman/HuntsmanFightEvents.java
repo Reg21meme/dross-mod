@@ -126,10 +126,7 @@ public final class HuntsmanFightEvents
     public static void onServerTick(ServerTickEvent.Post event)
     {
         rainHit = null;
-        if (true)
-        {
-            HuntFight.tickSpikes(event.getServer().overworld().getGameTime());
-        }
+        HuntFight.tickSpikes(event.getServer().overworld().getGameTime());
     }
 
     /** A spike left over (saved with its land before its time was up) doesn't come back. */

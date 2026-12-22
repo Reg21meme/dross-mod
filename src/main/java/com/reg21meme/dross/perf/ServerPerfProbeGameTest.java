@@ -110,18 +110,22 @@ public final class ServerPerfProbeGameTest
     private static volatile long slowStackTick = -1L;
     private static int slowLogged;
 
+    /** A server tick starts (NeoForge's start and end of a tick are two events; Forge's one had two phases). */
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Pre event)
+    public static void onServerTickStart(ServerTickEvent.Pre event)
     {
-        if (true)
-        {
-            serverThread = Thread.currentThread();
-            gcAtStart = gcMillis();
-            tickNumber++;
-            tickStart = System.nanoTime();
-            startCatcher();
-        }
-        else if (recording != null && tickStart != 0L)
+        serverThread = Thread.currentThread();
+        gcAtStart = gcMillis();
+        tickNumber++;
+        tickStart = System.nanoTime();
+        startCatcher();
+    }
+
+    /** A server tick ends: its time goes to the scenario being recorded. */
+    @SubscribeEvent
+    public static void onServerTickEnd(ServerTickEvent.Post event)
+    {
+        if (recording != null && tickStart != 0L)
         {
             long took = System.nanoTime() - tickStart;
             recording.add(took);
@@ -496,6 +500,13 @@ public final class ServerPerfProbeGameTest
                             && Rage.isRaged(e) || e instanceof com.reg21meme.dross.boss.emberdactyl.FireTornado)))
                     {
                         e.discard();
+                    }
+                    if (s.ticks() == 0 || f.ticks() == 0)
+                    {
+                        // (the timer heard no tick's end: on December 22, 2026 the port to NeoForge left it listening
+                        // to the tick's start only, and every scenario "passed" at 0 ticks)
+                        throw new GameTestAssertException(what + ": no tick was timed (standing still " + s.ticks()
+                                + ", fighting " + f.ticks() + "): the tick timer isn't hearing the server's ticks");
                     }
                     if (f.mean() > MAX_MEAN_MS || f.p95() > MAX_P95_MS)
                     {

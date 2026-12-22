@@ -236,6 +236,10 @@ def ticks(t, path):
         brace = t.find("{", m.end())
         end = matching(t, brace, "{", "}")
         body = t[brace:end]
+        if re.search(r"\}\s*else\b", body) and re.search(re.escape(name) + r"\.phase\s*==", body):
+            # (one handler for both ends of the tick, "if START ... else ...": on NeoForge that's two listeners, Pre
+            # and Post; turned into one, its else never runs. The perf probe's timer lost its tick ends this way.)
+            WARN.append("%s: a %s handler doing both phases (if/else): split it into Pre and Post by hand" % (path, kind))
         if re.search(re.escape(name) + r"\.phase\s*[!=]=\s*TickEvent\.Phase\.START", body):
             phase = "Pre"
         else:

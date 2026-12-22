@@ -1327,7 +1327,9 @@ public final class TricksterFightGameTest
                     .thenWaitUntil(run.waitFor("every crow of the line to be gone", TricksterTuning.CROW_LINE_MAX_TICKS + 60,
                             () -> {
                                 watch.run();
-                                return last.isEmpty() && boss.phase() == Trickster.Phase.FIGHT;
+                                // (the line over, not him idle: the move ends with its animation, crows still flying
+                                // home, and a dash can go straight into a swipe without a moment's pause between)
+                                return last.isEmpty() && boss.currentMove() != TricksterMove.CROW_LINE;
                             }, () -> last.size() + " still out, he's " + boss.phase() + " " + boss.currentMove()))
                     .thenExecute(run.step(() -> {
                         expect(most[0] <= 16, "one crow a tick from launch to stop: no more than 16 out, not " + most[0]);
