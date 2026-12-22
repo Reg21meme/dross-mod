@@ -671,18 +671,16 @@ def s_fallen_coat(kit):
     return sc
 
 
-def scythe_props(pr, x, z, y0=0, height=96):
-    """A standing scythe of plain boxes: a dark haft and a rust-red blade with a green edge, sweeping out from its top
-    (to the model's right, -x) and curving down at its point."""
-    pr.put(x - 2, y0, z - 2, x + 2, y0 + height, z + 2, (64, 46, 28), jitter=8)
-    top = y0 + height
-    pr.put(x - 3, top - 8, z - 3, x + 3, top - 1, z + 3, (40, 30, 20))      # the ring that holds the blade
-    for k in range(6):
-        bx = x - 3 - 9 * k
-        by = top - 2 - 0.7 * k * k
-        pr.put(bx - 9, by, z - 1.5, bx, by + 6, z + 1.5, (148, 74, 38), jitter=8)
-        pr.put(bx - 9, by - 2, z - 1, bx, by, z + 1, (112, 220, 60), jitter=4)
-    return pr
+def planted_scythe(sc, x, z, y0=0, scale=1.2):
+    """His own scythe (its model and textures, the one he throws), stuck upright in the ground: the model lies flat,
+    its haft along x with the blade at +x, so it's spun about its haft (x) to sweep its blade out over the scene, then
+    stood on its butt end (z), the blade at the top curving down. The user, December 22, 2026: "this scythe in the
+    trickster's trophy needs way more detail, it looks so bland, give it similar detail to the real scythe" (it was a
+    dozen plain boxes)."""
+    half = 32.4 * scale                     # its butt end, 32.4 units from its middle along the haft
+    # Stood up so, its haft is 18.5 units (at scale 1) to +x of the model's middle and 1.33 to +z: moved back by that,
+    # the haft stands at (x, z).
+    return sc.scythe(rot=(270, 0, -90), pos=(x - 18.5 * scale, y0 + half - 1.6, z - 1.33 * scale), scale=scale)
 
 
 def s_harvest_pile(kit):
@@ -690,14 +688,14 @@ def s_harvest_pile(kit):
     pr = Props("harvest")
     pr.put(-40, 0, -34, 40, 3, 34, SOIL, jitter=10)
     hay_bale(pr, -22, 12, y=3, size=22, rise=14)
-    scythe_props(pr, 26, 12, y0=3, height=78)
     sc.props(pr)
+    planted_scythe(sc, 26, 12, y0=3)
     spots = [(-8, 3, -14), (12, 3, -16), (-28, 3, -22), (34, 3, -6), (4, 3, 12), (-12, 14, 2), (6, 14, -8),
              (20, 14, -4), (-24, 18, 12), (-2, 24, -3)]
     for k, (x, y, z) in enumerate(spots):
         sc.gourd(rot=(10 * k % 40, 47 * k, 8 * k % 30), pos=(x, y + 4, z), scale=2.2)
     sc.crow("idle", 1.4, rot=(0, 30, 0), pos=(-3, 46, -3), scale=2.8)
-    sc.crow("idle", 2.2, rot=(0, -60, 0), pos=(26, 84, 12), scale=2.6)
+    sc.crow("idle", 2.2, rot=(0, -60, 0), pos=(26, 79.5, 12), scale=2.6)     # perched on the top of the scythe's haft
     sc.crow("peck", 0.2, rot=(0, 100, 0), pos=(-34, 20, 14), scale=2.4)
     return sc
 

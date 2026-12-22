@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "dross:item/trickster_trophy/design_5"
+  },
+  "base": {
+    "parent": "dross:item/trickster_trophy_3d"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "dross:item/trickster_trophy_icon",
+      "textures": {
+        "icon": "dross:item/trickster_trophy/design_5"
+      }
+    }
+  }
+}

@@ -20,7 +20,8 @@ and one empty `animations/block/trickster_trophy.animation.json` (GeckoLib wants
 
 Every baked box is checked: its eight corners where the scene put the original's, to a thousandth of a unit.
 
-Run:  python tools/trickster/trophy_game.py      (writes the files, the Java and the preview)
+Run:  python tools/trickster/trophy_game.py      (writes the files, the Java, the preview and, through trophy_icons.py,
+      the pictures an inventory slot shows)
 """
 import json
 import math
@@ -497,6 +498,9 @@ def main():
     write_java(built, GAME)
     preview(built)
     print(f"Wrote {len(built)} trophy designs to {GEO_OUT}")
+    # Their pictures for inventory slots, drawn from the files just written (a slot shows those, not the 3D trophy)
+    import trophy_icons
+    trophy_icons.main()
 
 
 if __name__ == "__main__":

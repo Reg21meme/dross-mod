@@ -58,7 +58,7 @@ public final class TricksterTrophyModels
                     new Spot(0.0400F, 0.0000F, 0.0884F), new Spot(0.9600F, 0.8510F, 0.9116F)),
             // 5. The Harvest (candidate 14): A scene of his own: rotten gourds heaped on the dead field, a scythe stuck upright, crows keeping watch
             new Model(5, 14, "harvest_pile", "His field", 4, 0.90F, List.of("glow"),
-                    new Spot(0.0660F, 0.0000F, 0.1897F), new Spot(0.9340F, 0.9600F, 0.8103F)));
+                    new Spot(0.0466F, 0.0000F, 0.1759F), new Spot(0.9534F, 0.9600F, 0.8241F)));
 
     private TricksterTrophyModels()
     {
