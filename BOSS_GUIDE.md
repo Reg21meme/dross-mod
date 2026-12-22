@@ -21,7 +21,7 @@ The process has two halves:
   - **Minions:** what kinds, how many looks each, which animations.
   - **Names:** the boss's id in `snake_case` (`rat_king`) and the showcase command names (rule 9: `/dross showcase boss_designs <boss>`; minions get their own kind, like `/dross showcase rats`).
 - **Write the plan with the candidate concepts in it** (a table: name, fur or skin, crown or head, outfit, prop, posture), so the user can adjust them before you build. Give every candidate a working name and a sign mood of at most 15 characters.
-- **Check for other Claude sessions** (the `ListAgents` tool, or running `java.exe`/`gradlew` processes). If another session is working in the project folder, ask to work in a **separate linked copy** (a git worktree, for example `git worktree add ../MyMinecraftMod-<boss> -b <boss>-designs main`). Builds, test worlds and the game then don't collide, and their commits can't sweep in your unpicked work. The copy's first Gradle build sets itself up (about a minute); its first `run*` task downloads assets and may time out once: run it again.
+- **Check for other Claude sessions** (the `ListAgents` tool, or running `java.exe`/`gradlew` processes). If another session is working in the project folder, ask to work in a **separate linked copy** (a git worktree, for example `git worktree add ../dross-mod-<boss> -b <boss>-designs main`). Builds, test worlds and the game then don't collide, and their commits can't sweep in your unpicked work. The copy's first Gradle build sets itself up (about a minute); its first `run*` task downloads assets and may time out once: run it again.
 
 ## 1. The generator: `tools/<boss>/` (Python)
 
