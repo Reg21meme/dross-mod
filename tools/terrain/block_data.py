@@ -309,7 +309,7 @@ RECIPES.update(_both("moonsilver_ingot", "dross:moonsilver_ore", "dross:moonsilv
 # Model pieces
 # =====================================================================================================================
 SIDES = ["down", "up", "north", "south", "west", "east"]
-# Full-bright: the face ignores the light around it (Forge's per-element "forge_data"), so it glows in the dark.
+# Full-bright: the face ignores the light around it ("neoforge_data", which tools/port/data_1_21.py moves onto each face), so it glows in the dark.
 FULL_BRIGHT = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
 
 
@@ -658,7 +658,7 @@ def write_json(path, obj):
         if kind in parts:
             obj = _DATA_1_21.convert(obj, kind)
     if "models" in parts:
-        obj = _DATA_1_21.convert(obj, "model")  # Forge 1.21: "forge_data" per face
+        obj = _DATA_1_21.convert(obj, "model")  # NeoForge 1.21.1: "neoforge_data" per face
     text = json.dumps(obj, indent=2) + "\n"
     old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
     if old != text:

@@ -8,7 +8,7 @@ Rewrites src/main/resources/data in place (and is safe to run twice):
     "enchantment" becoming "enchantments".
   - worldgen and dimension types: int/float providers (uniform...) no longer wrap their bounds in "value"; a
     dust_color_transition particle's keys are from_color / to_color.
-  - block models: Forge reads "forge_data" (the full-bright glow) per face, not per element.
+  - block models: NeoForge reads "neoforge_data" (the full-bright glow) per face, not per element ("forge_data" breaks the model).
 The Python generators that write these files (tools/terrain/block_data.py and others) must write the new format too.
 """
 import io, json, os
@@ -66,12 +66,17 @@ def worldgen(o):
 
 
 def model(o):
-    """Forge 1.21 reads "forge_data" per face: copy an element's onto each of its faces."""
+    """NeoForge 1.21.1 reads the full-bright glow per face as "neoforge_data", and refuses the whole model (the
+    purple and black box) if a face still says "forge_data": copy an element's onto each of its faces, under the new
+    name."""
     for el in o.get("elements", []) if isinstance(o, dict) else []:
-        fd = el.pop("forge_data", None)
-        if fd is not None:
-            for face in el.get("faces", {}).values():
-                face.setdefault("forge_data", dict(fd))
+        fd = el.pop("forge_data", None) or el.pop("neoforge_data", None)
+        for face in el.get("faces", {}).values():
+            old = face.pop("forge_data", None)
+            if old is not None:
+                face.setdefault("neoforge_data", old)
+            if fd is not None:
+                face.setdefault("neoforge_data", dict(fd))
     return o
 
 
