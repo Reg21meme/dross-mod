@@ -200,10 +200,17 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
       now "the line is over"), and a Rimehorn herd of 3 (as on November 5 under 1.20.1: seed-bound). The second
       (`neo_gt_2`): **1 failure, `theyAttackAtOnce`** (the moose and the Huntsman in a move at once within 30 s: luck;
       it failed 10 times in November and passed in the first run); every earlier failure passed.
-- [ ] The performance test.
-- [ ] The jar on a real NeoForge 1.21.1 server (`tools/release_check/`).
+- [x] The performance test: all 7 pass. **Its tick timer had been broken by the rename** (a listener doing both
+      ends of the tick became a `Pre` one, so no tick was ever timed and every scenario "passed" at 0 ticks): split
+      into `Pre`/`Post`, and a scenario that times no tick now fails. The numbers were taken while VS Code's Java
+      language server (`nbcode64`, Oracle's Java extension) used about 16 of the 22 cores: fighting means against
+      Forge 1.21.1's (December 20) Rimefall 4.30 ms (4.35), Emberdactyl 2.01 (1.96), the rest 1.2-4.7 ms (0.4-2.6)
+      with 100+ ms hiccups even on the empty floor; all far under the limits. A clean comparison wants VS Code closed.
+- [x] The jar on a real NeoForge 1.21.1 server (`tools/release_check/`, seed 20261222): RESULT: ALL GOOD, 0 errors,
+      0 exceptions; the cathedral, one trader at a plains village, the hub's two survivors and exit portal, six Dross
+      areas at 20 TPS, the showcase galleries not offered (their models not in the jar).
 
 ### 2c. Into `main`
-- [ ] Merge `port-1.21.1` into `main` (on the user's word: push).
+- [x] Merge `port-1.21.1` into `main` (December 22, 2026, locally; push on the user's word).
 - [ ] The user plays it.
 - [ ] Later, when the user says: release as 0.6.0 for NeoForge 1.21.1.
