@@ -10,11 +10,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * A lower monster limit in Silverwood Forest and the Gravecrags (the user, November 5, 2026, after playing 0.3.0: the
@@ -28,7 +28,7 @@ import net.minecraftforge.fml.common.Mod;
  * usual crowd. The other biomes keep the normal limit. Spawners, spawn eggs and commands aren't natural spawns: never
  * stopped. Monsters that wander in from elsewhere still come.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class DrossMonsterLimit
 {
     /** Natural monsters allowed near a spot in Silverwood Forest or the Gravecrags: a quarter of vanilla's 70. */
@@ -64,7 +64,7 @@ public final class DrossMonsterLimit
         }
         if (nearby(level, pos.getX() + 0.5D, pos.getZ() + 0.5D) >= LIMIT)
         {
-            event.setResult(Event.Result.DENY);
+            event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
         }
     }
 

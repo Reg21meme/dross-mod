@@ -35,14 +35,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Where the bosses' lairs and the sewers go: one shared plan for every boss biome (the user's decision, October 16
@@ -103,7 +103,7 @@ import org.slf4j.Logger;
  *       same answers ({@link SiteTerrain}).</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class BossSites
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -302,9 +302,9 @@ public final class BossSites
 
     /** Every second: where the Dross's players are (the background reader keeps the map read past them). */
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % BossSitesTuning.READER_PLAYER_TICKS != 0)
+        if (event.getServer().getTickCount() % BossSitesTuning.READER_PLAYER_TICKS != 0)
         {
             return;
         }

@@ -3,9 +3,9 @@ package com.reg21meme.dross.world;
 import com.reg21meme.dross.Dross;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * When the server's Overworld is made (before its spawn area is generated), its portal site's spot starts being worked out
@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
  * Nothing else of the site happens at world start: no chunk is loaded or held for it, and nothing is built (the cathedral
  * comes with its land, {@link PortalSiteStructure}; the tidy-up waits for that land, {@link SiteTidy}).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class PortalSiteEvents
 {
     @SubscribeEvent

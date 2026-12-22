@@ -31,10 +31,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import java.util.ArrayDeque;
@@ -42,6 +40,8 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * {@code /dross showcase frostfolk_villages} (test tool, cheats only): builds the hunter villages ahead of you on a snowy
@@ -59,7 +59,7 @@ import java.util.Locale;
  * close to the bottom of the world for the villages' dug courtyards (a superflat world's is). Use a flat world: it's
  * about 580 blocks wide and 820 deep.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HunterVillageShowcase
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -189,9 +189,9 @@ public final class HunterVillageShowcase
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || JOBS.isEmpty())
+        if (JOBS.isEmpty())
         {
             return;
         }

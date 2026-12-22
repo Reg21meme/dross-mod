@@ -2,12 +2,12 @@ package com.reg21meme.dross.boss.golem;
 
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.registry.ModEntities;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Gives the Cinder Colossus and its minions their attributes (health, armour...). Runs on the mod event bus. */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public class GolemAttributes
 {
     @SubscribeEvent

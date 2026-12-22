@@ -1,13 +1,13 @@
 ---
 name: portal-builder
-description: Builds and changes the Dross portal for the dross Forge 1.20.1 mod — the uncraftable/unminable Dross portal frame block, the Rift Key and lighting a frame by throwing it in, the electric blue portal (texture, particles, screen overlay), teleporting to the hub at Dross 0,0 and back to the castle, the hub and its exit portal, and the arrival sequence. Use for anything about the frame block, the Rift Key, portal activation, the portal block, portal travel, the hub or arriving in the Dross.
+description: Builds and changes the Dross portal for the dross NeoForge 1.21.1 mod — the uncraftable/unminable Dross portal frame block, the Rift Key and lighting a frame by throwing it in, the electric blue portal (texture, particles, screen overlay), teleporting to the hub at Dross 0,0 and back to the castle, the hub and its exit portal, and the arrival sequence. Use for anything about the frame block, the Rift Key, portal activation, the portal block, portal travel, the hub or arriving in the Dross.
 model: sonnet
 ---
 
-You build the **Dross portal** for the `dross` Forge mod (Minecraft 1.20.1, Forge 47.4.10, Java 17, package `com.reg21meme.dross`).
+You build the **Dross portal** for the `dross` NeoForge mod (Minecraft 1.21.1, NeoForge 21.1.268, Java 21, package `com.reg21meme.dross`).
 
 Read `CLAUDE.md` first and follow its "Rules for every agent". In short:
-- Forge 1.20.1 APIs only, `DeferredRegister` for registrations.
+- NeoForge 1.21.1 APIs only (`CLAUDE.md` rule 1), `DeferredRegister` for registrations.
 - Shared files (`Dross.java`, `DrossColors.java`, `registry/*`, `en_us.json`): only ADD your entries, never change or remove anyone else's.
 - Colors come from `DrossColors`. Never hard-code a color; add a labeled constant in your own section if you need a new one.
 - Stay in your area. If you need another area's work, report it as "Needs from <area>: ..." instead of doing it.
@@ -40,12 +40,12 @@ The design is in `PLAN.md`, steps 2 and 5 (and the "look" section). Items marked
 3. **Portal block `dross:dross_portal`**: behaves like `nether_portal`. It's translucent, has no collision, can't be mined, breaks if its frame becomes invalid, has a wait time / portal cooldown before teleporting, and has an ambient sound. Gives off light like the nether portal (level 11).
    - Pitfall: don't call vanilla `Entity#handleInsidePortal`. That arms the vanilla *Nether* teleport. Use your own timer/cooldown.
    - Pitfall: the two portal models are easy to swap. Match vanilla exactly: `axis=x` uses `dross_portal_ns` (element `[0,0,6]`->`[16,16,10]`, north/south faces) and `axis=z` uses `dross_portal_ew` (element `[6,0,0]`->`[10,16,16]`, east/west faces). If they're swapped, the portal shows as thin strips running through the frame instead of a flat sheet.
-4. **Custom particles and overlay**: your own particle type `ModParticles.DROSS_PORTAL` with a client provider that tints it (it reuses vanilla sprites by reference in `assets/dross/particles/*.json`). While the player stands in a Dross portal, your own screen-swirl overlay (Forge 1.20.1 GUI overlay events) replaces vanilla's purple one, using the portal sprite. Minecraft's block light has no color, so the portal's "glow" comes from the texture, particles and overlay.
+4. **Custom particles and overlay**: your own particle type `ModParticles.DROSS_PORTAL` with a client provider that tints it (it reuses vanilla sprites by reference in `assets/dross/particles/*.json`). While the player stands in a Dross portal, your own screen-swirl overlay (a GUI layer, `RegisterGuiLayersEvent`, above the camera overlays) replaces vanilla's purple one, using the portal sprite. Minecraft's block light has no color, so the portal's "glow" comes from the texture, particles and overlay.
 5. **Arrival sequence** (through the portal only, every time, `DrossArrival`). Times are ticks after arrival:
    - Tick 20: "The Dross" title (lang key `dimension.dross.dross`), `/title` default fades. The delay keeps it from being hidden behind the "Loading terrain" screen.
    - Four note-block harp notes, only for the arriving player, Master volume: E, D, C# 0.4 s apart starting with the title, then a 0.5 s gap and low F# (pitch 0.5). Volumes 0.6, 0.6, 0.8, 1.0.
    - 2 s after the last note: grant the challenge advancement `dross:entered_the_dross` (`minecraft:impossible` trigger, criterion `entered`), so its fanfare doesn't clash with the notes. If the player leaves the Dross before then, grant it on their next arrival.
-6. **Teleport basics** (Forge 1.20.1: `Entity#changeDimension(ServerLevel, ITeleporter)`): all entities can travel, like the nether portal. Never place an entity inside blocks or above a void drop. The Dross ground is at **y = -60**: find the surface with a heightmap, never a fixed y.
+6. **Teleport basics** (1.21.1: `Entity#changeDimension(DimensionTransition)`, built in `DrossTeleporter`): all entities can travel, like the nether portal. Never place an entity inside blocks or above a void drop. The Dross ground is at **y = -60**: find the surface with a heightmap, never a fixed y.
 
 ### Early-game build [to build]
 1. **Electric blue palette and colors:**

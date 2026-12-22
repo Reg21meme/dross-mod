@@ -49,7 +49,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -331,7 +331,7 @@ public class Rat extends Monster implements GeoEntity
         rat.moveTo(feet.x, feet.y, feet.z, yaw, 0.0F);
         rat.setYHeadRot(yaw);
         rat.setYBodyRot(yaw);
-        ForgeEventFactory.onFinalizeSpawn(rat, level, level.getCurrentDifficultyAt(BlockPos.containing(feet)),
+        EventHooks.finalizeMobSpawn(rat, level, level.getCurrentDifficultyAt(BlockPos.containing(feet)),
                 MobSpawnType.MOB_SUMMONED, null);
         rat.master = king.getUUID();
         Rage.recruit(rat, king); // the Rage Wand: a raged Rat King's new rat joins his team

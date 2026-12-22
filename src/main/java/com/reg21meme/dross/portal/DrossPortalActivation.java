@@ -24,11 +24,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Lighting Dross portals with the Portal Orb, and the "no portals inside the Dross" rule.
@@ -46,7 +46,7 @@ import net.minecraftforge.fml.common.Mod;
  * To stay cheap, this never scans the world: it remembers only the Portal Orb item entities that exist
  * (when they join a level) and checks the block each one is in, once per tick.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class DrossPortalActivation
 {
     /** How fast an orb that landed in a lit portal is pushed back out (blocks per tick, sideways). */
@@ -86,9 +86,9 @@ public final class DrossPortalActivation
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || ORBS.isEmpty())
+        if (ORBS.isEmpty())
         {
             return;
         }

@@ -22,12 +22,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe, not a check (its own GameTest namespace, so the normal run leaves it out:
@@ -36,8 +37,9 @@ import org.slf4j.Logger;
  * are hillside and underground ones, how much of a hillside one's shell its hill covers (from the noise), and how long a
  * patch takes to plan.
  */
-@GameTestHolder(value = HermitCaveProbeGameTest.NAMESPACE, namespace = HermitCaveProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(HermitCaveProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HermitCaveProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -50,7 +52,7 @@ public final class HermitCaveProbeGameTest
 
     private HermitCaveProbeGameTest() {}
 
-    @GameTest(template = HermitCaveProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_hermit_probe", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = HermitCaveProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_hermit_probe", timeoutTicks = 2_000_000)
     public static void hermitCavePlans(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -70,13 +72,13 @@ public final class HermitCaveProbeGameTest
     }
 
     /** The nearest real cave of each kind, generated with the land and checked as the main test does (with a slice). */
-    @GameTest(template = HermitCaveProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_hermit_probe_hill", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = HermitCaveProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_hermit_probe_hill", timeoutTicks = 2_000_000)
     public static void hillsideCaveInTheWorld(GameTestHelper helper)
     {
         HermitCaveGameTest.caveIsBuiltInTheWorld(helper, HermitCaveDesigns.Kind.HILLSIDE);
     }
 
-    @GameTest(template = HermitCaveProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_hermit_probe_flat", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = HermitCaveProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_hermit_probe_flat", timeoutTicks = 2_000_000)
     public static void undergroundCaveInTheWorld(GameTestHelper helper)
     {
         HermitCaveGameTest.caveIsBuiltInTheWorld(helper, HermitCaveDesigns.Kind.UNDERGROUND);
@@ -132,7 +134,7 @@ public final class HermitCaveProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

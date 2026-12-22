@@ -11,7 +11,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the Huntsman's boss bars ({@code /dross showcase bossbars huntsman}): all five looks (the user's
@@ -19,12 +20,13 @@ import net.minecraftforge.gametest.GameTestHolder;
  * of Minecraft's bar, their texture in the mod; the showcase shows a player the fight's three bars, or the two angry
  * looks, named by their keys, and replaces them when shown again.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HuntsmanBarShowcaseGameTest
 {
     private HuntsmanBarShowcaseGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_huntsman_bars", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_huntsman_bars", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void bossBarShowcase(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanBarShowcaseGameTest::bossBarShowcase))

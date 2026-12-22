@@ -26,10 +26,8 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -37,6 +35,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Keeps lava golems at about 1 in 5 of the wild golems round players in the Cinder Wastes
@@ -56,7 +56,7 @@ import java.util.function.Predicate;
  * player. No lava near enough, or no good spot: nothing happens. It never goes over the monster mob cap, and does
  * nothing when mob spawning is off.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class WildLavaGolemTopUp
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -68,10 +68,10 @@ public final class WildLavaGolemTopUp
     private WildLavaGolemTopUp() {}
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
         MinecraftServer server = event.getServer();
-        if (event.phase != TickEvent.Phase.END || server.getTickCount() % ColossusTuning.WILD_TOP_UP_INTERVAL != 0)
+        if (server.getTickCount() % ColossusTuning.WILD_TOP_UP_INTERVAL != 0)
         {
             return;
         }
@@ -316,11 +316,11 @@ public final class WildLavaGolemTopUp
             return null;
         }
         golem.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
-        if (!ForgeEventFactory.checkSpawnPosition(golem, level, MobSpawnType.NATURAL))
+        if (!EventHooks.checkSpawnPosition(golem, level, MobSpawnType.NATURAL))
         {
             return null;
         }
-        ForgeEventFactory.onFinalizeSpawn(golem, level, level.getCurrentDifficultyAt(spot), MobSpawnType.NATURAL, null);
+        EventHooks.finalizeMobSpawn(golem, level, level.getCurrentDifficultyAt(spot), MobSpawnType.NATURAL, null);
         if (golem.isSpawnCancelled())
         {
             return null;

@@ -4,7 +4,6 @@ import com.reg21meme.dross.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -30,13 +29,6 @@ public class TricksterTrophyBlockEntity extends BlockEntity implements GeoBlockE
     {
         BlockState state = this.getBlockState();
         return state.hasProperty(TricksterTrophyBlock.DESIGN) ? state.getValue(TricksterTrophyBlock.DESIGN) : 1;
-    }
-
-    /** The figure always stays inside its own block. */
-    @Override
-    public AABB getRenderBoundingBox()
-    {
-        return new AABB(this.getBlockPos());
     }
 
     @Override

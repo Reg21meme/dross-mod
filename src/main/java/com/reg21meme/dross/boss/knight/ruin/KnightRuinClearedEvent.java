@@ -1,7 +1,7 @@
 package com.reg21meme.dross.boss.knight.ruin;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.eventbus.api.Event;
+import net.neoforged.bus.api.Event;
 
 /**
  * Posted on Forge's event bus when a knight ruin's second knight falls, once for each player who cleared it: the player

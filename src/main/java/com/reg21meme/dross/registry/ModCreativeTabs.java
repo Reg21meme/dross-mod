@@ -10,8 +10,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class ModCreativeTabs
 {
@@ -30,7 +30,7 @@ public final class ModCreativeTabs
      *   <li>Crops: what plants Rimefall's crops (Frostroot, Snow Lichen, Rimeberries)</li>
      * </ol>
      */
-    public static final RegistryObject<CreativeModeTab> DROSS = CREATIVE_TABS.register("dross",
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DROSS = CREATIVE_TABS.register("dross",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.dross"))
                     .icon(() -> new ItemStack(ModItems.DROSS_PORTAL_FRAME.get()))

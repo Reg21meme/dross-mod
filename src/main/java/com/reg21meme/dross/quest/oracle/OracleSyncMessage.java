@@ -1,10 +1,13 @@
 package com.reg21meme.dross.quest.oracle;
 
+import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.quest.client.OracleClientState;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 
 /**
@@ -20,8 +23,20 @@ import net.minecraftforge.event.network.CustomPayloadEvent;
  * @param fallenLands the open lands whose barrier they've seen fall, a bit each (an open land whose barrier hasn't
  *                    fallen for them yet still shows its curtain, until they come to it)
  */
-public record OracleSyncMessage(OracleMarker marker, OracleMarker traderMarker, int openLands, int fallenLands)
+public record OracleSyncMessage(OracleMarker marker, OracleMarker traderMarker, int openLands, int fallenLands) implements CustomPacketPayload
 {
+    /** Its name on the wire, {@code dross:oracle_sync} (QuestNetwork registers it). */
+    public static final CustomPacketPayload.Type<OracleSyncMessage> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "oracle_sync"));
+    /** How it's written and read ({@link #encode}, {@link #decode}). */
+    public static final StreamCodec<FriendlyByteBuf, OracleSyncMessage> STREAM_CODEC = StreamCodec.ofMember(OracleSyncMessage::encode, OracleSyncMessage::decode);
+
+    @Override
+    public CustomPacketPayload.Type<OracleSyncMessage> type()
+    {
+        return TYPE;
+    }
+
     public void encode(FriendlyByteBuf buf)
     {
         buf.writeEnum(marker);
@@ -37,9 +52,11 @@ public record OracleSyncMessage(OracleMarker marker, OracleMarker traderMarker, 
     }
 
     /** On the client's main thread. The client class is only touched on a client (never loaded on a server). */
-    public void handle(CustomPayloadEvent.Context context)
+    public void handle(IPayloadContext context)
     {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> OracleClientState.set(marker, traderMarker, openLands, fallenLands));
-        context.setPacketHandled(true);
+        if (FMLEnvironment.dist.isClient())
+        {
+            OracleClientState.set(marker, traderMarker, openLands, fallenLands);
+        }
     }
 }

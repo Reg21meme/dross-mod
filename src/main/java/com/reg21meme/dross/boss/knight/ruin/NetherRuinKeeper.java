@@ -6,10 +6,10 @@ import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The Nether's knight ruins looked after (PRE_DROSS_PLAN.md, stage T3), exactly as the Overworld's are
@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
  * ({@link NetherRuinSites#register}), keeps the squares round its players worked out ahead of them in the background,
  * and every couple of seconds looks after the ruins near them.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class NetherRuinKeeper
 {
     private NetherRuinKeeper() {}
@@ -34,9 +34,9 @@ public final class NetherRuinKeeper
     }
 
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event)
+    public static void onLevelTick(LevelTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level) || level.dimension() != Level.NETHER)
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.NETHER)
         {
             return;
         }

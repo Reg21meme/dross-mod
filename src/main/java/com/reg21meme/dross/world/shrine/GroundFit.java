@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Fits a big build (the Fallen Cathedral at the portal site; the Shattered Spire at the Dross hub, once the Dross has
@@ -741,7 +741,7 @@ public final class GroundFit
             return felling.summary() + "; footprint: " + footprintCut + " columns cut, " + footprintFilled + " filled, "
                     + dipsFilled + " gaps under it filled; staircase: " + ringCut + " columns cut, " + ringFilled + " filled; "
                     + removed + " blocks removed, " + placed + " placed, " + sealed + " water/lava blocks sealed, "
-                    + snowed + " snow layers put back; deep fill " + ForgeRegistries.BLOCKS.getKey(deepFill.getBlock());
+                    + snowed + " snow layers put back; deep fill " + BuiltInRegistries.BLOCK.getKey(deepFill.getBlock());
         }
     }
 

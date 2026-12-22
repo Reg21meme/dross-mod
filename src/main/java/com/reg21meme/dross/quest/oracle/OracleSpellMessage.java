@@ -1,10 +1,13 @@
 package com.reg21meme.dross.quest.oracle;
 
+import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.quest.client.OracleSpellEffects;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 
 /**
@@ -23,8 +26,20 @@ import net.minecraftforge.event.network.CustomPayloadEvent;
  * @param big      the big spell (a land opening) or the medium one (a boss's home)
  */
 public record OracleSpellMessage(int oracle, double x, double y, double z, float dirX, float dirZ, float distance, int delay,
-                                 boolean big)
+                                 boolean big) implements CustomPacketPayload
 {
+    /** Its name on the wire, {@code dross:oracle_spell} (QuestNetwork registers it). */
+    public static final CustomPacketPayload.Type<OracleSpellMessage> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "oracle_spell"));
+    /** How it's written and read ({@link #encode}, {@link #decode}). */
+    public static final StreamCodec<FriendlyByteBuf, OracleSpellMessage> STREAM_CODEC = StreamCodec.ofMember(OracleSpellMessage::encode, OracleSpellMessage::decode);
+
+    @Override
+    public CustomPacketPayload.Type<OracleSpellMessage> type()
+    {
+        return TYPE;
+    }
+
     public void encode(FriendlyByteBuf buf)
     {
         buf.writeVarInt(oracle);
@@ -45,9 +60,11 @@ public record OracleSpellMessage(int oracle, double x, double y, double z, float
     }
 
     /** On the client's main thread. The client class is only touched on a client (never loaded on a server). */
-    public void handle(CustomPayloadEvent.Context context)
+    public void handle(IPayloadContext context)
     {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> OracleSpellEffects.start(oracle, x, y, z, dirX, dirZ, distance, delay, big));
-        context.setPacketHandled(true);
+        if (FMLEnvironment.dist.isClient())
+        {
+            OracleSpellEffects.start(oracle, x, y, z, dirX, dirZ, distance, delay, big);
+        }
     }
 }

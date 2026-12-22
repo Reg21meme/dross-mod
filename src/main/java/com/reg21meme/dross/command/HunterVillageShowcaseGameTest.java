@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -41,6 +41,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the hunter villages ({@code /dross showcase frostfolk_villages}, the boss area's
@@ -56,7 +57,8 @@ import java.util.Set;
  *       isn't (the user's "1/2 chance for everything to spawn"); the rolls keep about half of them.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HunterVillageShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -97,7 +99,7 @@ public final class HunterVillageShowcaseGameTest
 
     private HunterVillageShowcaseGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_villages_table")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_villages_table")
     public static void templatesMatchTheirTable(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -176,7 +178,7 @@ public final class HunterVillageShowcaseGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_villages_built",
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_villages_built",
             timeoutTicks = 11 * (LIGHT_TICKS + 30) + 6 * LIGHT_RETRY_TICKS + 2 * VillageAnimals.MAX_WAIT_TICKS + 600
                     + LIGHT_SLACK_TICKS)
     public static void villagesStandAndNeverMelt(GameTestHelper helper)
@@ -266,7 +268,7 @@ public final class HunterVillageShowcaseGameTest
         helper.runAfterDelay(ANIMAL_POLL_TICKS, () -> whenAnimalsAreIn(helper, level, design, waited + ANIMAL_POLL_TICKS, then));
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_villages_decor", timeoutTicks = 200)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_villages_decor", timeoutTicks = 200)
     public static void decorationsComeAndGo(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();

@@ -40,8 +40,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless check (GameTest) of {@code /dross goto biome <name>} ({@link GotoBiome}), with a stand-in player who really
@@ -66,7 +67,8 @@ import org.slf4j.Logger;
  * The stand-in is logged out at the end, also when a check fails. How long each teleport took is logged
  * ("[goto biome test]" lines).
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class GotoBiomeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -85,7 +87,7 @@ public final class GotoBiomeGameTest
 
     private GotoBiomeGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_biome", timeoutTicks = 600)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_goto_biome", timeoutTicks = 600)
     public static void gotoBiome(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel().getServer());

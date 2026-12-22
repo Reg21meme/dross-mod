@@ -27,16 +27,16 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.lair.LairTuning.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Looks after every built lair's Colossus (server side):
@@ -56,7 +56,7 @@ import static com.reg21meme.dross.boss.lair.LairTuning.*;
  *       included), so the fight stays clean. Spawn eggs, spawners and commands still work there.</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class LairKeeper
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -199,10 +199,10 @@ public final class LairKeeper
     // ---------------------------------------------------------------- the bosses
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
         List<Volume> lairs = volumes;
-        if (event.phase != TickEvent.Phase.END || lairs.isEmpty() || event.getServer().getTickCount() % CHECK_INTERVAL_TICKS != 0)
+        if (lairs.isEmpty() || event.getServer().getTickCount() % CHECK_INTERVAL_TICKS != 0)
         {
             return;
         }
@@ -393,7 +393,7 @@ public final class LairKeeper
         {
             if (lair.noSpawn(event.getPos()))
             {
-                event.setResult(Event.Result.DENY);
+                event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
                 return;
             }
         }

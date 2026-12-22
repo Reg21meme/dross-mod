@@ -1,5 +1,5 @@
 {
-  "loader": "forge:obj",
+  "loader": "neoforge:obj",
   "model": "dross:models/block/hunt_bow.obj",
   "flip_v": false,
   "automatic_culling": false,

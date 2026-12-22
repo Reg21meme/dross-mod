@@ -9,8 +9,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 /**
  * A silverwood log or wood block (and their stripped versions): placed along an axis like any log, it burns like oak,
@@ -30,9 +30,9 @@ public class SilverwoodLogBlock extends RotatedPillarBlock
 
     @Override
     @Nullable
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction, boolean simulate)
+    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction, boolean simulate)
     {
-        if (toolAction == ToolActions.AXE_STRIP && stripped != null && context.getItemInHand().canPerformAction(ToolActions.AXE_STRIP))
+        if (toolAction == ItemAbilities.AXE_STRIP && stripped != null && context.getItemInHand().canPerformAction(ItemAbilities.AXE_STRIP))
         {
             return stripped.get().defaultBlockState().setValue(AXIS, state.getValue(AXIS));
         }

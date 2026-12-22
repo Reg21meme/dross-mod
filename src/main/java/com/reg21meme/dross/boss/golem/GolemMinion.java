@@ -33,7 +33,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -167,7 +167,7 @@ public abstract class GolemMinion extends Monster implements GeoEntity
         minion.moveTo(feet.x, feet.y, feet.z, yaw, 0.0F);
         minion.setYHeadRot(yaw);
         minion.setYBodyRot(yaw);
-        ForgeEventFactory.onFinalizeSpawn(minion, level, level.getCurrentDifficultyAt(BlockPos.containing(feet)),
+        EventHooks.finalizeMobSpawn(minion, level, level.getCurrentDifficultyAt(BlockPos.containing(feet)),
                 MobSpawnType.MOB_SUMMONED, null);
         minion.master = colossus.getUUID();
         Rage.recruit(minion, colossus); // the Rage Wand: a raged Colossus's new golem joins its team

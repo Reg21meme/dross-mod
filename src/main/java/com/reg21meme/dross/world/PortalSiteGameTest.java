@@ -63,13 +63,14 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.storage.LevelResource;
 import com.reg21meme.dross.portal.DrossTeleporter.PortalInfo;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the portal site made by world generation: the Fallen Cathedral as the structure
@@ -96,8 +97,9 @@ import org.slf4j.Logger;
  * A wait never fails by itself (Minecraft retries it until the test's tick limit): a wait that gives up keeps its failure
  * and a watchdog sequence fails the test with it ({@link Run#watch}).
  */
-@GameTestHolder(value = PortalSiteGameTest.NAMESPACE, namespace = PortalSiteGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(PortalSiteGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class PortalSiteGameTest
 {
     /** The tests' GameTest namespace: the mod's ({@code "dross_site"} to run only these). */
@@ -106,7 +108,7 @@ public final class PortalSiteGameTest
 
     /**
      * The tests need no blocks: a 1x1x1 air template, made in memory when the server starts (no file needed). Other
-     * areas' tests that need no blocks use it too ({@code @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY)}).
+     * areas' tests that need no blocks use it too ({@code @GameTest(templateNamespace = PortalSiteGameTest.NAMESPACE, template = PortalSiteGameTest.EMPTY)}).
      */
     public static final String EMPTY = "portal_site_test_empty";
     private static final String BATCH = "dross_portal_site";
@@ -154,7 +156,7 @@ public final class PortalSiteGameTest
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }
@@ -197,7 +199,7 @@ public final class PortalSiteGameTest
     // Nothing at world start, and the spot from the seed
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH)
+    @GameTest(templateNamespace = PortalSiteGameTest.NAMESPACE, template = EMPTY, batch = BATCH)
     public static void nothingHappensAtWorldStart(GameTestHelper helper)
     {
         List<String> problems = new ArrayList<>();
@@ -215,7 +217,7 @@ public final class PortalSiteGameTest
         helper.succeed();
     }
 
-    @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = PortalSiteGameTest.NAMESPACE, template = EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void spotComesFromTheSeed(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
@@ -329,7 +331,7 @@ public final class PortalSiteGameTest
     // The cathedral, made with the land
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = PortalSiteGameTest.NAMESPACE + ":" + EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = PortalSiteGameTest.NAMESPACE, template = EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void cathedralIsMadeWithTheLand(GameTestHelper helper)
     {
         Run run = new Run(helper);
@@ -445,7 +447,7 @@ public final class PortalSiteGameTest
     {
         boolean stone = want.is(BlockTags.STONE_ORE_REPLACEABLES) || want.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES);
         return stone && (there.is(BlockTags.STONE_ORE_REPLACEABLES) || there.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES)
-                || there.is(net.minecraftforge.common.Tags.Blocks.ORES) || there.is(BlockTags.DIRT) || there.is(Blocks.GRAVEL)
+                || there.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) || there.is(BlockTags.DIRT) || there.is(Blocks.GRAVEL)
                 || there.is(Blocks.TUFF) || there.is(Blocks.CLAY));
     }
 

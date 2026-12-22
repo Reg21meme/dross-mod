@@ -2,12 +2,12 @@ package com.reg21meme.dross.boss.fire;
 
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.registry.ModEntities;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Gives the fire servant candidates their attributes (mod bus). */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class FireEvents
 {
     private FireEvents() {}

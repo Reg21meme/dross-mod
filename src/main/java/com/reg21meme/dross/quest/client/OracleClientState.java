@@ -7,10 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * CLIENT ONLY. What this player's game knows of their quests, as the server last sent it
@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
  * lands are open and which of their barriers this player has seen fall (the dimension area's ward visuals). Forgotten on
  * leaving a world.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class OracleClientState
 {
     private static volatile OracleMarker marker = OracleMarker.NONE;

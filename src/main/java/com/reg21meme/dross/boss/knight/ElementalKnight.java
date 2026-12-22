@@ -12,7 +12,7 @@ import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModSounds;
 import com.reg21meme.dross.Dross;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -1390,8 +1390,8 @@ public class ElementalKnight extends Monster implements GeoEntity
     public static SoundEvent knightSound(KnightKind kind, String name)
     {
         String id = KnightSounds.event(kind, name);
-        RegistryObject<SoundEvent> sound = ModSounds.KNIGHT_SOUNDS.get(id);
-        return sound != null && sound.isPresent() ? sound.get()
+        DeferredHolder<SoundEvent, SoundEvent> sound = ModSounds.KNIGHT_SOUNDS.get(id);
+        return sound != null && sound.isBound() ? sound.get()
                 : SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Dross.MODID, id));
     }
 

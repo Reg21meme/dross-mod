@@ -6,16 +6,16 @@ import com.reg21meme.dross.boss.fire.client.FireCandidateRenderer;
 import com.reg21meme.dross.registry.ModEntities;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Registers the Pallbearer's and the Cinder Hermit's renderer (client only): the fire models' own,
  * {@link FireCandidateRenderer} (their look, glow, moving flames and animations; they're fire candidates that live).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class CinderMobClientEvents
 {
     private CinderMobClientEvents() {}

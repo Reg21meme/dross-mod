@@ -222,7 +222,7 @@ def main():
         "textures": {"layer0": "dross:item/moonsilver_spear_icon"},
     })
     write_json("models/item/moonsilver_spear.json", {
-        "loader": "forge:separate_transforms",
+        "loader": "neoforge:separate_transforms",
         "gui_light": "front",
         "base": {"parent": "dross:item/moonsilver_spear_in_hand"},
         "perspectives": {

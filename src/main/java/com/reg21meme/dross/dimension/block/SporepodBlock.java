@@ -21,7 +21,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Sporepod: a bulbous fungal pod on the Blightwood floor. Now and then it puffs a few spores; when something walks
@@ -93,11 +92,6 @@ public class SporepodBlock extends BushBlock
         return ground.is(PlantGround.SPOREPOD);
     }
 
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos)
-    {
-        return PlantGround.PLANT_TYPE;
-    }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)

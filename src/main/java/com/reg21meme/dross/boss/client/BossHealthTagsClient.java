@@ -15,21 +15,21 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Matrix4f;
 
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * The health tags over the Dross's bosses ({@code boss.BossHealthTags}, {@code /dross health_tags on}): what the server
  * last sent, drawn over each boss's head facing the camera like a name tag, "❤ 312 / 375", the numbers green, yellow or
  * red by how much is left (colours in DrossColors). A tag goes if the server stops sending it.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class BossHealthTagsClient
 {
     /** A tag is dropped this long (ms) after the server last sent it (it sends every 4 ticks: a hiccup mustn't blink it out). */
@@ -92,10 +92,10 @@ public final class BossHealthTagsClient
             return;
         }
         Vec3 cam = event.getCamera().getPosition();
-        float pt = event.getPartialTick();
-        // PORT: the event hands over the camera's matrix in 1.21, not a PoseStack; a fresh stack starts from it
+        float pt = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        // PORT: a fresh stack starts from the stage's own pose (NeoForge hands over its PoseStack; Forge 1.21 its matrix)
         PoseStack pose = new PoseStack();
-        pose.mulPose(event.getPoseStack());
+        pose.mulPose(event.getPoseStack().last().pose());
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Font font = mc.font;
         int plate = (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F) << 24 | (DrossColors.BOSS_HEALTH_TAG_PLATE & 0xFFFFFF);

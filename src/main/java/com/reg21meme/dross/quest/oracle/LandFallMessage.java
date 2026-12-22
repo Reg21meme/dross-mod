@@ -1,10 +1,13 @@
 package com.reg21meme.dross.quest.oracle;
 
+import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.dimension.ward.client.LandWardFall;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 
 /**
@@ -18,8 +21,20 @@ import net.minecraftforge.event.network.CustomPayloadEvent;
  * @param alongX the showcase's stretch runs this way (a unit vector along the ground, X; 0 for a real land)...
  * @param alongZ ...and Z
  */
-public record LandFallMessage(int land, int x, int z, float alongX, float alongZ)
+public record LandFallMessage(int land, int x, int z, float alongX, float alongZ) implements CustomPacketPayload
 {
+    /** Its name on the wire, {@code dross:land_fall} (QuestNetwork registers it). */
+    public static final CustomPacketPayload.Type<LandFallMessage> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "land_fall"));
+    /** How it's written and read ({@link #encode}, {@link #decode}). */
+    public static final StreamCodec<FriendlyByteBuf, LandFallMessage> STREAM_CODEC = StreamCodec.ofMember(LandFallMessage::encode, LandFallMessage::decode);
+
+    @Override
+    public CustomPacketPayload.Type<LandFallMessage> type()
+    {
+        return TYPE;
+    }
+
     public LandFallMessage(int land, int x, int z)
     {
         this(land, x, z, 0.0F, 0.0F);
@@ -40,9 +55,11 @@ public record LandFallMessage(int land, int x, int z, float alongX, float alongZ
     }
 
     /** On the client's main thread. The client class is only touched on a client (never loaded on a server). */
-    public void handle(CustomPayloadEvent.Context context)
+    public void handle(IPayloadContext context)
     {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LandWardFall.start(land, x, z, alongX, alongZ));
-        context.setPacketHandled(true);
+        if (FMLEnvironment.dist.isClient())
+        {
+            LandWardFall.start(land, x, z, alongX, alongZ);
+        }
     }
 }

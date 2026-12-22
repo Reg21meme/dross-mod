@@ -22,11 +22,11 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.function.Predicate;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Where stone and lava golems may spawn by themselves (the Cinder Wastes' spawn list, in the biome's JSON, says that
@@ -42,7 +42,7 @@ import java.util.function.Predicate;
  * </ul>
  * Runs on the mod event bus.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class WildGolemSpawns
 {
     /** A block that is (or holds) lava. */
@@ -53,12 +53,12 @@ public final class WildGolemSpawns
     private WildGolemSpawns() {}
 
     @SubscribeEvent
-    public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
+    public static void onSpawnPlacements(RegisterSpawnPlacementsEvent event)
     {
         event.register(ModEntities.STONE_GOLEM.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                WildGolemSpawns::checkStoneGolemSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                WildGolemSpawns::checkStoneGolemSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.LAVA_GOLEM.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                WildGolemSpawns::checkLavaGolemSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                WildGolemSpawns::checkLavaGolemSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /** A stone golem: on the ground, in any light, not in a fluid, not on Peaceful. */

@@ -13,8 +13,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the real elemental knights' fights ({@code .\gradlew.bat runGameTestServer}), one for each
@@ -23,7 +24,8 @@ import org.slf4j.Logger;
  * the golem must be hurt (or poisoned) by it; then the golem is healed and moved for the second move, and the same.
  * Also the knight's health and armour are its kind's.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class KnightFightGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -41,61 +43,61 @@ public final class KnightFightGameTest
 
     private KnightFightGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void thawedAxeman(GameTestHelper helper)
     {
         fight(helper, KnightKind.THAWED_AXE);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void thawedSpearman(GameTestHelper helper)
     {
         fight(helper, KnightKind.THAWED_SPEAR);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void blightWarden(GameTestHelper helper)
     {
         fight(helper, KnightKind.BLIGHT_WARDEN);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void sporebound(GameTestHelper helper)
     {
         fight(helper, KnightKind.SPOREBOUND);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void cinderKnight(GameTestHelper helper)
     {
         fight(helper, KnightKind.CINDER);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void flamehand(GameTestHelper helper)
     {
         fight(helper, KnightKind.FLAMEHAND);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void wreckKnight(GameTestHelper helper)
     {
         fight(helper, KnightKind.WRECK);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void stormblade(GameTestHelper helper)
     {
         fight(helper, KnightKind.STORMBLADE);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void geodeKnight(GameTestHelper helper)
     {
         fight(helper, KnightKind.GEODE);
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rockfallKnight(GameTestHelper helper)
     {
         fight(helper, KnightKind.ROCKFALL);

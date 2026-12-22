@@ -2,7 +2,7 @@
 What takes up the room in a built Dross jar (the user, November 25, 2026: "check what parts take up the most space in
 the jar file"). Not part of the mod.
 
-  python tools/release_check/jar_size.py build/libs/dross-<version>-1.20.1-beta.jar [older jar to compare with]
+  python tools/release_check/jar_size.py build/libs/dross-<version>-1.21.1-beta.jar [older jar to compare with]
 
 It prints:
   - the jar's size, in it and unpacked; its folders (two levels and three under assets/data), its file types;

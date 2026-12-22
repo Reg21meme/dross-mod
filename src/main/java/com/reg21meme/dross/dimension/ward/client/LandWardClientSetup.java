@@ -2,13 +2,13 @@ package com.reg21meme.dross.dimension.ward.client;
 
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.registry.ModParticles;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** CLIENT ONLY. Registers the land wards' two particles: the curtain's streaks and its runes ({@link LandWardEdge}). */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class LandWardClientSetup
 {
     private LandWardClientSetup() {}

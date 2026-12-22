@@ -31,7 +31,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks (GameTests) of Rimefall's hunter villages in the world (October 23, 2026; the user: one Huntsman's
@@ -55,7 +56,8 @@ import java.util.concurrent.CompletableFuture;
  *       dying, a new pair; beaten, never again.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HunterVillageWorldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -94,7 +96,7 @@ public final class HunterVillageWorldGameTest
 
     // ---------------------------------------------------------------- the plan
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_village_plan", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_village_plan", timeoutTicks = BACKSTOP_TICKS)
     public static void hunterVillagesArePlanned(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -248,7 +250,7 @@ public final class HunterVillageWorldGameTest
 
     // ---------------------------------------------------------------- the Huntsman's village, built, and him at home
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_huntsman_village", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_huntsman_village", timeoutTicks = BACKSTOP_TICKS)
     public static void huntsmanVillageIsBuilt(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);

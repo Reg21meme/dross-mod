@@ -21,13 +21,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -35,6 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.reg21meme.dross.quest.oracle.OracleSpellTuning.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * CLIENT ONLY. The Blind Oracle's spell as everyone near sees it (QUEST_PLAN.md, "The Oracle's spell";
@@ -58,7 +58,7 @@ import static com.reg21meme.dross.quest.oracle.OracleSpellTuning.*;
  * out of his hands into the sky as the ring shatters, a flash and a ring at its top, the beam breaking into shards;
  * about 5 seconds.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class OracleSpellEffects
 {
     private static final ResourceLocation CIRCLE = ResourceLocation.fromNamespaceAndPath(Dross.MODID, "textures/effect/oracle_spell_circle.png");
@@ -196,9 +196,9 @@ public final class OracleSpellEffects
     // ------------------------------------------------------------------ Each tick: time, sounds, particles
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event)
+    public static void onClientTick(ClientTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || SPELLS.isEmpty())
+        if (SPELLS.isEmpty())
         {
             return;
         }
@@ -454,7 +454,7 @@ public final class OracleSpellEffects
         Minecraft mc = Minecraft.getInstance();
         Camera camera = event.getCamera();
         Vec3 cam = camera.getPosition();
-        float partial = event.getPartialTick();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         // PORT: in 1.21 the camera's turn is already in RenderSystem's model-view matrix while the level draws (the
         // event hands over that matrix, not a PoseStack), so the spell's stack starts empty, as vanilla's entities do.
         PoseStack pose = new PoseStack();

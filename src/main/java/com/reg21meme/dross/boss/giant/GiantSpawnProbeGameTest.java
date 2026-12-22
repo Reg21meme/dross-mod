@@ -26,12 +26,13 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe (namespace {@code dross_spawn_probe}, not in the normal run): a survival player standing in the Silverwood Forest,
@@ -40,8 +41,9 @@ import java.util.UUID;
  * The user (November 19, 2026): "I don't see any mooses or giants at all in the forests".
  * <pre>.\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_spawn_probe -PgameTestWorld=&lt;new folder&gt;</pre>
  */
-@GameTestHolder(value = "dross_spawn_probe", namespace = "dross_spawn_probe")
-@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = "dross", bus = net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.FORGE)
+@GameTestHolder("dross_spawn_probe")
+@PrefixGameTestTemplate(false)
+@net.neoforged.fml.common.EventBusSubscriber(modid = "dross")
 public final class GiantSpawnProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -208,10 +210,10 @@ public final class GiantSpawnProbeGameTest
         int mobs = dross.getEntitiesOfClass(Mob.class, box).size();
         LOGGER.info("[spawn probe] after {} s: {} giants, {} moose, {} mobs in all within 128 blocks", at / 20, giants, moose, mobs);
     }
-    @net.minecraftforge.eventbus.api.SubscribeEvent
-    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event)
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event)
     {
-        if (!net.minecraftforge.gametest.ForgeGameTestHooks.isGametestEnabled())
+        if (!net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled())
         {
             return;
         }

@@ -30,13 +30,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless test (GameTest) for the {@code /dross} command names and {@code /dross showcase trophies colossus}. Run it
@@ -59,7 +60,8 @@ import java.util.Set;
  *       its trophies, pedestals, signs and the floor built in the air afterwards.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class DrossCommandGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -134,7 +136,7 @@ public final class DrossCommandGameTest
     /** Trophies are looked for this many blocks round the showcase spots (X and Z), at every height. */
     private static final int SEARCH_RADIUS = 20;
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_commands")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_commands")
     public static void commandNames(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -191,7 +193,7 @@ public final class DrossCommandGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_commands")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_commands")
     public static void trophyShowcase(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

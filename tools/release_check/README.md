@@ -3,19 +3,21 @@
 What was used for the 0.3.0 check (November 5, 2026; the results are in `WORLDGEN_REPORT.md`, stage 7). None of this is
 part of the mod or its jar.
 
-## A real Forge server: `server_test.py`
+## A real NeoForge server: `server_test.py`
 
-Runs the built jar on a real Forge dedicated server (the Minecraft and Forge versions in `gradle.properties`) (not the dev setup), makes a new world and drives it through
+Runs the built jar on a real NeoForge dedicated server (the Minecraft and NeoForge versions in `gradle.properties`) (not the dev setup), makes a new world and drives it through
 its console: the cathedral's, the trader's and the hub's land is forceloaded and checked with commands (the frame's
 blocks, exactly one trader, the hub's two survivors and its portal), six areas of 256 Dross chunks and one of the
-Overworld are generated, `/forge tps` is read after each, and the log is searched for errors, exceptions and crash
+Overworld are generated, `/neoforge tps` is read after each, and the log is searched for errors, exceptions and crash
 reports. It writes `<out dir>/report.txt` (its last line `RESULT: ALL GOOD` or the problems) and keeps the logs.
 
-1. Install a server once, in a folder outside the project:
-   `java -jar forge-<minecraft_version>-<forge_version>-installer.jar --installServer <server dir>` (on 1.21.1: `forge-1.21.1-52.1.22-installer.jar`, with Java 21; set `JAVA_HOME` to it and the test uses that java) (the installer from
-   maven.minecraftforge.net).
-2. Put GeckoLib (`geckolib-forge-<minecraft_version>-<geckolib_version>.jar`) in one folder and the built Dross jar (`build/libs/`) in another
-   (`fetch_mods.py <folder> geckolib` downloads GeckoLib from Modrinth and checks its sha1).
+1. Install a server once, in a folder outside the project, with Java 21 (set `JAVA_HOME` to it and the test uses that
+   java): `java -jar neoforge-<neo_version>-installer.jar --installServer <server dir>` (on 1.21.1:
+   `neoforge-21.1.268-installer.jar`, from maven.neoforged.net). (Up to December 22, 2026, Forge's installer: the
+   branch `release-1.20.1` still has that version of this tool.)
+2. Put GeckoLib (`geckolib-neoforge-<minecraft_version>-<geckolib_version>.jar`) in one folder and the built Dross jar
+   (`build/libs/`) in another (`fetch_mods.py <folder> geckolib` downloads GeckoLib from Modrinth and checks its sha1;
+   the same jar is in Gradle's cache, `~/.gradle/caches/modules-2/files-2.1/software.bernie.geckolib/`).
 3. `python -I server_test.py <server dir> <out dir> <seed> <geckolib folder> <dross folder>` (about 5 minutes). Add
    more folders for more mods (a modpack test), `--config test-config.toml` to start with a changed settings file, and
    `--keep-world` to open the world of the run before (checking it keeps its own settings).
@@ -50,7 +52,7 @@ the render thread's top frames, how much of it is in Minecraft's chunk drawing, 
 
 ## The jar's size: `jar_size.py`
 
-`python tools/release_check/jar_size.py build/libs/dross-<version>-1.20.1-beta.jar [an older jar]` prints what takes the
+`python tools/release_check/jar_size.py build/libs/dross-<version>-1.21.1-beta.jar [an older jar]` prints what takes the
 room in a built jar (compressed, as it's downloaded): its folders, file types, the biggest folders of pictures, sounds,
 models, animations and structures and the 25 biggest files; what may never be used (sound files no event names, sound
 files only a showcase's numbered versions `<event>.vN` play, pictures nothing names: most of those are loaded by names

@@ -6,8 +6,8 @@ import com.reg21meme.dross.boss.knight.KnightDesigns;
 import com.reg21meme.dross.boss.fire.FireDesigns;
 import com.reg21meme.dross.boss.rimefall.RimefallDesigns;
 import com.reg21meme.dross.boss.trickster.TricksterDesigns;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.IModFileInfo;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforgespi.language.IModFileInfo;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

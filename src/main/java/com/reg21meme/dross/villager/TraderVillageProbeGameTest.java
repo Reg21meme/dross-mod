@@ -24,12 +24,13 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe, not a check: works out the trader's home ({@link TraderVillages#plan}) for 20 fixed seeds with this Overworld's
@@ -38,8 +39,9 @@ import org.slf4j.Logger;
  * normal run leaves it out:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_trader_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(value = TraderVillageProbeGameTest.NAMESPACE, namespace = TraderVillageProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(TraderVillageProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class TraderVillageProbeGameTest
 {
     static final String NAMESPACE = "dross_trader_probe";
@@ -51,7 +53,7 @@ public final class TraderVillageProbeGameTest
 
     private TraderVillageProbeGameTest() {}
 
-    @GameTest(template = TraderVillageProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 1_000_000)
+    @GameTest(templateNamespace = TraderVillageProbeGameTest.NAMESPACE, template = EMPTY, timeoutTicks = 1_000_000)
     public static void traderHomesForManySeeds(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
@@ -109,7 +111,7 @@ public final class TraderVillageProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

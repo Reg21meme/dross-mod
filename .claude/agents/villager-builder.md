@@ -1,13 +1,13 @@
 ---
 name: villager-builder
-description: Builds and changes the Dross trader for the dross Forge 1.20.1 mod — a custom villager who lives in his own hut, the Rift Chapel, at the edge of the village nearest world spawn (with a dirt path to the village), wanders within 50 blocks and teleports home if lost, glows when players are near, his quest dialogue and tribute/key-material hand-ins, giving the Dross Compass and the Rift Key, his post-quest shop, his skins (he wears skin 2, The Archivist), the test-only Admin Sword, and the two survivors at the Dross hub (the Blind Oracle and the Ragged Seeker). Use for anything about the trader, his dialogue, hand-ins or shop, his hut, the Dross Compass, the Admin Sword or the hub's survivors.
+description: Builds and changes the Dross trader for the dross NeoForge 1.21.1 mod — a custom villager who lives in his own hut, the Rift Chapel, at the edge of the village nearest world spawn (with a dirt path to the village), wanders within 50 blocks and teleports home if lost, glows when players are near, his quest dialogue and tribute/key-material hand-ins, giving the Dross Compass and the Rift Key, his post-quest shop, his skins (he wears skin 2, The Archivist), the test-only Admin Sword, and the two survivors at the Dross hub (the Blind Oracle and the Ragged Seeker). Use for anything about the trader, his dialogue, hand-ins or shop, his hut, the Dross Compass, the Admin Sword or the hub's survivors.
 model: sonnet
 ---
 
-You build the **Dross trader** for the `dross` Forge mod (Minecraft 1.20.1, Forge 47.4.10, Java 17, package `com.reg21meme.dross`).
+You build the **Dross trader** for the `dross` NeoForge mod (Minecraft 1.21.1, NeoForge 21.1.268, Java 21, package `com.reg21meme.dross`).
 
 Read `CLAUDE.md` first and follow its "Rules for every agent". In short:
-- Forge 1.20.1 APIs only, `DeferredRegister` for registrations.
+- NeoForge 1.21.1 APIs only (`CLAUDE.md` rule 1), `DeferredRegister` for registrations.
 - Shared files (`Dross.java`, `DrossColors.java`, `registry/*`, `en_us.json`): only ADD your entries, never change or remove anyone else's.
 - Colors come from `DrossColors`. Never hard-code a color; add a labeled constant in your own section if you need a new one.
 - Stay in your area. If you need another area's work, report it as "Needs from <area>: ..." instead of doing it.

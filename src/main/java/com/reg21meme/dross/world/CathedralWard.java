@@ -25,12 +25,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * THE CATHEDRAL'S BARRIER (server side; {@link CathedralSiege}). While the siege holds, the Fallen Cathedral is warded:
@@ -56,7 +56,7 @@ import org.slf4j.Logger;
  * them (and the next side round a corner) stand up, crack and shatter, the land barriers' own fall
  * ({@code LandFallMessage}'s straight stretch, played by {@code dimension/ward/client/LandWardFall}).</p>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class CathedralWard
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -142,12 +142,12 @@ public final class CathedralWard
     // ------------------------------------------------------------------ Each tick
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
         int t = event.getServer().getTickCount();
         boolean look = t % CHECK_EVERY_TICKS == 0;
         boolean curtain = t % CURTAIN_EVERY_TICKS == 0;
-        if (event.phase != TickEvent.Phase.END || !look && !curtain
+        if (!look && !curtain
                 || event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)
         {
             // (the test server: its other tests' stand-in players visit the cathedral; the siege's tests call check() themselves)

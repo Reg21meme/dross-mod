@@ -25,10 +25,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Rimefall's animals (CLAUDE.md, "The plan", step 14): their attributes, where they may spawn, and the showcase's
@@ -45,7 +45,7 @@ import net.minecraftforge.fml.common.Mod;
  *       least 30 blocks across (1 at most).</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class RimefallAnimals
 {
     /** The ground Rimefall's animals spawn on. */
@@ -65,14 +65,14 @@ public final class RimefallAnimals
     }
 
     @SubscribeEvent
-    public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
+    public static void onSpawnPlacements(RegisterSpawnPlacementsEvent event)
     {
         event.register(ModEntities.RIMEHORN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                RimefallAnimals::checkAnimalSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                RimefallAnimals::checkAnimalSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.MOOSE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                RimefallAnimals::checkMooseSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                RimefallAnimals::checkMooseSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.POND_SKATER.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                RimefallAnimals::checkSkaterSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                RimefallAnimals::checkSkaterSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /** A Rimehorn or a moose: on Rimefall's ground, not in water, never in a hunter village ({@link #inHunterVillage}). */

@@ -13,16 +13,16 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Places a hunter village ({@link HunterVillageDesigns}: a Sunken Warren, or a Huntsman's village with his lodge) from
@@ -31,7 +31,7 @@ import java.util.Optional;
  * the rest left out by {@link HunterDecorFilter}. The templates are made by tools/huntsman/villages.py with their way in
  * facing south; every decoration stands on the village or the ground on its own, so any mix of them is whole.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HunterVillages
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -149,9 +149,9 @@ public final class HunterVillages
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || LATER.isEmpty())
+        if (LATER.isEmpty())
         {
             return;
         }

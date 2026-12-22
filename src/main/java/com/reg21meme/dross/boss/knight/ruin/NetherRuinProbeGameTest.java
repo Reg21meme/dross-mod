@@ -16,12 +16,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe, not a check: plans the Nether's knight ruins ({@link NetherRuinSites}) for fixed seeds with this world's Nether
@@ -30,8 +31,9 @@ import org.slf4j.Logger;
  * long it took. For tuning {@link KnightRuinTuning}'s Nether numbers. Its own GameTest namespace:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_nether_ruin_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(value = NetherRuinProbeGameTest.NAMESPACE, namespace = NetherRuinProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
+@GameTestHolder(NetherRuinProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class NetherRuinProbeGameTest
 {
     static final String NAMESPACE = "dross_nether_ruin_probe";
@@ -43,7 +45,7 @@ public final class NetherRuinProbeGameTest
 
     private NetherRuinProbeGameTest() {}
 
-    @GameTest(template = NetherRuinProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 4_000_000)
+    @GameTest(templateNamespace = NetherRuinProbeGameTest.NAMESPACE, template = EMPTY, timeoutTicks = 4_000_000)
     public static void netherRuinsForManySeeds(GameTestHelper helper)
     {
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
@@ -117,7 +119,7 @@ public final class NetherRuinProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (ForgeGameTestHooks.isGametestEnabled())
+        if (GameTestHooks.isGametestEnabled())
         {
             KnightRuinProbeGameTest.emptyTemplate(event.getServer(), ResourceLocation.fromNamespaceAndPath(NAMESPACE, EMPTY));
         }

@@ -33,15 +33,15 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.emberdactyl.EmberVolcanoTuning.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Builds the Emberdactyl's volcanoes lazily, one per group of 3 Cinder Wastes patches (the boss-site planner's
@@ -59,7 +59,7 @@ import static com.reg21meme.dross.boss.emberdactyl.EmberVolcanoTuning.*;
  * {@code /dross goto lair emberdactyl} asks for the nearest site and waits for its volcano here ({@link #whenBuilt}). A
  * volcano half built when the server stops is finished at once; one still loading is built the next time someone comes.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 final class VolcanoPlacer
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -121,12 +121,8 @@ final class VolcanoPlacer
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END)
-        {
-            return;
-        }
         MinecraftServer server = event.getServer();
         releaseHolds(server.getTickCount());
         ServerLevel dross = server.getLevel(ModDimensions.DROSS_LEVEL);

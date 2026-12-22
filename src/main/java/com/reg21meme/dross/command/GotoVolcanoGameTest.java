@@ -25,8 +25,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The Emberdactyl's volcanoes in the world (the user, October 29, 2026: "the spawning of the volcano"):
@@ -41,7 +42,8 @@ import org.slf4j.Logger;
  *   <li>a Cinder Wastes biome teleport keeps clear of it.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class GotoVolcanoGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,7 +60,7 @@ public final class GotoVolcanoGameTest
 
     private GotoVolcanoGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_volcano", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_goto_volcano", timeoutTicks = BACKSTOP_TICKS)
     public static void gotoVolcano(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel().getServer());

@@ -29,13 +29,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -48,6 +46,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The server's performance test (the user, November 19, 2026: "add a performance test"). Each scenario fills a walled
@@ -66,8 +67,9 @@ import java.util.function.Supplier;
  * to the log ("[perf]") and to {@code run/perf/server_perf.txt}. The GameTest server runs its ticks back to back (no
  * 50 ms wait), so a tick's time is all work. Other programs running at the same time make the numbers worse.
  */
-@GameTestHolder(value = ServerPerfProbeGameTest.NAMESPACE, namespace = ServerPerfProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(ServerPerfProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class ServerPerfProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -109,9 +111,9 @@ public final class ServerPerfProbeGameTest
     private static int slowLogged;
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Pre event)
     {
-        if (event.phase == TickEvent.Phase.START)
+        if (true)
         {
             serverThread = Thread.currentThread();
             gcAtStart = gcMillis();
@@ -230,13 +232,13 @@ public final class ServerPerfProbeGameTest
         }
     }
 
-    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_a", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = ServerPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_perf_a", timeoutTicks = TIMEOUT)
     public static void a_emptyFloor(GameTestHelper helper)
     {
         run(helper, "empty floor", 22, List.of(), List.of(), false);
     }
 
-    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_b", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = ServerPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_perf_b", timeoutTicks = TIMEOUT)
     public static void b_silverwoodGiants(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -248,7 +250,7 @@ public final class ServerPerfProbeGameTest
         run(helper, "6 Silverwood Giants v 6 iron golems", 26, f, List.of(), false);
     }
 
-    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_c", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = ServerPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_perf_c", timeoutTicks = TIMEOUT)
     public static void c_cinderWastesMobs(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -275,7 +277,7 @@ public final class ServerPerfProbeGameTest
         run(helper, "3 Pallbearers, 6 Cinder Hermits, 6 golems v 8 iron golems", 30, f, List.of(), false);
     }
 
-    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_d", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = ServerPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_perf_d", timeoutTicks = TIMEOUT)
     public static void d_rimefallAndFrostfolk(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -300,7 +302,7 @@ public final class ServerPerfProbeGameTest
                 30, f, List.of(), false);
     }
 
-    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_e", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = ServerPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_perf_e", timeoutTicks = TIMEOUT)
     public static void e_threeBosses(GameTestHelper helper)
     {
         List<Fighter> f = List.of(new Fighter(ModEntities.CINDER_COLOSSUS, RageTeam.BLUE),
@@ -309,7 +311,7 @@ public final class ServerPerfProbeGameTest
                 List.of(RageTeam.GREEN), false);
     }
 
-    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_f", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = ServerPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_perf_f", timeoutTicks = TIMEOUT)
     public static void f_emberdactyls(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -324,7 +326,7 @@ public final class ServerPerfProbeGameTest
 
     /** The Lord of the Flock in his third stage (where he does the most: 8 clones in his Field and on his Posts, three
      *  gourds at once, the line of crows, the torrent) against 6 iron golems (December 18, 2026). */
-    @GameTest(template = ServerPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_perf_g", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = ServerPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_perf_g", timeoutTicks = TIMEOUT)
     public static void g_lordOfTheFlock(GameTestHelper helper)
     {
         List<Fighter> f = new ArrayList<>();
@@ -537,7 +539,7 @@ public final class ServerPerfProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

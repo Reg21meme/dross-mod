@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.common.util.ForgeSoundType;
+import net.neoforged.neoforge.common.util.DeferredSoundType;
 
 /**
  * Makes the Dross's terrain blocks (registered in {@code registry/ModBlocks}). Every block's properties (hardness,
@@ -132,7 +132,7 @@ public final class TerrainBlocks
     private static final float SEWER_SLUDGE_HARDNESS = 0.6F;
     /** Its sounds: mud's, a little deeper (pitch) and squelchier (a slime block's steps and falls). */
     private static final float SEWER_SLUDGE_SOUND_PITCH = 0.8F;
-    private static final SoundType SEWER_SLUDGE_SOUND = new ForgeSoundType(1.0F, SEWER_SLUDGE_SOUND_PITCH, () -> SoundEvents.MUD_BREAK,
+    private static final SoundType SEWER_SLUDGE_SOUND = new DeferredSoundType(1.0F, SEWER_SLUDGE_SOUND_PITCH, () -> SoundEvents.MUD_BREAK,
             () -> SoundEvents.SLIME_BLOCK_STEP, () -> SoundEvents.MUD_PLACE, () -> SoundEvents.MUD_HIT, () -> SoundEvents.SLIME_BLOCK_FALL);
 
     private TerrainBlocks() {}

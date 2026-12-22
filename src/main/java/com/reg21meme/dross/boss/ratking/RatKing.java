@@ -62,7 +62,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -1726,7 +1726,7 @@ public class RatKing extends Monster implements GeoEntity, RageLeader, DrossBoss
         king.setYBodyRot(yaw);
         king.yHeadRotO = yaw;
         king.yBodyRotO = yaw;
-        ForgeEventFactory.onFinalizeSpawn(king, level, level.getCurrentDifficultyAt(king.blockPosition()),
+        EventHooks.finalizeMobSpawn(king, level, level.getCurrentDifficultyAt(king.blockPosition()),
                 MobSpawnType.COMMAND, null);
         level.addFreshEntity(king);
         return king;

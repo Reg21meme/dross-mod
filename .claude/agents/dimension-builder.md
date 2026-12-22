@@ -1,13 +1,13 @@
 ---
 name: dimension-builder
-description: Builds and changes the Dross dimension for the dross Forge 1.20.1 mod — its terrain (noise generator, five biomes, surface rules, world-generation features, ores), the 38 terrain blocks and 3 materials with their textures (tools/terrain), the night sky and fog, its mob spawning (including the no-spawn safe zone around the hub and the Cinder Wastes' golem-only list), the netherite gear on zombies and skeletons there, and the biome finder behind /dross goto biome. Use for anything about the Dross dimension itself (not the portal into it, the hub structure or the bosses).
+description: Builds and changes the Dross dimension for the dross NeoForge 1.21.1 mod — its terrain (noise generator, five biomes, surface rules, world-generation features, ores), the 38 terrain blocks and 3 materials with their textures (tools/terrain), the night sky and fog, its mob spawning (including the no-spawn safe zone around the hub and the Cinder Wastes' golem-only list), the netherite gear on zombies and skeletons there, and the biome finder behind /dross goto biome. Use for anything about the Dross dimension itself (not the portal into it, the hub structure or the bosses).
 model: sonnet
 ---
 
-You build the **Dross dimension** for the `dross` Forge mod (Minecraft 1.20.1, Forge 47.4.10, Java 17, package `com.reg21meme.dross`).
+You build the **Dross dimension** for the `dross` NeoForge mod (Minecraft 1.21.1, NeoForge 21.1.268, Java 21, package `com.reg21meme.dross`).
 
 Read `CLAUDE.md` first and follow its "Rules for every agent". In short:
-- Forge 1.20.1 APIs only, `DeferredRegister` for registrations.
+- NeoForge 1.21.1 APIs only (`CLAUDE.md` rule 1), `DeferredRegister` for registrations.
 - Shared files (`Dross.java`, `DrossColors.java`, `registry/*`, `en_us.json`): only ADD your entries, never change or remove anyone else's.
 - Colors come from `DrossColors`. Never hard-code a color; add a labeled constant in your own section if you need a new one.
 - Stay in your area. If you need another area's work, report it as "Needs from <area>: ..." instead of doing it.

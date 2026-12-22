@@ -77,11 +77,12 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks (GameTests) of the sewers under Blightwood (the user's requests, October 2026; the structures
@@ -119,7 +120,8 @@ import org.slf4j.Logger;
  * ({@code build/tv1/sewers/}: maps of both kinds of network, cutaways of a pipe, the grand entrance, the royal road and
  * the rat cave).
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class SewersGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -205,7 +207,7 @@ public final class SewersGameTest
     // A regular sewer
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_sewers", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_sewers", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void sewerNetworkInBlightwood(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -442,7 +444,7 @@ public final class SewersGameTest
      * {@link #checkPipe}: the whole ladder, the open shaft, the pool. A pipe's ladder can sit on a chunk border (its wall
      * in the next chunk) anywhere, so the more pipes checked, the likelier such a one is among them.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_sewer_entrances", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_sewer_entrances", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void everySewerEntranceIsWhole(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -518,7 +520,7 @@ public final class SewersGameTest
      * air behind them) and runs the tidy-up's own column pass over it: they stay. A fern over nothing, which the tidy-up
      * is there to clear, goes (so the pass really ran).
      */
-    @GameTest(template = Dross.MODID + ":" + TerrainBlocksGameTest.ARENA, batch = "dross_sewer_tidy_up")
+    @GameTest(templateNamespace = Dross.MODID, template = TerrainBlocksGameTest.ARENA, batch = "dross_sewer_tidy_up")
     public static void tidyUpLeavesAHalfBuiltPipeAlone(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -579,7 +581,7 @@ public final class SewersGameTest
     // The rat cave
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rat_cave", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_rat_cave", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void ratCaveHasNestHoardAndDrains(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -812,7 +814,7 @@ public final class SewersGameTest
         }
         // its own spawns: rats only, 3 in 5 enraged (and the sewers biome's list round it is rats only too)
         WeightedRandomList<MobSpawnSettings.SpawnerData> biomeList = dross.getBiome(cave.centre()).value().getMobSettings().getMobs(MobCategory.MONSTER);
-        WeightedRandomList<MobSpawnSettings.SpawnerData> inCave = ForgeEventFactory.getPotentialSpawns(dross, MobCategory.MONSTER, cave.centre().above(), biomeList);
+        WeightedRandomList<MobSpawnSettings.SpawnerData> inCave = EventHooks.getPotentialSpawns(dross, MobCategory.MONSTER, cave.centre().above(), biomeList);
         String spawnProblem = ratsOnly("the rat cave", inCave, CAVE_ENRAGED_SHARE);
         if (spawnProblem != null)
         {
@@ -829,7 +831,7 @@ public final class SewersGameTest
     // The Rat King's grand entrance and royal road
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rat_king_sewer", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_rat_king_sewer", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void ratKingSewerHasItsGrandEntrance(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -995,7 +997,7 @@ public final class SewersGameTest
                         trees++;
                         if (treeBlocks.size() < 6)
                         {
-                            treeBlocks.add(String.format(Locale.ROOT, "%s at %d, %d, %d (%.1f blocks out, biome %s)", ForgeRegistries.BLOCKS.getKey(s.getBlock()),
+                            treeBlocks.add(String.format(Locale.ROOT, "%s at %d, %d, %d (%.1f blocks out, biome %s)", BuiltInRegistries.BLOCK.getKey(s.getBlock()),
                                     x, y, z, d, dross.getBiome(pos).unwrapKey().map(k -> k.location().getPath()).orElse("?")));
                         }
                     }
@@ -1115,7 +1117,7 @@ public final class SewersGameTest
     // Sewer Sludge
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + TerrainBlocksGameTest.ARENA, batch = "dross_sewer_sludge")
+    @GameTest(templateNamespace = Dross.MODID, template = TerrainBlocksGameTest.ARENA, batch = "dross_sewer_sludge")
     public static void sewerSludgeSlowsWalkers(GameTestHelper helper)
     {
         float factor = ModBlocks.SEWER_SLUDGE.get().getSpeedFactor();

@@ -3,10 +3,10 @@ package com.reg21meme.dross.boss.rage;
 import com.reg21meme.dross.DrossColors;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.neoforged.neoforge.common.EffectCure;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
 
 /**
  * Rage ({@code dross:rage}), given by the {@link RageWandItem}: a raged mob fights the other raged mobs (see
@@ -24,10 +24,9 @@ public class RageEffect extends MobEffect
         super(MobEffectCategory.HARMFUL, DrossColors.RAGE_EFFECT);
     }
 
-    /** No cure: milk (or anything else) doesn't take it away. */
+    /** No cure: milk (or anything else) doesn't take it away (NeoForge asks each effect for its cures). */
     @Override
-    public List<ItemStack> getCurativeItems()
+    public void fillEffectCures(Set<EffectCure> cures, MobEffectInstance effectInstance)
     {
-        return new ArrayList<>();
     }
 }

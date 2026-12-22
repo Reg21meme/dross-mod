@@ -9,7 +9,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.PlantType;
 
 /**
  * A small flower of one of the Dross's biomes (the Frostbloom, the Crag Thistle, and the Soulwick through
@@ -40,11 +39,6 @@ public class DrossFlowerBlock extends FlowerBlock
         return state.is(ground);
     }
 
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos)
-    {
-        return PlantGround.PLANT_TYPE;
-    }
 
     @Override
     public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction)

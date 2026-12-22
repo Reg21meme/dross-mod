@@ -13,10 +13,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Draws the Dross bosses' boss bars ourselves (client only): Minecraft's own bars come in seven colours and none of
@@ -42,7 +42,7 @@ import net.minecraftforge.fml.common.Mod;
  * </ul>
  * Any other bar is left to Minecraft. Every colour comes from {@link DrossColors} (the "Boss" section).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class DrossBossBars
 {
     /** The Cinder Colossus's bar names, one per stage. */
@@ -83,7 +83,7 @@ public final class DrossBossBars
         {
             event.setCanceled(true);
             draw(event.getGuiGraphics(), event.getX(), event.getY(), bar.getProgress(), bar.getName(), colossus,
-                    event.getPartialTick());
+                    event.getPartialTick().getGameTimeDeltaPartialTick(false));
             return;
         }
         if (key.equals(RatKingTuning.BAR_KEY) || key.equals(RatKingTuning.BAR_KEY_RAGE))

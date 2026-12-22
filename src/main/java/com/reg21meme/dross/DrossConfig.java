@@ -1,6 +1,6 @@
 package com.reg21meme.dross;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * The mod's settings file, {@code config/dross-common.toml} (for modpack makers and server owners). Every value has a
@@ -35,25 +35,25 @@ public final class DrossConfig
     /** The knight ruins in the Nether: about one every 1,000 blocks (the user, November 25, 2026; PRE_DROSS_PLAN.md, T3). */
     public static final int DEFAULT_NETHER_RUIN_SPACING = 1000;
 
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
 
-    private static final ForgeConfigSpec.IntValue SITE_MIN_DISTANCE;
-    private static final ForgeConfigSpec.IntValue SITE_MAX_DISTANCE;
-    private static final ForgeConfigSpec.BooleanValue TRADER_AT_VILLAGES;
-    private static final ForgeConfigSpec.IntValue TRADER_SEARCH_RADIUS;
-    private static final ForgeConfigSpec.DoubleValue LETTER_CHANCE;
-    private static final ForgeConfigSpec.IntValue PLANNER_THREADS;
-    private static final ForgeConfigSpec.IntValue BUILD_MILLIS;
-    private static final ForgeConfigSpec.IntValue RUIN_SPACING;
-    private static final ForgeConfigSpec.IntValue RUINS_NEAR_SPAWN;
-    private static final ForgeConfigSpec.IntValue RUINS_NEAR_SPAWN_RADIUS;
-    private static final ForgeConfigSpec.IntValue RUINS_NEAR_SPAWN_MIN;
-    private static final ForgeConfigSpec.IntValue RUIN_KNIGHTS_RETURN_MINUTES;
-    private static final ForgeConfigSpec.IntValue NETHER_RUIN_SPACING;
+    private static final ModConfigSpec.IntValue SITE_MIN_DISTANCE;
+    private static final ModConfigSpec.IntValue SITE_MAX_DISTANCE;
+    private static final ModConfigSpec.BooleanValue TRADER_AT_VILLAGES;
+    private static final ModConfigSpec.IntValue TRADER_SEARCH_RADIUS;
+    private static final ModConfigSpec.DoubleValue LETTER_CHANCE;
+    private static final ModConfigSpec.IntValue PLANNER_THREADS;
+    private static final ModConfigSpec.IntValue BUILD_MILLIS;
+    private static final ModConfigSpec.IntValue RUIN_SPACING;
+    private static final ModConfigSpec.IntValue RUINS_NEAR_SPAWN;
+    private static final ModConfigSpec.IntValue RUINS_NEAR_SPAWN_RADIUS;
+    private static final ModConfigSpec.IntValue RUINS_NEAR_SPAWN_MIN;
+    private static final ModConfigSpec.IntValue RUIN_KNIGHTS_RETURN_MINUTES;
+    private static final ModConfigSpec.IntValue NETHER_RUIN_SPACING;
 
     static
     {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
         b.comment("The Fallen Cathedral, the Overworld's Dross portal site (one per world).",
                 "Read when a world is first made and saved in it: changing these only affects new worlds.").push("portal_site");
@@ -182,7 +182,7 @@ public final class DrossConfig
     }
 
     /** The value, or its default before the file is loaded (or if it can't be read). */
-    private static <T> T get(ForgeConfigSpec.ConfigValue<T> value)
+    private static <T> T get(ModConfigSpec.ConfigValue<T> value)
     {
         try
         {

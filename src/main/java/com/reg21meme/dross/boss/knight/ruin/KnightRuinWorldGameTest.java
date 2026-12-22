@@ -36,9 +36,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the knight ruins in the Overworld ({@link KnightRuinSites}, {@link KnightRuinPiece},
@@ -56,7 +57,8 @@ import org.slf4j.Logger;
  *       player 80 blocks off; the player near was told it was cleared ({@link KnightRuinClearedEvent}).</li>
  * </ul>
  */
-@GameTestHolder(value = KnightRuinWorldGameTest.NAMESPACE, namespace = KnightRuinWorldGameTest.NAMESPACE)
+@GameTestHolder(KnightRuinWorldGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class KnightRuinWorldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -78,7 +80,7 @@ public final class KnightRuinWorldGameTest
     // The plan
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = KnightRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = KnightRuinWorldGameTest.NAMESPACE, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void ruinsArePlanned(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);
@@ -184,7 +186,7 @@ public final class KnightRuinWorldGameTest
     // A ruin made with its land, and its knights
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = KnightRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = KnightRuinWorldGameTest.NAMESPACE, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void ruinIsBuiltAndGuarded(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);
@@ -205,7 +207,7 @@ public final class KnightRuinWorldGameTest
         steps.watch();
         steps.onFail(() -> {
             run.release();
-            MinecraftForge.EVENT_BUS.unregister(listener);
+            NeoForge.EVENT_BUS.unregister(listener);
         });
         helper.startSequence()
                 .thenWaitUntil(() -> steps.waitFor("a ruin to test", found::isDone, () -> "searching"))
@@ -217,7 +219,7 @@ public final class KnightRuinWorldGameTest
                 .thenWaitUntil(() -> steps.waitFor("its land", run::loaded, run::loadState))
                 .thenExecute(() -> steps.guard(() -> {
                     checkBuilt(run);
-                    MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, KnightRuinClearedEvent.class, listener);
+                    NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false, KnightRuinClearedEvent.class, listener);
                     run.player = join(overworld, run.site.doorstep(), "ruin-test-player");
                     run.player.setGameMode(GameType.CREATIVE);
                 }))
@@ -283,7 +285,7 @@ public final class KnightRuinWorldGameTest
                 }, () -> knights(overworld, run.site).size() + " knights (" + KnightRuinKeeper.state(overworld, run.site) + ")"))
                 .thenExecute(() -> steps.guard(() -> {
                     knights(overworld, run.site).forEach(k -> k.discard());
-                    MinecraftForge.EVENT_BUS.unregister(listener);
+                    NeoForge.EVENT_BUS.unregister(listener);
                     leave(run.player);
                     run.release();
                 }))
@@ -354,7 +356,7 @@ public final class KnightRuinWorldGameTest
         var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(site.rotation())
                 .setRotationPivot(site.pivot());
         List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> blocks = new ArrayList<>();
-        for (net.minecraft.world.level.block.Block b : net.minecraftforge.registries.ForgeRegistries.BLOCKS)
+        for (net.minecraft.world.level.block.Block b : net.minecraft.core.registries.BuiltInRegistries.BLOCK)
         {
             if (b != net.minecraft.world.level.block.Blocks.AIR)
             {
@@ -371,7 +373,7 @@ public final class KnightRuinWorldGameTest
             BlockState there = level.getBlockState(info.pos());
             // (Minecraft's patches of andesite, diorite and granite and its ores come after the structures, into any stone)
             boolean stone = info.state().is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
-                    && (there.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || there.is(net.minecraftforge.common.Tags.Blocks.ORES));
+                    && (there.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || there.is(net.neoforged.neoforge.common.Tags.Blocks.ORES));
             if (there.getBlock() == info.state().getBlock() || stone)
             {
                 same++;

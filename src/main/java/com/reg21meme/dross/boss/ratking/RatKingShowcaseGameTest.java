@@ -9,11 +9,12 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the Rat King design showcase ({@code .\gradlew.bat runGameTestServer}), in the Cinder
@@ -26,7 +27,8 @@ import java.util.List;
  *       doesn't hurt them; they switch between idle and running.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class RatKingShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -37,7 +39,7 @@ public final class RatKingShowcaseGameTest
 
     private RatKingShowcaseGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_ratking_showcase",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_ratking_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 400)
     public static void showcaseKingsPlayTheirAnimations(GameTestHelper helper)
     {
@@ -125,7 +127,7 @@ public final class RatKingShowcaseGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_rat_showcase",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_rat_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 100)
     public static void showcaseRatsSpawnAndRun(GameTestHelper helper)
     {
@@ -181,7 +183,7 @@ public final class RatKingShowcaseGameTest
     }
 
     /** A rat from its spawn egg (or /summon) wears the user's pick of its kind: the Plague Rat, the Plague Ravager. */
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_rat_showcase",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_rat_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 40)
     public static void eggRatsWearThePicks(GameTestHelper helper)
     {

@@ -22,21 +22,23 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.Locale;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A quick look at one of his shots on foot, tick by tick (its own namespace, so it runs alone:
  * {@code -PgameTestNamespaces=dross_shotprobe}): what he plays, how far into it he is, and the arrows he looses.
  */
-@GameTestHolder(value = HuntShotProbeGameTest.NAMESPACE, namespace = HuntShotProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(HuntShotProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HuntShotProbeGameTest
 {
     static final String NAMESPACE = "dross_shotprobe";
@@ -48,7 +50,7 @@ public final class HuntShotProbeGameTest
 
     private HuntShotProbeGameTest() {}
 
-    @GameTest(template = HuntShotProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_shotprobe", timeoutTicks = 400)
+    @GameTest(templateNamespace = HuntShotProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_shotprobe", timeoutTicks = 400)
     public static void quickShotOnFoot(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -121,7 +123,7 @@ public final class HuntShotProbeGameTest
     }
 
     /** The post-split fight against a raged Colossus and its golems (HuntProbeGameTest's), alone. */
-    @GameTest(template = HuntShotProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_shotprobe_duel", timeoutTicks = 1200)
+    @GameTest(templateNamespace = HuntShotProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_shotprobe_duel", timeoutTicks = 1200)
     public static void duelVersusColossus(GameTestHelper helper)
     {
         HuntProbeGameTest.ragedVersus(helper, ModEntities.CINDER_COLOSSUS.get(), 215.0F, true);
@@ -130,7 +132,7 @@ public final class HuntShotProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -899,7 +899,7 @@ public class ColossusAttackGoal extends Goal
         boolean core = stage == ColossusStage.LAVA_CORE;
         int minTicks = core ? ColossusTuning.FIRE_TRAIL_MIN_TICKS : ColossusTuning.CRACKING_FIRE_MIN_TICKS;
         int maxTicks = core ? ColossusTuning.FIRE_TRAIL_MAX_TICKS : ColossusTuning.CRACKING_FIRE_MAX_TICKS;
-        boolean plants = ForgeEventFactory.getMobGriefingEvent(level, this.golem);
+        boolean plants = EventHooks.canEntityGrief(level, this.golem);
         Vec3 behind = this.golem.position().subtract(this.chargeDir.scale(this.golem.getBbWidth() / 2.0D - 0.5D));
         Vec3 side = new Vec3(-this.chargeDir.z, 0.0D, this.chargeDir.x);
         for (int k = -1; k <= 1; k++)

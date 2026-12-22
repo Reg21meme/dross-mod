@@ -38,17 +38,19 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.List;
 import java.util.Optional;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The Huntsman's gear for players and the villages (CLAUDE.md step 14, October 22, 2026): the Moonsilver Spear (its
  * recipe, a stab that freezes, a throw that hits, freezes and comes back), the Planted Moonsilver Spear and the three
  * mounted skulls as blocks, and who drops a skull.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HuntGearGameTest
 {
     private static final String ARENA = ColossusGameTest.ARENA;
@@ -71,7 +73,7 @@ public final class HuntGearGameTest
     }
 
     /** The recipe the user asked for: two sticks on a diagonal, the Moonsilver Ingot at the top right. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_hunt_gear_recipe", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_hunt_gear_recipe", timeoutTicks = TIMEOUT)
     public static void spearRecipe(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntGearGameTest::spearRecipe))
@@ -101,7 +103,7 @@ public final class HuntGearGameTest
     }
 
     /** A stab does the spear's damage (its modifier) and freezes what it hits. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_hunt_gear_stab", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_hunt_gear_stab", timeoutTicks = TIMEOUT)
     public static void spearStabFreezes(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntGearGameTest::spearStabFreezes))
@@ -141,7 +143,7 @@ public final class HuntGearGameTest
     }
 
     /** Thrown, it hits, freezes what it hit, and flies back to its thrower. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_hunt_gear_throw", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_hunt_gear_throw", timeoutTicks = TIMEOUT)
     public static void thrownSpearComesBack(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntGearGameTest::thrownSpearComesBack))
@@ -194,7 +196,7 @@ public final class HuntGearGameTest
 
     /** (the user, October 25, 2026) The spear takes Sharpness, Smite, Impaling, Looting, Knockback and Channeling (and
      * Unbreaking and Mending), at the table and from books; not Fire Aspect, Riptide, Loyalty or Sweeping Edge. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_hunt_gear_enchants", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_hunt_gear_enchants", timeoutTicks = TIMEOUT)
     public static void spearTakesItsEnchantments(GameTestHelper helper)
     {
         // PORT: 1.21's enchantments are data (keys and holders); "from books" is SpearEnchants.takes, what the anvil asks
@@ -242,7 +244,7 @@ public final class HuntGearGameTest
     }
 
     /** Impaling V drives a thrown spear into a zombie (not a sea creature) for about 12.5 more. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_hunt_gear_impaling", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_hunt_gear_impaling", timeoutTicks = TIMEOUT)
     public static void impalingWorksOnAnything(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntGearGameTest::impalingWorksOnAnything))
@@ -288,7 +290,7 @@ public final class HuntGearGameTest
     }
 
     /** Every skull stands on the floor and hangs on a wall facing each way; the planted spear stands. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_hunt_gear_blocks", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_hunt_gear_blocks", timeoutTicks = TIMEOUT)
     public static void skullsAndSpearsPlace(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntGearGameTest::skullsAndSpearsPlace))
@@ -323,7 +325,7 @@ public final class HuntGearGameTest
 
     /** The Alpha Moose drops its skull every time it dies; a bull moose's or a Rimehorn's comes now and then, only
      * for a player's kill. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_hunt_gear_skull_drops", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_hunt_gear_skull_drops", timeoutTicks = TIMEOUT)
     public static void whoDropsASkull(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntGearGameTest::whoDropsASkull))

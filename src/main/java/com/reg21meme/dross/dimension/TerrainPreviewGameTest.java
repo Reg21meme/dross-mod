@@ -43,9 +43,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Top-down pictures of the Dross's terrain (the user asked for them), written to the project's {@code terrain-previews/}
@@ -76,7 +77,8 @@ import org.slf4j.Logger;
  * </ul>
  * The seeds drawn are the first {@value #PREVIEW_FIXED_SEEDS} of {@link TerrainSamplingGameTest#TEST_SEEDS} and this world's.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class TerrainPreviewGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -116,7 +118,7 @@ public final class TerrainPreviewGameTest
 
     private TerrainPreviewGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_terrain_previews", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_terrain_previews", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void terrainPreviews(GameTestHelper helper)
     {
         if (!"1".equals(System.getenv(ENV)))

@@ -14,10 +14,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless check of the Huntsman's lock ({@code boss.BossLocks}): a village's pair (at home) doesn't come home for, spot,
@@ -25,7 +26,8 @@ import java.util.List;
  * anything off its bar; once their quest reaches it ("The Hunter Hunted", its offer heard) they're a foe, and their blow
  * starts the hunt. A creative player still brings him home (testers see him).
  */
-@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
+@GameTestHolder(BossLockGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class HuntLockGameTest
 {
     private static final BlockPos MIDDLE = ColossusGameTest.MIDDLE;
@@ -45,7 +47,7 @@ public final class HuntLockGameTest
         }
     }
 
-    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.ARENA, batch = "dross_locks_hunt", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 400)
+    @GameTest(templateNamespace = BossLockGameTest.NAMESPACE, template = BossLockGameTest.ARENA, batch = "dross_locks_hunt", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 400)
     public static void homeHuntIgnoresALockedPlayer(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntLockGameTest::homeHuntIgnoresALockedPlayer))

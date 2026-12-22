@@ -465,6 +465,12 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
             // A pickaxe cracks its rock shell (the Shell and Cracking stages): double damage, before its armour.
             amount *= ColossusTuning.PICKAXE_DAMAGE_TAKEN;
         }
+        // NeoForge's actuallyHurt reads the hit from its damage container, not from the amount it's given: the
+        // container holds exactly that amount when this is called, so the changed one goes there.
+        if (!this.damageContainers.isEmpty())
+        {
+            this.damageContainers.peek().setNewDamage(amount);
+        }
         super.actuallyHurt(source, amount);
         this.noteCredit(source);
         boolean nextStage = floor > 0.0F && this.getHealth() <= floor;
@@ -1359,9 +1365,9 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
 
     /** PORT: canBreatheUnderwater() is final in 1.21 (an entity type tag); Forge asks this instead, as the old override did for water. */
     @Override
-    public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type)
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type)
     {
-        return type != net.minecraftforge.common.ForgeMod.WATER_TYPE.get() && super.canDrownInFluidType(type);
+        return type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value() && super.canDrownInFluidType(type);
     }
 
     @Override
@@ -1742,7 +1748,7 @@ public class CinderColossus extends Monster implements GeoEntity, RageLeader, Dr
         golem.setYBodyRot(yaw);
         golem.yHeadRotO = yaw;
         golem.yBodyRotO = yaw;
-        net.minecraftforge.event.ForgeEventFactory.onFinalizeSpawn(golem, level, level.getCurrentDifficultyAt(golem.blockPosition()),
+        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(golem, level, level.getCurrentDifficultyAt(golem.blockPosition()),
                 MobSpawnType.COMMAND, null);
         level.addFreshEntity(golem);
         return golem;

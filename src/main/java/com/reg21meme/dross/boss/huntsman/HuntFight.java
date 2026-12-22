@@ -51,7 +51,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -1300,7 +1300,7 @@ public final class HuntFight
         }
         else if (Frost.FREEZE.name().equals(what))
         {
-            victim.addEffect(new MobEffectInstance(ModEffects.SNARED.getHolder().get(), HuntsmanTuning.AIMED_FREEZE_TICKS, 0));
+            victim.addEffect(new MobEffectInstance(ModEffects.SNARED, HuntsmanTuning.AIMED_FREEZE_TICKS, 0));
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HuntsmanTuning.FROST_SLOW_TICKS, 1));
             victim.setTicksFrozen(Math.max(victim.getTicksFrozen(), FREEZE_FROST_TICKS));
         }

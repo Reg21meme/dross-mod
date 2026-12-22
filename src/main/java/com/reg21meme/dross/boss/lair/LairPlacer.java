@@ -30,15 +30,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.lair.LairTuning.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Builds the Colossus lairs lazily, one per group of 3 Cinder Wastes patches (the boss-site planner's
@@ -59,7 +59,7 @@ import static com.reg21meme.dross.boss.lair.LairTuning.*;
  * server stops while a lair is half built, it's finished at once (the world is still there); one that was still loading
  * is simply built the next time someone comes near.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 final class LairPlacer
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -131,12 +131,8 @@ final class LairPlacer
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END)
-        {
-            return;
-        }
         MinecraftServer server = event.getServer();
         releaseHolds(server.getTickCount());
         ServerLevel dross = server.getLevel(ModDimensions.DROSS_LEVEL);

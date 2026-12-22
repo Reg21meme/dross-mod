@@ -13,11 +13,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless check of the Rat King's cave ward ({@link RatCaveWard}, {@code boss.BossWards}) in a real rat cave (the lair
@@ -26,7 +27,8 @@ import java.util.List;
  * hasn't reached the Rat King is out of the cave, in the tunnel behind its arrival spot, while the one whose quest has
  * ("Down the Drain", its offer heard) and the creative one are still where they were.
  */
-@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
+@GameTestHolder(BossLockGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class RatCaveLockGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -60,7 +62,7 @@ public final class RatCaveLockGameTest
         throw new GameTestAssertException("no open spot " + SPOT_FROM_MIDDLE + " blocks from the rat cave's middle at " + centre.toShortString());
     }
 
-    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.EMPTY, batch = "dross_locks_rat_cave", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = BossLockGameTest.NAMESPACE, template = BossLockGameTest.EMPTY, batch = "dross_locks_rat_cave", timeoutTicks = 2_000_000)
     public static void caveIsWarded(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

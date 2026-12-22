@@ -7,12 +7,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * The Dross's own sky and light (client only), for dimension type {@code dross:dross} (its {@code "effects"}). It's
@@ -117,7 +117,7 @@ public class DrossSkyEffects extends DimensionSpecialEffects
     }
 
     /** Registers the effects for dimension type dross:dross (client start-up, mod bus). */
-    @Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
     public static final class Registration
     {
         private Registration() {}

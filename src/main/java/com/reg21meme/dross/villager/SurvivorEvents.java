@@ -2,10 +2,10 @@ package com.reg21meme.dross.villager;
 
 import com.reg21meme.dross.Dross;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Hostile mobs ignore the hub's survivors: whenever a hostile mob ({@link Enemy}: zombies, skeletons, piglins, the
@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
  * covers both ways a mob picks a target: {@code Mob.setTarget} (most mobs) and the brain's attack behaviour (piglins,
  * hoglins). It runs last, so it also sees a target another mod's handler swapped in.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class SurvivorEvents
 {
     private SurvivorEvents() {}
@@ -21,7 +21,7 @@ public final class SurvivorEvents
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onChangeTarget(LivingChangeTargetEvent event)
     {
-        if (event.getNewTarget() instanceof Survivor && event.getEntity() instanceof Enemy)
+        if (event.getNewAboutToBeSetTarget() instanceof Survivor && event.getEntity() instanceof Enemy)
         {
             event.setCanceled(true);
         }

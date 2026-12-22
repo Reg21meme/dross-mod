@@ -47,9 +47,10 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks (GameTests) of the Rat King's home in the rat caves under Blightwood ({@link RatKingLairKeeper}), the
@@ -72,7 +73,8 @@ import org.slf4j.Logger;
  *       pipe goes quiet.</li>
  * </ol>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class RatKingLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -133,7 +135,7 @@ public final class RatKingLairGameTest
     // The king appears asleep on his nest, once, and never comes back after he's beaten
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_lair", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_lair", timeoutTicks = BACKSTOP_TICKS)
     public static void kingAppearsOnceAndNeverReturns(GameTestHelper helper)
     {
         KingRun run = new KingRun(helper.getLevel().getServer());
@@ -375,7 +377,7 @@ public final class RatKingLairGameTest
     // The rat caves' own Plague Ravagers are stronger
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_cave_rats", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_cave_rats", timeoutTicks = BACKSTOP_TICKS)
     public static void caveRavagersAreStronger(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -445,7 +447,7 @@ public final class RatKingLairGameTest
             throw new GameTestAssertException("couldn't make a " + EntityType.getKey(type));
         }
         rat.moveTo(feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D, 0.0F, 0.0F);
-        ForgeEventFactory.onFinalizeSpawn(rat, level, level.getCurrentDifficultyAt(feet), reason, null);
+        EventHooks.finalizeMobSpawn(rat, level, level.getCurrentDifficultyAt(feet), reason, null);
         return rat;
     }
 
@@ -467,7 +469,7 @@ public final class RatKingLairGameTest
     // The rats' spawn rules
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_spawn_rules", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_spawn_rules", timeoutTicks = BACKSTOP_TICKS)
     public static void ratSpawnRules(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -737,7 +739,7 @@ public final class RatKingLairGameTest
     // His snores at the grand entrance
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ratking_snores", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ratking_snores", timeoutTicks = BACKSTOP_TICKS)
     public static void snoresAtTheGrandEntrance(GameTestHelper helper)
     {
         SnoreRun run = new SnoreRun(helper.getLevel().getServer());

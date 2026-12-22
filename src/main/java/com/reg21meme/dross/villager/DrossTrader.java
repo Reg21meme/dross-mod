@@ -51,7 +51,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -652,7 +652,7 @@ public class DrossTrader extends AbstractVillager
             return;
         }
         ListTag recipes = tag.getCompound("Offers").getList("Recipes", Tag.TAG_COMPOUND);
-        String guideId = String.valueOf(ForgeRegistries.ITEMS.getKey(ModItems.DROSS_GUIDE_BOOK.get()));
+        String guideId = String.valueOf(BuiltInRegistries.ITEM.getKey(ModItems.DROSS_GUIDE_BOOK.get()));
         recipes.removeIf(entry -> entry instanceof CompoundTag recipe
                 && guideId.equals(recipe.getCompound("sell").getString("id")));
     }

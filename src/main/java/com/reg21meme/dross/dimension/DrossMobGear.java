@@ -8,9 +8,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Gives zombies and skeletons in the Dross dimension plain netherite gear.
@@ -23,14 +24,14 @@ import net.minecraftforge.fml.common.Mod;
  * Nothing is enchanted, and none of it drops on death. Only those two exact mob
  * types are touched: husks, strays, drowned, zombie villagers etc. stay vanilla.
  *
- * <p>Why {@link EntityJoinLevelEvent} and not {@code MobSpawnEvent.FinalizeSpawn}:
+ * <p>Why {@link EntityJoinLevelEvent} and not {@code FinalizeSpawnEvent}:
  * in Forge 1.20.1 FinalizeSpawn fires <i>before</i> vanilla's {@code finalizeSpawn}
  * hands out random gear and enchantments, so vanilla would overwrite us. A newly
  * spawned mob only joins the level <i>after</i> {@code finalizeSpawn} has run
  * (natural spawns, spawners, spawn eggs, /summon), so this event lets us have the
  * final word and replace everything with plain, unenchanted stacks.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class DrossMobGear
 {
     /**

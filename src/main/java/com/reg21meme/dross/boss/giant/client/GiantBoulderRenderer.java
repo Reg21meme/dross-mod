@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** Draws a giant's boulder as a tumbling block of Cragstone, about the size of the one on G1's shoulder. */
 public class GiantBoulderRenderer extends EntityRenderer<GiantBoulder>

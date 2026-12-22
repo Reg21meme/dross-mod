@@ -31,7 +31,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -44,6 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the Emberdactyl's gallery and its volcano, and the Cinder Wastes' mobs' gallery
@@ -60,7 +61,8 @@ import java.util.TreeSet;
  *       the Pallbearer and the eight Cinder Hermits, each once, in one row from east to west.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class FireGalleriesGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -95,7 +97,7 @@ public final class FireGalleriesGameTest
 
     private FireGalleriesGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_fire_emberdactyl", timeoutTicks = VOLCANO_TIMEOUT_TICKS + LOAD_BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_fire_emberdactyl", timeoutTicks = VOLCANO_TIMEOUT_TICKS + LOAD_BACKSTOP_TICKS)
     public static void emberdactylGalleryAndVolcano(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -156,7 +158,7 @@ public final class FireGalleriesGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_fire_cinder_mobs", timeoutTicks = 6000 + LOAD_BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_fire_cinder_mobs", timeoutTicks = 6000 + LOAD_BACKSTOP_TICKS)
     public static void cinderMobsGallery(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -229,7 +231,7 @@ public final class FireGalleriesGameTest
      * their own file, the Cinder Hermit, in each of them); every frame of fire a model's flames have ({@link
      * FireAnims#FIRE}) is in the mod; every sound its animations make ({@link FireSounds#CUES}) is one the mod has.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_fire_anims")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_fire_anims")
     public static void fireAnimationsAreInTheMod(GameTestHelper helper)
     {
         for (FireDesigns.Design design : FireDesigns.ALL)

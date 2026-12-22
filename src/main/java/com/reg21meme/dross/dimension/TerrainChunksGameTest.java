@@ -3,6 +3,7 @@ package com.reg21meme.dross.dimension;
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.dimension.rimefall.RimefallAreas;
+import com.reg21meme.dross.dimension.rimefall.RimefallVillages;
 import com.reg21meme.dross.dimension.sewer.Sewers;
 import com.reg21meme.dross.dimension.sites.BossSites;
 import com.reg21meme.dross.portal.DrossHub;
@@ -39,9 +40,10 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless check (GameTest) of real generated Dross land: for each of the five biomes it finds a sample site in this
@@ -60,8 +62,9 @@ import org.slf4j.Logger;
  *       least 60%, and its own signature block is there (at least 15%; 40% Cragstone or snow in the Gravecrags).
  *       These shares count only the site's columns of its own biome: a thin sliver of a neighbouring biome that the
  *       search's {@value #SITE_CELL}-block grid stepped over gets that biome's ground (at most 5% of a site may be one);
- *       a sewer pipe's columns and a Rimefall lake's (with its edge) aren't counted: they have their own tests (a site
- *       on a seed whose lake lay under it once failed here, its ice not Hoarfrost);</li>
+ *       a sewer pipe's columns, a Rimefall lake's (with its edge) and a Frostfolk village's (with its blend ring) aren't
+ *       counted: they have their own tests (a site on a seed whose lake lay under it once failed here, its ice not
+ *       Hoarfrost; one whose village did, December 22, 2026, its spruce stairs and fences);</li>
  *   <li>every fluid is a still source, lava has something solid (or lava) on every side and below; every plant, vine,
  *       lichen and snow layer could stay where it is.</li>
  * </ul>
@@ -71,7 +74,8 @@ import org.slf4j.Logger;
  * ores). The sites are also what {@link TerrainPreviewGameTest} draws. What grows on the land is checked in detail by
  * {@link TerrainFeaturesGameTest}.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class TerrainChunksGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -131,7 +135,7 @@ public final class TerrainChunksGameTest
 
     private TerrainChunksGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_terrain_chunks", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_terrain_chunks", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void realChunksPerBiome(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -333,6 +337,10 @@ public final class TerrainChunksGameTest
                     {
                         continue; // one of Rimefall's big frozen lakes, or its edge (RimefallLakeGameTest checks those)
                     }
+                    if (biome.equals(DrossBiomes.RIMEFALL) && RimefallVillages.villageAt(sites, x, z, 0).isPresent())
+                    {
+                        continue; // a Frostfolk village and its blend ring: their own buildings (HunterVillageWorldGameTest checks those)
+                    }
                     columns++;
                     if (!chunk.getBlockState(pos.set(x, minY, z)).is(Blocks.BEDROCK))
                     {
@@ -378,7 +386,7 @@ public final class TerrainChunksGameTest
                     }
                     groundAt.put(BlockPos.asLong(x, 0, z), groundY);
                     BlockState ground = chunk.getBlockState(pos.set(x, groundY, z));
-                    String top = ForgeRegistries.BLOCKS.getKey(ground.getBlock()).toString();
+                    String top = BuiltInRegistries.BLOCK.getKey(ground.getBlock()).toString();
                     // The surface rules cover a column by the biome at its top (with Minecraft's biome fuzz, which
                     // dross.getBiome applies the same way): a column of another biome gets that biome's ground.
                     // (The Blightwood underground, the sewers biome, has Blightwood's surface rules: a low column can reach it.)

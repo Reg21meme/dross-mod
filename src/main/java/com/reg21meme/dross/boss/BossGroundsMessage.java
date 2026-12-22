@@ -1,12 +1,15 @@
 package com.reg21meme.dross.boss;
 
+import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.client.BossGroundsClient;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +19,20 @@ import java.util.List;
  * that they may not break ({@link BossGrounds}), replacing the ones sent before. Their own game then never starts to
  * break one of those blocks ({@code boss.client.BossGroundsClient}).
  */
-public record BossGroundsMessage(List<GroundsShape> shapes)
+public record BossGroundsMessage(List<GroundsShape> shapes) implements CustomPacketPayload
 {
+    /** Its name on the wire, {@code dross:boss_grounds} (QuestNetwork registers it). */
+    public static final CustomPacketPayload.Type<BossGroundsMessage> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "boss_grounds"));
+    /** How it's written and read ({@link #encode}, {@link #decode}). */
+    public static final StreamCodec<FriendlyByteBuf, BossGroundsMessage> STREAM_CODEC = StreamCodec.ofMember(BossGroundsMessage::encode, BossGroundsMessage::decode);
+
+    @Override
+    public CustomPacketPayload.Type<BossGroundsMessage> type()
+    {
+        return TYPE;
+    }
+
     /** Never more than this many shapes in one message (a few dozen is usual). */
     public static final int MAX_SHAPES = 4096;
 
@@ -63,9 +78,11 @@ public record BossGroundsMessage(List<GroundsShape> shapes)
     }
 
     /** On the client's main thread. The client class is only touched on a client (never loaded on a server). */
-    public void handle(CustomPayloadEvent.Context context)
+    public void handle(IPayloadContext context)
     {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> BossGroundsClient.set(shapes));
-        context.setPacketHandled(true);
+        if (FMLEnvironment.dist.isClient())
+        {
+            BossGroundsClient.set(shapes);
+        }
     }
 }

@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Gloomcap: a small poison-green mushroom of the Blightwood whose cap glows (its light level is in its block properties;
@@ -63,11 +62,6 @@ public class GloomcapBlock extends BushBlock
         return ground.is(PlantGround.GLOOMCAP);
     }
 
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos)
-    {
-        return PlantGround.PLANT_TYPE;
-    }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)

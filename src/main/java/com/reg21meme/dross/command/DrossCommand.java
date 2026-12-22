@@ -37,9 +37,9 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * The {@code /dross} command. Owned by world-builder; other areas' logic lives in their own packages. All need cheats (level 2).
@@ -179,7 +179,7 @@ import net.minecraftforge.fml.common.Mod;
  * dimension, so they also work from the server console and command blocks (for example {@code execute in
  * minecraft:overworld positioned 0 -60 0 rotated 0 0 run dross showcase trophies colossus}).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class DrossCommand
 {
     /** What {@code /dross goto cathedral} says (as a failure) in a world with no portal site (a superflat world's). */

@@ -18,13 +18,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * CLIENT ONLY. The edge of a land ward (QUEST_PLAN.md, "Locked lands"): where a land that's open for this player meets
@@ -40,7 +40,7 @@ import java.util.List;
  * a few particles go up on those, each on the exact block where the land changes along a line across the pair, at most
  * {@value #MAX_STREAKS_PER_TICK} streaks and {@value #MAX_RUNES_PER_TICK} rune a tick.</p>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class LandWardEdge
 {
     // ------------------------------------------------------------------ Tuning
@@ -91,12 +91,8 @@ public final class LandWardEdge
     // ------------------------------------------------------------------ Each tick
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event)
+    public static void onClientTick(ClientTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END)
-        {
-            return;
-        }
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         LocalPlayer player = mc.player;

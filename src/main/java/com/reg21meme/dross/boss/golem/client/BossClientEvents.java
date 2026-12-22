@@ -3,13 +3,13 @@ package com.reg21meme.dross.boss.golem.client;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.golem.LavaBlob;
 import com.reg21meme.dross.registry.ModEntities;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Registers the Cinder Colossus's renderers, its minions' and its projectiles' (client only). */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public class BossClientEvents
 {
     /** A lava blob's size (blocks across): a glowing lump of magma. */

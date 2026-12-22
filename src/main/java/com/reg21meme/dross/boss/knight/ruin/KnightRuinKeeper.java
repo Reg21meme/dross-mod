@@ -18,14 +18,12 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -35,6 +33,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Each knight ruin's two knights (CLAUDE.md step 18; the user, November 19, 2026):
@@ -56,7 +56,7 @@ import java.util.UUID;
  * the same way, by {@link NetherRuinKeeper} through {@link #keep}; every ruin's record is the Overworld's
  * ({@link KnightRuinData}), so a Nether ruin cleared counts for the quest like any other.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class KnightRuinKeeper
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -75,9 +75,9 @@ public final class KnightRuinKeeper
     private static final java.util.Map<String, RuinTidy> TIDYING = new java.util.LinkedHashMap<>();
 
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event)
+    public static void onLevelTick(LevelTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD)
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD)
         {
             return;
         }
@@ -96,7 +96,7 @@ public final class KnightRuinKeeper
             // (the test server: its tests drive the keeper and work their ruins out themselves; a near-spawn ruin's real
             // knights would come for the other tests' stand-in players and mobs, and working the regions out round every
             // stand-in player kept a thread busy all the run, other tests' land loading slower. Not
-            // ForgeGameTestHooks.isGametestEnabled(): that's true in the dev game too (runClient starts with
+            // GameTestHooks.isGametestEnabled(): that's true in the dev game too (runClient starts with
             // -Dforge.enableGameTest=true), and the knights never came there)
             return;
         }
@@ -333,7 +333,7 @@ public final class KnightRuinKeeper
             data.cleared(id, p.getUUID());
             if (site != null)
             {
-                MinecraftForge.EVENT_BUS.post(new KnightRuinClearedEvent(p, site, first, p == credited));
+                NeoForge.EVENT_BUS.post(new KnightRuinClearedEvent(p, site, first, p == credited));
             }
         }
     }
@@ -379,7 +379,7 @@ public final class KnightRuinKeeper
     }
 
     @SubscribeEvent
-    public static void onServerStopped(net.minecraftforge.event.server.ServerStoppedEvent event)
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event)
     {
         TIDYING.clear();
     }

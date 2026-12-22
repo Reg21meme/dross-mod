@@ -197,7 +197,7 @@ The previews can drift from the game, so check the real thing:
   - the Areas table;
   - **"Verify over time"** lines for whatever wasn't seen in-game;
   - the user's rules for the look.
-- Update `.claude/agents/boss-builder.md` (and `world-builder.md` for the commands) and `README.md`.
+- Update `.claude/agents/boss-builder.md` (and `world-builder.md` for the commands) and `docs/GUIDE.md` (the full description). The README stays short (December 22, 2026): at most a line in its tables.
 - Optionally drop the losing candidates from `build.py` and archive them: `tools/<boss>/designs/round1/` and `boss-previews/<biome>/<boss>/round1/`.
 - Commit on the branch, then merge into `main` when the user says so. The fight is the next request.
 

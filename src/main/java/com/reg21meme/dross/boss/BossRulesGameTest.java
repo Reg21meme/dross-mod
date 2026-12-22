@@ -21,9 +21,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of {@link BossRules} (the user's boss buff, November 6-7, 2026), on the Cinder Colossus and the Rat
@@ -33,7 +34,8 @@ import java.util.List;
  * <p>
  * Each test has a batch of its own, so no other test's stand-in players are near (they'd count for the bonus).
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class BossRulesGameTest
 {
     private static final String ARENA = ColossusGameTest.ARENA;
@@ -45,7 +47,7 @@ public final class BossRulesGameTest
 
     private BossRulesGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_boss_rules_cap", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_boss_rules_cap", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void aHitIsCapped(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossRulesGameTest::aHitIsCapped))
@@ -104,7 +106,7 @@ public final class BossRulesGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_boss_rules_players", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 1200)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_boss_rules_players", timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 1200)
     public static void morePlayersThenAReset(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossRulesGameTest::morePlayersThenAReset))

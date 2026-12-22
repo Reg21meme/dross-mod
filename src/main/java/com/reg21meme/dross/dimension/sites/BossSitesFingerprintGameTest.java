@@ -12,8 +12,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A fingerprint of the boss-site plan for a few seeds, to compare two versions of the planner (it must give exactly the
@@ -23,7 +24,8 @@ import org.slf4j.Logger;
  * namespace like {@link BossSitesSpeedGameTest}:
  * <pre>.\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_speed -PgameTestWorld=&lt;a new folder&gt; --console=plain</pre>
  */
-@GameTestHolder(value = BossSitesSpeedGameTest.NAMESPACE, namespace = BossSitesSpeedGameTest.NAMESPACE)
+@GameTestHolder(BossSitesSpeedGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class BossSitesFingerprintGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -34,7 +36,7 @@ public final class BossSitesFingerprintGameTest
 
     private BossSitesFingerprintGameTest() {}
 
-    @GameTest(template = BossSitesSpeedGameTest.NAMESPACE + ":" + "empty", batch = "dross_speed_fingerprint", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = BossSitesSpeedGameTest.NAMESPACE, template = "empty", batch = "dross_speed_fingerprint", timeoutTicks = 2_000_000)
     public static void bossSitesFingerprint(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

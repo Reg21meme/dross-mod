@@ -11,7 +11,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the Lord of the Flock's boss bar ({@code /dross showcase bossbars trickster}): his three stages'
@@ -19,12 +20,13 @@ import net.minecraftforge.gametest.GameTestHolder;
  * texture in the mod; the showcase shows a player the three bars, named by the fight's keys, and replaces them when shown
  * again. (The fight's bar following his stage is checked in {@code TricksterFightGameTest.stageLinesBringTheField}.)
  */
-@GameTestHolder(value = TricksterFightGameTest.NAMESPACE, namespace = TricksterFightGameTest.NAMESPACE)
+@GameTestHolder(TricksterFightGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class TricksterBarShowcaseGameTest
 {
     private TricksterBarShowcaseGameTest() {}
 
-    @GameTest(template = TricksterFightGameTest.NAMESPACE + ":" + TricksterFightGameTest.FIELD, batch = "dross_trickster_bars",
+    @GameTest(templateNamespace = TricksterFightGameTest.NAMESPACE, template = TricksterFightGameTest.FIELD, batch = "dross_trickster_bars",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void tricksterBarShowcase(GameTestHelper helper)
     {

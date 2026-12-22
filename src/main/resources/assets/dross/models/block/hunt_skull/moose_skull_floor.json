@@ -1,5 +1,5 @@
 {
-  "loader": "forge:obj",
+  "loader": "neoforge:obj",
   "model": "dross:models/block/hunt_skull/moose_skull_floor.obj",
   "flip_v": false,
   "automatic_culling": false,

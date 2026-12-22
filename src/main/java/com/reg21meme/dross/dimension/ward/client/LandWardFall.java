@@ -21,15 +21,15 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * CLIENT ONLY. A land's barrier falling in front of the player, the first time they come to it after the Oracle broke it
@@ -41,7 +41,7 @@ import java.util.List;
  * down ({@link WardShardParticle}), and a cold blue dust settles where they land. From the shatter the land's curtain is
  * gone for them ({@link OracleClientState#markFallen}).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class LandWardFall
 {
     // ------------------------------------------------------------------ Tuning
@@ -279,9 +279,9 @@ public final class LandWardFall
     // ------------------------------------------------------------------ Each tick
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event)
+    public static void onClientTick(ClientTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || FALLS.isEmpty() && WAITING.isEmpty())
+        if (FALLS.isEmpty() && WAITING.isEmpty())
         {
             return;
         }

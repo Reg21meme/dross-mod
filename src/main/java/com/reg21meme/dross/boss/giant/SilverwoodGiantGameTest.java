@@ -36,17 +36,18 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the Silverwood Giant ({@link SilverwoodGiant}; QUEST_PLAN.md, "The Silverwood Giant"),
@@ -67,8 +68,9 @@ import java.util.function.Consumer;
  * runGameTestServer -PgameTestNamespaces=dross_giant -PgameTestWorld=<a new folder>}: the field is made under that
  * namespace too ({@link #onServerStarted}).
  */
-@GameTestHolder(value = SilverwoodGiantGameTest.NAMESPACE, namespace = SilverwoodGiantGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(SilverwoodGiantGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class SilverwoodGiantGameTest
 {
     static final String NAMESPACE = Dross.MODID;
@@ -89,7 +91,7 @@ public final class SilverwoodGiantGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }
@@ -201,7 +203,7 @@ public final class SilverwoodGiantGameTest
 
     // ------------------------------------------------------------------ its stats
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void giantStats(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::giantStats, (h, players) -> {
@@ -260,7 +262,7 @@ public final class SilverwoodGiantGameTest
 
     // ------------------------------------------------------------------ patience
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void walkingPastIsSafe(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::walkingPastIsSafe, (h, players) -> {
@@ -295,7 +297,7 @@ public final class SilverwoodGiantGameTest
         });
     }
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void lingeringIsWarnedThenAttacked(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::lingeringIsWarnedThenAttacked, (h, players) -> {
@@ -343,7 +345,7 @@ public final class SilverwoodGiantGameTest
 
     // ------------------------------------------------------------------ fighting back, and only then
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void hitItFightsBack(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::hitItFightsBack, (h, players) -> {
@@ -378,7 +380,7 @@ public final class SilverwoodGiantGameTest
         });
     }
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void itGivesUpPastItsLeash(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::itGivesUpPastItsLeash, (h, players) -> {
@@ -416,7 +418,7 @@ public final class SilverwoodGiantGameTest
 
     // ------------------------------------------------------------------ its boulder, only at the one it's angry with
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void boulderOnlyWhenAngry(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::boulderOnlyWhenAngry, (h, players) -> {
@@ -475,7 +477,7 @@ public final class SilverwoodGiantGameTest
 
     // ------------------------------------------------------------------ where it spawns
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = "dross_giant_spawns", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = "dross_giant_spawns", timeoutTicks = TIMEOUT)
     public static void spawnRules(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::spawnRules, (h, players) -> {
@@ -512,7 +514,7 @@ public final class SilverwoodGiantGameTest
 
     // ------------------------------------------------------------------ the Oracle's quest
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void threeKillsFinishGiantSlayer(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::threeKillsFinishGiantSlayer, (h, players) -> {
@@ -543,7 +545,7 @@ public final class SilverwoodGiantGameTest
 
     // ------------------------------------------------------------------ the showcase
 
-    @GameTest(template = SilverwoodGiantGameTest.NAMESPACE + ":" + FIELD, batch = "dross_giant_showcase", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SilverwoodGiantGameTest.NAMESPACE, template = FIELD, batch = "dross_giant_showcase", timeoutTicks = TIMEOUT)
     public static void showcaseLinesThemUp(GameTestHelper helper)
     {
         run(helper, SilverwoodGiantGameTest::showcaseLinesThemUp, (h, players) -> {

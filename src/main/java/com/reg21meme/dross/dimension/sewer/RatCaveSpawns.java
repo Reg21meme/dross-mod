@@ -10,10 +10,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Inside a rat cave only its own monsters spawn: the rat cave list from {@code dross:rat_cave}'s JSON
@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
  * ({@link LevelEvent.PotentialSpawns}); inside a rat cave the answer is replaced by the cave's list. (The rats' own
  * spawn rules, such as needing darkness, are the boss area's.)
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class RatCaveSpawns
 {
     private RatCaveSpawns() {}

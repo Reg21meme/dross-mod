@@ -46,14 +46,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * THE CATHEDRAL'S SIEGE (PRE_DROSS_PLAN.md, stage T2; the user: "a lot of knights around the area, and there's some
@@ -82,7 +82,7 @@ import org.slf4j.Logger;
  * GameTest server (whose other tests' stand-in players visit the cathedral); its tests drive them themselves.
  * Test tools: {@code /dross siege status|reset|break} ({@code command/SiegeCommands}).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class CathedralSiege
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -284,9 +284,9 @@ public final class CathedralSiege
     // ------------------------------------------------------------------ The keeper
 
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event)
+    public static void onLevelTick(LevelTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
                 || level.getGameTime() % KEEPER_EVERY != 0 || level.players().isEmpty())
         {
             return;
@@ -294,7 +294,7 @@ public final class CathedralSiege
         if (level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)
         {
             // (the test server: its other tests' stand-in players visit the cathedral; the siege's own tests call keep()
-            // themselves. Not ForgeGameTestHooks.isGametestEnabled(): that's true in the dev game too.)
+            // themselves. Not GameTestHooks.isGametestEnabled(): that's true in the dev game too.)
             return;
         }
         try

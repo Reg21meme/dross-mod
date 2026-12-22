@@ -18,13 +18,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the elemental knights ({@code .\gradlew.bat runGameTestServer}):
@@ -38,7 +39,8 @@ import java.util.TreeSet;
  *       replaces them (still one of each).</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class KnightShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -57,7 +59,7 @@ public final class KnightShowcaseGameTest
 
     private KnightShowcaseGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_knight_showcase",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_knight_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void knightsStayFrozen(GameTestHelper helper)
     {
@@ -122,7 +124,7 @@ public final class KnightShowcaseGameTest
         });
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_knight_gallery", timeoutTicks = 400)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_knight_gallery", timeoutTicks = 400)
     public static void galleryHoldsEveryKnight(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

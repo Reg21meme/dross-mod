@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * A blob of lava a Cinder Colossus's volcanoes spit out ({@code dross:lava_blob}): it flies on a high arc and, where
@@ -106,7 +106,7 @@ public class LavaBlob extends BossProjectile
         if (this.level() instanceof ServerLevel level)
         {
             Entity owner = this.getOwner();
-            boolean plants = ForgeEventFactory.getMobGriefingEvent(level, owner != null ? owner : this);
+            boolean plants = EventHooks.canEntityGrief(level, owner != null ? owner : this);
             LavaPools.makePool(level, where, this.poolSteps, this.random, plants);
             Vec3 at = Vec3.atBottomCenterOf(where);
             level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.3D, at.z, 12, 1.0D, 0.3D, 1.0D, 0.0D);

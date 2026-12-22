@@ -10,8 +10,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the Emberdactyl's lock and its crater's ward ({@code boss.BossLocks}, {@link CraterWard}):
@@ -25,7 +26,8 @@ import org.slf4j.Logger;
  *       or deep under the ground; its blocks protected (the nest, the path's foot), not the land well past it.</li>
  * </ul>
  */
-@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
+@GameTestHolder(BossLockGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class EmberLockGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -40,7 +42,7 @@ public final class EmberLockGameTest
 
     private EmberLockGameTest() {}
 
-    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.EMPTY, batch = "dross_locks_ember", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = BossLockGameTest.NAMESPACE, template = BossLockGameTest.EMPTY, batch = "dross_locks_ember", timeoutTicks = 2_000_000)
     public static void homeEmberdactylSleepsThroughALockedPlayer(GameTestHelper helper)
     {
         EmberFightGameTest.Run run = new EmberFightGameTest.Run(helper.getLevel(), 8400, -6800);
@@ -82,7 +84,7 @@ public final class EmberLockGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + BossLockGameTest.EMPTY, batch = "dross_locks_crater", timeoutTicks = 400)
+    @GameTest(templateNamespace = BossLockGameTest.NAMESPACE, template = BossLockGameTest.EMPTY, batch = "dross_locks_crater", timeoutTicks = 400)
     public static void craterWardShape(GameTestHelper helper)
     {
         for (long seed : SEEDS)

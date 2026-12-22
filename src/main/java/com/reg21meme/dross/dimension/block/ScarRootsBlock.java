@@ -7,7 +7,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Scar Roots: twisted crimson roots with electric blue tips, where the Dross meets the Nether. Like vanilla's crimson
@@ -29,11 +28,6 @@ public class ScarRootsBlock extends RootsBlock
         return ground.is(PlantGround.SCAR_ROOTS);
     }
 
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos)
-    {
-        return PlantGround.PLANT_TYPE;
-    }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)

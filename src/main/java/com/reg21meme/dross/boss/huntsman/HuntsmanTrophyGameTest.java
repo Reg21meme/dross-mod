@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -42,6 +42,7 @@ import java.util.Set;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.ARENA;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.ARENA_WAIT_TICKS;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.MIDDLE;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the Huntsman trophies ({@code .\gradlew.bat runGameTestServer}), in the Cinder Colossus
@@ -60,7 +61,8 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.MIDDLE;
  * (Its drop when an inventory is full or its player is dead is the shared {@code TrophyRewards}, tested with the Rat
  * King's trophies.)
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HuntsmanTrophyGameTest
 {
     private static final int ARENA_SIZE = 17;
@@ -86,7 +88,7 @@ public final class HuntsmanTrophyGameTest
     // The block
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_trophy_cycle", timeoutTicks = 40)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_trophy_cycle", timeoutTicks = 40)
     public static void rightClickCyclesTrophyDesign(GameTestHelper helper)
     {
         Direction facing = Direction.EAST;
@@ -137,7 +139,7 @@ public final class HuntsmanTrophyGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_trophy_break", timeoutTicks = ARENA_WAIT_TICKS + 60)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_trophy_break", timeoutTicks = ARENA_WAIT_TICKS + 60)
     public static void breakingDropsShownDesign(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanTrophyGameTest::breakingDropsShownDesign))
@@ -174,7 +176,7 @@ public final class HuntsmanTrophyGameTest
     // The reward
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_trophy_reward", timeoutTicks = ARENA_WAIT_TICKS + 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_trophy_reward", timeoutTicks = ARENA_WAIT_TICKS + 200)
     public static void trophyForEveryVictor(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanTrophyGameTest::trophyForEveryVictor))
@@ -240,7 +242,7 @@ public final class HuntsmanTrophyGameTest
         });
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_trophy_kill", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_trophy_kill", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void noTrophyForKillCommand(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanTrophyGameTest::noTrophyForKillCommand))
@@ -275,7 +277,7 @@ public final class HuntsmanTrophyGameTest
     // The showcase
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_trophy_showcase", timeoutTicks = 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_trophy_showcase", timeoutTicks = 100)
     public static void showcasePlacesFive(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

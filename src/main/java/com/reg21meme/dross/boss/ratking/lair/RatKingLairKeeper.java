@@ -36,17 +36,18 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.ratking.RatKingTuning.*;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Looks after the Rat King of every rat cave under Blightwood (server side; the caves themselves are dimension-builder's
@@ -83,7 +84,7 @@ import static com.reg21meme.dross.boss.ratking.RatKingTuning.*;
  * Natural spawning inside the caves stays as dimension-builder made it (only rats, {@code RatCaveSpawns}); their
  * Plague Ravagers are stronger ({@code Rat#finalizeSpawn}).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class RatKingLairKeeper
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -110,9 +111,9 @@ public final class RatKingLairKeeper
     // ---------------------------------------------------------------- finding caves near players
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % RAT_CAVE_CHECK_INTERVAL_TICKS != 0)
+        if (event.getServer().getTickCount() % RAT_CAVE_CHECK_INTERVAL_TICKS != 0)
         {
             return;
         }
@@ -394,7 +395,7 @@ public final class RatKingLairKeeper
 
     /** A living cave king who has strayed too far from his cave is put back on his nest (once a look, never mid-burrow). */
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event)
+    public static void onLivingTick(EntityTickEvent.Pre event)
     {
         if (!(event.getEntity() instanceof RatKing king) || !(king.level() instanceof ServerLevel level)
                 || king.tickCount % RAT_CAVE_CHECK_INTERVAL_TICKS != 0 || king.isShowcase() || !king.isAlive()

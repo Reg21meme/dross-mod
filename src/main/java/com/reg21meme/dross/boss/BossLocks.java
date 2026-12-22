@@ -13,15 +13,16 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * THE LOCKED BOSSES (QUEST_PLAN.md, "Locked bosses"; server side). A boss <b>at home</b> (the Colossus of a lair, the Rat
@@ -41,7 +42,7 @@ import java.util.UUID;
  * Its own blows still hurt whoever they hit. A boss from a spawn egg, {@code /dross boss summon}, a test arena or a
  * showcase is never locked (its {@code lockedAs} is null). Its arena is warded too: {@link BossWards}.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class BossLocks
 {
     /** A home boss looks at its target every this many ticks, and drops it if it's a player it's locked for. */
@@ -134,7 +135,7 @@ public final class BossLocks
 
     /** A hit credited to a player the boss (at home) is locked for is cancelled. */
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onAttack(LivingAttackEvent event)
+    public static void onAttack(LivingIncomingDamageEvent event)
     {
         LivingEntity victim = event.getEntity();
         if (!victim.level().isClientSide && refusesHit(victim, event.getSource()))
@@ -148,15 +149,15 @@ public final class BossLocks
     public static void onChangeTarget(LivingChangeTargetEvent event)
     {
         LivingEntity boss = event.getEntity();
-        if (!boss.level().isClientSide && isLockedFor(boss, event.getNewTarget()))
+        if (!boss.level().isClientSide && isLockedFor(boss, event.getNewAboutToBeSetTarget()))
         {
-            event.setNewTarget(null);
+            event.setNewAboutToBeSetTarget(null);
         }
     }
 
     /** ...and lets go of one it had (their quest went back, say). */
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event)
+    public static void onLivingTick(EntityTickEvent.Pre event)
     {
         if (event.getEntity() instanceof Mob mob && mob instanceof DrossBoss && !mob.level().isClientSide
                 && mob.tickCount % TARGET_CHECK_TICKS == 0 && mob.getTarget() != null && isLockedFor(mob, mob.getTarget()))

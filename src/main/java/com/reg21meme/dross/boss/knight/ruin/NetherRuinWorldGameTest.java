@@ -49,9 +49,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the knight ruins in the Nether ({@link NetherRuinSites}, {@link NetherRuinPiece},
@@ -72,7 +73,8 @@ import org.slf4j.Logger;
  *       once nor 10 minutes on with the player near, but do with the player 80 blocks off.</li>
  * </ul>
  */
-@GameTestHolder(value = NetherRuinWorldGameTest.NAMESPACE, namespace = NetherRuinWorldGameTest.NAMESPACE)
+@GameTestHolder(NetherRuinWorldGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class NetherRuinWorldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -98,7 +100,7 @@ public final class NetherRuinWorldGameTest
     // The plan
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = NetherRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = NetherRuinWorldGameTest.NAMESPACE, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void netherRuinsArePlanned(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);
@@ -257,7 +259,7 @@ public final class NetherRuinWorldGameTest
     // A ruin made with its land, and its knights
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = NetherRuinWorldGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = NetherRuinWorldGameTest.NAMESPACE, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void netherRuinIsBuiltAndGuarded(GameTestHelper helper)
     {
         Steps steps = new Steps(helper);
@@ -275,7 +277,7 @@ public final class NetherRuinWorldGameTest
         steps.watch();
         steps.onFail(() -> {
             run.release();
-            MinecraftForge.EVENT_BUS.unregister(listener);
+            NeoForge.EVENT_BUS.unregister(listener);
         });
         helper.startSequence()
                 .thenWaitUntil(() -> steps.waitFor("a Nether ruin to test", found::isDone, () -> "searching"))
@@ -287,7 +289,7 @@ public final class NetherRuinWorldGameTest
                 .thenWaitUntil(() -> steps.waitFor("its land", run::loaded, run::loadState))
                 .thenExecute(() -> steps.guard(() -> {
                     checkBuilt(run);
-                    MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, KnightRuinClearedEvent.class, listener);
+                    NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false, KnightRuinClearedEvent.class, listener);
                     run.player = join(nether, run.site.doorstep(), "nether-ruin-test-player");
                     run.player.setGameMode(GameType.CREATIVE);
                 }))
@@ -356,7 +358,7 @@ public final class NetherRuinWorldGameTest
                 }, () -> knights(nether, run.site).size() + " knights (" + KnightRuinKeeper.state(nether, run.site) + ")"))
                 .thenExecute(() -> steps.guard(() -> {
                     knights(nether, run.site).forEach(k -> k.discard());
-                    MinecraftForge.EVENT_BUS.unregister(listener);
+                    NeoForge.EVENT_BUS.unregister(listener);
                     leave(run.player);
                     run.release();
                 }))
@@ -429,7 +431,7 @@ public final class NetherRuinWorldGameTest
         int same = 0;
         int total = 0;
         Map<String, Integer> wrong = new java.util.HashMap<>();
-        for (Block b : net.minecraftforge.registries.ForgeRegistries.BLOCKS)
+        for (Block b : net.minecraft.core.registries.BuiltInRegistries.BLOCK)
         {
             for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(site.origin(), settings, b))
             {

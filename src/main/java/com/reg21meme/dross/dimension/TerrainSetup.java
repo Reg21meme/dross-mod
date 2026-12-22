@@ -3,15 +3,15 @@ package com.reg21meme.dross.dimension;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.registry.ModItems;
 import net.minecraft.world.level.block.ComposterBlock;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * One-time setup for the Dross's terrain blocks when the game starts: which of them go in a composter, and how likely
  * each one is to raise its level (vanilla's numbers for the matching vanilla plant).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class TerrainSetup
 {
     /** Like oak leaves and saplings. */

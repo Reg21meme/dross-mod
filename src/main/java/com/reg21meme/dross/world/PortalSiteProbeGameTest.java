@@ -20,12 +20,13 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe, not a check: works out the portal site's spot ({@link SiteFinder#compute}) for a dozen fixed seeds with this
@@ -33,8 +34,9 @@ import org.slf4j.Logger;
  * (to tune {@link SiteRules}). Its own GameTest namespace, so the normal run leaves it out:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_site_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(value = PortalSiteProbeGameTest.NAMESPACE, namespace = PortalSiteProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
+@GameTestHolder(PortalSiteProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class PortalSiteProbeGameTest
 {
     static final String NAMESPACE = "dross_site_probe";
@@ -46,7 +48,7 @@ public final class PortalSiteProbeGameTest
 
     private PortalSiteProbeGameTest() {}
 
-    @GameTest(template = PortalSiteProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 1_000_000)
+    @GameTest(templateNamespace = PortalSiteProbeGameTest.NAMESPACE, template = EMPTY, timeoutTicks = 1_000_000)
     public static void siteSpotsForManySeeds(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
@@ -87,7 +89,7 @@ public final class PortalSiteProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

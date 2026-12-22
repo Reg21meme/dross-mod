@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -47,6 +47,7 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.MIDDLE;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.joinPlayer;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.leaveAll;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the Rat King trophies ({@code .\gradlew.bat runGameTestServer}), in the Cinder Colossus
@@ -67,7 +68,8 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  *       command, each on a pedestal with its "No. N" sign; running it again replaces the row.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class RatKingTrophyGameTest
 {
     /** The arena's size (ColossusGameTest's), for finding dropped trophies. */
@@ -103,7 +105,7 @@ public final class RatKingTrophyGameTest
     // The block
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_trophy_cycle", timeoutTicks = 40)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_ratking_trophy_cycle", timeoutTicks = 40)
     public static void rightClickCyclesTrophyDesign(GameTestHelper helper)
     {
         Direction facing = Direction.EAST;
@@ -154,7 +156,7 @@ public final class RatKingTrophyGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_trophy_break", timeoutTicks = ARENA_WAIT_TICKS + 60)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_ratking_trophy_break", timeoutTicks = ARENA_WAIT_TICKS + 60)
     public static void breakingDropsShownDesign(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingTrophyGameTest::breakingDropsShownDesign))
@@ -204,7 +206,7 @@ public final class RatKingTrophyGameTest
     // His reward
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_trophy_reward", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_ratking_trophy_reward", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void trophyForEveryPlayerInRange(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingTrophyGameTest::trophyForEveryPlayerInRange))
@@ -257,7 +259,7 @@ public final class RatKingTrophyGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_trophy_full", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_ratking_trophy_full", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void trophyDropsInFrontWhenInventoryFull(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingTrophyGameTest::trophyDropsInFrontWhenInventoryFull))
@@ -327,7 +329,7 @@ public final class RatKingTrophyGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_trophy_kill", timeoutTicks = ARENA_WAIT_TICKS + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_ratking_trophy_kill", timeoutTicks = ARENA_WAIT_TICKS + 100)
     public static void noTrophyForKillCommand(GameTestHelper helper)
     {
         if (waitForArena(helper, RatKingTrophyGameTest::noTrophyForKillCommand))
@@ -362,7 +364,7 @@ public final class RatKingTrophyGameTest
     // The showcase
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_ratking_trophy_showcase", timeoutTicks = 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_ratking_trophy_showcase", timeoutTicks = 100)
     public static void showcasePlacesFive(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

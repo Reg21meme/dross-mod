@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 
 import java.util.Arrays;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.List;
  * A Frostfolk spawn egg for one kind of them (the user, October 24, 2026: "don't make a spawn egg for all of them, just
  * one for the elder, one for warriors and one for workers"): each use brings one of that kind's callings at random.
  */
-public class FrostfolkSpawnEggItem extends ForgeSpawnEggItem
+public class FrostfolkSpawnEggItem extends DeferredSpawnEggItem
 {
     private static final RandomSource RANDOM = RandomSource.create();
     private final List<FolkRole> roles;

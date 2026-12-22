@@ -22,13 +22,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FogType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Two touches to the Dross's night (client only; {@link DrossSkyEffects} is the rest):
@@ -45,7 +45,7 @@ import org.slf4j.Logger;
  * Both only run in the Dross, each has an on/off switch, and if one ever throws it's switched off for the rest of the
  * session (one error in the log) and Minecraft's own look is used.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class DrossSkyRendering
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -104,7 +104,7 @@ public final class DrossSkyRendering
         }
         try
         {
-            drawGlow(event.getPoseStack());
+            drawGlow(event.getModelViewMatrix()); // the camera's turn (NeoForge has no PoseStack after the sky)
         }
         catch (Throwable t)
         {

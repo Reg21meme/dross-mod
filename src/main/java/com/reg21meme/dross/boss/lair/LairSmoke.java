@@ -8,11 +8,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import static com.reg21meme.dross.boss.lair.LairTuning.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Smoke and embers rising from every built volcano's crater, for players within
@@ -23,17 +23,17 @@ import static com.reg21meme.dross.boss.lair.LairTuning.*;
  * player as "long distance" particles, so they show from as far as the player can see the volcano (a block's own
  * {@code animateTick} only runs within about 32 blocks of a player, too close to make a landmark).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 final class LairSmoke
 {
     private LairSmoke() {}
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
         java.util.List<LairKeeper.Volume> lairs = LairKeeper.volumes();
         MinecraftServer server = event.getServer();
-        if (event.phase != TickEvent.Phase.END || lairs.isEmpty() || server.getTickCount() % SMOKE_INTERVAL_TICKS != 0)
+        if (lairs.isEmpty() || server.getTickCount() % SMOKE_INTERVAL_TICKS != 0)
         {
             return;
         }

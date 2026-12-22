@@ -30,8 +30,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless test (GameTest) that building a Colossus lair a piece at a time gives <b>exactly</b> the same blocks as
@@ -54,7 +55,8 @@ import org.slf4j.Logger;
  * and the volcano are removed afterwards. It uses world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and
  * its own batch.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class SteppedLairGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -93,7 +95,7 @@ public final class SteppedLairGameTest
 
     private SteppedLairGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void steppedLairMatchesAtOnce(GameTestHelper helper)
     {
         Run run = new Run(helper);

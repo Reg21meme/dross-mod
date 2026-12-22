@@ -6,20 +6,20 @@ import com.reg21meme.dross.boss.rimefall.PondSkater;
 import com.reg21meme.dross.boss.rimefall.RimefallMobTuning;
 import com.reg21meme.dross.boss.rimefall.Rimehorn;
 import com.reg21meme.dross.registry.ModEntities;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.List;
 import java.util.Set;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Registers the renderers of Rimefall's animals (client only): the Rimehorn (a male's or a female's coat; males and
  * calves hide the snow on a female's back; clear ice horns), the moose (cows and calves hide the antlers) and the Pond
  * Skater.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class RimefallMobClientEvents
 {
     /** A calf's size (its head is drawn bigger: the second number), Rimehorn and moose (tools/rimefall/rimemobs/). */

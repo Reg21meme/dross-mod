@@ -20,12 +20,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -34,6 +33,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe, not a check (namespace {@code dross_volcano}: {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_volcano
@@ -42,8 +43,9 @@ import java.util.List;
  * one a line ("dx dy dz block", from the ground block under its middle), with its egg's and hovering adult's spots and its
  * path. {@code tools/fire/volcano_preview.py} draws the previews from it.
  */
-@GameTestHolder(value = EmberVolcanoProbeGameTest.NAMESPACE, namespace = EmberVolcanoProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = "dross", bus = Mod.EventBusSubscriber.Bus.FORGE)
+@GameTestHolder(EmberVolcanoProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = "dross")
 public final class EmberVolcanoProbeGameTest
 {
     static final String NAMESPACE = "dross_volcano";
@@ -58,7 +60,7 @@ public final class EmberVolcanoProbeGameTest
 
     private EmberVolcanoProbeGameTest() {}
 
-    @GameTest(template = EmberVolcanoProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_volcano_preview", timeoutTicks = 6000)
+    @GameTest(templateNamespace = EmberVolcanoProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_volcano_preview", timeoutTicks = 6000)
     public static void volcanoPreview(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();
@@ -86,7 +88,7 @@ public final class EmberVolcanoProbeGameTest
      * {@code run/probe/ember_volcano_land.txt}: {@code python tools/fire/volcano_preview.py run/probe/ember_volcano_land.txt
      * volcano_land} draws it.
      */
-    @GameTest(template = EmberVolcanoProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_volcano_land", timeoutTicks = 20000)
+    @GameTest(templateNamespace = EmberVolcanoProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_volcano_land", timeoutTicks = 20000)
     public static void volcanoOnLand(GameTestHelper helper)
     {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -122,7 +124,7 @@ public final class EmberVolcanoProbeGameTest
      * The nearest volcano's planned columns from its path's foot straight out (as {@code GotoVolcanoGameTest} walks them),
      * each with its neighbours, in the log: where its ground steps more than a block, and why.
      */
-    @GameTest(template = EmberVolcanoProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_volcano_way", timeoutTicks = 20000)
+    @GameTest(templateNamespace = EmberVolcanoProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_volcano_way", timeoutTicks = 20000)
     public static void volcanoWayOnto(GameTestHelper helper)
     {
         net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
@@ -239,7 +241,7 @@ public final class EmberVolcanoProbeGameTest
                     if (seen)
                     {
                         lines.add((x - ground.getX()) + " " + (yy - ground.getY()) + " " + (z - ground.getZ()) + " "
-                                + ForgeRegistries.BLOCKS.getKey(state.getBlock()));
+                                + BuiltInRegistries.BLOCK.getKey(state.getBlock()));
                     }
                 }
             }
@@ -253,7 +255,7 @@ public final class EmberVolcanoProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

@@ -27,10 +27,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * {@code /dross goto lair colossus} and {@code /dross goto lair ratking}: teleports to a boss's lair. Wired into
@@ -55,7 +55,7 @@ import org.slf4j.Logger;
  * Plain teleports, like {@code /dross goto hub}: no arrival title or notes, and walking in (or coming near) is what
  * wakes the boss, not the command.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class GotoLair
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -201,9 +201,9 @@ public final class GotoLair
 
     /** Drops requests whose player has gone, and gives up on the ones that have waited too long. */
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || PENDING.isEmpty())
+        if (PENDING.isEmpty())
         {
             return;
         }

@@ -20,7 +20,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;
@@ -78,7 +78,7 @@ public class HuntSkullBlock extends Block
     {
         if (this.floors == null)
         {
-            ResourceLocation id = ForgeRegistries.BLOCKS.getKey(this);
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(this);
             double[][] boxes = HuntSkullShapes.BOXES.getOrDefault(id == null ? "" : id.getPath(), FALLBACK);
             Map<Direction, VoxelShape> f = new EnumMap<>(Direction.class);
             Map<Direction, VoxelShape> w = new EnumMap<>(Direction.class);

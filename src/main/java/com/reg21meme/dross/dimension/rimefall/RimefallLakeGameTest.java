@@ -34,8 +34,9 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks (GameTests) of Rimefall's big frozen lakes and its Rimehorn herds (the user's requests of October 19,
@@ -51,7 +52,8 @@ import org.slf4j.Logger;
  *       first two males).</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class RimefallLakeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -91,7 +93,7 @@ public final class RimefallLakeGameTest
 
     // ---------------------------------------------------------------- the plan
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_areas", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_areas", timeoutTicks = BACKSTOP_TICKS)
     public static void rimefallAreasArePlanned(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -230,7 +232,7 @@ public final class RimefallLakeGameTest
 
     // ---------------------------------------------------------------- the lake, built
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_lake", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_lake", timeoutTicks = BACKSTOP_TICKS)
     public static void rimefallLakeIsBuilt(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -419,7 +421,7 @@ public final class RimefallLakeGameTest
 
     // ---------------------------------------------------------------- the herds
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimehorn_herds", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_rimehorn_herds", timeoutTicks = BACKSTOP_TICKS)
     public static void rimehornHerdsAreThere(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);

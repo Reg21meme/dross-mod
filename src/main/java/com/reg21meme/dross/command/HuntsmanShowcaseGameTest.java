@@ -20,13 +20,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the Huntsman's showcase ({@code /dross showcase boss_designs huntsman}): every animation the
@@ -36,7 +37,8 @@ import java.util.List;
  * can't be hurt; when the moose carrying him rears he leaps off and lands on foot to its left; his aimed shot looses a
  * real arrow; his backstep shot leaves him three blocks back once it's over; and a death stays down.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HuntsmanShowcaseGameTest
 {
     private static final BlockPos AT = new BlockPos(-43000, 200, 39000);
@@ -47,7 +49,7 @@ public final class HuntsmanShowcaseGameTest
 
     private HuntsmanShowcaseGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_huntsman_showcase", timeoutTicks = 40_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_huntsman_showcase", timeoutTicks = 40_000)
     public static void huntsmanOnShow(GameTestHelper helper)
     {
         checkFiles(HuntAnims.HUNTSMAN);

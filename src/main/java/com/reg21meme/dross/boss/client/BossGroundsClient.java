@@ -5,21 +5,21 @@ import com.reg21meme.dross.boss.GroundsShape;
 import com.reg21meme.dross.dimension.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * The protected grounds near this player, as the server last sent them ({@code boss.BossGroundsMessage}): their own game
  * never makes any headway on one of those blocks, like bedrock (no cracks, no block breaking and flickering back), and
  * nothing slows them. The server refuses the break anyway; this only keeps their screen honest.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class BossGroundsClient
 {
     private static volatile List<GroundsShape> shapes = List.of();

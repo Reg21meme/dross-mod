@@ -24,10 +24,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -36,6 +34,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The Huntsman at home in his villages (the user, October 23, 2026: "make sure the hunter spawns in his village"; their
@@ -66,7 +66,7 @@ import java.util.Set;
  *       like the other bosses). Removed without dying (Peaceful) isn't beaten: the next player near finds a new pair.</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HuntsmanVillages
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -80,9 +80,9 @@ public final class HuntsmanVillages
     private HuntsmanVillages() {}
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % CHECK_TICKS != 0)
+        if (event.getServer().getTickCount() % CHECK_TICKS != 0)
         {
             return;
         }

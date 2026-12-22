@@ -18,8 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -46,8 +45,11 @@ public abstract class ReadableItem extends Item
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide)
         {
-            // The book screen only exists on the client; this keeps it out of the server.
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> QuestClient.openBook(stack));
+            // The book screen only exists on the client (a dedicated server never loads QuestClient).
+            if (FMLEnvironment.dist.isClient())
+            {
+                QuestClient.openBook(stack);
+            }
         }
         player.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());

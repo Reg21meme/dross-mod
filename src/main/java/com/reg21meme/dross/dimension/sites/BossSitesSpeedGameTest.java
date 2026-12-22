@@ -33,12 +33,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A timing probe of the boss-site planner ({@link BossSites}): how long its answers take for places 2,000 / 5,000 /
@@ -60,8 +61,9 @@ import org.slf4j.Logger;
  *       round it (as if a player had just arrived there): the worst single call, and the time for the whole area.</li>
  * </ol>
  */
-@GameTestHolder(value = BossSitesSpeedGameTest.NAMESPACE, namespace = BossSitesSpeedGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(BossSitesSpeedGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class BossSitesSpeedGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -85,7 +87,7 @@ public final class BossSitesSpeedGameTest
 
     private BossSitesSpeedGameTest() {}
 
-    @GameTest(template = BossSitesSpeedGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_speed", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = BossSitesSpeedGameTest.NAMESPACE, template = EMPTY, batch = "dross_speed", timeoutTicks = BACKSTOP_TICKS)
     public static void bossSitesSpeed(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -328,7 +330,7 @@ public final class BossSitesSpeedGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

@@ -24,14 +24,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the wild stone and lava golems of the Cinder Wastes, on the Colossus tests' arena
@@ -55,7 +56,8 @@ import java.util.List;
  *       with the lava gone it adds none.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class WildGolemGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -94,7 +96,7 @@ public final class WildGolemGameTest
     // Spawn rules
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_wild_golem_spawn",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_wild_golem_spawn",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + LIGHT_WAIT_TICKS)
     public static void stoneGolemSpawnsInLightNotInWaterOrAir(GameTestHelper helper)
     {
@@ -148,7 +150,7 @@ public final class WildGolemGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_wild_golem_lava",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_wild_golem_lava",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 20)
     public static void lavaGolemOnlySpawnsNearLava(GameTestHelper helper)
     {
@@ -204,7 +206,7 @@ public final class WildGolemGameTest
     // A wild lava golem's fuse
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_wild_golem_waits",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_wild_golem_waits",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + LONELY_TICKS + 20)
     public static void wildLavaGolemWaitsForAPlayer(GameTestHelper helper)
     {
@@ -242,7 +244,7 @@ public final class WildGolemGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_wild_golem_blast",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_wild_golem_blast",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + BLAST_WAIT_TICKS + 20)
     public static void wildLavaGolemBlowsUpNextToAPlayer(GameTestHelper helper)
     {
@@ -288,7 +290,7 @@ public final class WildGolemGameTest
     // Despawning
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_wild_golem_despawn",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_wild_golem_despawn",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + DESPAWN_WAIT_TICKS + 20)
     public static void wildGolemsDespawnSummonedOnesStay(GameTestHelper helper)
     {
@@ -359,7 +361,7 @@ public final class WildGolemGameTest
     // The lava golem top-up
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_wild_golem_top_up",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_wild_golem_top_up",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 20)
     public static void lavaGolemTopUpKeepsOneInFive(GameTestHelper helper)
     {
@@ -482,7 +484,7 @@ public final class WildGolemGameTest
             return false;
         }
         mob.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
-        return ForgeEventFactory.checkSpawnPosition(mob, level, MobSpawnType.NATURAL);
+        return EventHooks.checkSpawnPosition(mob, level, MobSpawnType.NATURAL);
     }
 
     /** True if it would spawn there on Peaceful (the difficulty is put back at once, within the same tick). */

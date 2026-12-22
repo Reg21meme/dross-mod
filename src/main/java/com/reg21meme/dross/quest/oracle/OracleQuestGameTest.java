@@ -38,11 +38,10 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -56,6 +55,8 @@ import com.reg21meme.dross.villager.SurvivorRole;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the Blind Oracle's quest line (QUEST_PLAN.md; {@code quest.oracle}), with stand-in
@@ -73,8 +74,9 @@ import java.util.function.Consumer;
  *   <li>progress survives a save and load (and an old save starts at quest 0); {@code reset}, {@code skip}, {@code set}.</li>
  * </ul>
  */
-@GameTestHolder(value = OracleQuestGameTest.NAMESPACE, namespace = OracleQuestGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(OracleQuestGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class OracleQuestGameTest
 {
     /**
@@ -95,7 +97,7 @@ public final class OracleQuestGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
+        if (!GameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
         {
             return;
         }
@@ -211,7 +213,7 @@ public final class OracleQuestGameTest
 
     // ------------------------------------------------------------------ The list and its files
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void everyLineAdvancementAndTagIsThere(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::everyLineAdvancementAndTagIsThere, (h, players) -> {
@@ -334,7 +336,7 @@ public final class OracleQuestGameTest
 
     // ------------------------------------------------------------------ Talking
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void storyGrantsThePleaAndMovesOn(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::storyGrantsThePleaAndMovesOn, (h, players) -> {
@@ -365,7 +367,7 @@ public final class OracleQuestGameTest
 
     // ------------------------------------------------------------------ Kills
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void killsCountOnlyOnTheirQuest(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::killsCountOnlyOnTheirQuest, (h, players) -> {
@@ -405,7 +407,7 @@ public final class OracleQuestGameTest
         });
     }
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void petsKillsCount(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::petsKillsCount, (h, players) -> {
@@ -430,7 +432,7 @@ public final class OracleQuestGameTest
         });
     }
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void calvesDontCountAsBeasts(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::calvesDontCountAsBeasts, (h, players) -> {
@@ -453,7 +455,7 @@ public final class OracleQuestGameTest
 
     // ------------------------------------------------------------------ Bosses and the end
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void bossQuestsFollowTheirAdvancement(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::bossQuestsFollowTheirAdvancement, (h, players) -> {
@@ -506,7 +508,7 @@ public final class OracleQuestGameTest
      * November 22, 2026: "once you defeat the boss you should be able to break the boss lair, not when you go back to the
      * villager"); and the protected shapes a player's game is sent come out of the message as they went in.
      */
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void bossHomesOpenWithTheirAdvancement(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::bossHomesOpenWithTheirAdvancement, (h, players) -> {
@@ -556,7 +558,7 @@ public final class OracleQuestGameTest
         });
     }
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void finalQuestGrantsDefeatTheDross(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, OracleQuestGameTest::finalQuestGrantsDefeatTheDross))
@@ -610,7 +612,7 @@ public final class OracleQuestGameTest
 
     // ------------------------------------------------------------------ Rules
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void landsAndBossesFollowTheQuest(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::landsAndBossesFollowTheQuest, (h, players) -> {
@@ -715,7 +717,7 @@ public final class OracleQuestGameTest
         });
     }
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void spellsGoOffOnTheirLines(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::spellsGoOffOnTheirLines, (h, players) -> {
@@ -776,7 +778,7 @@ public final class OracleQuestGameTest
         });
     }
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void barriersFallOnceAndAreSaved(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::barriersFallOnceAndAreSaved, (h, players) -> {
@@ -837,7 +839,7 @@ public final class OracleQuestGameTest
 
     // ------------------------------------------------------------------ Saving and the commands
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void progressSurvivesASaveAndLoad(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::progressSurvivesASaveAndLoad, (h, players) -> {
@@ -876,7 +878,7 @@ public final class OracleQuestGameTest
         });
     }
 
-    @GameTest(template = OracleQuestGameTest.NAMESPACE + ":" + ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = OracleQuestGameTest.NAMESPACE, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void resetSkipAndSet(GameTestHelper helper)
     {
         run(helper, OracleQuestGameTest::resetSkipAndSet, (h, players) -> {

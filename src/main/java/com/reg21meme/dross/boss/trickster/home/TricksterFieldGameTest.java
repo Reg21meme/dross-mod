@@ -48,9 +48,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the Lord of the Flock's Rotting Field ({@link TricksterFieldFinder},
@@ -68,7 +69,8 @@ import org.slf4j.Logger;
  *       victors of his death are the players near, not one far off.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class TricksterFieldGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -88,7 +90,7 @@ public final class TricksterFieldGameTest
     // The plan
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void fieldsArePlanned(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -174,7 +176,7 @@ public final class TricksterFieldGameTest
     // Built with the land, and him at home
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void fieldIsBuiltAndHomeOfHim(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -425,7 +427,7 @@ public final class TricksterFieldGameTest
         var template = level.getStructureManager().get(TricksterFieldDesigns.template()).orElseThrow();
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(site.rotation()).setRotationPivot(site.pivot());
         List<StructureBlockInfo> blocks = new ArrayList<>();
-        for (Block b : ForgeRegistries.BLOCKS)
+        for (Block b : BuiltInRegistries.BLOCK)
         {
             if (b != Blocks.AIR)
             {

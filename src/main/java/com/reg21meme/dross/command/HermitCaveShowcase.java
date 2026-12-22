@@ -30,11 +30,11 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * {@code /dross showcase hermit_caves} (test tool, cheats only): builds the hermit crab caves (the boss area's
@@ -49,7 +49,7 @@ import org.slf4j.Logger;
  * and an [overview]. Running it again rebuilds them.
  * In a world whose ground is too near the bottom (a superflat world) the plots' ground is raised so the caves fit.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HermitCaveShowcase
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -162,9 +162,9 @@ public final class HermitCaveShowcase
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || JOBS.isEmpty())
+        if (JOBS.isEmpty())
         {
             return;
         }

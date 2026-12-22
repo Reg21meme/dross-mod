@@ -35,11 +35,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,6 +46,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the land wards ({@link LandWard}; QUEST_PLAN.md, "Locked lands"), with stand-in players
@@ -61,8 +62,9 @@ import java.util.UUID;
  *   <li>the land of a column is its surface biome at every height (the sewers under Blightwood read as Blightwood).</li>
  * </ul>
  */
-@GameTestHolder(value = LandWardGameTest.NAMESPACE, namespace = LandWardGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(LandWardGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class LandWardGameTest
 {
     /**
@@ -90,7 +92,7 @@ public final class LandWardGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
+        if (!GameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
         {
             return;
         }
@@ -352,7 +354,7 @@ public final class LandWardGameTest
      * lets go in creative and takes him back without another line so soon, and lets go for good once his quest opens
      * the land. A creative player beside him, a survival player in Silverwood and one in the Overworld get nothing.
      */
-    @GameTest(template = LandWardGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = LandWardGameTest.NAMESPACE, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void lockedLandSlowsAndWarns(GameTestHelper helper)
     {
         Run run = new Run(helper);
@@ -460,7 +462,7 @@ public final class LandWardGameTest
      * Blightwood the sewers' own biome reads as Blightwood (they open together anyway). Every land a quest locks is one
      * the ward can read, or the sewers. No players; nothing is generated (the biomes come from the noise).
      */
-    @GameTest(template = LandWardGameTest.NAMESPACE + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
+    @GameTest(templateNamespace = LandWardGameTest.NAMESPACE, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = TIMEOUT_TICKS)
     public static void theLandIsTheColumns(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

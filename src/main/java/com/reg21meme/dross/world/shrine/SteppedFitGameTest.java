@@ -24,8 +24,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless test (GameTest) that fitting the ground a step at a time gives <b>exactly</b> the same blocks as fitting it
@@ -45,7 +46,8 @@ import org.slf4j.Logger;
  * Everything happens in one server tick, so nothing else changes the blocks meanwhile, and the patch is removed after.
  * It uses world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and its own batch.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class SteppedFitGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -111,7 +113,7 @@ public final class SteppedFitGameTest
 
     private SteppedFitGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH)
     public static void steppedFitMatchesAtOnce(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

@@ -8,9 +8,9 @@ import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Rimefall's crops, grown by the hunter villages (the user, October 20, 2026: "make it a custom plant for the biome ...
@@ -31,7 +31,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
  * Textures: {@code tools/huntsman/crops.py}. Frostroot and Snow Lichen compost like a carrot, Rimeberries like sweet
  * berries.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HunterCrops
 {
     /** How likely each raises a composter's level (vanilla's carrot is 0.65, sweet berries 0.3). */

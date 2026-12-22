@@ -47,8 +47,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless check (GameTest) of what grows and lies on the Dross's land, and its ores, in real generated chunks. For each
@@ -81,7 +82,8 @@ import org.slf4j.Logger;
  * much of its floor is lit by glowing blocks (hostile mobs only spawn in block light 0, so glowing plants and lava make
  * safe spots), and the ores found.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class TerrainFeaturesGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -199,7 +201,7 @@ public final class TerrainFeaturesGameTest
                 new Ore("Stormite Ore", ModBlocks.STORMITE_ORE.get(), -64, 0, 96));
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_terrain_features", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_terrain_features", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void featuresPerBiome(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -611,7 +613,7 @@ public final class TerrainFeaturesGameTest
      * freezes over there as it forms). Then the same pond (same shape) with a tree trunk standing where its surface would
      * be: it doesn't form at all (no water, no ice), and the trunk stays whole.
      */
-    @GameTest(template = Dross.MODID + ":" + TerrainBlocksGameTest.ARENA, batch = "dross_terrain_ponds")
+    @GameTest(templateNamespace = Dross.MODID, template = TerrainBlocksGameTest.ARENA, batch = "dross_terrain_ponds")
     public static void pondsHoldTheirFluidAndNeverCutTrees(GameTestHelper helper)
     {
         PondFeature.recordStats();   // so a pond that doesn't form says why

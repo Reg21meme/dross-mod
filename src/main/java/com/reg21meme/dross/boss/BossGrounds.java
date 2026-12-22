@@ -35,14 +35,12 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.event.level.ExplosionEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -52,6 +50,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * THE BOSSES' PROTECTED GROUNDS (server side; the user, November 9, 2026: "protect all the blocks in the bosses'
@@ -91,7 +91,7 @@ import java.util.UUID;
  * <p><b>Explosions</b> (TNT, creepers, a boss's blast) never break a protected block: the hub's never, a boss's home's
  * only when set off by a player who has beaten that boss (whatever their game mode).</p>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class BossGrounds
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -461,9 +461,9 @@ public final class BossGrounds
 
     /** Every few ticks: each player's game is told the protected grounds near them, when they changed. */
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % SYNC_EVERY_TICKS != 0)
+        if (event.getServer().getTickCount() % SYNC_EVERY_TICKS != 0)
         {
             return;
         }

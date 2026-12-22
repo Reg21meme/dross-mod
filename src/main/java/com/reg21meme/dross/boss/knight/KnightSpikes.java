@@ -12,16 +12,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The spikes the elemental knights make burst out of the ground: the Thawed axeman's clear ice (the Alpha Moose's spike,
@@ -29,7 +29,7 @@ import java.util.Map;
  * nothing in the world is changed. It starts tiny, grows to its size in a few ticks, stands a while and goes; one saved
  * with its land before its time was up doesn't come back. (The same way as the Huntsman's, boss/huntsman/HuntFight.)
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class KnightSpikes
 {
     static final String TAG = "dross_knight_spike";
@@ -114,12 +114,8 @@ public final class KnightSpikes
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END)
-        {
-            return;
-        }
         long now = event.getServer().overworld().getGameTime();
         GROW_AT.entrySet().removeIf(e ->
         {

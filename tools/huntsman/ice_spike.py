@@ -62,7 +62,7 @@ def main():
     with open(os.path.join(folder, f"{ID}.mtl"), "w", encoding="utf-8", newline="\n") as f:
         f.write("# made by tools/huntsman/ice_spike.py\nnewmtl skull\nmap_Kd #spike\n")
     K.write_json(f"models/block/{ID}.json", {
-        "loader": "forge:obj",
+        "loader": "neoforge:obj",
         "model": f"dross:models/block/{ID}.obj",
         "flip_v": False,
         "automatic_culling": False,

@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * Feature {@code dross:rimehorn_herd}: puts Rimefall's Rimehorn herds into the world as the land is made (the user,
@@ -94,7 +94,7 @@ public class RimehornHerdFeature extends Feature<NoneFeatureConfiguration>
                     return count;
                 }
                 mob.moveTo(x + 0.5D, y, z + 0.5D, random.nextFloat() * 360.0F, 0.0F);
-                group = ForgeEventFactory.onFinalizeSpawn(mob, level, level.getCurrentDifficultyAt(at), MobSpawnType.CHUNK_GENERATION, group);
+                group = EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(at), MobSpawnType.CHUNK_GENERATION, group);
                 level.addFreshEntityWithPassengers(mob);
                 count++;
                 break;

@@ -145,13 +145,57 @@ What Forge 1.21 changed for the GameTest server (December 20, 2026), all put bac
       tags kept 2.5 s, with log lines if they drop out.
 
 ## Stage 2: NeoForge 1.21.1
-- [ ] Gradle to NeoForge's ModDevGradle; `neoforge.mods.toml`; GeckoLib's NeoForge build.
-- [ ] Script: `net.minecraftforge` to `net.neoforged` packages (923 imports in 274 files), `RegistryObject` to
-      `DeferredHolder`, `ForgeRegistries` to `BuiltInRegistries`, `ForgeConfigSpec` to `ModConfigSpec`.
-- [ ] Events: `TickEvent` to the Pre/Post tick events (199 uses), `LivingHurtEvent`/`LivingAttackEvent` to
-      `LivingIncomingDamageEvent`/`LivingDamageEvent.Pre/Post` (the boss hit cap and damage rules), spawn events.
-- [ ] Network messages to NeoForge payloads (9 files); global loot modifiers.
-- [ ] Leftover compile errors (1-2 agents).
-- [ ] Full tests, a real NeoForge server, the user plays it.
-- [ ] Update `CLAUDE.md` (rule 1, commands, the project summary) and `README.md` for NeoForge 1.21.1.
-- [ ] Merge into `main`; release as 0.6.0 for NeoForge 1.21.1.
+The user, December 22, 2026: rename what needs renaming, make NeoForge 1.21.1 the `main` branch once every test
+passes; **no version bump and no 0.6.0 release yet** (more is coming first). Push only on the user's word.
+
+### 2a. The build and the scripted renames [done December 22, 2026]
+- [x] Gradle to NeoForge's **ModDevGradle 2.0.151** (`net.neoforged.moddev`), Gradle wrapper **9.2.1**, NeoForge
+      **21.1.268**, GeckoLib **4.9.6** (`geckolib-neoforge-1.21.1`). `gradle.properties`: `neo_version`,
+      `neo_version_range`, `loader_version_range` in place of Forge's; `META-INF/neoforge.mods.toml` (each dependency
+      `type="required"`). Gone with ForgeGradle: `reobfJar`, `fg.deobf`, the output-folder merge, and the tests' turning
+      off of `fixGameTestBlockPosAsserts` (NeoForge has none). VS Code: "Use Java 21 as Gradle JVM", never "Upgrade
+      Gradle".
+- [x] `tools/port/neoforge.py` (safe to run again; `--check <neoforge sources>` lists imports NeoForge lacks): the
+      packages (`net.minecraftforge` to `net.neoforged.neoforge`, `net.neoforged.fml`, `net.neoforged.bus.api`,
+      `net.neoforged.api.distmarker`), `@Mod.EventBusSubscriber` to `@EventBusSubscriber`, the tick events to their
+      `Pre`/`Post` (the phase checks gone), `RegistryObject` to `DeferredHolder` (a `Holder` itself: no
+      `getHolder()`), `ForgeRegistries` to `BuiltInRegistries`/`Registries`, `ForgeConfigSpec` to `ModConfigSpec`, the
+      GameTests to `@GameTestHolder` + `@PrefixGameTestTemplate(false)`. 282 files.
+- [x] By hand, keeping the behaviour (each read against both loaders' sources):
+  - `Dross(IEventBus, ModContainer)`; the settings file through `modContainer.registerConfig`.
+  - Network: the five messages are `CustomPacketPayload`s (`TYPE`, `STREAM_CODEC`) registered in
+    `QuestNetwork.onRegisterPayloads`, sent with `PacketDistributor`; handlers run on the game thread.
+  - Damage: Forge's `LivingAttackEvent` and `LivingHurtEvent` to `LivingIncomingDamageEvent` (the damage factor, the
+    locks, the Rage, the Oracle); the boss hit cap stays after armour, on `LivingDamageEvent.Pre`; the Huntsman's rain
+    arrows (their hit counted on `LivingDamageEvent.Pre`; an arrow let through by cancelling `ProjectileImpactEvent`).
+  - `LivingChangeTargetEvent`'s `getNewAboutToBeSetTarget`; spawn checks' `Result.FAIL`; the Rage's effect cures
+    (`fillEffectCures`, empty: milk still can't clear it) and `Applicable.Result.DO_NOT_APPLY`.
+  - Plants: NeoForge has no `PlantType`; `canSustainPlant` gives a `TriState` and the plant's `mayPlaceOn` decides
+    (the five Dross plants' overrides gone; `HardyCropBlock` asks the soil, then its own rule).
+  - Rendering: the boss-bar and health-tag partial ticks from the `DeltaTracker`; the health tags and the Oracle's
+    spell on the stage's `PoseStack`, the sky glow on the model-view matrix; the portal swirl a GUI layer above the
+    camera overlays (`RegisterGuiLayersEvent`). The trophies' one-block render box is NeoForge's default (their
+    overrides gone). The Moonsilver Spear's extras at the enchanting table through `isPrimaryItemFor`.
+  - The test world: NeoForge's server makes `GameTestServer.create`'s flat world before it loads the normal one, so
+    `mixin/GameTestWorldMixin` now builds the world from `server.properties` itself (as NeoForge's `Main` does, mod
+    dimensions included) and starts the test server on it (`mixin/GameTestServerAccessor`).
+  - `@EventBusSubscriber`'s `bus` is ignored in this NeoForge (each listener goes to the mod or the game bus by its
+    event): every `bus = ...` taken out.
+- [x] Data: `data/neoforge/loot_modifiers/`, `neoforge:loot_table_id`, the models' `neoforge:obj` and
+      `neoforge:separate_transforms` loaders; NeoForge's common tags are all `c:`, so the coal and gold ore tags and the
+      ore rates moved from `data/forge/tags` to `data/c/tags` (`tools/terrain/block_data.py`, the Huntsman's model tools
+      and `worldgen.py`'s `#c:is_plains`/`#c:is_desert` write the same).
+- [x] The whole mod compiles and `.\gradlew.bat build` makes `dross-0.5.0-1.21.1-beta.jar` (no test class or mixin
+      in it).
+- [x] `CLAUDE.md` (the summary, the commands, rule 1), the agents' briefs, `tools/release_check/` (a NeoForge server,
+      `/neoforge tps`), the README's versions and the mod's description (the Portal Orb; no Necromancy).
+
+### 2b. Tests
+- [ ] Full GameTest run on a new world.
+- [ ] The performance test.
+- [ ] The jar on a real NeoForge 1.21.1 server (`tools/release_check/`).
+
+### 2c. Into `main`
+- [ ] Merge `port-1.21.1` into `main` (on the user's word: push).
+- [ ] The user plays it.
+- [ ] Later, when the user says: release as 0.6.0 for NeoForge 1.21.1.

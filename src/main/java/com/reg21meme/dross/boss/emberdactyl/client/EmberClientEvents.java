@@ -6,16 +6,16 @@ import com.reg21meme.dross.boss.fire.client.FireCandidateRenderer;
 import com.reg21meme.dross.registry.ModEntities;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Registers the fighting Emberdactyl's, its young's and its egg's renderer (the fire models' own, {@link FireCandidateRenderer}:
  * they're fire candidates that live) and the fire tornadoes' (client only).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class EmberClientEvents
 {
     private EmberClientEvents() {}

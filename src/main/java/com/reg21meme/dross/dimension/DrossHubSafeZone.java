@@ -5,11 +5,11 @@ import com.reg21meme.dross.portal.DrossHub;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * The hub's safe zone: no <b>natural</b> hostile mob spawning near {@link DrossHub#CENTER}
@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
  * <p>Not blocked: spawners ({@code SPAWNER}), spawn eggs and {@code /summon} (they don't ask this
  * question as a natural spawn), and mobs that walk in from outside the zone.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class DrossHubSafeZone
 {
     /**
@@ -57,7 +57,7 @@ public final class DrossHubSafeZone
         }
         if (isInSafeZone(event.getPos()))
         {
-            event.setResult(Event.Result.DENY);
+            event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
         }
     }
 

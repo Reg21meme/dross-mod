@@ -21,15 +21,16 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A timing probe, not a check (the user, November 19, 2026: "performance"): all ten elemental knights fighting iron
@@ -39,8 +40,9 @@ import java.util.List;
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_knight_probe -PgameTestWorld=<a new folder>}. The
  * numbers go to the log ("[knight perf probe]").
  */
-@GameTestHolder(value = KnightPerfProbeGameTest.NAMESPACE, namespace = KnightPerfProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(KnightPerfProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class KnightPerfProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -56,7 +58,7 @@ public final class KnightPerfProbeGameTest
 
     private KnightPerfProbeGameTest() {}
 
-    @GameTest(template = KnightPerfProbeGameTest.NAMESPACE + ":" + EMPTY, batch = "dross_knight_probe", timeoutTicks = 20_000)
+    @GameTest(templateNamespace = KnightPerfProbeGameTest.NAMESPACE, template = EMPTY, batch = "dross_knight_probe", timeoutTicks = 20_000)
     public static void knightsFighting(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -142,7 +144,7 @@ public final class KnightPerfProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

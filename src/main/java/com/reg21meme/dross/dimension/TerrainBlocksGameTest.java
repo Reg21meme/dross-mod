@@ -63,13 +63,14 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the Dross's terrain blocks and silverwood trees. Run them with
@@ -92,8 +93,9 @@ import org.slf4j.Logger;
  * Each test has its own batch, so the trees of one never grow into another's arena. The other biomes' blocks (Cinder
  * Wastes, Blightwood, Rimefall, Gravecrags, and the removed Nether Scar's four blocks) are tested in {@link BiomeBlocksGameTest}.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class TerrainBlocksGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -153,7 +155,7 @@ public final class TerrainBlocksGameTest
     // Ores
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_ore_drops")
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_ore_drops")
     public static void oresDropTheRightItems(GameTestHelper helper)
     {
         // Duskstone: any pickaxe, drops itself
@@ -251,7 +253,9 @@ public final class TerrainBlocksGameTest
         int highest = Integer.MIN_VALUE;
         for (int i = 0; i < ROLLS; i++)
         {
-            int xp = state.getExpDrop(level, level.random, pos, 0, 0);
+            // NeoForge: the block's XP, then the tool's enchantments on it (as a real break does, BlockDropsEvent)
+            int xp = net.minecraft.world.item.enchantment.EnchantmentHelper.processBlockExperience(level,
+                    net.minecraft.world.item.ItemStack.EMPTY, state.getExpDrop(level, pos, null, null, net.minecraft.world.item.ItemStack.EMPTY));
             lowest = Math.min(lowest, xp);
             highest = Math.max(highest, xp);
         }
@@ -259,7 +263,11 @@ public final class TerrainBlocksGameTest
         {
             helper.fail(name(block) + " should give " + min + "-" + max + " XP, but gave " + lowest + "-" + highest);
         }
-        if (state.getExpDrop(level, level.random, pos, 0, 1) != 0)
+        net.minecraft.world.item.ItemStack silk = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        silk.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        if (net.minecraft.world.item.enchantment.EnchantmentHelper.processBlockExperience(level, silk,
+                state.getExpDrop(level, pos, null, null, silk)) != 0)
         {
             helper.fail(name(block) + " shouldn't give XP when mined with Silk Touch");
         }
@@ -269,7 +277,7 @@ public final class TerrainBlocksGameTest
     // Tools
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_axe")
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_axe")
     public static void axeStripsSilverwood(GameTestHelper helper)
     {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
@@ -301,7 +309,7 @@ public final class TerrainBlocksGameTest
         }
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_silvermoss_tools")
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_silvermoss_tools")
     public static void toolsWorkOnSilvermoss(GameTestHelper helper)
     {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
@@ -334,7 +342,7 @@ public final class TerrainBlocksGameTest
     // Plants and saplings
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_silvermoss_plants")
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_silvermoss_plants")
     public static void silvermossGrowsPlants(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -366,7 +374,7 @@ public final class TerrainBlocksGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_sapling", timeoutTicks = 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_sapling", timeoutTicks = 100)
     public static void saplingGrowsSilverwood(GameTestHelper helper)
     {
         helper.setBlock(MIDDLE, ModBlocks.SILVERWOOD_SAPLING.get());
@@ -384,7 +392,7 @@ public final class TerrainBlocksGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_great_sapling", timeoutTicks = 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_great_sapling", timeoutTicks = 100)
     public static void fourSaplingsGrowGreatSilverwood(GameTestHelper helper)
     {
         BlockPos[] square = {MIDDLE, MIDDLE.east(), MIDDLE.south(), MIDDLE.south().east()};
@@ -433,7 +441,7 @@ public final class TerrainBlocksGameTest
     // Tree shapes
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_tree_shapes", timeoutTicks = 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_tree_shapes", timeoutTicks = 100)
     public static void treeShapesGrow(GameTestHelper helper)
     {
         JsonArray dump = new JsonArray();
@@ -668,7 +676,7 @@ public final class TerrainBlocksGameTest
     // Stormvine
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_stormvine", timeoutTicks = LIGHT_BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_stormvine", timeoutTicks = LIGHT_BACKSTOP_TICKS)
     public static void stormvineGlowsAndNeverSpreads(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -737,7 +745,7 @@ public final class TerrainBlocksGameTest
     // Recipes
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_terrain_recipes")
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_terrain_recipes")
     public static void recipesExist(GameTestHelper helper)
     {
         expectCooking(helper, RecipeType.SMELTING, ModItems.RAW_MOONSILVER.get(), ModItems.MOONSILVER_INGOT.get());
@@ -836,7 +844,7 @@ public final class TerrainBlocksGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

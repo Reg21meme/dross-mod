@@ -106,7 +106,7 @@ def main():
         with open(os.path.join(folder, f"{gid}.mtl"), "w", encoding="utf-8", newline="\n") as f:
             f.write("# made by tools/huntsman/hunt_gear.py\nnewmtl skull\nmap_Kd #gear\n")
         K.write_json(f"models/block/{gid}.json", {
-            "loader": "forge:obj",
+            "loader": "neoforge:obj",
             "model": f"dross:models/block/{gid}.obj",
             "flip_v": False,
             "automatic_culling": False,

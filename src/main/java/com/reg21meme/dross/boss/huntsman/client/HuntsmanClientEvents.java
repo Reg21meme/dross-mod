@@ -8,14 +8,14 @@ import com.reg21meme.dross.boss.huntsman.spear.SpearTuning;
 import com.reg21meme.dross.boss.huntsman.spear.client.SpearRenderer;
 import com.reg21meme.dross.registry.ModEntities;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Registers the Huntsman's and the Alpha Moose's renderers (client only): the Huntsman wears his riding model in the
  * saddle and his own on foot; his bola, his thrown spear and a player's thrown Moonsilver Spear. */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Dross.MODID, value = Dist.CLIENT)
 public final class HuntsmanClientEvents
 {
     private HuntsmanClientEvents() {}

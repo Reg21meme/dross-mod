@@ -5,9 +5,7 @@ import com.reg21meme.dross.registry.ModItems;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -15,10 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraftforge.event.AnvilUpdateEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Which enchantments the Moonsilver Spear takes ({@link SpearTuning#EXTRA_ENCHANTMENTS}, besides what anything that
@@ -31,7 +28,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
  * {@link MoonsilverSpearItem#canApplyAtEnchantingTable} (Forge's hook, still there); and a book carrying one of the
  * extras is put on at the anvil here, the way vanilla's anvil does it.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class SpearEnchants
 {
     private SpearEnchants() {}
@@ -40,18 +37,6 @@ public final class SpearEnchants
     public static boolean isExtra(Holder<Enchantment> enchantment)
     {
         return enchantment.unwrapKey().map(SpearTuning.EXTRA_ENCHANTMENTS::contains).orElse(false);
-    }
-
-    /** The same from the enchantment itself (the enchanting table's hook gives no holder): the server's registry. */
-    public static boolean isExtra(Enchantment enchantment)
-    {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null)
-        {
-            return false;
-        }
-        return server.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getResourceKey(enchantment)
-                .map(SpearTuning.EXTRA_ENCHANTMENTS::contains).orElse(false);
     }
 
     /** Whether the spear {@code stack} takes {@code enchantment} (from a book, like vanilla's own check). */

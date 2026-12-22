@@ -3,27 +3,26 @@ package com.reg21meme.dross.quest.oracle;
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.BossGroundsMessage;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.ChannelBuilder;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.SimpleChannel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * The quest area's network channel, {@code dross:quest} (the mod's first). Its messages, all server to client:
+ * The quest area's network messages (on Forge, the {@code dross:quest} channel; the mod's first). All server to client:
  * {@link OracleSyncMessage} (a player's quest markers, the Oracle's and the Dross Trader's, which locked lands are open
  * for them and which barriers they've seen fall), {@link OracleSpellMessage} (the Oracle casts his spell), {@link LandFallMessage} (a barrier falls) and the
  * boss area's {@link BossGroundsMessage} (the protected grounds near a player that they may not break) and
  * {@code BossHealthTagsMessage} (the Dross bosses' health near a player who turned on /dross health_tags).
- * Registered in common setup (this class's own mod-bus subscriber).
+ * Registered when NeoForge asks for the mod's messages (this class's own mod-bus subscriber); each is named
+ * {@code dross:<message>} and the version below must match on both sides.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class QuestNetwork
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -31,55 +30,26 @@ public final class QuestNetwork
     /** Bump when a message's layout changes: client and server must match. */
     private static final int PROTOCOL = 7;
 
-    public static final SimpleChannel CHANNEL = ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(Dross.MODID, "quest"))
-            .networkProtocolVersion(PROTOCOL).simpleChannel();
-
     private static volatile boolean registered;
 
     private QuestNetwork() {}
 
     @SubscribeEvent
-    public static void onCommonSetup(FMLCommonSetupEvent event)
+    public static void onRegisterPayloads(RegisterPayloadHandlersEvent event)
     {
-        event.enqueueWork(QuestNetwork::register);
-    }
-
-    private static synchronized void register()
-    {
-        if (registered)
-        {
-            return;
-        }
+        // Every message goes from the server to players, and is handled on the client's main thread.
+        PayloadRegistrar registrar = event.registrar(String.valueOf(PROTOCOL));
+        registrar.playToClient(OracleSyncMessage.TYPE, OracleSyncMessage.STREAM_CODEC, OracleSyncMessage::handle);
+        registrar.playToClient(OracleSpellMessage.TYPE, OracleSpellMessage.STREAM_CODEC, OracleSpellMessage::handle);
+        registrar.playToClient(LandFallMessage.TYPE, LandFallMessage.STREAM_CODEC, LandFallMessage::handle);
+        registrar.playToClient(BossGroundsMessage.TYPE, BossGroundsMessage.STREAM_CODEC, BossGroundsMessage::handle);
+        registrar.playToClient(com.reg21meme.dross.boss.BossHealthTagsMessage.TYPE,
+                com.reg21meme.dross.boss.BossHealthTagsMessage.STREAM_CODEC, com.reg21meme.dross.boss.BossHealthTagsMessage::handle);
         registered = true;
-        CHANNEL.messageBuilder(OracleSyncMessage.class, 0, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(OracleSyncMessage::encode)
-                .decoder(OracleSyncMessage::decode)
-                .consumerMainThread(OracleSyncMessage::handle)
-                .add();
-        CHANNEL.messageBuilder(OracleSpellMessage.class, 1, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(OracleSpellMessage::encode)
-                .decoder(OracleSpellMessage::decode)
-                .consumerMainThread(OracleSpellMessage::handle)
-                .add();
-        CHANNEL.messageBuilder(LandFallMessage.class, 2, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(LandFallMessage::encode)
-                .decoder(LandFallMessage::decode)
-                .consumerMainThread(LandFallMessage::handle)
-                .add();
-        CHANNEL.messageBuilder(BossGroundsMessage.class, 3, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(BossGroundsMessage::encode)
-                .decoder(BossGroundsMessage::decode)
-                .consumerMainThread(BossGroundsMessage::handle)
-                .add();
-        CHANNEL.messageBuilder(com.reg21meme.dross.boss.BossHealthTagsMessage.class, 4, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(com.reg21meme.dross.boss.BossHealthTagsMessage::encode)
-                .decoder(com.reg21meme.dross.boss.BossHealthTagsMessage::decode)
-                .consumerMainThread(com.reg21meme.dross.boss.BossHealthTagsMessage::handle)
-                .add();
     }
 
     /** Sends a message to every player who can see this entity (not the entity itself). */
-    static void sendToTracking(Entity entity, Object message)
+    static void sendToTracking(Entity entity, CustomPacketPayload message)
     {
         if (!registered || entity.level().isClientSide)
         {
@@ -87,7 +57,7 @@ public final class QuestNetwork
         }
         try
         {
-            CHANNEL.send(message, PacketDistributor.TRACKING_ENTITY.with(entity));
+            PacketDistributor.sendToPlayersTrackingEntity(entity, message);
         }
         catch (RuntimeException e)
         {
@@ -96,7 +66,7 @@ public final class QuestNetwork
     }
 
     /** Sends a message to every player who can see this player (not the player). */
-    static void sendToTrackingPlayer(ServerPlayer player, Object message)
+    static void sendToTrackingPlayer(ServerPlayer player, CustomPacketPayload message)
     {
         if (!registered || player.connection == null)
         {
@@ -104,7 +74,7 @@ public final class QuestNetwork
         }
         try
         {
-            CHANNEL.send(message, PacketDistributor.TRACKING_ENTITY.with(player));
+            PacketDistributor.sendToPlayersTrackingEntity(player, message);
         }
         catch (RuntimeException e)
         {
@@ -113,7 +83,7 @@ public final class QuestNetwork
     }
 
     /** Sends a message to one player (nothing if they have no connection, like a test's half-made player). */
-    public static void sendTo(ServerPlayer player, Object message)
+    public static void sendTo(ServerPlayer player, CustomPacketPayload message)
     {
         if (player.connection == null || !registered)
         {
@@ -126,7 +96,7 @@ public final class QuestNetwork
         }
         try
         {
-            CHANNEL.send(message, PacketDistributor.PLAYER.with(player));
+            PacketDistributor.sendToPlayer(player, message);
         }
         catch (RuntimeException e)
         {

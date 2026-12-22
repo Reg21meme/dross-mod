@@ -20,17 +20,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.trickster.home.TricksterFieldTuning.*;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The Lord of the Flock at home: looks after the Rotting Fields the boss-site planner put in Blightwood
@@ -51,7 +52,7 @@ import static com.reg21meme.dross.boss.trickster.home.TricksterFieldTuning.*;
  *       without dying (Peaceful) isn't beaten: the next player who comes near finds a new one at once.</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class TricksterFieldKeeper
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -64,12 +65,8 @@ public final class TricksterFieldKeeper
     // ---------------------------------------------------------------- finding fields near players
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END)
-        {
-            return;
-        }
         MinecraftServer server = event.getServer();
         ServerLevel dross = server.getLevel(ModDimensions.DROSS_LEVEL);
         if (dross == null)
@@ -259,7 +256,7 @@ public final class TricksterFieldKeeper
 
     /** Notes (about once a second) whether a field's boss is awake. */
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event)
+    public static void onLivingTick(EntityTickEvent.Pre event)
     {
         if (!(event.getEntity() instanceof Trickster boss) || !(boss.level() instanceof ServerLevel level) || boss.tickCount % 20 != 0
                 || boss.isShowcase() || !boss.isAlive() || !level.dimension().equals(ModDimensions.DROSS_LEVEL))

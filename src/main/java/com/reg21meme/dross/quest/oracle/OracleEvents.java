@@ -4,19 +4,19 @@ import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.quest.DrossAdvancements;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.player.AdvancementEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The Oracle quest's other events: a boss's advancement finishing its quest, sending each player their quest state
  * (login, respawn, a change of dimension), the fireworks' rockets (one a few ticks, never hurting anyone).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class OracleEvents
 {
     private OracleEvents() {}
@@ -73,9 +73,9 @@ public final class OracleEvents
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase == TickEvent.Phase.END)
+        if (true)
         {
             OracleFireworks.tick(event.getServer());
         }
@@ -83,7 +83,7 @@ public final class OracleEvents
 
     /** The Oracle's rockets never hurt anyone (a rocket bursting on the camp's roof would hit the player under it). */
     @SubscribeEvent
-    public static void onAttack(LivingAttackEvent event)
+    public static void onAttack(LivingIncomingDamageEvent event)
     {
         if (event.getSource().getDirectEntity() != null && OracleFireworks.isOurs(event.getSource().getDirectEntity()))
         {

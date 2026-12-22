@@ -18,10 +18,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * What happens each time a player arrives in the Dross through the portal, in order:
@@ -35,7 +35,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
  * </ol>
  * The title text comes from the lang key {@code dimension.dross.dross}; its color is {@link DrossColors#ARRIVAL_TITLE}.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class DrossArrival
 {
     // All times are in ticks after arriving (20 ticks = 1 second).
@@ -73,9 +73,9 @@ public final class DrossArrival
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || ARRIVING.isEmpty())
+        if (ARRIVING.isEmpty())
         {
             return;
         }

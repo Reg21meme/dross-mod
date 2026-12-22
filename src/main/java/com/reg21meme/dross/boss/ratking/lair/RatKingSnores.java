@@ -38,13 +38,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.ratking.RatKingTuning.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * His snores at the grand entrance (the user's request, October 16): while a rat cave's Rat King is asleep on his nest,
@@ -64,7 +64,7 @@ import static com.reg21meme.dross.boss.ratking.RatKingTuning.*;
  * ({@link #kingSnores}, from his sleep loop); while he isn't there to (he hasn't appeared yet, his land isn't ticking)
  * the snore comes from his nest on his sleep loop's beat. Players in his sewer hear that, not the pipe's rim snore.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class RatKingSnores
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -99,12 +99,8 @@ public final class RatKingSnores
     private RatKingSnores() {}
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END)
-        {
-            return;
-        }
         MinecraftServer server = event.getServer();
         ServerLevel dross = server.getLevel(ModDimensions.DROSS_LEVEL);
         if (dross == null)

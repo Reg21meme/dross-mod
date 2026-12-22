@@ -9,7 +9,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * Something a Cinder Colossus throws or spits (a rock, a lava blob). It flies on a plain arc (no air drag, its own
@@ -65,7 +65,7 @@ public abstract class BossProjectile extends Projectile
                 this.landed = true;
                 return;
             }
-            if (!ForgeEventFactory.onProjectileImpact(this, hit))
+            if (!EventHooks.onProjectileImpact(this, hit))
             {
                 this.onHit(hit);
                 if (this.isRemoved())

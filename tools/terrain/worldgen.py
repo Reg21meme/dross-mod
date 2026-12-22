@@ -2232,8 +2232,8 @@ RIFT_CHAPEL_SALT = 1104202603           # (under 2^31: Minecraft reads a salt as
 # land, by tag where there's one (so other mods' biomes count): never sea, river, beach, swamp or the peaks.
 RIFT_CHAPEL_BIOMES = ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna", "minecraft:plains",
                       "minecraft:sunflower_plains", "minecraft:snowy_plains", "minecraft:desert", "minecraft:meadow",
-                      "minecraft:cherry_grove", {"id": "#forge:is_plains", "required": False},
-                      {"id": "#forge:is_desert", "required": False}]
+                      "minecraft:cherry_grove", {"id": "#c:is_plains", "required": False},
+                      {"id": "#c:is_desert", "required": False}]
 
 
 def rift_chapel_structures():

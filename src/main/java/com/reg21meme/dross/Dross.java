@@ -15,24 +15,22 @@ import com.reg21meme.dross.registry.ModPlacementModifiers;
 import com.reg21meme.dross.registry.ModSounds;
 import com.reg21meme.dross.registry.ModStructures;
 import com.reg21meme.dross.registry.ModTreeDecorators;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 
-// The value here must match the mod_id in gradle.properties (which fills in META-INF/mods.toml)
+// The value here must match the mod_id in gradle.properties (which fills in META-INF/neoforge.mods.toml)
 @Mod(Dross.MODID)
 public class Dross
 {
     public static final String MODID = "dross";
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public Dross(FMLJavaModLoadingContext context)
+    // NeoForge hands the mod its own event bus and container.
+    public Dross(IEventBus modEventBus, ModContainer modContainer)
     {
-        IEventBus modEventBus = context.getModEventBus();
-
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
@@ -50,7 +48,7 @@ public class Dross
         ModStructures.STRUCTURE_PIECES.register(modEventBus);
         ModStructures.STRUCTURE_PLACEMENTS.register(modEventBus);
         ModStructures.STRUCTURE_PROCESSORS.register(modEventBus);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DrossConfig.SPEC, "dross-common.toml");
+        modContainer.registerConfig(ModConfig.Type.COMMON, DrossConfig.SPEC, "dross-common.toml");
 
         LOGGER.info("Dross is loading");
     }

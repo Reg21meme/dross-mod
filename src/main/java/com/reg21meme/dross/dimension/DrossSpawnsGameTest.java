@@ -46,9 +46,10 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks (GameTests) of which mobs spawn in each Dross biome (the spawn lists are in the biome JSON, written by
@@ -75,7 +76,8 @@ import org.slf4j.Logger;
  * </ul>
  * Nothing is added to the world: the pass only asks Minecraft's spawning rules where a mob would go.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class DrossSpawnsGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -130,7 +132,7 @@ public final class DrossSpawnsGameTest
     // The spawn lists
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_spawn_lists")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_spawn_lists")
     public static void spawnListsPerBiome(GameTestHelper helper)
     {
         Registry<Biome> biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
@@ -495,7 +497,7 @@ public final class DrossSpawnsGameTest
     // A natural-spawning pass on real Cinder Wastes ground
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_spawn_cinder", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_spawn_cinder", timeoutTicks = TerrainSamplingGameTest.BACKSTOP_TICKS)
     public static void cinderWastesSpawnOnlyItsOwnMobs(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -572,7 +574,7 @@ public final class DrossSpawnsGameTest
                 outside++;
                 continue;
             }
-            WeightedRandomList<MobSpawnSettings.SpawnerData> list = ForgeEventFactory.getPotentialSpawns(dross, MobCategory.MONSTER, pos,
+            WeightedRandomList<MobSpawnSettings.SpawnerData> list = EventHooks.getPotentialSpawns(dross, MobCategory.MONSTER, pos,
                     generator.getMobsAt(biome, structures, MobCategory.MONSTER, pos));
             Optional<MobSpawnSettings.SpawnerData> pick = list.getRandom(random);
             if (pick.isEmpty())
@@ -716,7 +718,7 @@ public final class DrossSpawnsGameTest
         }
         mob.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
         // (the Cinder Wastes' own mobs then settle where their whole body fits, or don't come: boss/cinder/CinderMobEvents)
-        return ForgeEventFactory.checkSpawnPosition(mob, level, MobSpawnType.NATURAL)
+        return EventHooks.checkSpawnPosition(mob, level, MobSpawnType.NATURAL)
                 && (!(mob instanceof CinderMob cinder) || cinder.settle(level));
     }
 

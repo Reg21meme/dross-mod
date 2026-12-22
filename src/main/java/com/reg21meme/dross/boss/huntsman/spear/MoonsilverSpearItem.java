@@ -3,6 +3,7 @@ package com.reg21meme.dross.boss.huntsman.spear;
 import com.reg21meme.dross.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -144,9 +145,9 @@ public class MoonsilverSpearItem extends Item
      * Sweeping Edge (a sword's swing). (From books: {@link SpearEnchants}.)
      */
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment)
+    public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment)
     {
-        return SpearEnchants.isExtra(enchantment) || super.canApplyAtEnchantingTable(stack, enchantment);
+        return SpearEnchants.isExtra(enchantment) || super.isPrimaryItemFor(stack, enchantment);
     }
 
     @Override

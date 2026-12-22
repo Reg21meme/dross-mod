@@ -3407,7 +3407,7 @@ the locked bosses with their warded arenas, the Silverwood Giant in place of Sil
 `/dross quest skip|set` and `/dross showcase silverwood_giants` (headless tests written; not yet tested in-game).
 Then (November 23-24, 2026) the pre-Dross revamp's stage T1 (PRE_DROSS_PLAN.md): the Dross Trader's quest in the Oracle's style (his story, 3 golden apples, three knight ruins, the Portal Orb in place of the Rift Key, the cathedral's spot rounded to 100, his markers), the tributes, key materials, Dross Compass, "Proven Worthy", "Keymaster" and the two join messages removed, the letter at 20% (headless tests written; not yet run or tested in-game).
 The
-README describes the whole mod as it is now. Minor issues are listed in "Known bugs". The early-game build steps below are kept as a record.
+`docs/GUIDE.md` (the README before December 22, 2026; the README itself is short now) describes the whole mod as it is now. Minor issues are listed in "Known bugs". The early-game build steps below are kept as a record.
 
 ### Early-game build [built]
 Run the agents **one at a time** (never in parallel). They add to the same shared files and their Gradle builds would collide. Run `mod-tester` after each step.

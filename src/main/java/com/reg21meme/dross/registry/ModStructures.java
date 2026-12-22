@@ -40,8 +40,8 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Structures: the kinds of world-generation structure the mod adds (used by data/dross/worldgen/structure/*.json), and the
@@ -55,118 +55,118 @@ public final class ModStructures
     public static final DeferredRegister<StructureProcessorType<?>> STRUCTURE_PROCESSORS = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, Dross.MODID);
 
     // Dimension area: dross:sewers, the sewer networks under Blightwood (structures dross:sewers and dross:rat_cave)
-    public static final RegistryObject<StructureType<SewerStructure>> SEWERS = STRUCTURE_TYPES.register("sewers", () -> () -> SewerStructure.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<SewerStructure>> SEWERS = STRUCTURE_TYPES.register("sewers", () -> () -> SewerStructure.CODEC);
 
     // Dimension area: the sewers' pieces: a straight tunnel, a junction (crossing, room, pool room, hall, rough cave), a pipe
     // entrance, and the rat cave
-    public static final RegistryObject<StructurePieceType> SEWER_TUNNEL = STRUCTURE_PIECES.register("sewer_tunnel",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SEWER_TUNNEL = STRUCTURE_PIECES.register("sewer_tunnel",
             () -> (StructurePieceType.ContextlessType) SewerTunnelPiece::new);
-    public static final RegistryObject<StructurePieceType> SEWER_NODE = STRUCTURE_PIECES.register("sewer_node",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SEWER_NODE = STRUCTURE_PIECES.register("sewer_node",
             () -> (StructurePieceType.ContextlessType) SewerNodePiece::new);
-    public static final RegistryObject<StructurePieceType> SEWER_PIPE = STRUCTURE_PIECES.register("sewer_pipe",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SEWER_PIPE = STRUCTURE_PIECES.register("sewer_pipe",
             () -> (StructurePieceType.ContextlessType) SewerPipePiece::new);
-    public static final RegistryObject<StructurePieceType> RAT_CAVE = STRUCTURE_PIECES.register("rat_cave",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RAT_CAVE = STRUCTURE_PIECES.register("rat_cave",
             () -> (StructurePieceType.ContextlessType) RatCavePiece::new);
 
     // Dimension area: the Rat King's sewer's one grand entrance (a crowned pipe, the poisoned ground round it)
-    public static final RegistryObject<StructurePieceType> SEWER_GRAND_PIPE = STRUCTURE_PIECES.register("sewer_grand_pipe",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SEWER_GRAND_PIPE = STRUCTURE_PIECES.register("sewer_grand_pipe",
             () -> (StructurePieceType.ContextlessType) SewerGrandPipePiece::new);
 
     // Dimension area: dross:boss_site, structures that start only where the boss-site planner (dimension/sites/BossSites)
     // put a site (the sewers' structure sets)
-    public static final RegistryObject<StructurePlacementType<BossSitePlacement>> BOSS_SITE_PLACEMENT = STRUCTURE_PLACEMENTS.register("boss_site",
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<BossSitePlacement>> BOSS_SITE_PLACEMENT = STRUCTURE_PLACEMENTS.register("boss_site",
             () -> () -> BossSitePlacement.CODEC);
 
     // Dimension area: dross:rimefall_lake, each Rimefall patch's big frozen lake (dimension/rimefall), and its one piece
-    public static final RegistryObject<StructureType<RimefallLakeStructure>> RIMEFALL_LAKE = STRUCTURE_TYPES.register("rimefall_lake",
+    public static final DeferredHolder<StructureType<?>, StructureType<RimefallLakeStructure>> RIMEFALL_LAKE = STRUCTURE_TYPES.register("rimefall_lake",
             () -> () -> RimefallLakeStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> RIMEFALL_LAKE_PIECE = STRUCTURE_PIECES.register("rimefall_lake",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RIMEFALL_LAKE_PIECE = STRUCTURE_PIECES.register("rimefall_lake",
             () -> (StructurePieceType.ContextlessType) RimefallLakePiece::new);
 
     // Boss area: dross:hunter_village, Rimefall's hunter villages (the Huntsman's and regular ones; boss/huntsman/village),
     // and its one piece
-    public static final RegistryObject<StructureType<HunterVillageStructure>> HUNTER_VILLAGE = STRUCTURE_TYPES.register("hunter_village",
+    public static final DeferredHolder<StructureType<?>, StructureType<HunterVillageStructure>> HUNTER_VILLAGE = STRUCTURE_TYPES.register("hunter_village",
             () -> () -> HunterVillageStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> HUNTER_VILLAGE_PIECE = STRUCTURE_PIECES.register("hunter_village",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> HUNTER_VILLAGE_PIECE = STRUCTURE_PIECES.register("hunter_village",
             () -> (StructurePieceType.ContextlessType) HunterVillagePiece::new);
 
     // Boss area: dross:hunter_decor, leaves out the decorations a hunter village didn't roll (boss/huntsman/village)
-    public static final RegistryObject<StructureProcessorType<HunterDecorFilter>> HUNTER_DECOR = STRUCTURE_PROCESSORS.register("hunter_decor",
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<HunterDecorFilter>> HUNTER_DECOR = STRUCTURE_PROCESSORS.register("hunter_decor",
             () -> () -> HunterDecorFilter.CODEC);
 
     // Boss area: dross:hunter_terrace, puts each part of a hunter village on its own ground (boss/huntsman/village)
-    public static final RegistryObject<StructureProcessorType<HunterTerrace>> HUNTER_TERRACE = STRUCTURE_PROCESSORS.register("hunter_terrace",
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<HunterTerrace>> HUNTER_TERRACE = STRUCTURE_PROCESSORS.register("hunter_terrace",
             () -> () -> HunterTerrace.CODEC);
 
     // Boss area: dross:hermit_cave, the Cinder Hermit's small caves in the Cinder Wastes (boss/fire/cave): the structure,
     // its one piece (a template), and its placement (only in the chunks boss/fire/cave/HermitCaveSites planned a cave)
-    public static final RegistryObject<StructureType<HermitCaveStructure>> HERMIT_CAVE = STRUCTURE_TYPES.register("hermit_cave",
+    public static final DeferredHolder<StructureType<?>, StructureType<HermitCaveStructure>> HERMIT_CAVE = STRUCTURE_TYPES.register("hermit_cave",
             () -> () -> HermitCaveStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> HERMIT_CAVE_PIECE = STRUCTURE_PIECES.register("hermit_cave",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> HERMIT_CAVE_PIECE = STRUCTURE_PIECES.register("hermit_cave",
             () -> (StructurePieceType.StructureTemplateType) HermitCavePiece::new);
-    public static final RegistryObject<StructurePlacementType<HermitCavePlacement>> HERMIT_CAVE_PLACEMENT = STRUCTURE_PLACEMENTS.register("hermit_cave",
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<HermitCavePlacement>> HERMIT_CAVE_PLACEMENT = STRUCTURE_PLACEMENTS.register("hermit_cave",
             () -> () -> HermitCavePlacement.CODEC);
 
     // Portal area: dross:dross_hub, the hub at Dross 0,0 (the Shattered Spire with the survivors' camp and its lit exit
     // portal; portal/DrossHub*), made with the land: the structure, its one piece, and its placement (only in the chunk
     // holding the spire's middle)
-    public static final RegistryObject<StructureType<DrossHubStructure>> DROSS_HUB = STRUCTURE_TYPES.register("dross_hub",
+    public static final DeferredHolder<StructureType<?>, StructureType<DrossHubStructure>> DROSS_HUB = STRUCTURE_TYPES.register("dross_hub",
             () -> () -> DrossHubStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> DROSS_HUB_PIECE = STRUCTURE_PIECES.register("dross_hub",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DROSS_HUB_PIECE = STRUCTURE_PIECES.register("dross_hub",
             () -> (StructurePieceType.ContextlessType) DrossHubPiece::new);
-    public static final RegistryObject<StructurePlacementType<DrossHubPlacement>> DROSS_HUB_PLACEMENT = STRUCTURE_PLACEMENTS.register("dross_hub",
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<DrossHubPlacement>> DROSS_HUB_PLACEMENT = STRUCTURE_PLACEMENTS.register("dross_hub",
             () -> () -> DrossHubPlacement.CODEC);
 
     // World site area: dross:portal_site, the Overworld's portal site (the Fallen Cathedral round its unlit Dross frame;
     // world/PortalSite*), one per world at the spot the seed picks, made with the land: the structure, its one piece, and its
     // placement (only in the chunk holding the site column)
-    public static final RegistryObject<StructureType<PortalSiteStructure>> PORTAL_SITE = STRUCTURE_TYPES.register("portal_site",
+    public static final DeferredHolder<StructureType<?>, StructureType<PortalSiteStructure>> PORTAL_SITE = STRUCTURE_TYPES.register("portal_site",
             () -> () -> PortalSiteStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> PORTAL_SITE_PIECE = STRUCTURE_PIECES.register("portal_site",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> PORTAL_SITE_PIECE = STRUCTURE_PIECES.register("portal_site",
             () -> (StructurePieceType.ContextlessType) PortalSitePiece::new);
-    public static final RegistryObject<StructurePlacementType<PortalSitePlacement>> PORTAL_SITE_PLACEMENT = STRUCTURE_PLACEMENTS.register("portal_site",
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<PortalSitePlacement>> PORTAL_SITE_PLACEMENT = STRUCTURE_PLACEMENTS.register("portal_site",
             () -> () -> PortalSitePlacement.CODEC);
 
     // Villager area: dross:rift_chapel, the Dross trader's one Rift Chapel (villager/RiftChapel*), at the edge of the
     // village the seed picks, with its trader, made with the land: the structure, its chapel piece, and its placement
     // (only in the chapel's own chunk)
-    public static final RegistryObject<StructureType<RiftChapelStructure>> RIFT_CHAPEL = STRUCTURE_TYPES.register("rift_chapel",
+    public static final DeferredHolder<StructureType<?>, StructureType<RiftChapelStructure>> RIFT_CHAPEL = STRUCTURE_TYPES.register("rift_chapel",
             () -> () -> RiftChapelStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> RIFT_CHAPEL_PIECE = STRUCTURE_PIECES.register("rift_chapel",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RIFT_CHAPEL_PIECE = STRUCTURE_PIECES.register("rift_chapel",
             () -> (StructurePieceType.ContextlessType) RiftChapelPiece::new);
-    public static final RegistryObject<StructurePlacementType<RiftChapelPlacement>> RIFT_CHAPEL_PLACEMENT = STRUCTURE_PLACEMENTS.register("rift_chapel",
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<RiftChapelPlacement>> RIFT_CHAPEL_PLACEMENT = STRUCTURE_PLACEMENTS.register("rift_chapel",
             () -> () -> RiftChapelPlacement.CODEC);
     // Villager area: the path from the chapel's door to its village's nearest street (since November 4, 2026: the one
     // trader's chapel stands at the edge of a village the seed picks)
-    public static final RegistryObject<StructurePieceType> RIFT_CHAPEL_PATH_PIECE = STRUCTURE_PIECES.register("rift_chapel_path",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RIFT_CHAPEL_PATH_PIECE = STRUCTURE_PIECES.register("rift_chapel_path",
             () -> (StructurePieceType.ContextlessType) RiftChapelPathPiece::new);
 
     // Boss area: dross:knight_ruin, the elemental knights' ruins in the Overworld (boss/knight/ruin/), a broken Dross portal
     // with two knights of its element on guard, each in its element's biomes, where the seed plans them: the structure, its
     // one piece, and its placement (only in each ruin's own chunk)
-    public static final RegistryObject<StructureType<KnightRuinStructure>> KNIGHT_RUIN = STRUCTURE_TYPES.register("knight_ruin",
+    public static final DeferredHolder<StructureType<?>, StructureType<KnightRuinStructure>> KNIGHT_RUIN = STRUCTURE_TYPES.register("knight_ruin",
             () -> () -> KnightRuinStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> KNIGHT_RUIN_PIECE = STRUCTURE_PIECES.register("knight_ruin",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> KNIGHT_RUIN_PIECE = STRUCTURE_PIECES.register("knight_ruin",
             () -> (StructurePieceType.ContextlessType) KnightRuinPiece::new);
-    public static final RegistryObject<StructurePlacementType<KnightRuinPlacement>> KNIGHT_RUIN_PLACEMENT = STRUCTURE_PLACEMENTS.register("knight_ruin",
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<KnightRuinPlacement>> KNIGHT_RUIN_PLACEMENT = STRUCTURE_PLACEMENTS.register("knight_ruin",
             () -> () -> KnightRuinPlacement.CODEC);
 
     // Boss area: dross:nether_knight_ruin, the elemental knights' ruins in the Nether (boss/knight/ruin/; PRE_DROSS_PLAN.md,
     // stage T3), about one every 1,000 blocks on an open floor under the Nether's roof, in its five biomes: the structure,
     // its one piece, and its placement (only in each ruin's own chunk)
-    public static final RegistryObject<StructureType<NetherRuinStructure>> NETHER_KNIGHT_RUIN = STRUCTURE_TYPES.register("nether_knight_ruin",
+    public static final DeferredHolder<StructureType<?>, StructureType<NetherRuinStructure>> NETHER_KNIGHT_RUIN = STRUCTURE_TYPES.register("nether_knight_ruin",
             () -> () -> NetherRuinStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> NETHER_KNIGHT_RUIN_PIECE = STRUCTURE_PIECES.register("nether_knight_ruin",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> NETHER_KNIGHT_RUIN_PIECE = STRUCTURE_PIECES.register("nether_knight_ruin",
             () -> (StructurePieceType.ContextlessType) NetherRuinPiece::new);
-    public static final RegistryObject<StructurePlacementType<NetherRuinPlacement>> NETHER_KNIGHT_RUIN_PLACEMENT = STRUCTURE_PLACEMENTS.register("nether_knight_ruin",
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<NetherRuinPlacement>> NETHER_KNIGHT_RUIN_PLACEMENT = STRUCTURE_PLACEMENTS.register("nether_knight_ruin",
             () -> () -> NetherRuinPlacement.CODEC);
 
     // Boss area: dross:trickster_field, the Lord of the Flock's Rotting Field (boss/trickster/home/), Blightwood's second boss's
     // home, built with the land in a Blightwood patch of every group of 3 (the boss-site planner's placement): the structure and
     // its one piece
-    public static final RegistryObject<StructureType<TricksterFieldStructure>> TRICKSTER_FIELD = STRUCTURE_TYPES.register("trickster_field",
+    public static final DeferredHolder<StructureType<?>, StructureType<TricksterFieldStructure>> TRICKSTER_FIELD = STRUCTURE_TYPES.register("trickster_field",
             () -> () -> TricksterFieldStructure.CODEC);
-    public static final RegistryObject<StructurePieceType> TRICKSTER_FIELD_PIECE = STRUCTURE_PIECES.register("trickster_field",
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TRICKSTER_FIELD_PIECE = STRUCTURE_PIECES.register("trickster_field",
             () -> (StructurePieceType.ContextlessType) TricksterFieldPiece::new);
 
     private ModStructures() {}

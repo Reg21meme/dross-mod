@@ -2,12 +2,12 @@ package com.reg21meme.dross.villager;
 
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.registry.ModEntities;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Gives the trader and the hub's survivors their attributes (health, speed). Runs on the mod event bus. */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public class TraderAttributes
 {
     @SubscribeEvent

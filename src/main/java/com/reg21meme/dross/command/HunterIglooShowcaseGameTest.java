@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -41,6 +41,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the hunter igloo showcase ({@code /dross showcase frostfolk_igloos}, the boss area's
@@ -51,7 +52,8 @@ import java.util.Set;
  * stands in a skull, dyed leather and a stone sword, as many as its table says) and all its crops (none popped off when
  * the template went down).
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HunterIglooShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -67,7 +69,7 @@ public final class HunterIglooShowcaseGameTest
 
     private HunterIglooShowcaseGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_table")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_table")
     public static void iglooTemplatesMatchTheirTable(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -96,7 +98,7 @@ public final class HunterIglooShowcaseGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_built",
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_built",
             timeoutTicks = LIGHT_TICKS + (LIGHT_RETRIES + 1) * LIGHT_RETRY_TICKS + GUARD_RETRIES * GUARD_RETRY_TICKS + 400)
     public static void igloosStandAndNeverMelt(GameTestHelper helper)
     {

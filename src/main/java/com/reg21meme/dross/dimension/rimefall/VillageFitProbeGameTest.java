@@ -12,7 +12,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A measuring probe, not a check (October 23, 2026): over {@link #SEEDS} and Rimefall's first {@value #GROUPS} groups,
@@ -28,7 +29,8 @@ import java.util.concurrent.CompletableFuture;
  * {@link BossSitesSpeedGameTest#NAMESPACE} namespace, so the normal run leaves it out:
  * <pre>.\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_speed -PgameTestWorld=&lt;a new folder&gt; --console=plain</pre>
  */
-@GameTestHolder(value = BossSitesSpeedGameTest.NAMESPACE, namespace = BossSitesSpeedGameTest.NAMESPACE)
+@GameTestHolder(BossSitesSpeedGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
 public final class VillageFitProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -39,7 +41,7 @@ public final class VillageFitProbeGameTest
 
     private VillageFitProbeGameTest() {}
 
-    @GameTest(template = BossSitesSpeedGameTest.NAMESPACE + ":" + "empty", batch = "dross_village_fit", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = BossSitesSpeedGameTest.NAMESPACE, template = "empty", batch = "dross_village_fit", timeoutTicks = BACKSTOP_TICKS)
     public static void villageFitProbe(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);

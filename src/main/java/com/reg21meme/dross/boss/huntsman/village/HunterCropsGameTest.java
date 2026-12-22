@@ -28,9 +28,10 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of Rimefall's crops ({@link HunterCrops}): Frostroot and Snow Lichen stay in a sealed dark box where a
@@ -39,7 +40,8 @@ import java.util.List;
  * either half (both halves' berries, then back to age 1), breaks as one, can't grow up into a block, and stands on snow
  * but not stone; Rimeberries breed Rimehorns, Snow Lichen breeds moose (a bull and a cow).
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HunterCropsGameTest
 {
     /** Where the tests build: far from spawn and the other tests, in the air. */
@@ -70,7 +72,7 @@ public final class HunterCropsGameTest
         level.setChunkForced(c.x, c.z, false);
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_dark", timeoutTicks = DARK_SETTLE_TICKS + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_dark", timeoutTicks = DARK_SETTLE_TICKS + 100)
     public static void hardyCropsStayInTheDark(GameTestHelper helper)
     {
         BlockPos base = AT;
@@ -126,7 +128,7 @@ public final class HunterCropsGameTest
         });
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_drops", timeoutTicks = 40)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_drops", timeoutTicks = 40)
     public static void cropsGiveWhatPlantsThem(GameTestHelper helper)
     {
         BlockPos at = AT.offset(20, 0, 0);
@@ -169,7 +171,7 @@ public final class HunterCropsGameTest
         return n;
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_bush", timeoutTicks = READY_TICKS + 40)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_bush", timeoutTicks = READY_TICKS + 40)
     public static void rimeberryBushGrowsTallAndIsPickedFromEitherHalf(GameTestHelper helper)
     {
         BlockPos lower = AT.offset(40, 0, 0);
@@ -283,7 +285,7 @@ public final class HunterCropsGameTest
         return n;
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_food", timeoutTicks = 20)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_crops_food", timeoutTicks = 20)
     public static void rimeberriesBreedRimehornsAndLichenBreedsMoose(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();

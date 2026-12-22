@@ -33,11 +33,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
 
 import java.util.ArrayDeque;
@@ -49,6 +47,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * {@code /dross showcase knight_ruins <element>} (test tool, cheats only): one element's knight ruin candidates (the boss
@@ -61,7 +61,7 @@ import javax.annotation.Nullable;
  * that make every knight near play its idle, its walk, its first or its second move:
  * {@code /dross showcase knight_ruins idle|walk|move1|move2}. With no word, the chat offers a button per element.
  */
-@Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
+@EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class KnightRuinShowcase
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -277,9 +277,9 @@ public final class KnightRuinShowcase
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || JOBS.isEmpty())
+        if (JOBS.isEmpty())
         {
             return;
         }
@@ -347,7 +347,7 @@ public final class KnightRuinShowcase
     static BlockState block(String id, BlockState fallback)
     {
         ResourceLocation key = ResourceLocation.tryParse(id);
-        Block found = key == null ? null : ForgeRegistries.BLOCKS.getValue(key);
+        Block found = key == null ? null : BuiltInRegistries.BLOCK.get(key);
         return found == null || found == Blocks.AIR ? fallback : found.defaultBlockState();
     }
 

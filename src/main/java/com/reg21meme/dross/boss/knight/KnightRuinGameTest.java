@@ -16,13 +16,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless test (GameTest) for the knight ruin candidates ({@code /dross showcase knight_ruins <element>}, each element
@@ -30,7 +31,8 @@ import java.util.Set;
  * blocks in its footprint), its element's two knights on guard in it, on show, each standing on solid ground with room
  * for its body; running an element again replaces them (still two a ruin).
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class KnightRuinGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -44,7 +46,7 @@ public final class KnightRuinGameTest
 
     private KnightRuinGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_knight_ruins", timeoutTicks = 400_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_knight_ruins", timeoutTicks = 400_000)
     public static void ruinsStandWithTheirKnights(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();

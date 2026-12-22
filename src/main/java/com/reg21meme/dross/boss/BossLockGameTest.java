@@ -37,14 +37,15 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the locked bosses and the arena wards ({@link BossLocks}, {@link BossWards}; QUEST_PLAN.md,
@@ -62,8 +63,9 @@ import java.util.List;
  *       came; deeper in, sent back to their last spot outside; an allowed one and a creative one aren't touched.</li>
  * </ul>
  */
-@GameTestHolder(value = BossLockGameTest.NAMESPACE, namespace = BossLockGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(BossLockGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class BossLockGameTest
 {
     /**
@@ -94,7 +96,7 @@ public final class BossLockGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
+        if (!GameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
         {
             return;
         }
@@ -175,7 +177,7 @@ public final class BossLockGameTest
 
     // ------------------------------------------------------------------ The tests
 
-    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + ARENA, batch = "dross_locks_hits", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = BossLockGameTest.NAMESPACE, template = ARENA, batch = "dross_locks_hits", timeoutTicks = TIMEOUT)
     public static void homeBossesRefuseLockedHits(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossLockGameTest::homeBossesRefuseLockedHits))
@@ -275,7 +277,7 @@ public final class BossLockGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + ARENA, batch = "dross_locks_rat_wake", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = BossLockGameTest.NAMESPACE, template = ARENA, batch = "dross_locks_rat_wake", timeoutTicks = TIMEOUT)
     public static void homeRatKingSleepsThroughALockedPlayer(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossLockGameTest::homeRatKingSleepsThroughALockedPlayer))
@@ -378,7 +380,7 @@ public final class BossLockGameTest
         }
     }
 
-    @GameTest(template = BossLockGameTest.NAMESPACE + ":" + ARENA, batch = "dross_locks_wards", timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = BossLockGameTest.NAMESPACE, template = ARENA, batch = "dross_locks_wards", timeoutTicks = TIMEOUT)
     public static void wardsBounceLockedPlayers(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, BossLockGameTest::wardsBounceLockedPlayers))

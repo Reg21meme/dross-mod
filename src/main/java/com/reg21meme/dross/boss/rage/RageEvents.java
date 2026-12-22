@@ -10,20 +10,22 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.ProjectileImpactEvent;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * The Rage's hooks into the game (server side):
@@ -43,13 +45,13 @@ import net.minecraftforge.fml.common.Mod;
  *   <li>a raged Ender Dragon or warden shows a plain boss bar ({@link RageBars}).</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class RageEvents
 {
     private RageEvents() {}
 
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event)
+    public static void onLivingTick(EntityTickEvent.Pre event)
     {
         if (event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level)
         {
@@ -62,9 +64,9 @@ public final class RageEvents
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase == TickEvent.Phase.END)
+        if (true)
         {
             RageBars.sweep();
         }
@@ -83,7 +85,7 @@ public final class RageEvents
         {
             return;
         }
-        LivingEntity next = event.getNewTarget();
+        LivingEntity next = event.getNewAboutToBeSetTarget();
         if (next == null || !Rage.isRaged(mob) || Rage.areEnemies(mob, next))
         {
             return; // letting go of a target, not raged, or one of its raged enemies: fine
@@ -95,7 +97,7 @@ public final class RageEvents
     }
 
     @SubscribeEvent
-    public static void onAttack(LivingAttackEvent event)
+    public static void onAttack(LivingIncomingDamageEvent event)
     {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide)
@@ -121,9 +123,9 @@ public final class RageEvents
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+    public static void onPlayerTick(PlayerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
+        if (!(event.getEntity() instanceof ServerPlayer player)
                 || !(player.level() instanceof ServerLevel level))
         {
             return;
@@ -162,14 +164,15 @@ public final class RageEvents
     }
 
     /**
-     * Milk doesn't cure the Rage. PORT: Forge 1.20.1 asked each effect for its curative items (the Rage has none);
-     * Forge 1.21.1 no longer does and milk clears every effect, so the Rage's removal is cancelled while milk is being
-     * drunk (a mob finishing a milk bucket, such as a wandering trader).
+     * Milk doesn't cure the Rage. NeoForge asks each effect for its cures and the Rage lists none
+     * ({@link RageEffect#fillEffectCures}); this stays as a second guard from the Forge 1.21.1 port (which had no cures
+     * to ask): the Rage's removal is cancelled while milk is being drunk (a mob finishing a milk bucket, such as a
+     * wandering trader).
      */
     @SubscribeEvent
     public static void onEffectRemove(MobEffectEvent.Remove event)
     {
-        if (event.getEffect() == ModEffects.RAGE.get() && event.getEntity().getUseItem().is(net.minecraft.world.item.Items.MILK_BUCKET))
+        if (event.getEffect().value() == ModEffects.RAGE.get() && event.getEntity().getUseItem().is(net.minecraft.world.item.Items.MILK_BUCKET))
         {
             event.setCanceled(true);
         }
@@ -178,9 +181,9 @@ public final class RageEvents
     @SubscribeEvent
     public static void onEffectApplicable(MobEffectEvent.Applicable event)
     {
-        if (event.getEntity() instanceof Player && event.getEffectInstance().getEffect().get() == ModEffects.RAGE.get())
+        if (event.getEntity() instanceof Player && event.getEffectInstance().getEffect().value() == ModEffects.RAGE.get())
         {
-            event.setResult(Event.Result.DENY); // players can't be raged
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY); // players can't be raged
         }
     }
 }

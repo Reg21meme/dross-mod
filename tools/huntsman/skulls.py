@@ -317,7 +317,7 @@ def main():
             boxes.append(shape(placed))
             write_obj(os.path.join(folder, f"{sid}_{mount}.obj"), placed, m, sid)
             write_json(f"models/block/hunt_skull/{sid}_{mount}.json", {
-                "loader": "forge:obj",
+                "loader": "neoforge:obj",
                 "model": f"dross:models/block/hunt_skull/{sid}_{mount}.obj",
                 "flip_v": False,
                 "automatic_culling": False,

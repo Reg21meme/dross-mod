@@ -34,7 +34,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks (GameTests) of the Cinder Wastes' Pallbearer and Cinder Hermit (CLAUDE.md step 16), each on a stone
@@ -64,7 +65,8 @@ import java.util.function.Supplier;
  *       only with open air over it and no other within 96 blocks; never a fourth hermit within 48 blocks.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class CinderMobsGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -95,7 +97,7 @@ public final class CinderMobsGameTest
 
     // ---------------------------------------------------------------- sizes, health and shells
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void sizesHealthAndShells(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 0);
@@ -194,7 +196,7 @@ public final class CinderMobsGameTest
 
     // ---------------------------------------------------------------- neutral, until hurt
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void neutralUntilHurtThenFightsBack(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 1);
@@ -264,7 +266,7 @@ public final class CinderMobsGameTest
 
     // ---------------------------------------------------------------- the hermit's shell and its hiding
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void hermitShellSavesAndHidingCutsDamage(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 2);
@@ -348,7 +350,7 @@ public final class CinderMobsGameTest
      * shell"): nine of them, all shown while it's out, a blow on a leg hurts it, its own box can't be hit; in its shell
      * its legs, claws and eyes are tucked inside the shell's box.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void hermitPiecesFollowIt(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6);
@@ -428,7 +430,7 @@ public final class CinderMobsGameTest
 
     // ---------------------------------------------------------------- spawn eggs and spawn rules
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void eggsAndSpawnRules(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 3);
@@ -532,7 +534,7 @@ public final class CinderMobsGameTest
      * The user, November 2: the hermit hides every time it loses a quarter of its health, a hit that kills it still kills
      * it, and magma, fire and lava never hurt the Cinder Wastes' fire mobs (they did the Pallbearer and the hermit).
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void hidesEveryQuarterAndFireNeverHurts(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 4);
@@ -612,7 +614,7 @@ public final class CinderMobsGameTest
      * hurts it from 5 blocks off (a vanilla restriction would have stopped that); its den is kept through a save. A
      * hermit with no den roams as before.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = 2_000_000)
     public static void caveCrabKeepsToItsDen(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 5);

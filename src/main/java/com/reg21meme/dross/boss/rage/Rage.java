@@ -61,7 +61,7 @@ public final class Rage
     /** True if this is a living thing with the Rage. Server side. */
     public static boolean isRaged(@Nullable Entity entity)
     {
-        return entity instanceof LivingEntity living && living.hasEffect(ModEffects.RAGE.getHolder().get());
+        return entity instanceof LivingEntity living && living.hasEffect(ModEffects.RAGE);
     }
 
     /** True if this is a player on a team (not a spectator): in the fight, though players can't have the Rage. */
@@ -251,14 +251,14 @@ public final class Rage
     /** Takes a mob out of the fight: its Rage and its team gone (it's its old self again). */
     public static void calm(Mob mob)
     {
-        mob.removeEffect(ModEffects.RAGE.getHolder().get());
+        mob.removeEffect(ModEffects.RAGE);
         RageAi.uninstall(mob);
     }
 
     /** The Rage as the wand gives it: for ever, its swirl hidden (the mob shows its team's colour instead), its icon shown. */
     static MobEffectInstance rageEffect()
     {
-        return new MobEffectInstance(ModEffects.RAGE.getHolder().get(), MobEffectInstance.INFINITE_DURATION, 0, false, false, true);
+        return new MobEffectInstance(ModEffects.RAGE, MobEffectInstance.INFINITE_DURATION, 0, false, false, true);
     }
 
     // ---------------------------------------------------------------- teammates let go of each other

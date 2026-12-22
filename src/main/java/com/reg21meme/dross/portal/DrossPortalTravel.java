@@ -19,10 +19,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Our own "standing in the portal" timer, so we never touch vanilla's Nether portal logic.
@@ -40,7 +41,7 @@ import org.slf4j.Logger;
  * Exception: a Portal Orb item thrown into a lit portal outside the Dross doesn't travel. It's pushed back out
  * ({@link DrossPortalActivation#pushBackOrb}).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class DrossPortalTravel
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -85,31 +86,31 @@ public final class DrossPortalTravel
      * which can skip ticks while they stand still. So we also check their bounding box every tick.
      */
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+    public static void onPlayerTick(PlayerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide
-                || event.player.isSpectator() || !event.player.canUsePortal(true)) // PORT: 1.21's canChangeDimensions() is canUsePortal
+        if (event.getEntity().level().isClientSide
+                || event.getEntity().isSpectator() || !event.getEntity().canUsePortal(true)) // PORT: 1.21's canChangeDimensions() is canUsePortal
         {
             return;
         }
-        Level level = event.player.level();
-        AABB box = event.player.getBoundingBox().deflate(1.0E-7D);
+        Level level = event.getEntity().level();
+        AABB box = event.getEntity().getBoundingBox().deflate(1.0E-7D);
         BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
         BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
         for (BlockPos pos : BlockPos.betweenClosed(min, max))
         {
             if (level.getBlockState(pos).is(ModBlocks.DROSS_PORTAL.get()))
             {
-                onEntityInside(event.player, pos);
+                onEntityInside(event.getEntity(), pos);
                 return;
             }
         }
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || TIMERS.isEmpty())
+        if (TIMERS.isEmpty())
         {
             return;
         }

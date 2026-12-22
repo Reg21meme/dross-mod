@@ -22,7 +22,7 @@ import net.minecraft.world.InteractionResult;
 import com.reg21meme.dross.boss.BossChase;
 import com.reg21meme.dross.boss.SteadyController;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;

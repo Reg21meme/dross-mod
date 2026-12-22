@@ -4,11 +4,11 @@ import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * When the server's Overworld is made (before its spawn area is generated), the Dross trader's home starts being worked
@@ -19,7 +19,7 @@ import org.slf4j.Logger;
  * Minecraft's strongholds and villages), so such a world has no Rift Chapel (and so no trader), no Fallen Cathedral and no
  * hub. Nothing else is done about it.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class RiftChapelEvents
 {
     private static final Logger LOGGER = LogUtils.getLogger();

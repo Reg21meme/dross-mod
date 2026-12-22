@@ -17,12 +17,12 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import javax.annotation.Nullable;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * The Silverwood Giant's attributes, and where it may spawn by itself (QUEST_PLAN.md, "How many"). How often is the
@@ -40,7 +40,7 @@ import javax.annotation.Nullable;
  * </ul>
  * The extra rules are for natural spawning only (spawn eggs and commands skip them). Runs on the mod event bus.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class SilverwoodGiants
 {
     private SilverwoodGiants() {}
@@ -52,11 +52,11 @@ public final class SilverwoodGiants
     }
 
     @SubscribeEvent
-    public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
+    public static void onSpawnPlacements(RegisterSpawnPlacementsEvent event)
     {
         event.register(ModEntities.SILVERWOOD_GIANT.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SilverwoodGiants::checkSpawn,
-                SpawnPlacementRegisterEvent.Operation.REPLACE);
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /** Minecraft's question before a giant spawns at {@code pos}. */

@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 /**
  * A ground cover over soil, like vanilla grass, mycelium or podzol: Silvermoss, Sporeloam and Hoarfrost. They're all
@@ -59,16 +59,16 @@ public class SproutingSoilBlock extends Block implements BonemealableBlock
 
     @Override
     @Nullable
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction, boolean simulate)
+    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction, boolean simulate)
     {
         if (context.getItemInHand().canPerformAction(toolAction))
         {
-            if (tillable && toolAction == ToolActions.HOE_TILL && context.getClickedFace() != Direction.DOWN
+            if (tillable && toolAction == ItemAbilities.HOE_TILL && context.getClickedFace() != Direction.DOWN
                     && context.getLevel().getBlockState(context.getClickedPos().above()).isAir())
             {
                 return Blocks.FARMLAND.defaultBlockState();
             }
-            if (toolAction == ToolActions.SHOVEL_FLATTEN)
+            if (toolAction == ItemAbilities.SHOVEL_FLATTEN)
             {
                 return Blocks.DIRT_PATH.defaultBlockState(); // the shovel itself checks for air above
             }

@@ -16,12 +16,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless check (GameTest) of the hunter village commands ({@link GotoVillage}, October 23, 2026): from the Overworld,
@@ -30,7 +31,8 @@ import java.util.concurrent.CompletableFuture;
  * {@code goto village <x> <z>} (a [go] button) at the second's; {@code goto lair huntsman} at the nearest Huntsman's
  * village's way in, with its note.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class GotoVillageGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -41,7 +43,7 @@ public final class GotoVillageGameTest
 
     private GotoVillageGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_goto_village", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_goto_village", timeoutTicks = BACKSTOP_TICKS)
     public static void gotoVillages(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();

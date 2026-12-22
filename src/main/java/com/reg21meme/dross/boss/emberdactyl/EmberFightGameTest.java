@@ -38,8 +38,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The Emberdactyl's fight (the user's plan, October 29, 2026), on stone floors high over the Overworld (their chunks held
@@ -52,7 +53,8 @@ import org.slf4j.Logger;
  *       the young beaten: "Wings Clipped" for the player who did it.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class EmberFightGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -75,7 +77,7 @@ public final class EmberFightGameTest
 
     private EmberFightGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_wake", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_wake", timeoutTicks = 2_000_000)
     public static void wakesAndFights(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6400, -6400);
@@ -122,7 +124,7 @@ public final class EmberFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_tornado", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_tornado", timeoutTicks = 2_000_000)
     public static void tornadoBurnsAndLifts(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6600, -6400);
@@ -161,7 +163,7 @@ public final class EmberFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_hatch", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_hatch", timeoutTicks = 2_000_000)
     public static void eggHatchesAndWingsClipped(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6400, -6600);
@@ -238,7 +240,7 @@ public final class EmberFightGameTest
      * pecks, each one counting, and (their second fight: "when you are directly under him his pecking attack doesn't
      * really hit you") they hit a golem standing right under its chest too.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_buffet", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_buffet", timeoutTicks = 2_000_000)
     public static void buffetThrowsAndBeakPecksFive(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6600, -6600);
@@ -315,7 +317,7 @@ public final class EmberFightGameTest
      * arena and it somehow escaped". In a bedrock arena it dives and fights a cow standing outside its wall, and never
      * leaves the arena.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_arena", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_arena", timeoutTicks = 2_000_000)
     public static void staysInItsArena(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7600, -6400);
@@ -396,7 +398,7 @@ public final class EmberFightGameTest
      * (an arena's: no saved volcano, and outside the Dross) keeps natural spawns off it while it's about: a natural spawn
      * by its perch is refused, one 40 blocks off isn't, a spawn egg there isn't, and once it's gone the ledge is free.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_ledge", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_ledge", timeoutTicks = 2_000_000)
     public static void nothingSpawnsOnItsLedge(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 8000, -6400);
@@ -416,17 +418,17 @@ public final class EmberFightGameTest
                 .thenExecute(() -> run.guard(() -> {
                     BlockPos by = BlockPos.containing(run.centre.add(5.0D, 0.0D, 3.0D));
                     BlockPos far = BlockPos.containing(run.centre.add(40.0D, 0.0D, 0.0D));
-                    if (net.minecraftforge.event.ForgeEventFactory.checkSpawnPlacements(EntityType.ZOMBIE, run.level,
+                    if (net.neoforged.neoforge.event.EventHooks.checkSpawnPlacements(EntityType.ZOMBIE, run.level,
                             MobSpawnType.NATURAL, by, run.level.random, true))
                     {
                         throw new GameTestAssertException("a zombie may spawn naturally on its ledge");
                     }
-                    if (!net.minecraftforge.event.ForgeEventFactory.checkSpawnPlacements(EntityType.ZOMBIE, run.level,
+                    if (!net.neoforged.neoforge.event.EventHooks.checkSpawnPlacements(EntityType.ZOMBIE, run.level,
                             MobSpawnType.NATURAL, far, run.level.random, true))
                     {
                         throw new GameTestAssertException("a natural spawn 40 blocks off its ledge was refused");
                     }
-                    if (!net.minecraftforge.event.ForgeEventFactory.checkSpawnPlacements(EntityType.ZOMBIE, run.level,
+                    if (!net.neoforged.neoforge.event.EventHooks.checkSpawnPlacements(EntityType.ZOMBIE, run.level,
                             MobSpawnType.SPAWN_EGG, by, run.level.random, true))
                     {
                         throw new GameTestAssertException("a spawn egg on its ledge was refused (only natural spawns are)");
@@ -447,7 +449,7 @@ public final class EmberFightGameTest
      * remembers its own by its id: a new one may come only if none is recorded or its own was removed without dying
      * (Peaceful), never while its own is alive anywhere, and never because one that died is gone.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_keeper", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_keeper", timeoutTicks = 2_000_000)
     public static void volcanoRemembersItsOwn(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7800, -6400);
@@ -496,7 +498,7 @@ public final class EmberFightGameTest
      * hanging in the air ahead of it (no gravity: a flyer to it) gets its pecks in the air, each one counting, and the
      * Emberdactyl never comes down to the ground for it.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_air_peck", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_air_peck", timeoutTicks = 2_000_000)
     public static void airPeckHitsAFlyer(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7400, -6400);
@@ -553,7 +555,7 @@ public final class EmberFightGameTest
      * The user's third look: "I used the rage wand on the adult then ... the younger one, nothing seems to happen between
      * the two". The adult raged Red and the young Blue, with nobody else near: both wake and each hurts the other.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_rage", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_rage", timeoutTicks = 2_000_000)
     public static void ragedTheyFightEachOther(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7200, -6400, DUEL_REACH);
@@ -596,7 +598,7 @@ public final class EmberFightGameTest
 
     /** The user's third look: "when I use their spawn egg make them insta hostile as soon as the two spawn". With nobody
      *  near, one from a spawn egg fights at once and never goes back to resting. */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_egg", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_egg", timeoutTicks = 2_000_000)
     public static void spawnEggOnesFightAtOnce(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7200, -6600);
@@ -654,7 +656,7 @@ public final class EmberFightGameTest
      * no higher over the ground than a fall that takes half its health. Then a cow marked as dropped by it falls 30
      * blocks and loses half its health, no more.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_grab", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_grab", timeoutTicks = 2_000_000)
     public static void grabNeverCarriesYouIntoTheGround(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6800, -6400);
@@ -765,7 +767,7 @@ public final class EmberFightGameTest
      * air", pecking from there): diving at a cow beside a dead tree, it comes down on the floor beside the tree, its feet
      * on the stone, not on the logs; and its pieces move with it (hovering, its wingtips go up and down with each beat).
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_land", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_land", timeoutTicks = 2_000_000)
     public static void diveLandsBesideATree(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7400, -6600);
@@ -829,7 +831,7 @@ public final class EmberFightGameTest
      * every two, it lands facing up or down it, its feet and both wrists on the ground, and while it lies there it never
      * turns to stand worse.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_slope", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_slope", timeoutTicks = 2_000_000)
     public static void diveLandsWellOnAHillside(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7000, -6600);
@@ -912,7 +914,7 @@ public final class EmberFightGameTest
      * stone as steep as a volcano's flank and 49 high, the young gets over or round it to the cow, never held against the
      * rock for 3 s.
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_cone", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_cone", timeoutTicks = 2_000_000)
     public static void youngGetsOverAVolcano(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6800, -6600);
@@ -984,7 +986,7 @@ public final class EmberFightGameTest
      * (its wings under the lip, against the walls and unable to turn, it had nowhere to go and pressed into the rock for
      * ever).
      */
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_crater", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_crater", timeoutTicks = 2_000_000)
     public static void youngClimbsOutOfACrater(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 6800, -6800);
@@ -1058,7 +1060,7 @@ public final class EmberFightGameTest
     private static final double CONE_SLOPE = 1.75D;
     private static final int CONE_HEIGHT = 49;
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_ember_glide", timeoutTicks = 2_000_000)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_ember_glide", timeoutTicks = 2_000_000)
     public static void farGlideEndsInADiveAndTheYoungDropsFire(GameTestHelper helper)
     {
         Run run = new Run(helper.getLevel(), 7000, -6200);

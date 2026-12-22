@@ -25,11 +25,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * {@code /dross showcase hub_camps} (test tool, cheats only): the survivors' camp candidates (the user's plan of October
@@ -44,7 +44,7 @@ import org.slf4j.Logger;
  * The survivors aren't in it (their home is the real hub). Running it again builds them again in front of where you
  * stand.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class HubCampShowcase
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -138,9 +138,9 @@ public final class HubCampShowcase
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || JOBS.isEmpty())
+        if (JOBS.isEmpty())
         {
             return;
         }

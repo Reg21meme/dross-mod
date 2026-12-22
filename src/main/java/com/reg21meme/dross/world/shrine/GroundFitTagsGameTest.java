@@ -28,9 +28,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for {@link GroundFit} on other worlds' ground: the Dross's, through the block tags
@@ -56,7 +57,8 @@ import org.slf4j.Logger;
  * </ul>
  * Both use world-builder's empty template ({@link PortalSiteGameTest#EMPTY}) and their own batch.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class GroundFitTagsGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -154,7 +156,7 @@ public final class GroundFitTagsGameTest
     // Which blocks count
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH)
     public static void groundBlocksStillCount(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -257,7 +259,7 @@ public final class GroundFitTagsGameTest
     // Fitting a footprint into bumpy Dross ground
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH)
     public static void bumpyDrossGroundIsFitted(GameTestHelper helper)
     {
         ServerLevel dross = helper.getLevel().getServer().getLevel(ModDimensions.DROSS_LEVEL);
@@ -661,7 +663,7 @@ public final class GroundFitTagsGameTest
     private static List<Block> tagMembers(TagKey<Block> tag)
     {
         List<Block> blocks = new ArrayList<>();
-        ForgeRegistries.BLOCKS.tags().getTag(tag).forEach(blocks::add);
+        BuiltInRegistries.BLOCK.getTagOrEmpty(tag).forEach(holder -> blocks.add(holder.value()));
         return blocks;
     }
 
@@ -675,6 +677,6 @@ public final class GroundFitTagsGameTest
 
     private static String name(Block block)
     {
-        return String.valueOf(ForgeRegistries.BLOCKS.getKey(block));
+        return String.valueOf(BuiltInRegistries.BLOCK.getKey(block));
     }
 }

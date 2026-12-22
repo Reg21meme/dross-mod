@@ -17,10 +17,11 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Gives the Rat King and his rats their attributes (their numbers are in {@link RatKingTuning}), and the rats their
@@ -35,7 +36,7 @@ import net.minecraftforge.fml.common.Mod;
  * on their walls). A natural Plague Rat is harmless wildlife (it wanders and flees when hurt); a natural Plague Ravager is
  * hostile (and, inside a rat cave, stronger: {@link Rat#finalizeSpawn}).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class RatKingEvents
 {
     private RatKingEvents() {}
@@ -49,12 +50,12 @@ public final class RatKingEvents
     }
 
     @SubscribeEvent
-    public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
+    public static void onSpawnPlacements(RegisterSpawnPlacementsEvent event)
     {
         event.register(ModEntities.RAT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                RatKingEvents::checkRatSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                RatKingEvents::checkRatSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.ENRAGED_RAT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                RatKingEvents::checkRatSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                RatKingEvents::checkRatSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /**

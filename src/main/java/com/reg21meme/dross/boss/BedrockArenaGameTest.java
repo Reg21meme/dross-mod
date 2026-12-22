@@ -17,11 +17,10 @@ import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +28,8 @@ import java.util.List;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.ARENA_WAIT_TICKS;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.FLOOR_Y;
 import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The bedrock test arena ({@code /dross boss arena bedrock 3}): its floor is bedrock and glowstone (and each section's
@@ -37,8 +38,9 @@ import static com.reg21meme.dross.boss.golem.ColossusGameTest.waitForArena;
  * and under its roof the Emberdactyl finds the floor. For 1 to 5 teams the sections are as near the same width as
  * whole blocks allow.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class BedrockArenaGameTest
 {
     private static final String TEMPLATE = "bedrock_test_arena";
@@ -48,7 +50,7 @@ public final class BedrockArenaGameTest
 
     private BedrockArenaGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + TEMPLATE, batch = "dross_bedrock_arena", timeoutTicks = ARENA_WAIT_TICKS + 40)
+    @GameTest(templateNamespace = Dross.MODID, template = TEMPLATE, batch = "dross_bedrock_arena", timeoutTicks = ARENA_WAIT_TICKS + 40)
     public static void nothingSpawnsInTheBedrockArena(GameTestHelper helper)
     {
         // The test framework keeps only 5 x 5 chunks round a test loaded, and the arena reaches past them.
@@ -201,7 +203,7 @@ public final class BedrockArenaGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

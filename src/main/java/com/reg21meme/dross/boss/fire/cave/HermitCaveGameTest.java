@@ -37,8 +37,9 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the hermit crab caves ({@link HermitCaveDesigns}, made by tools/fire/hermit_caves.py):
@@ -60,7 +61,8 @@ import org.slf4j.Logger;
  *       the hillside one's ground over its den's middle higher than its way in (the land there before the cave too).</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HermitCaveGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -86,7 +88,7 @@ public final class HermitCaveGameTest
 
     // ---------------------------------------------------------------- the templates
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_table")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_table")
     public static void caveTemplatesMatchTheirTable(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel();
@@ -148,7 +150,7 @@ public final class HermitCaveGameTest
 
     // ---------------------------------------------------------------- the showcase
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_showcase", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_showcase", timeoutTicks = BACKSTOP_TICKS)
     public static void showcaseCavesStandAndKeepTheirLava(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();
@@ -357,7 +359,7 @@ public final class HermitCaveGameTest
         }
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_plan", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_plan", timeoutTicks = BACKSTOP_TICKS)
     public static void cavesArePlannedInCinderWastes(GameTestHelper helper)
     {
         ServerLevel dross = dross(helper);
@@ -458,13 +460,13 @@ public final class HermitCaveGameTest
         return problems;
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_world", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_world", timeoutTicks = BACKSTOP_TICKS)
     public static void hillsideCaveIsBuiltInTheWorld(GameTestHelper helper)
     {
         caveIsBuiltInTheWorld(helper, HermitCaveDesigns.Kind.HILLSIDE);
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_world_underground", timeoutTicks = BACKSTOP_TICKS)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hermit_cave_world_underground", timeoutTicks = BACKSTOP_TICKS)
     public static void undergroundCaveIsBuiltInTheWorld(GameTestHelper helper)
     {
         caveIsBuiltInTheWorld(helper, HermitCaveDesigns.Kind.UNDERGROUND);

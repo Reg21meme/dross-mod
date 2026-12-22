@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -31,7 +31,7 @@ public final class TricksterNoise
     public static SoundEvent get(String name)
     {
         return FOUND.computeIfAbsent(name,
-                n -> Optional.ofNullable(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.fromNamespaceAndPath(Dross.MODID, n)))
+                n -> Optional.ofNullable(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath(Dross.MODID, n)))
                         .filter(e -> e.getLocation().getNamespace().equals(Dross.MODID)
                                 && e.getLocation().getPath().equals(n)))
                 .orElse(null);

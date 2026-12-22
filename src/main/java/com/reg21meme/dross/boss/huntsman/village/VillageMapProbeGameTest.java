@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import javax.imageio.ImageIO;
@@ -26,6 +26,7 @@ import java.io.File;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe, not a check (namespace {@code dross_probe}: {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_probe
@@ -34,7 +35,8 @@ import java.util.concurrent.CompletableFuture;
  * zones' levels, the stairs on its lanes, the world's trees left standing in it). For looking at how each part of a
  * village sits on its own ground.
  */
-@GameTestHolder(value = "dross_probe", namespace = "dross_probe")
+@GameTestHolder("dross_probe")
+@PrefixGameTestTemplate(false)
 public final class VillageMapProbeGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -231,7 +233,7 @@ public final class VillageMapProbeGameTest
         {
             return 0xE8E0C8;
         }
-        String id = String.valueOf(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock()));
+        String id = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()));
         if (id.contains("hoarfrost"))
         {
             return 0xC8D8E0;

@@ -27,12 +27,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A probe, not a check: plans the knight ruins ({@link KnightRuinSites}) for fixed seeds with this Overworld's generator
@@ -41,8 +42,9 @@ import org.slf4j.Logger;
  * ruins to {@code run/probe/knight_ruins/} for {@code tools/knights/ruin_map.py} to draw. Its own GameTest namespace:
  * {@code .\gradlew.bat runGameTestServer -PgameTestNamespaces=dross_ruin_probe -PgameTestWorld=<a new folder> --console=plain}.
  */
-@GameTestHolder(value = KnightRuinProbeGameTest.NAMESPACE, namespace = KnightRuinProbeGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
+@GameTestHolder(KnightRuinProbeGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = com.reg21meme.dross.Dross.MODID)
 public final class KnightRuinProbeGameTest
 {
     static final String NAMESPACE = "dross_ruin_probe";
@@ -56,7 +58,7 @@ public final class KnightRuinProbeGameTest
 
     private KnightRuinProbeGameTest() {}
 
-    @GameTest(template = KnightRuinProbeGameTest.NAMESPACE + ":" + EMPTY, timeoutTicks = 4_000_000)
+    @GameTest(templateNamespace = KnightRuinProbeGameTest.NAMESPACE, template = EMPTY, timeoutTicks = 4_000_000)
     public static void ruinsForManySeeds(GameTestHelper helper)
     {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
@@ -175,7 +177,7 @@ public final class KnightRuinProbeGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

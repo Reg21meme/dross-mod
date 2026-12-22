@@ -6,13 +6,13 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Counts the kills of the Oracle's KILL quests (QUEST_PLAN.md, "Kills that count"). A death counts for a player only
@@ -21,7 +21,7 @@ import java.util.UUID;
  * A death with no killer named (a burn, a fall) goes to whoever the mob credits with it (vanilla's kill credit: a player
  * who hit it in the last few seconds).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class OracleKills
 {
     /** Marks a mob whose death was already looked at (some mobs' deaths fire the event twice). */

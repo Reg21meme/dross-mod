@@ -17,13 +17,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTest) for the Rimefall boss candidates ({@code .\gradlew.bat runGameTestServer}):
@@ -38,7 +39,8 @@ import java.util.TreeSet;
  *       game can read, and none is air.</li>
  * </ul>
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class RimefallShowcaseGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -55,7 +57,7 @@ public final class RimefallShowcaseGameTest
 
     private RimefallShowcaseGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_rimefall_showcase",
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_rimefall_showcase",
             timeoutTicks = ColossusGameTest.ARENA_WAIT_TICKS + 200)
     public static void candidatesStayFrozen(GameTestHelper helper)
     {
@@ -120,7 +122,7 @@ public final class RimefallShowcaseGameTest
         });
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_gallery", timeoutTicks = 400)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_gallery", timeoutTicks = 400)
     public static void galleryHoldsEveryCandidate(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -144,7 +146,7 @@ public final class RimefallShowcaseGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_rimefall_blocks")
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_rimefall_blocks")
     public static void candidateBlocksAreRealBlocks(GameTestHelper helper)
     {
         int count = 0;

@@ -16,11 +16,11 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import javax.annotation.Nullable;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Where a wild Plague Crow may spawn by itself (the user, November 29, 2026: it lives in Blightwood, the Silverwood Forest
@@ -36,7 +36,7 @@ import javax.annotation.Nullable;
  * </ul>
  * Not on Peaceful. Spawn eggs, commands and spawners skip the rest. Runs on the mod event bus.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class PlagueCrowSpawns
 {
     private PlagueCrowSpawns() {}
@@ -44,10 +44,10 @@ public final class PlagueCrowSpawns
     /** Its placement: no rule of Minecraft's own (whose ground rule never lets anything but ocelots and parrots spawn on
      *  leaves); {@link #checkSpawn} has them all. */
     @SubscribeEvent
-    public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
+    public static void onSpawnPlacements(RegisterSpawnPlacementsEvent event)
     {
         event.register(ModEntities.PLAGUE_CROW.get(), net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING,
-                PlagueCrowSpawns::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                PlagueCrowSpawns::checkSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /** Minecraft's question before a crow spawns at {@code pos} (its feet). */

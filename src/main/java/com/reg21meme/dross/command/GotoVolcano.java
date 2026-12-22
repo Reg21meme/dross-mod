@@ -23,10 +23,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * {@code /dross goto lair emberdactyl}: to the foot of the path up the <b>nearest</b> Emberdactyl volcano (the boss area's
@@ -36,7 +36,7 @@ import org.slf4j.Logger;
  * teleports the player when it's ready, never onto a half-built one; it gives up after {@link GotoLair#BUILD_WAIT_MILLIS}.
  * Wired into {@code /dross goto lair} by {@link DrossCommand}.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class GotoVolcano
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -129,9 +129,9 @@ public final class GotoVolcano
 
     /** Drops requests whose player has gone, and gives up on the ones that have waited too long. */
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || PENDING.isEmpty())
+        if (PENDING.isEmpty())
         {
             return;
         }

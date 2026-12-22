@@ -24,12 +24,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for right-clicking the hub's survivors ({@link Survivor#mobInteract}), in
@@ -44,8 +45,9 @@ import org.slf4j.Logger;
  *       quest is done the Oracle says his old lore lines.</li>
  * </ul>
  */
-@GameTestHolder(value = SurvivorTalkGameTest.NAMESPACE, namespace = SurvivorTalkGameTest.NAMESPACE)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(SurvivorTalkGameTest.NAMESPACE)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class SurvivorTalkGameTest
 {
     /**
@@ -68,7 +70,7 @@ public final class SurvivorTalkGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
+        if (!GameTestHooks.isGametestEnabled() || NAMESPACE.equals(Dross.MODID))
         {
             return;
         }
@@ -81,7 +83,7 @@ public final class SurvivorTalkGameTest
     // Lines
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = SurvivorTalkGameTest.NAMESPACE + ":" + SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SurvivorTalkGameTest.NAMESPACE, template = SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void rightClickSaysALine(GameTestHelper helper)
     {
         if (SurvivorGameTest.waitForArena(helper, SurvivorTalkGameTest::rightClickSaysALine))
@@ -127,7 +129,7 @@ public final class SurvivorTalkGameTest
     // The Oracle's quests
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = SurvivorTalkGameTest.NAMESPACE + ":" + SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    @GameTest(templateNamespace = SurvivorTalkGameTest.NAMESPACE, template = SurvivorGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
     public static void oracleRightClicksMoveTheQuest(GameTestHelper helper)
     {
         if (SurvivorGameTest.waitForArena(helper, SurvivorTalkGameTest::oracleRightClicksMoveTheQuest))

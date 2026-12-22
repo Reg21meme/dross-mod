@@ -35,13 +35,14 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.GameType;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 
 import java.util.HashMap;
 import java.util.List;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 import java.util.Map;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless checks of the Huntsman's fight ({@link HuntFight}, the user's table {@link HuntsmanTuning}): a spawn egg
@@ -54,7 +55,8 @@ import java.util.Map;
  * what's behind it; with nobody near the fight is broken off and both come back, full and calm, him in the saddle; a
  * village pair's chase has its leash, and a foe who gets away is let go (they don't vanish).
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class HuntsmanFightGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -147,7 +149,7 @@ public final class HuntsmanFightGameTest
 
     // ---------------------------------------------------------------- calm, the first hit, the shared bar
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_egg", timeoutTicks = WAIT + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_egg", timeoutTicks = WAIT + 100)
     public static void eggBringsHimInTheSaddleCalm(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::eggBringsHimInTheSaddleCalm))
@@ -187,7 +189,7 @@ public final class HuntsmanFightGameTest
         });
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_first_hit", timeoutTicks = WAIT + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_first_hit", timeoutTicks = WAIT + 100)
     public static void firstHitStartsTheWildHunt(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::firstHitStartsTheWildHunt))
@@ -232,7 +234,7 @@ public final class HuntsmanFightGameTest
     }
 
     /** Calm, a player in creative mode in sight isn't a foe; a player in survival is: the horn, and the Wild Hunt. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_spot", timeoutTicks = WAIT + 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_spot", timeoutTicks = WAIT + 200)
     public static void aFoeInSightStartsTheHunt(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::aFoeInSightStartsTheHunt))
@@ -284,7 +286,7 @@ public final class HuntsmanFightGameTest
      * it's whom both of them go for, and they fight it with their own moves (no Rage headbutt in their place: the user,
      * October 24, 2026, "the Huntsman doesn't seem to attack when I use the Rage Wand on him against the other
      * bosses"). */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_rage", timeoutTicks = WAIT + 600)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_rage", timeoutTicks = WAIT + 600)
     public static void ragedTheyFightAsAPair(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::ragedTheyFightAsAPair))
@@ -356,7 +358,7 @@ public final class HuntsmanFightGameTest
 
     /** In the saddle his hitbox is over the moose's back, a little wider than the moose's: an arrow at his body hits
      * him, not the moose under him. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_rider_hit", timeoutTicks = WAIT + 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_rider_hit", timeoutTicks = WAIT + 200)
     public static void theRiderCanBeHit(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theRiderCanBeHit))
@@ -425,7 +427,7 @@ public final class HuntsmanFightGameTest
      * hurts it, and they're the Huntsman's partner (his shots and throws fly through them). */
     /** (the user, October 25, 2026: "he often moves into walls") With a wall just behind him, falling back from a foe in
      * front he picks a way with room (along the wall, still away from the foe), never into it. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_walls", timeoutTicks = WAIT + 40)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_walls", timeoutTicks = WAIT + 40)
     public static void heFallsBackAlongTheWall(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::heFallsBackAlongTheWall))
@@ -499,7 +501,7 @@ public final class HuntsmanFightGameTest
                 .thenSucceed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_legs", timeoutTicks = WAIT + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_legs", timeoutTicks = WAIT + 100)
     public static void theMoosesLegsAreHitboxes(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theMoosesLegsAreHitboxes))
@@ -561,7 +563,7 @@ public final class HuntsmanFightGameTest
 
     /** A loop played faster or slower goes on from the moment it was at (its beat moves with it); a move plays as
      * made. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_clock", timeoutTicks = WAIT + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_clock", timeoutTicks = WAIT + 100)
     public static void theClockKeepsTheBeat(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theClockKeepsTheBeat))
@@ -600,7 +602,7 @@ public final class HuntsmanFightGameTest
 
     // ---------------------------------------------------------------- the split and stage 2
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_split", timeoutTicks = WAIT + 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_split", timeoutTicks = WAIT + 200)
     public static void theSplitThenTwoBars(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theSplitThenTwoBars))
@@ -655,7 +657,7 @@ public final class HuntsmanFightGameTest
         });
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_end", timeoutTicks = WAIT + 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_end", timeoutTicks = WAIT + 200)
     public static void oneDownTheOtherAngryThenTheEnd(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::oneDownTheOtherAngryThenTheEnd))
@@ -727,7 +729,7 @@ public final class HuntsmanFightGameTest
 
     // ---------------------------------------------------------------- the tables, friends, the bola, the kick
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = "dross_huntsman_tables", timeoutTicks = 20)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_huntsman_tables", timeoutTicks = 20)
     public static void movesFollowTheUsersShares(GameTestHelper helper)
     {
         RandomSource random = RandomSource.create(20261020L);
@@ -772,7 +774,7 @@ public final class HuntsmanFightGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_friends", timeoutTicks = WAIT + 60)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_friends", timeoutTicks = WAIT + 60)
     public static void theyNeverHurtEachOther(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theyNeverHurtEachOther))
@@ -807,7 +809,7 @@ public final class HuntsmanFightGameTest
         helper.succeed();
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_bola", timeoutTicks = WAIT + 80)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_bola", timeoutTicks = WAIT + 80)
     public static void theBolaSnares(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theBolaSnares))
@@ -831,7 +833,7 @@ public final class HuntsmanFightGameTest
         helper.startSequence()
                 .thenWaitUntil(() ->
                 {
-                    if (!zombie.hasEffect(ModEffects.SNARED.getHolder().get()))
+                    if (!zombie.hasEffect(ModEffects.SNARED))
                     {
                         throw new GameTestAssertException("waiting for the bola to land");
                     }
@@ -852,7 +854,7 @@ public final class HuntsmanFightGameTest
     /** In the Wild Hunt they fight at once (the user, October 23, 2026: "the hunter needs to be shooting or hitting me
      * with a spear while the moose attacks"): the moose's moves and his own from the saddle on two timers, so some
      * moment has both in the middle of a move. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_together", timeoutTicks = WAIT + 600)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_together", timeoutTicks = WAIT + 600)
     public static void theyAttackAtOnce(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theyAttackAtOnce))
@@ -939,7 +941,7 @@ public final class HuntsmanFightGameTest
         }
     }
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_kick", timeoutTicks = WAIT + 80)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_kick", timeoutTicks = WAIT + 80)
     public static void theMooseKicksWhatsBehindIt(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theMooseKicksWhatsBehindIt))
@@ -1015,7 +1017,7 @@ public final class HuntsmanFightGameTest
     /** A Pond Skater goes for Rimefall's big game: a moose, a Rimehorn and the Wild Hunt (the user, October 24, 2026:
      * "make sure Pond Skaters are hostile to the Frostfolk, the Huntsman and the moose and Rimehorns as well"). Each
      * skater stands 4 blocks from its own quarry, far from the others'. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_skaters", timeoutTicks = WAIT + 400)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_skaters", timeoutTicks = WAIT + 400)
     public static void pondSkatersHuntTheBigGame(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::pondSkatersHuntTheBigGame))
@@ -1101,7 +1103,7 @@ public final class HuntsmanFightGameTest
 
     // ---------------------------------------------------------------- breaking off
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_break_off",
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_break_off",
             timeoutTicks = WAIT + HuntsmanTuning.BREAK_OFF_TICKS + 200)
     public static void brokenOffTheyComeBackFull(GameTestHelper helper)
     {
@@ -1156,7 +1158,7 @@ public final class HuntsmanFightGameTest
 
     /** Calm, the moose of a village rides its patrol round, point after point (a small square loop here). In a batch
      * of its own: a foe from another test near it starts a fight, and a fighting pair doesn't patrol. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_patrol", timeoutTicks = WAIT + 2400)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_patrol", timeoutTicks = WAIT + 2400)
     public static void thePatrolGoesRound(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::thePatrolGoesRound))
@@ -1201,7 +1203,7 @@ public final class HuntsmanFightGameTest
 
     /** The chase's leash: how far past its loop a spot is (0 inside it); a pair far past its loop with its foe further
      * out is held there and goes no further; its foe back nearer the loop, it isn't held. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, timeoutTicks = WAIT + 400)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, timeoutTicks = WAIT + 400)
     public static void theChaseHasALeash(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::theChaseHasALeash))
@@ -1272,7 +1274,7 @@ public final class HuntsmanFightGameTest
     /** A village pair whose foe gets away (out of Rimefall and outside the loop here: the test's world isn't the Dross)
      * lets them go: they don't go for that player, and they stay where they are, still fighting and still hurt (until the
      * break-off heals them; the user, October 24, 2026: no vanishing). */
-    @GameTest(template = Dross.MODID + ":" + ARENA, timeoutTicks = WAIT + 400)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, timeoutTicks = WAIT + 400)
     public static void aFoeWhoGetsAwayIsLetGo(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::aFoeWhoGetsAwayIsLetGo))
@@ -1327,7 +1329,7 @@ public final class HuntsmanFightGameTest
     }
 
     /** He hunts Rimefall's grown animals (and hostile mobs), never their calves or a hunter village's penned ones. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, timeoutTicks = WAIT + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, timeoutTicks = WAIT + 100)
     public static void heHuntsGrownAnimals(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::heHuntsGrownAnimals))
@@ -1377,7 +1379,7 @@ public final class HuntsmanFightGameTest
      * stuff"): with a zombie in plain sight 10 blocks off but off its ground (the test's world isn't Rimefall), it stays
      * calm and never goes for it; the same pair without a village (no patrol loop: a spawn egg's) spots it and goes for
      * it. In a batch of its own: a player of another test would start the fight. */
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = "dross_huntsman_ground", timeoutTicks = WAIT + 600)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = "dross_huntsman_ground", timeoutTicks = WAIT + 600)
     public static void aVillagePairHuntsOnlyOnItsGround(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::aVillagePairHuntsOnlyOnItsGround))
@@ -1446,7 +1448,7 @@ public final class HuntsmanFightGameTest
 
     /** His arrows from the saddle hit a target 12 blocks off, standing or sprinting across his line, in each of the four
      * directions (each with its own shot: ahead, left, right, behind; HuntProbeGameTest#shots, on a floor in the sky). */
-    @GameTest(template = Dross.MODID + ":" + ARENA, timeoutTicks = WAIT + 4000)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, timeoutTicks = WAIT + 4000)
     public static void saddleShotsHit(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, HuntsmanFightGameTest::saddleShotsHit))

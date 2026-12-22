@@ -8,14 +8,15 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless test (GameTest) of the elemental knights' own sounds ({@code tools/knights/sounds.py}): every event in the
@@ -23,7 +24,8 @@ import java.util.List;
  * are in the mod; every knight has its idle, grunt, hurt, death and step sounds, and every sound the fight plays
  * ({@link ElementalKnight#knightSound}) is one of them.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
 public final class KnightSoundsGameTest
 {
     /** The sounds {@link ElementalKnight}, {@link KnightAnchor} and {@link KnightFireball} play, by knight. */
@@ -44,7 +46,7 @@ public final class KnightSoundsGameTest
 
     private KnightSoundsGameTest() {}
 
-    @GameTest(template = Dross.MODID + ":" + ColossusGameTest.ARENA, batch = "dross_knight_sounds", timeoutTicks = 200)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = "dross_knight_sounds", timeoutTicks = 200)
     public static void everyKnightSoundIsInTheMod(GameTestHelper helper)
     {
         JsonObject sounds;
@@ -63,7 +65,7 @@ public final class KnightSoundsGameTest
         List<String> problems = new ArrayList<>();
         for (KnightSounds.Sound sound : KnightSounds.ALL)
         {
-            if (!ForgeRegistries.SOUND_EVENTS.containsKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, sound.event())))
+            if (!BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.fromNamespaceAndPath(Dross.MODID, sound.event())))
             {
                 problems.add(sound.event() + " isn't registered");
             }

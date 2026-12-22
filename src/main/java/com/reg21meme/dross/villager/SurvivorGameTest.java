@@ -43,12 +43,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.gametest.ForgeGameTestHooks;
-import net.minecraftforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
 import org.slf4j.Logger;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Headless tests (GameTests) for the hub's two survivors ({@link Survivor}). Run them with
@@ -81,8 +82,9 @@ import org.slf4j.Logger;
  * limit, which would end the test on the spot. So the step after each wait always runs, and it cleans up whether the
  * test passed or failed: the hub's chunk ticket, the test's mobs and its stand-in player.
  */
-@GameTestHolder(value = Dross.MODID, namespace = Dross.MODID)
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@GameTestHolder(Dross.MODID)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class SurvivorGameTest
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -155,7 +157,7 @@ public final class SurvivorGameTest
     // The real pair at the hub
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + 100)
     public static void realPairAtTheHub(GameTestHelper helper)
     {
         MinecraftServer server = helper.getLevel().getServer();
@@ -313,7 +315,7 @@ public final class SurvivorGameTest
     // Can't die
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + 40)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + 40)
     public static void cannotDie(GameTestHelper helper)
     {
         if (waitForArena(helper, SurvivorGameTest::cannotDie))
@@ -365,7 +367,7 @@ public final class SurvivorGameTest
     // Stays in its area
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + POP_BACK_TICKS + FALL_POP_BACK_TICKS + 40)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + POP_BACK_TICKS + FALL_POP_BACK_TICKS + 40)
     public static void staysInItsArea(GameTestHelper helper)
     {
         if (waitForArena(helper, SurvivorGameTest::staysInItsArea))
@@ -435,7 +437,7 @@ public final class SurvivorGameTest
     // Walks together
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + WALK_TOGETHER_TICKS + STAY_TOGETHER_TICKS + 100)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + WALK_TOGETHER_TICKS + STAY_TOGETHER_TICKS + 100)
     public static void walksTogether(GameTestHelper helper)
     {
         if (waitForArena(helper, SurvivorGameTest::walksTogether))
@@ -497,7 +499,7 @@ public final class SurvivorGameTest
     // Hostile mobs ignore them
     // ---------------------------------------------------------------------------------------------
 
-    @GameTest(template = Dross.MODID + ":" + ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + HOSTILE_WATCH_TICKS + 40)
+    @GameTest(templateNamespace = Dross.MODID, template = ARENA, batch = BATCH, timeoutTicks = LOAD_BACKSTOP_TICKS + HOSTILE_WATCH_TICKS + 40)
     public static void hostileMobsIgnoreThem(GameTestHelper helper)
     {
         if (waitForArena(helper, SurvivorGameTest::hostileMobsIgnoreThem))
@@ -777,7 +779,7 @@ public final class SurvivorGameTest
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event)
     {
-        if (!ForgeGameTestHooks.isGametestEnabled())
+        if (!GameTestHooks.isGametestEnabled())
         {
             return;
         }

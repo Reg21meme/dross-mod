@@ -8,12 +8,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Health tags (the user, December 19, 2026): {@code /dross health_tags on|off} shows that player alone, over the head of
@@ -24,7 +24,7 @@ import java.util.List;
  * (never a showcase one; the Wild Hunt's shared bar over the moose; none over the Lord of the Flock while his clones
  * are out).
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class BossHealthTags
 {
     /** The bosses within this many blocks get a tag. */
@@ -71,9 +71,9 @@ public final class BossHealthTags
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event)
+    public static void onPlayerTick(PlayerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
+        if (!(event.getEntity() instanceof ServerPlayer player)
                 || player.tickCount % SEND_EVERY != 0 || !isOn(player))
         {
             return;

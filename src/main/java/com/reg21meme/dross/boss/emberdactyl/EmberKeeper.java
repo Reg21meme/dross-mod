@@ -23,14 +23,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingFallEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.slf4j.Logger;
 
 import static com.reg21meme.dross.boss.emberdactyl.EmberTuning.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Brings each built volcano its egg and its Emberdactyl (the user's plan: it rests on its volcano guarding its egg), once a
@@ -46,7 +46,7 @@ import static com.reg21meme.dross.boss.emberdactyl.EmberTuning.*;
  *   <li>{@code BEATEN} (the young died): never again (the user's rule for every boss: no respawn).</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class EmberKeeper
 {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -81,7 +81,7 @@ public final class EmberKeeper
     }
 
     @SubscribeEvent
-    public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event)
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event)
     {
         LIVE_LEDGES.clear();
     }
@@ -94,8 +94,8 @@ public final class EmberKeeper
      * perches on its rim), and the ledge of every Emberdactyl about, in any dimension (an arena's volcano isn't saved
      * with the world's). LOWEST priority, so its DENY wins.
      */
-    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
-    public static void onSpawnPlacementCheck(net.minecraftforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck event)
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void onSpawnPlacementCheck(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck event)
     {
         MobSpawnType type = event.getSpawnType();
         if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION)
@@ -104,7 +104,7 @@ public final class EmberKeeper
         }
         if (onLedge(event.getLevel().getLevel(), event.getPos()))
         {
-            event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
         }
     }
 
@@ -174,13 +174,13 @@ public final class EmberKeeper
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase == TickEvent.Phase.END && event.getServer().getTickCount() % 20 == 0)
+        if (event.getServer().getTickCount() % 20 == 0)
         {
             EmberBoss.sweepBars();
         }
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % KEEPER_CHECK_TICKS != 0)
+        if (event.getServer().getTickCount() % KEEPER_CHECK_TICKS != 0)
         {
             return;
         }

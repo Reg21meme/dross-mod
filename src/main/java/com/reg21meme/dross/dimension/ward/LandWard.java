@@ -18,16 +18,16 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * THE LAND WARDS (QUEST_PLAN.md, "Locked lands"; server side). A land of the Dross the player's Oracle quest hasn't
@@ -45,7 +45,7 @@ import java.util.UUID;
  * particles hidden; the moment they step back into open land (or the land opens, or they leave the Dross, or switch
  * to creative) the ward's own effects are taken off again (only the ward's: {@link #isWardEffect}).</p>
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class LandWard
 {
     // ------------------------------------------------------------------ Tuning
@@ -120,9 +120,9 @@ public final class LandWard
     // ------------------------------------------------------------------ The check
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % CHECK_EVERY_TICKS != 0)
+        if (event.getServer().getTickCount() % CHECK_EVERY_TICKS != 0)
         {
             return;
         }

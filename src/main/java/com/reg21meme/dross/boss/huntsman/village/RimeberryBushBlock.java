@@ -37,7 +37,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.neoforge.common.CommonHooks;
 
 import java.util.function.Supplier;
 
@@ -167,11 +167,11 @@ public class RimeberryBushBlock extends BushBlock implements BonemealableBlock
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random)
     {
         if (state.getValue(AGE) < MAX_AGE && level.getRawBrightness(pos.above(), 0) >= GROW_LIGHT
-                && ForgeHooks.onCropsGrowPre(level, pos, state, random.nextInt(GROW_CHANCE) == 0))
+                && CommonHooks.canCropGrow(level, pos, state, random.nextInt(GROW_CHANCE) == 0))
         {
             if (this.grow(level, pos, state, null))
             {
-                ForgeHooks.onCropsGrowPost(level, pos, state);
+                CommonHooks.fireCropGrowPost(level, pos, state);
             }
         }
     }

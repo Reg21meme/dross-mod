@@ -13,10 +13,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * The Cinder Wastes' two regular mobs (CLAUDE.md step 16): their attributes, and where they may spawn by themselves.
@@ -36,7 +36,7 @@ import net.minecraftforge.fml.common.Mod;
  * The extra rules are for natural spawning only (a spawner skips the ground; spawn eggs and commands skip them all).
  * Runs on the mod event bus.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class CinderMobs
 {
     private CinderMobs() {}
@@ -49,12 +49,12 @@ public final class CinderMobs
     }
 
     @SubscribeEvent
-    public static void onSpawnPlacements(SpawnPlacementRegisterEvent event)
+    public static void onSpawnPlacements(RegisterSpawnPlacementsEvent event)
     {
         event.register(ModEntities.PALLBEARER.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                CinderMobs::checkPallbearerSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                CinderMobs::checkPallbearerSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.CINDER_HERMIT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                CinderMobs::checkHermitSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+                CinderMobs::checkHermitSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /** A Pallbearer: on dry ground, with room over it and no other Pallbearer near. */

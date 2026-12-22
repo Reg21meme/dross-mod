@@ -15,17 +15,17 @@ import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The scarecrow posts of the Lord of the Flock's Posts move (BOSS_PLAN.md, move 6): a column of stripped dark oak logs and a
@@ -34,7 +34,7 @@ import java.util.UUID;
  * out of the ground over {@link TricksterTuning#POST_RISE_TICKS} ticks and sink away again; one saved with its land
  * (the boss isn't there to take it away) doesn't come back, and every one is removed when the server stops.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class TricksterPosts
 {
     static final String TAG = "dross_trickster_post";
@@ -210,9 +210,9 @@ public final class TricksterPosts
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || TASKS.isEmpty() && LIVE.isEmpty())
+        if (TASKS.isEmpty() && LIVE.isEmpty())
         {
             return;
         }

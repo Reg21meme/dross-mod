@@ -12,12 +12,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * THE BARRIERS FALLING (server side; QUEST_PLAN.md, "The Oracle's spell"; the user, November 18, 2026: "when you first
@@ -33,7 +33,7 @@ import java.util.List;
  * happened in front of me instead of at the border next to me"); only with none that near does it fall as a straight
  * stretch across their view {@value #AHEAD} blocks ahead.
  */
-@Mod.EventBusSubscriber(modid = Dross.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Dross.MODID)
 public final class LandWardFalls
 {
     /** The players in the Dross are checked every this many ticks (once a second). */
@@ -55,9 +55,9 @@ public final class LandWardFalls
     private LandWardFalls() {}
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event)
+    public static void onServerTick(ServerTickEvent.Post event)
     {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % CHECK_EVERY_TICKS != 0)
+        if (event.getServer().getTickCount() % CHECK_EVERY_TICKS != 0)
         {
             return;
         }

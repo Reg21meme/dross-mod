@@ -6,6 +6,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.util.TriState;
 
 import java.util.function.Supplier;
 
@@ -40,7 +41,12 @@ public class HardyCropBlock extends CropBlock
         BlockState soil = level.getBlockState(below);
         if (state.getBlock() == this)
         {
-            return soil.canSustainPlant(level, below, Direction.UP, this);
+            // NeoForge: the soil may say yes or no for itself; otherwise the crop's own rule (farmland) decides
+            TriState soilDecision = soil.canSustainPlant(level, below, Direction.UP, state);
+            if (!soilDecision.isDefault())
+            {
+                return soilDecision.isTrue();
+            }
         }
         return this.mayPlaceOn(soil, level, below);
     }
