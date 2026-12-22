@@ -46,7 +46,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.GlowLichenBlock;
 import net.minecraft.world.level.block.HugeMushroomBlock;
@@ -819,16 +818,19 @@ public final class BiomeBlocksGameTest
         expectCrafting(helper, new Item[] {ModItems.SOULWICK.get()}, 1, Items.CYAN_DYE, 1);
         Item ash = ModItems.ASH.get();
         expectCrafting(helper, new Item[] {ash, ash, ash}, 3, ModItems.ASH_LAYER.get(), 6);
-        for (Item item : List.of(ModItems.EMBERWEED.get(), ModItems.GLOOMCAP.get(), ModItems.SPOREPOD.get(),
-                ModItems.BLIGHTCAP_BLOCK.get(), ModItems.ROTTING_BLIGHTCAP.get(), ModItems.BLIGHTCAP_STEM.get(),
-                ModItems.FROSTBLOOM.get(), ModItems.SCAR_ROOTS.get(), ModItems.SOULWICK.get(), ModItems.STORM_LICHEN.get(),
-                ModItems.CRAG_THISTLE.get()))
+        // in a composter at vanilla's chances for the matching vanilla plants (what the composter reads: NeoForge's
+        // compostables data map, data/neoforge/data_maps/item/compostables.json)
+        TerrainBlocksGameTest.expectCompost(helper, ModItems.EMBERWEED.get(), 0.3F);
+        for (Item item : List.of(ModItems.GLOOMCAP.get(), ModItems.SPOREPOD.get(), ModItems.FROSTBLOOM.get(),
+                ModItems.SCAR_ROOTS.get(), ModItems.SOULWICK.get(), ModItems.CRAG_THISTLE.get()))
         {
-            if (ComposterBlock.COMPOSTABLES.getFloat(item) <= 0.0F)
-            {
-                helper.fail(name(item) + " should go in a composter");
-            }
+            TerrainBlocksGameTest.expectCompost(helper, item, 0.65F);
         }
+        for (Item item : List.of(ModItems.BLIGHTCAP_BLOCK.get(), ModItems.ROTTING_BLIGHTCAP.get(), ModItems.BLIGHTCAP_STEM.get()))
+        {
+            TerrainBlocksGameTest.expectCompost(helper, item, 0.85F);
+        }
+        TerrainBlocksGameTest.expectCompost(helper, ModItems.STORM_LICHEN.get(), 0.5F);
         // flowers count as small flowers (bees, flower pots' kin, endermen)
         for (Block flower : List.of(ModBlocks.FROSTBLOOM.get(), ModBlocks.SOULWICK.get(), ModBlocks.CRAG_THISTLE.get()))
         {

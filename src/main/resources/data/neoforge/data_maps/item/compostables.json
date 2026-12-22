@@ -1,0 +1,24 @@
+{
+  "values": {
+    "dross:silverwood_leaves": {"chance": 0.3},
+    "dross:silverwood_sapling": {"chance": 0.3},
+    "dross:stormvine": {"chance": 0.5},
+    "dross:glimmer_fern": {"chance": 0.65},
+    "dross:wispbloom": {"chance": 0.65},
+    "dross:silvermoss": {"chance": 0.65},
+    "dross:emberweed": {"chance": 0.3},
+    "dross:gloomcap": {"chance": 0.65},
+    "dross:sporepod": {"chance": 0.65},
+    "dross:blightcap_block": {"chance": 0.85},
+    "dross:rotting_blightcap": {"chance": 0.85},
+    "dross:blightcap_stem": {"chance": 0.85},
+    "dross:frostbloom": {"chance": 0.65},
+    "dross:scar_roots": {"chance": 0.65},
+    "dross:soulwick": {"chance": 0.65},
+    "dross:storm_lichen": {"chance": 0.5},
+    "dross:crag_thistle": {"chance": 0.65},
+    "dross:frostroot": {"chance": 0.65},
+    "dross:snow_lichen": {"chance": 0.65},
+    "dross:rimeberries": {"chance": 0.3}
+  }
+}

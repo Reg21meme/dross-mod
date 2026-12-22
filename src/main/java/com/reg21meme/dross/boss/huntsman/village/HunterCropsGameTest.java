@@ -2,6 +2,7 @@ package com.reg21meme.dross.boss.huntsman.village;
 
 import net.minecraft.world.level.GameType;
 import com.reg21meme.dross.Dross;
+import com.reg21meme.dross.dimension.TerrainBlocksGameTest;
 import com.reg21meme.dross.boss.rimefall.Moose;
 import com.reg21meme.dross.boss.rimefall.Rimehorn;
 import com.reg21meme.dross.registry.ModBlocks;
@@ -154,6 +155,10 @@ public final class HunterCropsGameTest
             }
         }
         release(level, at);
+        // and they go in a composter (NeoForge's composter reads only its compostables data map)
+        TerrainBlocksGameTest.expectCompost(helper, ModItems.FROSTROOT.get(), HunterCrops.COMPOST_ROOT);
+        TerrainBlocksGameTest.expectCompost(helper, ModItems.SNOW_LICHEN.get(), HunterCrops.COMPOST_LICHEN);
+        TerrainBlocksGameTest.expectCompost(helper, ModItems.RIMEBERRIES.get(), HunterCrops.COMPOST_BERRIES);
         helper.succeed();
     }
 

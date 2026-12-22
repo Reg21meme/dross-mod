@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -49,13 +50,18 @@ public final class HuntsmanFightEvents
     }
 
     /**
-     * A marked arrow that really hurt (after shields, the hurt cooldown and armour; Forge's LivingHurtEvent saw it after
-     * the shield and the cooldown): the rain's target loses its knockback, an aimed one does its own thing.
+     * A marked arrow that got through a shield and the hurt cooldown: the rain's target loses its knockback, an aimed
+     * one does its own thing. Whatever armour, enchantments and Resistance then took off doesn't matter (as on Forge,
+     * whose LivingHurtEvent came before them; this event comes after them, so they're added back).
      */
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent.Pre event)
     {
-        if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && event.getNewDamage() > 0.0F)
+        DamageContainer hit = event.getContainer();
+        float pastShield = hit.getNewDamage() + hit.getReduction(DamageContainer.Reduction.ARMOR)
+                + hit.getReduction(DamageContainer.Reduction.ENCHANTMENTS)
+                + hit.getReduction(DamageContainer.Reduction.MOB_EFFECTS);
+        if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && pastShield > 0.0F)
         {
             if (arrow.getPersistentData().contains(HuntFight.RAIN_TAG))
             {                                        // (not when a shield took it)

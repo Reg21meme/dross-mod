@@ -1,16 +1,11 @@
 package com.reg21meme.dross.boss.huntsman.village;
 
-import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.registry.ModItems;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * Rimefall's crops, grown by the hunter villages (the user, October 20, 2026: "make it a custom plant for the biome ...
@@ -29,12 +24,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
  *       meat, as well as a berry [one]").</li>
  * </ul>
  * Textures: {@code tools/huntsman/crops.py}. Frostroot and Snow Lichen compost like a carrot, Rimeberries like sweet
- * berries.
+ * berries ({@code data/neoforge/data_maps/item/compostables.json}).
  */
-@EventBusSubscriber(modid = Dross.MODID)
 public final class HunterCrops
 {
-    /** How likely each raises a composter's level (vanilla's carrot is 0.65, sweet berries 0.3). */
+    /**
+     * How likely each raises a composter's level (vanilla's carrot is 0.65, sweet berries 0.3): what NeoForge's
+     * compostables data map, {@code data/neoforge/data_maps/item/compostables.json}, says for them (the composter reads
+     * only that; {@code HunterCropsGameTest} checks they agree).
+     */
     public static final float COMPOST_ROOT = 0.65F;
     public static final float COMPOST_LICHEN = 0.65F;
     public static final float COMPOST_BERRIES = 0.3F;
@@ -74,16 +72,5 @@ public final class HunterCrops
     {
         return new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(BASKET_STRENGTH)
                 .sound(SoundType.BAMBOO_WOOD));
-    }
-
-    @SubscribeEvent
-    public static void onCommonSetup(FMLCommonSetupEvent event)
-    {
-        event.enqueueWork(() ->
-        {
-            ComposterBlock.COMPOSTABLES.put(ModItems.FROSTROOT.get(), COMPOST_ROOT);
-            ComposterBlock.COMPOSTABLES.put(ModItems.SNOW_LICHEN.get(), COMPOST_LICHEN);
-            ComposterBlock.COMPOSTABLES.put(ModItems.RIMEBERRIES.get(), COMPOST_BERRIES);
-        });
     }
 }

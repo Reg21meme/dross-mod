@@ -4057,7 +4057,7 @@ Minor issues found during the early-game build. None block playing. Fix them whe
 - **A rat cave with few pipes, on one seed** (Dimension area, found November 5): in a full fresh run (seed
   5873622258956192267, the cave at -402, 35, 596) `SewersGameTest.ratCaveHasNestHoardAndDrains` failed with "21 copper
   pipe blocks and 2 waterfalls into drains" (30 copper blocks expected); the other runs that day passed. Cosmetic (fewer
-  pipes along its wall and roof). Not looked into yet. Again on November 19 (world `gt_icearrow_1119`: 18 copper blocks).
+  pipes along its wall and roof). Not looked into yet. Again on November 19 (world `gt_icearrow_1119`: 18 copper blocks) and on December 22 on NeoForge (world `gt_dec22a`: 17).
 - **A Rimehorn herd with no Rimehorns on some seeds** (Dimension area, found October 20): in one fresh GameTest world `RimefallLakeGameTest.rimehornHerdsAreThere` waited its full 10 minutes and found 0 Rimehorns at the nearest herd spot (-344, 280; chunk -22, 17), in a tiny Rimefall patch (16,896 blocks², 58 deep): perhaps no spot near it had Rimefall ground with room for them. Other seeds passed. Not looked into yet.
 - **The Cinder Wastes' regions a little too big on one seed** (Dimension area, found October 29): in one full fresh run
   `terrainfromthenoise` failed with "cinder_wastes's regions are 835 blocks across (area-weighted median; 400 to 800)";

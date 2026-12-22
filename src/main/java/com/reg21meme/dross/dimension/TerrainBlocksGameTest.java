@@ -758,15 +758,14 @@ public final class TerrainBlocksGameTest
         expectCrafting(helper, List.of(ModItems.SILVERWOOD_LOG.get(), ModItems.SILVERWOOD_LOG.get(), ModItems.SILVERWOOD_LOG.get(),
                 ModItems.SILVERWOOD_LOG.get()), 2, ModItems.SILVERWOOD_WOOD.get(), 3);
         expectCrafting(helper, List.of(ModItems.WISPBLOOM.get()), 1, Items.BLUE_DYE, 1);
-        // the plants go in a composter (TerrainSetup)
-        for (Item plant : List.of(ModItems.SILVERWOOD_LEAVES.get(), ModItems.SILVERWOOD_SAPLING.get(), ModItems.STORMVINE.get(),
-                ModItems.GLIMMER_FERN.get(), ModItems.WISPBLOOM.get()))
-        {
-            if (ComposterBlock.COMPOSTABLES.getFloat(plant) <= 0.0F)
-            {
-                helper.fail(name(plant) + " should go in a composter");
-            }
-        }
+        // the plants go in a composter, at vanilla's chances for the matching vanilla plants: NeoForge's composter reads
+        // only its compostables data map (data/neoforge/data_maps/item/compostables.json), so that's what's checked
+        expectCompost(helper, ModItems.SILVERWOOD_LEAVES.get(), 0.3F);
+        expectCompost(helper, ModItems.SILVERWOOD_SAPLING.get(), 0.3F);
+        expectCompost(helper, ModItems.STORMVINE.get(), 0.5F);
+        expectCompost(helper, ModItems.GLIMMER_FERN.get(), 0.65F);
+        expectCompost(helper, ModItems.WISPBLOOM.get(), 0.65F);
+        expectCompost(helper, ModItems.SILVERMOSS.get(), 0.65F);
         helper.succeed();
     }
 
@@ -834,6 +833,17 @@ public final class TerrainBlocksGameTest
     private static String name(Item item)
     {
         return item.getDescription().getString();
+    }
+
+    /** The item raises a composter's level at this chance (what the composter itself reads). */
+    public static void expectCompost(GameTestHelper helper, Item item, float chance)
+    {
+        float got = ComposterBlock.getValue(new ItemStack(item));
+        if (Math.abs(got - chance) > 1.0E-4F)
+        {
+            helper.fail(name(item) + " should go in a composter at a chance of " + chance + " ("
+                    + (got < 0.0F ? "it can't go in one" : "it's " + got) + ")");
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
