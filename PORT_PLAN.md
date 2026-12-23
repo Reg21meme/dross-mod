@@ -234,6 +234,9 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
         out from the seed didn't match the world's on that seed. The test's fault, fixed the same evening: a village read
         back from disk has shorter street boxes than freshly made (PLAN.md, "The trader's village worked out from the
         seed").
-    - A full run needs the memory back first (VS Code restarted, or Oracle's Java extension off: Red Hat's does the
-      same job).
+    - The evening's full run with Oracle's Java extension turned off (Red Hat's does the same job): world `gt_dec22d`,
+      387 tests in 11 minutes, 385 passed. The two failures: the known rat cave short of pipes (20) and the tree-shape
+      test, whose open arena had water from a neighbouring test's structure run in (the test fixed: it skips water and
+      lava). The run before it (`gt_dec22c`, the extension still on, cut short at 156 batches) had found one more test
+      fault, fixed: the Lord of the Flock field test's "far" spot can be another boss's home (a rat cave).
 - [ ] Later, when the user says: release as 0.6.0 for NeoForge 1.21.1.

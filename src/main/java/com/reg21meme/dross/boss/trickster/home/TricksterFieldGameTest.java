@@ -378,7 +378,23 @@ public final class TricksterFieldGameTest
     private static void checkProtected(Run run)
     {
         BlockPos inside = run.site.ground().above(2);
-        BlockPos outside = run.site.ground().offset(300, 0, 300);
+        // Far from the field, and in no other boss's home: a rat cave under Blightwood can be there (December 22, 2026:
+        // the spot 300, 300 off a field was in one), and its own protection isn't the field's.
+        BlockPos outside = null;
+        for (int[] off : new int[][] {{300, 300}, {-300, 300}, {300, -300}, {-300, -300}, {400, 0}, {-400, 0}, {0, 400}, {0, -400}})
+        {
+            BlockPos at = run.site.ground().offset(off[0], 0, off[1]);
+            if (BossGrounds.protectorAt(run.level, at) == null && !BossGrounds.isHub(run.level, at))
+            {
+                outside = at;
+                break;
+            }
+            LOGGER.info("[field test] {} is another boss's home ({}): not the spot to try", at.toShortString(), BossGrounds.protectorAt(run.level, at));
+        }
+        if (outside == null)
+        {
+            throw new GameTestAssertException("every spot 300 to 400 blocks from the field is another boss's home");
+        }
         run.player.setGameMode(GameType.SURVIVAL);
         try
         {
@@ -388,7 +404,7 @@ public final class TricksterFieldGameTest
             }
             if (BossGrounds.blocked(run.player, outside))
             {
-                throw new GameTestAssertException("a survival player may not break a block 400 blocks from the field");
+                throw new GameTestAssertException("a survival player may not break a block at " + outside.toShortString() + ", 300 to 400 blocks from the field");
             }
             if (BossGrounds.shapesFor(run.player, inside.getX(), inside.getZ(), 32.0D).isEmpty())
             {

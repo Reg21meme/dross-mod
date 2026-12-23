@@ -560,6 +560,12 @@ public final class TerrainBlocksGameTest
                         continue;
                     }
                     toClear.add(pos);
+                    if (state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)
+                    {
+                        // (no tree is made of it: water from a neighbouring test's structure can run in over the open
+                        // arena's edge, December 22, 2026)
+                        continue;
+                    }
                     if (state.is(BlockTags.LOGS) || state.getBlock() instanceof LeavesBlock)
                     {
                         scan.height = Math.max(scan.height, pos.getY() - origin.getY() + 1);

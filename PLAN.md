@@ -4054,11 +4054,12 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   at (the place and three more along the line from where you stand, `GotoBiome.Landing.find`): standing nearest such a
   patch you get "no safe spot was found there" instead of another patch. From the hub the nearest patch never holds a
   volcano. Seen as `GotoVolcanoGameTest` failures (two seeds), whose check now accepts it.
-- **A floating Rimefall tree on some seeds** (Dimension area, found October 18): in one fresh GameTest world the terrain check `featuresperbiome` failed with "rimefall site at -6688, 6192: 1 tree(s), fallen log(s), mushroom(s) or fungi hanging in the air, the first at -6659, 70, 6225"; the next fresh world passed (157 of 157), so it depends on the seed. Not looked into yet. Again on November 3 ("rimefall site at -6208, 6160: ... the first at -6245, 84, 6212") and November 20 (world `gt_full_perf_1120b`: "rimefall site at -6176, 6128: ... the first at -6200, 62, 6129").
+- **A floating Rimefall tree on some seeds** (Dimension area, found October 18): in one fresh GameTest world the terrain check `featuresperbiome` failed with "rimefall site at -6688, 6192: 1 tree(s), fallen log(s), mushroom(s) or fungi hanging in the air, the first at -6659, 70, 6225"; the next fresh world passed (157 of 157), so it depends on the seed. Not looked into yet. Again on November 3 ("rimefall site at -6208, 6160: ... the first at -6245, 84, 6212") and November 20 (world `gt_full_perf_1120b`: "rimefall site at -6176, 6128: ... the first at -6200, 62, 6129"). On December 22 on
+NeoForge, in Blightwood (world `gt_dec22c`: "blightwood site at -5648, 5904: ... the first at -5650, 67, 5876").
 - **A rat cave with few pipes, on one seed** (Dimension area, found November 5): in a full fresh run (seed
   5873622258956192267, the cave at -402, 35, 596) `SewersGameTest.ratCaveHasNestHoardAndDrains` failed with "21 copper
   pipe blocks and 2 waterfalls into drains" (30 copper blocks expected); the other runs that day passed. Cosmetic (fewer
-  pipes along its wall and roof). Not looked into yet. Again on November 19 (world `gt_icearrow_1119`: 18 copper blocks) and on December 22 on NeoForge (world `gt_dec22a`: 17).
+  pipes along its wall and roof). Not looked into yet. Again on November 19 (world `gt_icearrow_1119`: 18 copper blocks) and on December 22 on NeoForge (world `gt_dec22a`: 17; world `gt_dec22d`: 20).
 - **A Rimehorn herd with no Rimehorns on some seeds** (Dimension area, found October 20): in one fresh GameTest world `RimefallLakeGameTest.rimehornHerdsAreThere` waited its full 10 minutes and found 0 Rimehorns at the nearest herd spot (-344, 280; chunk -22, 17), in a tiny Rimefall patch (16,896 blocks², 58 deep): perhaps no spot near it had Rimefall ground with room for them. Other seeds passed. Not looked into yet.
 - **The Cinder Wastes' regions a little too big on one seed** (Dimension area, found October 29): in one full fresh run
   `terrainfromthenoise` failed with "cinder_wastes's regions are 835 blocks across (area-weighted median; 400 to 800)";
@@ -4129,7 +4130,12 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   `HuntsmanFightGameTest.aFoeWhoGetsAwayIsLetGo` ("the arena's chunk 132, 0 hasn't finished loading after 120 s");
   the next run passed both. And in the next, quiet, run `RiftChapelGameTest.chapelIsMadeWithTheLand` gave up waiting for
   the chapel's land to unload after 360 s (6 of 12 chunks still loaded). Again in a quiet run the same day (world
-  `gt_merge_1120`, after main was merged in): 12 of 16 chunks still loaded after 360 s.
+  `gt_merge_1120`, after main was merged in): 12 of 16 chunks still loaded after 360 s. On December 22 (NeoForge,
+  world `gt_dec22c`) with the machine out of memory (VS Code's Oracle Java extension, `nbcode64`, at 8.7 GB and ten
+  cores): `CathedralSiegeGameTest.siegeHoldsThenBreaks` (81 of 169 chunks ticking after 360 s),
+  `GotoVolcanoGameTest.gotoVolcano` (not built and landed on within 600 s), an Emberdactyl's "its chunks never started
+  ticking" and two timings over their limits; with that extension off the next run (`gt_dec22d`, 387 tests in 11
+  minutes) passed them all.
 - **The trader's village worked out from the seed not quite the one the world made, on one seed** (Villager area, found
   December 22 on NeoForge; the test fixed the same day, the game was never wrong): in a full fresh run (world
   `gt_dec22b`, the machine out of memory) `RiftChapelGameTest.homeComesFromTheSeed` failed with "the village world
