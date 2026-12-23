@@ -230,9 +230,10 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
       of memory (0.2-0.6 GB free): tests took 3 to 50 times longer than in the morning.
       - `gt_dec22a`: 181 batches, 3 failures, all known.
       - `gt_dec22b` (on 6349fa40): 115 batches, 10 failures. Nine were tests waiting on far land (the seven Cinder mobs',
-        two Emberdactyl), one a dark igloo floor; all in PLAN.md's known bugs. One is new and worth a look: the trader's
-        village worked out from the seed didn't match the world's on that seed (PLAN.md, "The trader's village worked out
-        from the seed").
+        two Emberdactyl), one a dark igloo floor; all in PLAN.md's known bugs. One was new: the trader's village worked
+        out from the seed didn't match the world's on that seed. The test's fault, fixed the same evening: a village read
+        back from disk has shorter street boxes than freshly made (PLAN.md, "The trader's village worked out from the
+        seed").
     - A full run needs the memory back first (VS Code restarted, or Oracle's Java extension off: Red Hat's does the
       same job).
 - [ ] Later, when the user says: release as 0.6.0 for NeoForge 1.21.1.

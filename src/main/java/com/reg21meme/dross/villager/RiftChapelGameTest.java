@@ -275,11 +275,15 @@ public final class RiftChapelGameTest
         // (the plan keeps houses and streets apart; compare as sets of boxes)
         plannedBoxes.addAll(planned.houses());
         plannedBoxes.addAll(planned.streets());
-        boolean same = realBoxes.size() == plannedBoxes.size() && new java.util.HashSet<>(realBoxes).equals(new java.util.HashSet<>(plannedBoxes));
+        // Compared without their tops: as it lays a village out, world generation stretches a street's box up to hold the
+        // houses that may join it, but a village read back from disk measures each piece from its template again, so its
+        // streets lose that height (December 22, 2026: a world whose village had been saved and loaded again). The
+        // chapel's checks below read only where a piece stands, never how tall it is.
+        boolean same = realBoxes.size() == plannedBoxes.size() && footprints(realBoxes).equals(footprints(plannedBoxes));
         LOGGER.info("[chapel test] The village in chunk {}: world generation made {} pieces, the plan worked out {} ({} streets): {}", start,
                 realBoxes.size(), plannedBoxes.size(), planned.streets().size(), same ? "the same" : "NOT the same");
         expect(problems, same, "the village world generation made in chunk " + start + " has " + realBoxes.size() + " pieces, the plan's "
-                + plannedBoxes.size() + ", and their boxes differ");
+                + plannedBoxes.size() + ", and where they stand differs");
         // The chapel and its ring clear of every piece; the path through no house, ending on a street.
         BoundingBox foot = home.chapel().footprint();
         int keep = RiftChapelPiece.RING + TraderVillages.PIECE_MARGIN;
@@ -1117,6 +1121,12 @@ public final class RiftChapelGameTest
         {
             problems.add(problem);
         }
+    }
+
+    /** Where each box stands and its bottom, without its top (see {@code checkVillage}), sorted to compare as a whole. */
+    private static List<String> footprints(List<BoundingBox> boxes)
+    {
+        return boxes.stream().map(b -> b.minX() + "," + b.minY() + "," + b.minZ() + ".." + b.maxX() + "," + b.maxZ()).sorted().toList();
     }
 
     private static void fail(List<String> problems)

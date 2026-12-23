@@ -4131,14 +4131,17 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   the chapel's land to unload after 360 s (6 of 12 chunks still loaded). Again in a quiet run the same day (world
   `gt_merge_1120`, after main was merged in): 12 of 16 chunks still loaded after 360 s.
 - **The trader's village worked out from the seed not quite the one the world made, on one seed** (Villager area, found
-  December 22 on NeoForge): in a full fresh run (world `gt_dec22b`, the machine out of memory)
-  `RiftChapelGameTest.homeComesFromTheSeed` failed with "the village world generation made in chunk [23, 16] has 106
-  pieces, the plan's 106, and their boxes differ" (a `village_plains`; the same home worked out again on another
-  thread, so the plan itself is steady). Both of the morning's runs (other seeds) had "the same". The plan calls
-  Minecraft's own `Structure.generate` with the world's generator, noise and templates, and nothing in the mod edits a
-  village's pieces, so which pieces differ (and why) is still to be found: a one-off check that lists them, run on that
-  world, comes next. If the plan is off, the chapel or its path could clip a house in such a world. Not yet seen in the
-  game.
+  December 22 on NeoForge; the test fixed the same day, the game was never wrong): in a full fresh run (world
+  `gt_dec22b`, the machine out of memory) `RiftChapelGameTest.homeComesFromTheSeed` failed with "the village world
+  generation made in chunk [23, 16] has 106 pieces, the plan's 106, and their boxes differ" (a `village_plains`; the
+  same home worked out again on another thread, so the plan itself is steady). Both of the morning's runs (other seeds)
+  had "the same". A one-off check run on that world found it: the plan and the world agree on every piece but 29
+  streets, and those only in their tops (the world's 2 blocks tall, the plan's 6 to 14). As it lays a village out,
+  Minecraft stretches a street's box up to hold the houses that may join it (`JigsawPlacement`'s "expansion hack"), so
+  freshly made the world's streets are as tall as the plan's; but a village read back from disk measures each piece
+  from its template again (`PoolElementStructurePiece`'s loading), and its streets lose that height. In that slow run
+  the village's chunk had been saved and loaded again before the test looked. The test now compares where the pieces
+  stand and their bottoms, not their tops (the chapel's checks never read a piece's height).
 - **A village room read dark once** (Boss area, found October 24): in one full fresh GameTest run
   `HunterVillageShowcaseGameTest.villagesStandAndNeverMelt` failed with "sunken_warren_02: the room floor at -40689, 198,
   36958 has block light 0" (230 of 231 passed); the same templates passed in four other runs, so the light engine
