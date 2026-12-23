@@ -212,5 +212,27 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
 
 ### 2c. Into `main`
 - [x] Merge `port-1.21.1` into `main` (December 22, 2026, locally; push on the user's word).
-- [ ] The user plays it.
+- [ ] The user plays it. First look (December 22, 2026, branch `playtest-dec22`):
+  - **17 blocks purple and black** (the glowing ones: vents, Emberweed, Frostbloom, Stormite Ore, the scarred
+    netherrack...): their models still said `"forge_data"`, and NeoForge refuses a whole model for it. Now
+    `"neoforge_data"`, from `tools/terrain/block_data.py` and `tools/port/data_1_21.py`.
+  - **The Dross creative tab lagged**: each Lord of the Flock trophy drew every design's boxes (about 15,700 a slot)
+    every frame. In inventory slots they're now pictures (`tools/trickster/trophy_icons.py`), 3D everywhere else. The
+    other bosses' trophies draw only their own design (a few hundred boxes).
+  - The Harvest's scythe is his real one (the user: "needs way more detail").
+  - Found by reading the code after: **no Dross plant went in a composter** (NeoForge reads only the
+    `neoforge:compostables` data map): moved there, and the tests now ask the composter. The Huntsman's rain and aimed
+    arrows count a hit past a shield, whatever armour took off (as on Forge).
+  - Checked in the background while the user was away (no game window):
+    - The jar on a real NeoForge server, a new seed (77031953): ALL GOOD.
+    - Every registered thing has its English name.
+    - Two full GameTest runs, both cut short. VS Code's Java helper (`nbcode64`) grew to 10.7 GB and the machine ran out
+      of memory (0.2-0.6 GB free): tests took 3 to 50 times longer than in the morning.
+      - `gt_dec22a`: 181 batches, 3 failures, all known.
+      - `gt_dec22b` (on 6349fa40): 115 batches, 10 failures. Nine were tests waiting on far land (the seven Cinder mobs',
+        two Emberdactyl), one a dark igloo floor; all in PLAN.md's known bugs. One is new and worth a look: the trader's
+        village worked out from the seed didn't match the world's on that seed (PLAN.md, "The trader's village worked out
+        from the seed").
+    - A full run needs the memory back first (VS Code restarted, or Oracle's Java extension off: Red Hat's does the
+      same job).
 - [ ] Later, when the user says: release as 0.6.0 for NeoForge 1.21.1.

@@ -4033,7 +4033,8 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   far below the floor. Seed-dependent; not looked into yet.
 - **The portal site's spot over its time limit once** (World site, found December 16): in a full fresh run (world
   `gt_r2_anim1`) `PortalSiteGameTest.spotComesFromTheSeed` failed with "working it out again took 6550 ms (6000 at
-  most)": a timing check on a busy machine; nothing in `world/` had changed.
+  most)": a timing check on a busy machine; nothing in `world/` had changed. Again on December 22 on NeoForge (world
+  `gt_dec22a`: 8881 ms), with the machine out of memory (see the Cinder mobs' entry).
 - **The portal site 4,711 blocks out on one seed** (World site, found November 18): in a full fresh run (world
   `gt_1118c`) `PortalSiteGameTest.spotComesFromTheSeed` failed with "the spot is 4711 blocks from the world spawn" (the
   test wants 3,500-4,500; one of the relaxed rungs allows 3,000-5,000). Seed-dependent; not looked into yet.
@@ -4117,6 +4118,11 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   all seven of `CinderMobsGameTest`'s tests failed with "its chunks never started ticking" (3 minutes, the server
   "Can't keep up"); the next run passed them. A slow run. Again on November 20 (world `gt_full_perf_1120b`), four of
   them, with no other test server running: so not only load. Their land is far out (about -9,000, 9,200).
+  On December 22 on NeoForge the Emberdactyl's tests on far land failed the same way, one a run
+  (`EmberFightGameTest.diveLandsBesideATree` in `gt_dec22a`, `volcanoRemembersItsOwn` in `gt_dec22b`; both had passed
+  in 15 s that morning): VS Code's Java helper (`nbcode64`) held 9.8 GB and about 16 of the 22 cores, 0.2 GB of memory
+  free, and the server sat idle waiting on land (made on one "worldgen" thread). Check free memory before suspecting
+  the mod.
 - **Tests waiting on land once timed out while another test server ran** (found November 20): in a full run (world
   `gt_full_perf_1120`) with the other folder's test server going at the same time,
   `RimefallAnimalsGameTest.pondSkatersNeedABigPond` ("the land round the ponds hasn't finished loading") and
@@ -4124,6 +4130,15 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   the next run passed both. And in the next, quiet, run `RiftChapelGameTest.chapelIsMadeWithTheLand` gave up waiting for
   the chapel's land to unload after 360 s (6 of 12 chunks still loaded). Again in a quiet run the same day (world
   `gt_merge_1120`, after main was merged in): 12 of 16 chunks still loaded after 360 s.
+- **The trader's village worked out from the seed not quite the one the world made, on one seed** (Villager area, found
+  December 22 on NeoForge): in a full fresh run (world `gt_dec22b`, the machine out of memory)
+  `RiftChapelGameTest.homeComesFromTheSeed` failed with "the village world generation made in chunk [23, 16] has 106
+  pieces, the plan's 106, and their boxes differ" (a `village_plains`; the same home worked out again on another
+  thread, so the plan itself is steady). Both of the morning's runs (other seeds) had "the same". The plan calls
+  Minecraft's own `Structure.generate` with the world's generator, noise and templates, and nothing in the mod edits a
+  village's pieces, so which pieces differ (and why) is still to be found: a one-off check that lists them, run on that
+  world, comes next. If the plan is off, the chapel or its path could clip a house in such a world. Not yet seen in the
+  game.
 - **A village room read dark once** (Boss area, found October 24): in one full fresh GameTest run
   `HunterVillageShowcaseGameTest.villagesStandAndNeverMelt` failed with "sunken_warren_02: the room floor at -40689, 198,
   36958 has block light 0" (230 of 231 passed); the same templates passed in four other runs, so the light engine
@@ -4136,7 +4151,8 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   Again on November 20 (`gt_full_perf_1120`): "sunken_warren_06: the room floor at -39417, 198, 36949 has block light 0".
   Again on November 20 (`gt_merge_1120b`): "sunken_warren_04: the room floor at -40018, 198, 37054 has block light 0", and
   in the same run the igloo showcase's test (`HunterIglooShowcaseGameTest.igloosStandAndNeverMelt`): "storage_igloo: its
-  floor at -46076, 201, 40955 has block light 0". The same light engine catching up late.
+  floor at -46076, 201, 40955 has block light 0". The same light engine catching up late. Again on December 22 on
+  NeoForge, out of memory (`gt_dec22b`): "sunken_warren_03: the room floor at -40327, 198, 36947 has block light 0".
 - **The hub's layout over its time limit once** (Portal area, found November 20): in a full fresh run (world
   `gt_merge_1120b`) `DrossHubGameTest.nothingHappensAtWorldStart` failed with "working out the layout took 1233.3084 ms
   (1000 at most)". Nothing in `portal/` had changed since November 7; the laptop was busy at world start (the biome
