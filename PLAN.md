@@ -3469,6 +3469,12 @@ Run the agents **one at a time** (never in parallel). They add to the same share
 
 ## Verify over time
 Built and passing the headless check, but not yet tested in-game. Check these during future play tests and remove each line once confirmed.
+- **The trophies as baked block models** (December 26, 2026, the lag fix; `PORT_PLAN.md`, the play test's list;
+  `/dross showcase trophies colossus|ratking|huntsman|emberdactyl|trickster` and the creative tab): every design of the
+  five bosses looks as it did (pose, colours, its glows lit in the dark, the Huntsman's ice see-through, the
+  Lord of the Flock's lantern glass), facing each of the four ways it's placed; the Colossus's lava still runs down its
+  streams; in the hand, dropped and in an item frame it's 3D, in a slot a picture; 20 placed together cost no frames;
+  breaking one shows its old crumbs (green terracotta, blackstone, snow, basalt, hay).
 - **The Lord of the Flock's round 4** (December 18, 2026; `/dross boss arena trickster`, survival): hanging asleep
   his eyes, claw, lantern, bombs and scythe edge are a dull hay beige, lighting up green as he wakes; in the Field and
   the Posts his crows circle over your head (none on him or a clone) and fly to him once you hit him or it ends; hit a

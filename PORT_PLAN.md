@@ -217,8 +217,9 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
     netherrack...): their models still said `"forge_data"`, and NeoForge refuses a whole model for it. Now
     `"neoforge_data"`, from `tools/terrain/block_data.py` and `tools/port/data_1_21.py`.
   - **The Dross creative tab lagged**: each Lord of the Flock trophy drew every design's boxes (about 15,700 a slot)
-    every frame. In inventory slots they're now pictures (`tools/trickster/trophy_icons.py`), 3D everywhere else. The
-    other bosses' trophies draw only their own design (a few hundred boxes).
+    every frame. In inventory slots they're now pictures (first `tools/trickster/trophy_icons.py`, since December 26
+    `tools/trophies/bake.py`), 3D everywhere else. The other bosses' trophies draw only their own design (a few
+    hundred boxes).
   - The Harvest's scythe is his real one (the user: "needs way more detail").
   - Found by reading the code after: **no Dross plant went in a composter** (NeoForge reads only the
     `neoforge:compostables` data map): moved there, and the tests now ask the composter. The Huntsman's rain and aimed
@@ -239,4 +240,20 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
       test, whose open arena had water from a neighbouring test's structure run in (the test fixed: it skips water and
       lava). The run before it (`gt_dec22c`, the extension still on, cut short at 156 batches) had found one more test
       fault, fixed: the Lord of the Flock field test's "far" spot can be another boss's home (a rat cave).
+  - **Trophies lagged when placed** (a CurseForge comment, December 26, 2026, on 0.5.0: "20 [Rat King] trophies
+    placed together are more intimidating than the king itself"). GeckoLib drew every trophy again every frame, and
+    whole again for each glowing layer: the Rat King's three times a frame, the Colossus's about eight (glow, cracks,
+    five lava passes). Now every trophy, all five bosses, is an ordinary block model: `tools/trophies/bake.py` bakes
+    each design's still pose (GeckoLib's own maths: bones, pivots, rotations, box and face UVs, inflation) into a mesh
+    (`assets/dross/trophy_mesh/<boss>/design_<n>.bin`) and one texture sheet a boss
+    (`textures/block/trophy/<boss>.png`, the Lord of the Flock's one a design), and the game's loader
+    `dross:trophy_mesh` (`boss/trophy/client/TrophyMeshLoader`, `TrophyMeshGeometry`, `TrophyBakedModel`) turns it into
+    the chunk's own quads: built once when the chunk is, then free every frame like any block. The glows are quads at
+    full brightness in the translucent pass. Only the Colossus's moving lava keeps a block entity, drawing just its
+    stream faces (`ColossusTrophyFlowRenderer`); the other four trophies have none any more. In the hand, on the
+    ground and in frames the same baked model; in a slot a picture of it (`textures/item/<boss>_trophy/`). The
+    GeckoLib sources (`geo/block|item/*_trophy*`, their animations and textures) stay in the project for the
+    generators and are left out of the jar. Each boss's trophy generator runs the baker at its end. Checked: every
+    design's bake drawn big against its preview, the Lord of the Flock's slot pictures against the GeckoLib-drawn
+    ones (the same to under 1 colour step in 255). The jar grew about 3 MB (28 MB).
 - [ ] Later, when the user says: release as 0.6.0 for NeoForge 1.21.1.

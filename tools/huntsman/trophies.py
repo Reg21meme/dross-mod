@@ -736,6 +736,10 @@ def main():
         write(built, models, spikes, models[SPIKES][1])
         write_java(built)
         write_lang(built)
+        # what the game draws: these GeckoLib files baked into block models, sheets and slot pictures
+        sys.path.insert(0, os.path.join(HERE, "..", "trophies"))
+        import bake
+        bake.main(['huntsman'])
     previews(built, models)
     print(f"Wrote the {len(built)} Huntsman trophies; previews in {PREVIEW}")
 

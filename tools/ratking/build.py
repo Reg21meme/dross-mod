@@ -449,7 +449,13 @@ def build_trophies(d, m, tex, animations=None, rig=None, previews_only=False, ca
     out = dict(geo=os.path.join(ASSETS, "geo"), anim=os.path.join(ASSETS, "animations", "block"), tex=TROPHY_TEX,
                preview=TROPHY_PREVIEWS, java=os.path.join(JAVA_DIR, "trophy", "RatKingTrophyModels.java"), lang=LANG,
                write=not previews_only)
-    return TR.build(d, m, tex, out, animations=animations, rig=rig)
+    built = TR.build(d, m, tex, out, animations=animations, rig=rig)
+    if not previews_only:
+        # what the game draws: these GeckoLib files baked into block models, sheets and slot pictures
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trophies"))
+        import bake
+        bake.main(['rat_king'])
+    return built
 
 
 def trophies_only(previews_only=False, candidates=False):

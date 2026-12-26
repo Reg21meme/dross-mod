@@ -12,7 +12,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animation.RawAnimation;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -36,7 +35,7 @@ import java.util.List;
  */
 public final class ColossusTrophies
 {
-    // ---------------------------------------------------------------- the lava streams (drawn by TrophyLayer)
+    // ---------------------------------------------------------------- the lava streams (drawn by ColossusTrophyFlowRenderer)
 
     /** Seconds a bright band of fresh lava takes to run down a trophy's streams, from the crater to the end. */
     public static final float FLOW_PERIOD_SECONDS = 7.0F;
@@ -128,29 +127,19 @@ public final class ColossusTrophies
             stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(ColossusTrophyBlock.DESIGN, this.number));
             return stack;
         }
-
-        /** Its held pose (GeckoLib animation). */
-        public RawAnimation animation()
-        {
-            return ANIMATIONS.get(this.number - 1);
-        }
     }
 
     /** Every design, in order (design 1 first). */
     public static final List<Design> DESIGNS;
-    private static final List<RawAnimation> ANIMATIONS;
 
     static
     {
         List<Design> designs = new ArrayList<>();
-        List<RawAnimation> animations = new ArrayList<>();
         for (TrophyModels.Model model : TrophyModels.ALL)
         {
             designs.add(new Design(model.number(), model));
-            animations.add(RawAnimation.begin().thenLoop(TrophyModels.ANIMATION_PREFIX + model.number()));
         }
         DESIGNS = List.copyOf(designs);
-        ANIMATIONS = List.copyOf(animations);
     }
 
     private ColossusTrophies()

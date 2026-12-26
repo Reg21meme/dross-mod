@@ -1,0 +1,8 @@
+{
+  "loader": "dross:trophy_mesh",
+  "mesh": "dross:trophy_mesh/huntsman/design_4.bin",
+  "textures": {
+    "sheet": "dross:block/trophy/huntsman",
+    "particle": "minecraft:block/snow"
+  }
+}

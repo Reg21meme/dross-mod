@@ -4,21 +4,14 @@ import com.reg21meme.dross.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * The block entity of a Cinder Colossus trophy: it only holds the figure's GeckoLib animation (its design's pose,
- * held). Everything else (design, facing) is in the block state, so it saves nothing of its own. Drawn by
- * {@code boss.trophy.client.TrophyBlockRenderer}.
+ * The block entity of a Cinder Colossus trophy: only there so the lava bands running down its streams can be drawn
+ * every frame ({@code boss.trophy.client.ColossusTrophyFlowRenderer}); the figure itself is its block model. Everything
+ * (design, facing) is in the block state, so it saves nothing of its own.
  */
-public class ColossusTrophyBlockEntity extends BlockEntity implements GeoBlockEntity
+public class ColossusTrophyBlockEntity extends BlockEntity
 {
-    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
-
     public ColossusTrophyBlockEntity(BlockPos pos, BlockState state)
     {
         super(ModBlockEntities.COLOSSUS_TROPHY.get(), pos, state);
@@ -29,18 +22,5 @@ public class ColossusTrophyBlockEntity extends BlockEntity implements GeoBlockEn
     {
         BlockState state = this.getBlockState();
         return state.hasProperty(ColossusTrophyBlock.DESIGN) ? state.getValue(ColossusTrophyBlock.DESIGN) : 1;
-    }
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers)
-    {
-        controllers.add(new AnimationController<>(this, "pose", 0,
-                state -> state.setAndContinue(ColossusTrophies.get(this.design()).animation())));
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache()
-    {
-        return this.animationCache;
     }
 }

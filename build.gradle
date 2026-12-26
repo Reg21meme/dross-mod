@@ -182,6 +182,16 @@ tasks.named('jar', Jar).configure {
     exclude 'assets/dross/geo/entity/fire/emberyounga*', 'assets/dross/textures/entity/fire/emberyounga*'
     exclude 'assets/dross/geo/entity/fire/mobhermit*', 'assets/dross/textures/entity/fire/mobhermit*'
     exclude 'assets/dross/geo/entity/fire/mobpallbearer*', 'assets/dross/textures/entity/fire/mobpallbearer*'
+
+    // The boss trophies' GeckoLib sources (December 26, 2026): the game draws each trophy from its baked block model
+    // (tools/trophies/bake.py writes trophy_mesh/, textures/block/trophy/ and the models), so the models, poses and
+    // whole textures the trophy generators write, which the baker reads, stay here. (The Colossus's own textures stay
+    // in: the boss wears them.)
+    exclude 'assets/dross/geo/block/*_trophy.geo.json', 'assets/dross/geo/block/trickster_trophy/**'
+    exclude 'assets/dross/geo/item/*_trophy.geo.json', 'assets/dross/animations/block/*_trophy.animation.json'
+    exclude 'assets/dross/textures/block/colossus_trophy/**', 'assets/dross/textures/block/rat_king_trophy/**'
+    exclude 'assets/dross/textures/block/huntsman_trophy/**', 'assets/dross/textures/block/emberdactyl_trophy/**'
+    exclude 'assets/dross/textures/block/trickster_trophy/**'
 }
 
 // Example configuration to allow publishing using the maven-publish plugin

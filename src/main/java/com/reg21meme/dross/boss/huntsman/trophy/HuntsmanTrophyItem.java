@@ -1,7 +1,6 @@
 package com.reg21meme.dross.boss.huntsman.trophy;
 
 import com.reg21meme.dross.DrossColors;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.BlockItem;
@@ -10,22 +9,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-import javax.annotation.Nullable;
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * The Huntsman trophy as an item ({@code dross:huntsman_trophy}): place it on the floor and the figure faces you. Its
- * design is in the item (the {@code BlockStateTag} vanilla uses for placed blocks), shown as a tooltip line. In the hand,
- * the inventory and on the ground it shows the 3D figure (GeckoLib, {@code HuntsmanTrophyItemRenderer}).
+ * design is in the item (the {@code BlockStateTag} vanilla uses for placed blocks), shown as a tooltip line.
+ * In the hand, on the ground and in item frames it shows the 3D figure (its block
+ * model, baked by {@code tools/trophies/bake.py}); in an inventory slot, a picture of it.
  * <ul>
  *   <li>Fireproof: a dropped trophy survives fire and lava, like netherite.</li>
  *   <li>A dropped trophy never despawns.</li>
@@ -33,10 +24,8 @@ import java.util.function.Consumer;
  * (When the fight's reward has to be dropped, it's also made unbreakable and kept for its player:
  * {@link HuntsmanTrophies#giveTo}.)
  */
-public class HuntsmanTrophyItem extends BlockItem implements GeoItem
+public class HuntsmanTrophyItem extends BlockItem
 {
-    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
-
     public HuntsmanTrophyItem(Block block)
     {
         super(block, new Item.Properties().fireResistant());
@@ -68,43 +57,5 @@ public class HuntsmanTrophyItem extends BlockItem implements GeoItem
         tooltip.add(Component.translatable(HuntsmanTrophies.TOOLTIP_KEY, design.number(), design.displayName())
                 .withStyle(DrossColors.HUNTSMAN_TROPHY_TOOLTIP));
         tooltip.add(Component.translatable(HuntsmanTrophies.HINT_KEY).withStyle(DrossColors.HUNTSMAN_TROPHY_HINT));
-    }
-
-    // ---------------------------------------------------------------- the 3D figure (GeckoLib)
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers)
-    {
-        controllers.add(new AnimationController<>(this, "pose", 0, state -> {
-            ItemStack stack = state.getData(DataTickets.ITEMSTACK);
-            int design = stack == null ? 1 : HuntsmanTrophies.designOf(stack);
-            return state.setAndContinue(HuntsmanTrophies.get(design).animation());
-        }));
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache()
-    {
-        return this.animationCache;
-    }
-
-    /** The client draws it with {@code HuntsmanTrophyItemRenderer} (only made on the client, the first time it's needed). */
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer)
-    {
-        consumer.accept(new IClientItemExtensions()
-        {
-            private BlockEntityWithoutLevelRenderer renderer;
-
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer()
-            {
-                if (this.renderer == null)
-                {
-                    this.renderer = new com.reg21meme.dross.boss.huntsman.trophy.client.HuntsmanTrophyItemRenderer();
-                }
-                return this.renderer;
-            }
-        });
     }
 }

@@ -1210,6 +1210,10 @@ def main(argv):
         print("  lang keys for en_us.json:")
         for k, v in lang_keys(built).items():
             print(f"    {json.dumps(k)}: {json.dumps(v)},")
+        # what the game draws: these GeckoLib files baked into block models, sheets and slot pictures
+        sys.path.insert(0, os.path.join(HERE, "..", "trophies"))
+        import bake
+        bake.main(['emberdactyl'])
     previews(built, models, only)
     print(f"Done: {len(built)} Emberdactyl trophies; previews in {PREVIEW}")
 

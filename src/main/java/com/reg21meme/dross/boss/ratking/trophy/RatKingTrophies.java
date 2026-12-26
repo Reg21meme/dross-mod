@@ -13,7 +13,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animation.RawAnimation;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -132,29 +131,19 @@ public final class RatKingTrophies
             stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(RatKingTrophyBlock.DESIGN, this.number));
             return stack;
         }
-
-        /** Its held pose (GeckoLib animation). */
-        public RawAnimation animation()
-        {
-            return ANIMATIONS.get(this.number - 1);
-        }
     }
 
     /** Every design, in order (design 1 first). */
     public static final List<Design> DESIGNS;
-    private static final List<RawAnimation> ANIMATIONS;
 
     static
     {
         List<Design> designs = new ArrayList<>();
-        List<RawAnimation> animations = new ArrayList<>();
         for (RatKingTrophyModels.Model model : RatKingTrophyModels.ALL)
         {
             designs.add(new Design(model.number(), model));
-            animations.add(RawAnimation.begin().thenLoop(RatKingTrophyModels.ANIMATION_PREFIX + model.number()));
         }
         DESIGNS = List.copyOf(designs);
-        ANIMATIONS = List.copyOf(animations);
     }
 
     private RatKingTrophies()

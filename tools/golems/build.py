@@ -169,7 +169,13 @@ def build_trophies(d, m, b, info, textures, animations=None, scratch=None):
     print(f"Trophies (from {d.NAME})")
     out = dict(geo=scratch or TROPHY_GEO_DIR, geo_split=scratch is None, anim=scratch or TROPHY_ANIM_DIR,
                tex=scratch or TROPHY_TEX_DIR, preview=scratch or PREVIEW_DIR, java=None if scratch else TROPHY_JAVA)
-    return trophies.build(d, m, b, info, textures, out, animations)
+    built = trophies.build(d, m, b, info, textures, out, animations)
+    if scratch is None:
+        # what the game draws: these GeckoLib files baked into block models, sheets and slot pictures
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trophies"))
+        import bake
+        bake.main(['colossus'])
+    return built
 
 
 def check(d, m, quiet=False):

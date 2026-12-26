@@ -5,7 +5,6 @@ import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.golem.ColossusGameTest;
 import com.reg21meme.dross.boss.huntsman.trophy.HuntsmanTrophies;
 import com.reg21meme.dross.boss.huntsman.trophy.HuntsmanTrophyBlock;
-import com.reg21meme.dross.boss.huntsman.trophy.HuntsmanTrophyBlockEntity;
 import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -26,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -123,9 +123,10 @@ public final class HuntsmanTrophyGameTest
                 helper.fail("click " + click + ": the trophy should still face " + facing + ", but it faces "
                         + state.getValue(HuntsmanTrophyBlock.FACING));
             }
-            if (!(helper.getBlockEntity(MIDDLE) instanceof HuntsmanTrophyBlockEntity trophy) || trophy.design() != expected)
+            if (state.getRenderShape() != RenderShape.MODEL)
             {
-                helper.fail("click " + click + ": the trophy's block entity should draw design " + expected);
+                helper.fail("click " + click + ": the trophy should be drawn as its block model (its baked figure), not "
+                        + state.getRenderShape());
             }
         }
         if (!seen.equals(List.of(2, 3, 4, 5, 1)))

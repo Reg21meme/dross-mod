@@ -17,15 +17,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -47,14 +44,14 @@ import javax.annotation.Nullable;
 /**
  * The Lord of the Flock trophy ({@code dross:trickster_trophy}): a 1x1x1 decorative block, a miniature scene of him in one
  * of five designs ({@link #DESIGN}, see {@link TricksterTrophies}). It stands on the floor, facing {@link #FACING}: the
- * player who placed it. Its figure is drawn by its block entity ({@link TricksterTrophyBlockEntity}, GeckoLib, a baked
- * still model): the solid parts cut out, his green glowing, his lantern's glass see-through.
+ * player who placed it. Its figure is its block model (the boss's own model in the design's
+ * pose, baked by {@code tools/trophies/bake.py}): the solid parts cut out, his green glowing, his lantern's glass see-through.
  * <p>
  * Right-clicking it (main hand) turns it to the next design: 1, 2 ... 5, then 1 again, still facing the same way
  * ({@link #use}). It never burns, explosions don't break it, any tool (or a bare hand) breaks it and it drops itself with
  * its design. If the block under it goes, it pops off as an item.
  */
-public class TricksterTrophyBlock extends BaseEntityBlock
+public class TricksterTrophyBlock extends Block
 {
     /** The way the figure faces. */
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -82,7 +79,7 @@ public class TricksterTrophyBlock extends BaseEntityBlock
     public static final MapCodec<TricksterTrophyBlock> CODEC = simpleCodec(properties -> new TricksterTrophyBlock());
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec()
+    protected MapCodec<? extends Block> codec()
     {
         return CODEC;
     }
@@ -195,14 +192,6 @@ public class TricksterTrophyBlock extends BaseEntityBlock
         return SHAPES[state.getValue(DESIGN) - 1][state.getValue(FACING).get2DDataValue()];
     }
 
-    /** Only its block entity draws it (the GeckoLib figure); the block has no model of its own. */
-    @Override
-    @SuppressWarnings("deprecation")
-    public RenderShape getRenderShape(BlockState state)
-    {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
-    }
-
     @Override
     @SuppressWarnings("deprecation")
     public boolean isPathfindable(BlockState state, PathComputationType type)
@@ -233,7 +222,7 @@ public class TricksterTrophyBlock extends BaseEntityBlock
 
     /**
      * A point in the block, as generated for a trophy facing north, for a trophy facing {@code facing}: turned about
-     * the block's middle the same way the renderer turns the figure (GeckoLib's GeoBlockRenderer.rotateBlock).
+     * the block's middle the same way its blockstate turns its model.
      */
     public static Vec3 turn(TricksterTrophyModels.Spot spot, Direction facing)
     {
@@ -251,12 +240,4 @@ public class TricksterTrophyBlock extends BaseEntityBlock
         return new Vec3(0.5D + x * cos + z * sin, spot.y(), 0.5D - x * sin + z * cos);
     }
 
-    // ---------------------------------------------------------------- its block entity
-
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
-    {
-        return new TricksterTrophyBlockEntity(pos, state);
-    }
 }

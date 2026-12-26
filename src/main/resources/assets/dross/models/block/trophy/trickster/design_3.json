@@ -1,0 +1,8 @@
+{
+  "loader": "dross:trophy_mesh",
+  "mesh": "dross:trophy_mesh/trickster/design_3.bin",
+  "textures": {
+    "sheet": "dross:block/trophy/trickster_3",
+    "particle": "minecraft:block/hay_block_side"
+  }
+}

@@ -1,5 +1,79 @@
 {
   "variants": {
-    "": { "model": "dross:block/huntsman_trophy" }
+    "design=1,facing=north": {
+      "model": "dross:block/trophy/huntsman/design_1"
+    },
+    "design=1,facing=east": {
+      "model": "dross:block/trophy/huntsman/design_1",
+      "y": 90
+    },
+    "design=1,facing=south": {
+      "model": "dross:block/trophy/huntsman/design_1",
+      "y": 180
+    },
+    "design=1,facing=west": {
+      "model": "dross:block/trophy/huntsman/design_1",
+      "y": 270
+    },
+    "design=2,facing=north": {
+      "model": "dross:block/trophy/huntsman/design_2"
+    },
+    "design=2,facing=east": {
+      "model": "dross:block/trophy/huntsman/design_2",
+      "y": 90
+    },
+    "design=2,facing=south": {
+      "model": "dross:block/trophy/huntsman/design_2",
+      "y": 180
+    },
+    "design=2,facing=west": {
+      "model": "dross:block/trophy/huntsman/design_2",
+      "y": 270
+    },
+    "design=3,facing=north": {
+      "model": "dross:block/trophy/huntsman/design_3"
+    },
+    "design=3,facing=east": {
+      "model": "dross:block/trophy/huntsman/design_3",
+      "y": 90
+    },
+    "design=3,facing=south": {
+      "model": "dross:block/trophy/huntsman/design_3",
+      "y": 180
+    },
+    "design=3,facing=west": {
+      "model": "dross:block/trophy/huntsman/design_3",
+      "y": 270
+    },
+    "design=4,facing=north": {
+      "model": "dross:block/trophy/huntsman/design_4"
+    },
+    "design=4,facing=east": {
+      "model": "dross:block/trophy/huntsman/design_4",
+      "y": 90
+    },
+    "design=4,facing=south": {
+      "model": "dross:block/trophy/huntsman/design_4",
+      "y": 180
+    },
+    "design=4,facing=west": {
+      "model": "dross:block/trophy/huntsman/design_4",
+      "y": 270
+    },
+    "design=5,facing=north": {
+      "model": "dross:block/trophy/huntsman/design_5"
+    },
+    "design=5,facing=east": {
+      "model": "dross:block/trophy/huntsman/design_5",
+      "y": 90
+    },
+    "design=5,facing=south": {
+      "model": "dross:block/trophy/huntsman/design_5",
+      "y": 180
+    },
+    "design=5,facing=west": {
+      "model": "dross:block/trophy/huntsman/design_5",
+      "y": 270
+    }
   }
 }

@@ -50,7 +50,8 @@ import javax.annotation.Nullable;
 /**
  * The Cinder Colossus trophy ({@code dross:colossus_trophy}): a 1x1x1 decorative block, a miniature of the boss in one
  * of five designs ({@link #DESIGN}, see {@link ColossusTrophies}). It stands on the floor, facing {@link #FACING}: the
- * player who placed it. Its figure is drawn by its block entity ({@link ColossusTrophyBlockEntity}, GeckoLib), with
+ * player who placed it. Its figure is its block model (the boss's own model in the design's
+ * pose, baked by {@code tools/trophies/bake.py}), with
  * glowing lava that keeps flowing down it; now and then lava drips off it (just particles: nothing catches fire).
  * <p>
  * Right-clicking it (with an empty hand or holding anything, main hand) turns it to the next design: 1, 2 ... 5, then
@@ -205,12 +206,15 @@ public class ColossusTrophyBlock extends BaseEntityBlock
         return SHAPES[state.getValue(DESIGN) - 1][state.getValue(FACING).get2DDataValue()];
     }
 
-    /** Only its block entity draws it (the GeckoLib figure); the block has no model of its own. */
+    /**
+     * Its figure is its block model (the baked trophy, drawn with the land); only the lava bands running down it are
+     * drawn by its block entity's renderer.
+     */
     @Override
     @SuppressWarnings("deprecation")
     public RenderShape getRenderShape(BlockState state)
     {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 
     @Override
@@ -276,7 +280,7 @@ public class ColossusTrophyBlock extends BaseEntityBlock
 
     /**
      * A point in the block, as generated for a trophy facing north, for a trophy facing {@code facing}: turned about
-     * the block's middle the same way the renderer turns the figure (GeckoLib's GeoBlockRenderer.rotateBlock).
+     * the block's middle the same way its blockstate turns its model.
      */
     public static Vec3 turn(TrophyModels.Spot spot, Direction facing)
     {

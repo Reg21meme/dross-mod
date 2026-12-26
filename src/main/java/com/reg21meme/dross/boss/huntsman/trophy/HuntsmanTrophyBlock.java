@@ -20,15 +20,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -50,7 +47,8 @@ import javax.annotation.Nullable;
 /**
  * The Huntsman trophy ({@code dross:huntsman_trophy}): a 1x1x1 decorative block, a miniature of the Wild Hunt in one of
  * five designs ({@link #DESIGN}, see {@link HuntsmanTrophies}). It stands on the floor, facing {@link #FACING}: the player
- * who placed it. Its figure is drawn by its block entity ({@link HuntsmanTrophyBlockEntity}, GeckoLib) as the boss is:
+ * who placed it. Its figure is its block model (the boss's own model in the design's
+ * pose, baked by {@code tools/trophies/bake.py}) as the boss is:
  * the solid parts, their eyes glowing, the clear ice blended over them. Now and then the Alpha Moose's breath frosts the
  * air, and in the Parting Shot a snowflake drifts up off the ice (just particles, client only).
  * <p>
@@ -61,7 +59,7 @@ import javax.annotation.Nullable;
  * (loot table {@code blocks/huntsman_trophy}, which copies the design onto the item). If the block under it goes, it
  * pops off as an item.
  */
-public class HuntsmanTrophyBlock extends BaseEntityBlock
+public class HuntsmanTrophyBlock extends Block
 {
     /** The way the figure faces. */
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -101,7 +99,7 @@ public class HuntsmanTrophyBlock extends BaseEntityBlock
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec()
+    protected MapCodec<? extends Block> codec()
     {
         return CODEC;
     }
@@ -203,14 +201,6 @@ public class HuntsmanTrophyBlock extends BaseEntityBlock
         return SHAPES[state.getValue(DESIGN) - 1][state.getValue(FACING).get2DDataValue()];
     }
 
-    /** Only its block entity draws it (the GeckoLib figure); the block has no model of its own. */
-    @Override
-    @SuppressWarnings("deprecation")
-    public RenderShape getRenderShape(BlockState state)
-    {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
-    }
-
     @Override
     @SuppressWarnings("deprecation")
     public boolean isPathfindable(BlockState state, PathComputationType type)
@@ -254,7 +244,7 @@ public class HuntsmanTrophyBlock extends BaseEntityBlock
 
     /**
      * A point in the block, as generated for a trophy facing north, for a trophy facing {@code facing}: turned about
-     * the block's middle the same way the renderer turns the figure (GeckoLib's GeoBlockRenderer.rotateBlock).
+     * the block's middle the same way its blockstate turns its model.
      */
     public static Vec3 turn(HuntsmanTrophyModels.Spot spot, Direction facing)
     {
@@ -272,12 +262,4 @@ public class HuntsmanTrophyBlock extends BaseEntityBlock
         return new Vec3(0.5D + x * cos + z * sin, spot.y(), 0.5D - x * sin + z * cos);
     }
 
-    // ---------------------------------------------------------------- its block entity
-
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
-    {
-        return new HuntsmanTrophyBlockEntity(pos, state);
-    }
 }

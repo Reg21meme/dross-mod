@@ -1,0 +1,8 @@
+{
+  "loader": "dross:trophy_mesh",
+  "mesh": "dross:trophy_mesh/rat_king/design_2.bin",
+  "textures": {
+    "sheet": "dross:block/trophy/rat_king",
+    "particle": "minecraft:block/green_terracotta"
+  }
+}

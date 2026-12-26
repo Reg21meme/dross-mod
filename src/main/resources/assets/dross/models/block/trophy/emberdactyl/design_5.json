@@ -1,0 +1,8 @@
+{
+  "loader": "dross:trophy_mesh",
+  "mesh": "dross:trophy_mesh/emberdactyl/design_5.bin",
+  "textures": {
+    "sheet": "dross:block/trophy/emberdactyl",
+    "particle": "minecraft:block/basalt_side"
+  }
+}
