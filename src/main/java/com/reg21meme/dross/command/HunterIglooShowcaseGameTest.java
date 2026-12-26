@@ -62,6 +62,10 @@ public final class HunterIglooShowcaseGameTest
     private static final int LIGHT_TICKS = 100;
     private static final int LIGHT_RETRY_TICKS = 200;
     private static final int LIGHT_RETRIES = 3;
+    /** ...and for at least this long by the clock (the village test's wait: the test server's ticks run fast). */
+    private static final long LIGHT_WAIT_MILLIS = 15000L;
+    /** Room for that in the timeout (ticks). */
+    private static final int LIGHT_SLACK_TICKS = 20000;
     private static final int ICE_MELTS_ABOVE = 10;
     private static final int GUARD_RETRY_TICKS = 20;
     private static final int GUARD_RETRIES = 30;
@@ -99,7 +103,8 @@ public final class HunterIglooShowcaseGameTest
     }
 
     @GameTest(templateNamespace = Dross.MODID, template = PortalSiteGameTest.EMPTY, batch = "dross_hunter_igloos_built",
-            timeoutTicks = LIGHT_TICKS + (LIGHT_RETRIES + 1) * LIGHT_RETRY_TICKS + GUARD_RETRIES * GUARD_RETRY_TICKS + 400)
+            timeoutTicks = LIGHT_TICKS + (LIGHT_RETRIES + 1) * LIGHT_RETRY_TICKS + GUARD_RETRIES * GUARD_RETRY_TICKS + 400
+                    + LIGHT_SLACK_TICKS)
     public static void igloosStandAndNeverMelt(GameTestHelper helper)
     {
         ServerLevel level = helper.getLevel().getServer().overworld();
@@ -135,7 +140,7 @@ public final class HunterIglooShowcaseGameTest
                 checked += check(level, plan, plot);
             }
             int blocks = checked;
-            whenLit(helper, level, plan, LIGHT_RETRIES, () -> whenGuardsIn(helper, level, GUARD_RETRIES, () ->
+            whenLit(helper, level, plan, LIGHT_RETRIES, System.nanoTime(), () -> whenGuardsIn(helper, level, GUARD_RETRIES, () ->
             {
                 int guards = 0;
                 int crops = 0;
@@ -155,10 +160,13 @@ public final class HunterIglooShowcaseGameTest
         });
     }
 
-    /** Runs {@code then} once every igloo's darkest floor cell reads lit, looking again {@code tries} more times if not. */
-    private static void whenLit(GameTestHelper helper, ServerLevel level, HunterIglooShowcase.Plan plan, int tries, Runnable then)
+    /** Runs {@code then} once every igloo's darkest floor cell reads lit, looking again {@code tries} more times if not,
+     * and for at least {@link #LIGHT_WAIT_MILLIS} after {@code since} (a {@link System#nanoTime}). */
+    private static void whenLit(GameTestHelper helper, ServerLevel level, HunterIglooShowcase.Plan plan, int tries, long since,
+                                Runnable then)
     {
         String dark = null;
+        List<BlockPos> floors = new ArrayList<>();
         for (HunterIglooShowcase.Plot plot : plan.plots())
         {
             if (plot.igloo() == null)
@@ -166,12 +174,12 @@ public final class HunterIglooShowcaseGameTest
                 continue;
             }
             BlockPos at = HunterIgloos.toWorld(plot.igloo().probe(), plot.ground(), plan.front(), plot.piece());
+            floors.add(at);
             int light = level.getBrightness(LightLayer.BLOCK, at);
-            if (light < 1)
+            if (light < 1 && dark == null)
             {
                 dark = plot.igloo().id() + ": its floor at " + at.toShortString() + " has block light " + light
                         + ": something could spawn there";
-                break;
             }
         }
         if (dark == null)
@@ -179,11 +187,15 @@ public final class HunterIglooShowcaseGameTest
             then.run();
             return;
         }
-        if (tries <= 0)
+        if (tries <= 0 && System.nanoTime() - since > LIGHT_WAIT_MILLIS * 1_000_000L)
         {
             throw new GameTestAssertException(dark);
         }
-        helper.runAfterDelay(LIGHT_RETRY_TICKS, () -> whenLit(helper, level, plan, tries - 1, then));
+        if (tries == LIGHT_RETRIES)
+        {
+            HunterVillageShowcaseGameTest.relight(level, floors);
+        }
+        helper.runAfterDelay(LIGHT_RETRY_TICKS, () -> whenLit(helper, level, plan, Math.max(0, tries - 1), since, then));
     }
 
     /** Runs {@code then} once every template's entities (the guards) are in, looking again {@code tries} more times. */

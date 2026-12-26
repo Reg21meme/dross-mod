@@ -4168,6 +4168,7 @@ NeoForge, in Blightwood (world `gt_dec22c`: "blightwood site at -5648, 5904: ...
   in the same run the igloo showcase's test (`HunterIglooShowcaseGameTest.igloosStandAndNeverMelt`): "storage_igloo: its
   floor at -46076, 201, 40955 has block light 0". The same light engine catching up late. Again on December 22 on
   NeoForge, out of memory (`gt_dec22b`): "sunken_warren_03: the room floor at -40327, 198, 36947 has block light 0".
+  Again on December 26 (`gt_dec26a`): "huntsman_village_10: the room floor at -38100, 198, 36956 has block light 0".
 - **The hub's layout over its time limit once** (Portal area, found November 20): in a full fresh run (world
   `gt_merge_1120b`) `DrossHubGameTest.nothingHappensAtWorldStart` failed with "working out the layout took 1233.3084 ms
   (1000 at most)". Nothing in `portal/` had changed since November 7; the laptop was busy at world start (the biome

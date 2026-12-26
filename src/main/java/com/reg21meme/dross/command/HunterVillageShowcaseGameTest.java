@@ -76,6 +76,8 @@ public final class HunterVillageShowcaseGameTest
      * thread at its own pace, and the test server can run its ticks several times faster than the game does (a room
      * once read light 0 for all three retries, about 4 seconds; the same room is lit on other runs). */
     private static final long LIGHT_WAIT_MILLIS = 15000L;
+    /** How far from a dark floor a light source is asked to light again ({@link #relight}): a lantern's reach. */
+    private static final int RELIGHT_REACH = 14;
     /** Room for the slow cases in the timeout (ticks: the waits above go by the clock as well as by ticks). */
     private static final int LIGHT_SLACK_TICKS = 20000;
     /** While a village's animals wait for their land, it's looked at again this often. */
@@ -240,6 +242,10 @@ public final class HunterVillageShowcaseGameTest
         {
             throw new GameTestAssertException(dark);
         }
+        if (tries == LIGHT_RETRIES)
+        {
+            relight(level, design.probes().stream().map(probe -> HunterVillages.toWorld(probe, ground, front, design)).toList());
+        }
         helper.runAfterDelay(LIGHT_RETRY_TICKS,
                 () -> whenLit(helper, level, design, ground, front, Math.max(0, tries - 1), since, then));
     }
@@ -376,6 +382,30 @@ public final class HunterVillageShowcaseGameTest
             }
         }
         return out;
+    }
+
+    /**
+     * Asks the light engine to look again at every light source within {@link #RELIGHT_REACH} blocks of each spot.
+     * These tests build into land that's already lit, block by block; once in a while a room still read dark after
+     * the clock wait (December 26, 2026: 15 s), as if a lamp's light had never been worked out. In the game a village
+     * is built with its land, which the game lights by finding every lamp in it, so this does what that does.
+     */
+    static void relight(ServerLevel level, List<BlockPos> spots)
+    {
+        var engine = level.getChunkSource().getLightEngine();
+        Set<BlockPos> done = new HashSet<>();
+        for (BlockPos spot : spots)
+        {
+            for (BlockPos pos : BlockPos.betweenClosed(spot.offset(-RELIGHT_REACH, -RELIGHT_REACH, -RELIGHT_REACH),
+                    spot.offset(RELIGHT_REACH, RELIGHT_REACH, RELIGHT_REACH)))
+            {
+                if (level.getBlockState(pos).getLightEmission(level, pos) > 0 && done.add(pos.immutable()))
+                {
+                    engine.checkBlock(pos);
+                }
+            }
+            engine.checkBlock(spot);
+        }
     }
 
     /**
