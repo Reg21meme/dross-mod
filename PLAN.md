@@ -4023,7 +4023,8 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   over diorite)": one column of stone a block too low in the staircase blend. Cosmetic. Not looked into yet. Again on
   November 19 (world `gt_knights_1119c`: 5 of 5172 columns, the first 11 out at 3582, -2948, 12 under the ground level y
   126). Again on November 19 (world `gt_icearrow_1119`), bigger: 125 of 5172 columns off round a site on packed ice (the
-  first at -1606, 4097, 7 out, y 76 against its ground y 67): a snowy site's blend, worth a look.
+  first at -1606, 4097, 7 out, y 76 against its ground y 67): a snowy site's blend, worth a look. Again on December 26
+  (world `gt_dec26c`: 2 of 5172, the first 7 out at -3858, 1323, y 58 against its ground y 67).
 - **The portal site's spot past 4,500 blocks, on one seed** (World site, found November 19): in a full fresh run (world
   `gt_knights_1119c`) `PortalSiteGameTest.spotComesFromTheSeed` failed with "the spot is 4667 blocks from the world
   spawn" (its rules want 3,500-4,500 unless relaxed). Not looked into yet. On November 22 (world `gt_grounds_1122`) the
@@ -4050,7 +4051,8 @@ Minor issues found during the early-game build. None block playing. Fix them whe
 - **The portal site's spot once had a beach beside it** (World site, found November 6): in a full fresh run
   `PortalSiteGameTest.spotComesFromTheSeed` failed with "1 places under it are an ocean, river, beach or swamp
   (minecraft:beach at -1744, -3075)"; seed-dependent, like the cathedral's blend column. Not looked into yet. Again on
-  November 9 ("4 places under it are ... (minecraft:beach at -2824, 2517)", the site relaxed to rule 1).
+  November 9 ("4 places under it are ... (minecraft:beach at -2824, 2517)", the site relaxed to rule 1). Again on
+  December 26 (world `gt_dec26c`: "minecraft:beach at -3827, 1283").
 - **The rat cave's grand entrance not found once** (Dimension area, found November 9): in a full fresh run (world
   `gt_knights_r2_1109`) `SewersGameTest.ratCaveHasNestHoardAndDrains` failed with "RatCaves.entrancesNear doesn't find
   the grand entrance at 250, 81, -1134 (it finds [])" (the cave itself was right: 40 x 40, its nest and hoard, 1
@@ -4062,6 +4064,8 @@ Minor issues found during the early-game build. None block playing. Fix them whe
   volcano. Seen as `GotoVolcanoGameTest` failures (two seeds), whose check now accepts it.
 - **A floating Rimefall tree on some seeds** (Dimension area, found October 18): in one fresh GameTest world the terrain check `featuresperbiome` failed with "rimefall site at -6688, 6192: 1 tree(s), fallen log(s), mushroom(s) or fungi hanging in the air, the first at -6659, 70, 6225"; the next fresh world passed (157 of 157), so it depends on the seed. Not looked into yet. Again on November 3 ("rimefall site at -6208, 6160: ... the first at -6245, 84, 6212") and November 20 (world `gt_full_perf_1120b`: "rimefall site at -6176, 6128: ... the first at -6200, 62, 6129"). On December 22 on
 NeoForge, in Blightwood (world `gt_dec22c`: "blightwood site at -5648, 5904: ... the first at -5650, 67, 5876").
+On December 26 in the Cinder Wastes (world `gt_dec26c`: "cinder_wastes site at -5952, 6896: ... the first at -5986, 84,
+6858").
 - **A rat cave with few pipes, on one seed** (Dimension area, found November 5): in a full fresh run (seed
   5873622258956192267, the cave at -402, 35, 596) `SewersGameTest.ratCaveHasNestHoardAndDrains` failed with "21 copper
   pipe blocks and 2 waterfalls into drains" (30 copper blocks expected); the other runs that day passed. Cosmetic (fewer
@@ -4172,7 +4176,15 @@ NeoForge, in Blightwood (world `gt_dec22c`: "blightwood site at -5648, 5904: ...
 - **The hub's layout over its time limit once** (Portal area, found November 20): in a full fresh run (world
   `gt_merge_1120b`) `DrossHubGameTest.nothingHappensAtWorldStart` failed with "working out the layout took 1233.3084 ms
   (1000 at most)". Nothing in `portal/` had changed since November 7; the laptop was busy at world start (the biome
-  map read alongside). The run before passed it.
+  map read alongside). The run before passed it. Again on December 26 (world `gt_dec26c`: 1467 ms), the laptop running
+  the tests about half as fast as on December 22.
+- **Two tests failed once each on December 26, not understood** (world `gt_dec26c`, 380 of 387 passed; nothing in their
+  areas had changed): `RatKingFightGameTest.movesFollowTheUsersTable`, "first phase MID: CHARGE should be picked 60%
+  of the time, but was 0.0%" (his charge never fit the mid target; the test now says why if it fails again: in sight,
+  clear run, cooldown, distance, height), and `FrostfolkGameTest.villageFolkKeepToTheirHome`, "the farmer should walk
+  back home (4.5 blocks off)" (it got halfway in the time). Not water: the saved world had water in the Rat King's
+  arena, but only after the test (the game takes a test's barrier walls down when it ends, and the caves' water at
+  y -60 runs in then). Both passed in every earlier run.
 - **The Huntsman's "a creative player isn't a foe" test once failed** (Boss area, found October 28): in one full fresh
   GameTest run `HuntsmanFightGameTest.aFoeInSightStartsTheHunt` failed with "a player in creative mode isn't a foe: they
   should stay calm, but they're WILD_HUNT" (239 of 241 passed); the next fresh run passed all 241. Probably a survival

@@ -78,8 +78,9 @@ public final class HunterVillageShowcaseGameTest
     private static final long LIGHT_WAIT_MILLIS = 15000L;
     /** How far from a dark floor a light source is asked to light again ({@link #relight}): a lantern's reach. */
     private static final int RELIGHT_REACH = 14;
-    /** Room for the slow cases in the timeout (ticks: the waits above go by the clock as well as by ticks). */
-    private static final int LIGHT_SLACK_TICKS = 20000;
+    /** Room for the slow cases in the timeout (ticks: the waits above go by the clock as well as by ticks). On a busy
+     * machine (December 26, 2026) each village took about 20 s and 3,000 ticks, and 20,000 ran out after 8 of 11. */
+    private static final int LIGHT_SLACK_TICKS = 60000;
     /** While a village's animals wait for their land, it's looked at again this often. */
     private static final int ANIMAL_POLL_TICKS = 20;
     /** Clear ice melts over this block light, a snow layer over the next (IceBlock, SnowLayerBlock). */

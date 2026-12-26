@@ -660,6 +660,13 @@ public final class RatKingFightGameTest
                         RatKingAttackGoal.Choice.RUN_IN, line.runIn()), (rage ? "Rage " : "first phase ") + band);
                 if (problem != null)
                 {
+                    // (December 26, 2026: once he never charged at the mid target: what his charge saw)
+                    problem += "; his charge at it: fits " + goal.fits(RatKingAttackGoal.Move.CHARGE, target) + ", cooldown "
+                            + goal.cooldownLeft(RatKingAttackGoal.Move.CHARGE) + ", in sight " + king.hasLineOfSight(target)
+                            + ", clear run " + goal.clearRun(target) + ", " + String.format("%.2f",
+                            RatKingAttackGoal.flatDistance(king.position(), target.position())) + " blocks, "
+                            + String.format("%.2f", target.getY() - king.getY()) + " up; he's at " + king.position()
+                            + ", it's at " + target.position();
                     break;
                 }
             }

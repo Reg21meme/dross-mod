@@ -448,9 +448,9 @@ public class RatKingAttackGoal extends Goal
     /**
      * True if the dash at the target is clear-ish: nothing solid and no liquid in the first
      * {@link RatKingTuning#CHARGE_CLEAR_SHARE} of the way (low steps are fine: he runs up them). A wall further on stops
-     * him then.
+     * him then. (Package-private for {@link RatKingFightGameTest}'s report.)
      */
-    private boolean clearRun(LivingEntity target)
+    boolean clearRun(LivingEntity target)
     {
         Vec3 dir = flat(target.position().subtract(this.king.position()));
         if (dir.lengthSqr() < 1.0E-4D)

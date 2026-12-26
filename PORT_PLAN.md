@@ -255,5 +255,15 @@ passes; **no version bump and no 0.6.0 release yet** (more is coming first). Pus
     GeckoLib sources (`geo/block|item/*_trophy*`, their animations and textures) stay in the project for the
     generators and are left out of the jar. Each boss's trophy generator runs the baker at its end. Checked: every
     design's bake drawn big against its preview, the Lord of the Flock's slot pictures against the GeckoLib-drawn
-    ones (the same to under 1 colour step in 255). The jar grew about 3 MB (28 MB).
+    ones (the same to under 1 colour step in 255). The jar grew about 3 MB (28 MB). Not yet seen in a game window.
+    Checked with no game window (December 26): the build, and two full GameTest runs in new worlds, the laptop about half
+    as fast as on December 22 (31 and 36 minutes):
+    - `gt_dec26a`: 383 of 387. One known flake (an igloo floor dark for a moment) and three tests that failed by luck,
+      fixed: the crow beside a player (something else hit the player), the crow's spawn on leaves (something in the way
+      30 blocks up), the Rimehorn pack (now in its own batch). The igloo light checks now ask the light engine again
+      over a dark floor and wait by the clock.
+    - `gt_dec26c`: 380 of 387, none about trophies. Three seed-bound and already in PLAN.md's known bugs (the
+      cathedral's spot touching a beach, 2 of its ground ring's columns, a tree in the air), the hub layout's timing
+      check, the village light test out of ticks (its ceiling raised: each village took 20 s), and two not understood
+      (PLAN.md, "Two tests failed once each on December 26").
 - [ ] Later, when the user says: release as 0.6.0 for NeoForge 1.21.1.
