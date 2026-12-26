@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
+import org.joml.Matrix4f;
 
 import java.util.Arrays;
 import java.util.List;
@@ -37,6 +38,13 @@ public final class ColossusTrophyFlowRenderer implements BlockEntityRenderer<Col
     private static final int LOWEST_STREAM_ALPHA = 191;
     /** The dissolve pass, on the block atlas (the streams' texels are in the trophy's sheet). */
     private static final RenderType STREAMS = RenderType.dragonExplosionAlpha(InventoryMenu.BLOCK_ATLAS);
+    /**
+     * The bands lie exactly on the block model's streams, drawn by another path (the land's mesh), so they're pulled a
+     * hair towards the eye, as vanilla does for its decals ({@code VIEW_OFFSET_Z_LAYERING}): a block entity's pose is
+     * the block's place from the eye, so scaling it about its origin is scaling about the eye. Else the two would fight
+     * over the same pixels and the bands flicker.
+     */
+    private static final Matrix4f TOWARDS_EYE = new Matrix4f().scaling(0.99975586F);
 
     private final float[] fronts = new float[ColossusTrophies.FLOW_BANDS];
 
@@ -62,13 +70,16 @@ public final class ColossusTrophyFlowRenderer implements BlockEntityRenderer<Col
         }
         Arrays.sort(this.fronts);
         VertexConsumer buffer = bufferSource.getBuffer(STREAMS);
+        poseStack.pushPose();
         PoseStack.Pose pose = poseStack.last();
+        pose.pose().mulLocal(TOWARDS_EYE);
         for (int i = this.fronts.length - 1; i >= 0; i--)
         {
             float front = this.fronts[i];
             draw(buffer, pose, baked.hot(), alphaFor(front));
             draw(buffer, pose, baked.cool(), alphaFor(front - ColossusTrophies.FLOW_BAND));
         }
+        poseStack.popPose();
     }
 
     /** One dissolve pass: every stream texel whose alpha is at least {@code alpha} (0 to 255). */
