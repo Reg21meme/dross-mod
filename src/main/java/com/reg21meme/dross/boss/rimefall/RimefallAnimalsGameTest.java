@@ -171,7 +171,9 @@ public final class RimefallAnimalsGameTest
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH, timeoutTicks = TIMEOUT)
+    // (its own batch: December 26, 2026, beside the batch's 17 other tests the hurt Rimehorn once had no target 30 ticks
+    // on; a neighbour's Rimehorns, players and alerts are within its 16 blocks)
+    @GameTest(templateNamespace = Dross.MODID, template = ColossusGameTest.ARENA, batch = BATCH + "_pack", timeoutTicks = TIMEOUT)
     public static void rimehornPackDefendsButNeverItsBreeder(GameTestHelper helper)
     {
         if (ColossusGameTest.waitForArena(helper, RimefallAnimalsGameTest::rimehornPackDefendsButNeverItsBreeder))
@@ -194,7 +196,9 @@ public final class RimefallAnimalsGameTest
             {
                 if (wild.getTarget() != player)
                 {
-                    throw new GameTestAssertException("the Rimehorn the player hurt should go for them, but its target is " + wild.getTarget());
+                    throw new GameTestAssertException("the Rimehorn the player hurt should go for them, but its target is " + wild.getTarget()
+                            + " (last hurt by " + wild.getLastHurtByMob() + " at its tick " + wild.getLastHurtByMobTimestamp()
+                            + ", now its tick " + wild.tickCount + ")");
                 }
                 if (wild2.getTarget() != player)
                 {

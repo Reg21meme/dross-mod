@@ -385,14 +385,25 @@ public final class PlagueCrowGameTest
             player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(TOUGH);
             player.setHealth(TOUGH);
             run.players.add(player);
+            // Watched every tick: the crow going for the player, or anything of the crow's hurting them. Not the
+            // player's health alone: on December 26, 2026 something else hit them for 2.5 (perhaps a stray arrow from
+            // a neighbouring test's Frostfolk: their arrows do 2.5) while the crow sat there wild, aiming at no one.
+            String[] crowWent = {null};
             helper.startSequence()
-                    .thenIdle(220)
+                    .thenExecuteFor(220, () -> {
+                        if (crowWent[0] == null && (crow.getTarget() == player || player.getLastHurtByMob() == crow))
+                        {
+                            crowWent[0] = "target " + crow.getTarget() + ", mode " + crow.mode() + ", the player hurt by "
+                                    + player.getLastHurtByMob() + ", health " + player.getHealth();
+                        }
+                    })
                     .thenExecute(run.step(() -> {
                         expect(crow.isAlive(), "the crow should still be alive");
+                        expect(crowWent[0] == null, "a wild crow should never go for a player who hasn't hurt it ("
+                                + crowWent[0] + ")");
                         expect(crow.getTarget() == null && crow.mode() == PlagueCrow.Mode.WILD,
                                 "a wild crow should never go for a player who hasn't hurt it (target "
                                 + crow.getTarget() + ", mode " + crow.mode() + ")");
-                        expect(player.getHealth() == TOUGH, "the player should be unhurt, but has " + player.getHealth());
                         crow.discard();
                     }))
                     .thenExecute(run.finish());
@@ -877,9 +888,11 @@ public final class PlagueCrowGameTest
                             BlockPos spot = spawnSpot(run, dross, biome, from);
                             expect(PlagueCrowSpawns.refusal(dross, spot) == null, DrossBiomes.name(biome) + ": the ground spot should be allowed");
                             // (up to 30 blocks up, still in the same biome: biomes are 3D, and near a border 30 up can
-                            // read as the next one's)
+                            // read as the next one's; and in the open: on December 26, 2026 one world's Cinder Wastes spot
+                            // had something in the way up there)
                             int up = 30;
-                            while (up > 3 && !dross.getBiome(spot.above(up)).is(biome))
+                            while (up > 3 && (!dross.getBiome(spot.above(up)).is(biome)
+                                    || !CrowPerchSearch.empty(dross, spot.above(up)) || !CrowPerchSearch.empty(dross, spot.above(up + 1))))
                             {
                                 up--;
                             }
