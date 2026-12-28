@@ -3,6 +3,8 @@ package com.reg21meme.dross.quest.oracle;
 import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.Dross;
 import com.reg21meme.dross.boss.BossGroundsMessage;
+import com.reg21meme.dross.quest.talk.TalkPageMessage;
+import com.reg21meme.dross.quest.talk.TalkReplyMessage;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +20,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * {@link OracleSyncMessage} (a player's quest markers, the Oracle's and the Dross Trader's, which locked lands are open
  * for them and which barriers they've seen fall), {@link OracleSpellMessage} (the Oracle casts his spell), {@link LandFallMessage} (a barrier falls) and the
  * boss area's {@link BossGroundsMessage} (the protected grounds near a player that they may not break) and
- * {@code BossHealthTagsMessage} (the Dross bosses' health near a player who turned on /dross health_tags).
+ * {@code BossHealthTagsMessage} (the Dross bosses' health near a player who turned on /dross health_tags). The talk
+ * screen's two go both ways: {@code quest.talk.TalkPageMessage} (an NPC talks to a player) to the client and
+ * {@code quest.talk.TalkReplyMessage} (the player answers) to the server.
  * Registered when NeoForge asks for the mod's messages (this class's own mod-bus subscriber); each is named
  * {@code dross:<message>} and the version below must match on both sides.
  */
@@ -28,7 +32,7 @@ public final class QuestNetwork
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Bump when a message's layout changes: client and server must match. */
-    private static final int PROTOCOL = 7;
+    private static final int PROTOCOL = 8;
 
     private static volatile boolean registered;
 
@@ -37,7 +41,7 @@ public final class QuestNetwork
     @SubscribeEvent
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event)
     {
-        // Every message goes from the server to players, and is handled on the client's main thread.
+        // Every message but the talk screen's answer goes from the server to players. All are handled on the main thread.
         PayloadRegistrar registrar = event.registrar(String.valueOf(PROTOCOL));
         registrar.playToClient(OracleSyncMessage.TYPE, OracleSyncMessage.STREAM_CODEC, OracleSyncMessage::handle);
         registrar.playToClient(OracleSpellMessage.TYPE, OracleSpellMessage.STREAM_CODEC, OracleSpellMessage::handle);
@@ -45,6 +49,8 @@ public final class QuestNetwork
         registrar.playToClient(BossGroundsMessage.TYPE, BossGroundsMessage.STREAM_CODEC, BossGroundsMessage::handle);
         registrar.playToClient(com.reg21meme.dross.boss.BossHealthTagsMessage.TYPE,
                 com.reg21meme.dross.boss.BossHealthTagsMessage.STREAM_CODEC, com.reg21meme.dross.boss.BossHealthTagsMessage::handle);
+        registrar.playToClient(TalkPageMessage.TYPE, TalkPageMessage.STREAM_CODEC, TalkPageMessage::handle);
+        registrar.playToServer(TalkReplyMessage.TYPE, TalkReplyMessage.STREAM_CODEC, TalkReplyMessage::handle);
         registered = true;
     }
 

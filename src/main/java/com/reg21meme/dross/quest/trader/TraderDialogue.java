@@ -52,6 +52,26 @@ public final class TraderDialogue
 
         /** He makes a Portal Orb in his hands: the puff and the sound (the quest area gives the orb itself). */
         void conjure();
+
+        /**
+         * The player answers his question ("Yes, of course."): in chat as the player, unless they clicked it on the talk
+         * screen, where it was the button they pressed.
+         */
+        default void answer(ServerPlayer player, Component line)
+        {
+            player.sendSystemMessage(Component.translatable("chat.type.text", player.getDisplayName(), line));
+        }
+    }
+
+    /** What this player's next right-click of him does (the talk screen's replies). */
+    public enum Next
+    {
+        /** More of his quest: "Continue". */
+        CONTINUE,
+        /** Your answer to his question ({@code answer}, "Yes, of course."). */
+        ANSWER,
+        /** Only a reminder or an old friend's line again: his questions instead. */
+        NONE
     }
 
     /** What a click did. */
@@ -78,6 +98,19 @@ public final class TraderDialogue
         };
     }
 
+    /** What this player's next right-click of him does. Server side only. */
+    public static Next next(ServerPlayer player)
+    {
+        TraderRecord record = TraderProgress.record(player);
+        return switch (record.state())
+        {
+            case OFFER -> record.line() < TraderProgress.OFFER_LINES ? Next.CONTINUE : Next.ANSWER;
+            case RUINS -> record.line() == 0 ? Next.CONTINUE : Next.NONE;
+            case READY -> Next.CONTINUE;
+            case ORB_GIVEN -> Next.NONE;
+        };
+    }
+
     /** Forgets the searches under way (the server is stopping). */
     public static void forgetSearches()
     {
@@ -96,8 +129,7 @@ public final class TraderDialogue
             return Result.TALKED;
         }
         // Your answer (your own line, as you in chat), his thanks and the golden apples: the quest is going.
-        player.sendSystemMessage(Component.translatable("chat.type.text", player.getDisplayName(),
-                Component.translatable("dross.trader.answer")));
+        speaker.answer(player, Component.translatable("dross.trader.answer"));
         speaker.say(Component.translatable("dross.trader.accepted.1"));
         TraderProgress.accept(player);
         return Result.TALKED;

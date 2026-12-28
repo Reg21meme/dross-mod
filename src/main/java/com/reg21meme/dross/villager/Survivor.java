@@ -1,7 +1,10 @@
 package com.reg21meme.dross.villager;
 
 import com.reg21meme.dross.quest.oracle.OracleDialogue;
+import com.reg21meme.dross.quest.oracle.OracleTalk;
 import com.reg21meme.dross.quest.oracle.SeekerDialogue;
+import com.reg21meme.dross.quest.talk.Talk;
+import com.reg21meme.dross.quest.talk.TalkingNpc;
 import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModEntities;
 import com.reg21meme.dross.registry.ModParticles;
@@ -82,7 +85,7 @@ import net.minecraft.world.phys.Vec3;
  * otherwise, has no partner, and takes the spot where it first appears as its rest spot, with an area of
  * {@value SurvivorGrounds#AREA_MARGIN} blocks round it.
  */
-public class Survivor extends PathfinderMob
+public class Survivor extends PathfinderMob implements TalkingNpc
 {
     private static final EntityDataAccessor<Byte> DATA_ROLE = SynchedEntityData.defineId(Survivor.class, EntityDataSerializers.BYTE);
 
@@ -642,8 +645,10 @@ public class Survivor extends PathfinderMob
 
     /**
      * Right-click (main hand only; sneaking falls through to vanilla, which does nothing here): it says its next line
-     * in chat, with its name as the speaker ({@code <Blind Oracle> ...}), only to that player, then stands still and
-     * looks at the player for a moment. There's never a trading screen.
+     * on the talk screen (quest/talk/Talk, the user's pick of December 27, 2026; {@link OracleTalk} builds the page),
+     * or, for a player whose game can't show it, in chat with its name as the speaker ({@code <Blind Oracle> ...}),
+     * only to that player; then it stands still and looks at the player for a moment (as long as the screen stays
+     * open). There's never a trading screen.
      * <ul>
      *   <li><b>The Blind Oracle</b> gives the quests (QUEST_PLAN.md, "Talking to the Oracle"): each click is his next
      *       quest line for that player, from the quest area ({@link OracleDialogue#talk}), which also does what that
@@ -681,10 +686,53 @@ public class Survivor extends PathfinderMob
         {
             line = this.nextLoreLine(player, role);
         }
-        player.sendSystemMessage(Component.translatable("chat.type.text", this.getDisplayName(), line));
+        if (Talk.canShow(player))
+        {
+            Talk.show(player, role == SurvivorRole.MENTOR
+                    ? OracleTalk.oracle(player, this.getId(), this.getDisplayName(), this.isCasting(), line)
+                    : OracleTalk.seeker(this.getId(), this.getDisplayName(), line));
+        }
+        else
+        {
+            player.sendSystemMessage(Component.translatable("chat.type.text", this.getDisplayName(), line));
+        }
         this.playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, this.getVoicePitch());
+        this.listen(player);
+    }
+
+    /** Stands still and looks at this player for a moment (the talk screen's "still open" keeps it going). */
+    private void listen(ServerPlayer player)
+    {
         this.listener = player;
         this.listenUntil = Math.max(this.listenUntil, this.tickCount + LISTEN_TICKS);
+    }
+
+    /**
+     * The player's answer on the talk screen: "Continue" is another right-click (the Oracle's next quest line; never
+     * while he casts his spell); while the screen is open it keeps listening; once it closes it may walk on.
+     */
+    @Override
+    public void talkReply(ServerPlayer player, String reply)
+    {
+        switch (reply)
+        {
+            case Talk.NEXT ->
+            {
+                if (this.getRole() == SurvivorRole.MENTOR && !this.isCasting())
+                {
+                    this.speakTo(player);
+                }
+            }
+            case Talk.LISTEN -> this.listen(player);
+            case Talk.BYE ->
+            {
+                if (this.listener == player && !this.isCasting())
+                {
+                    this.listener = null;
+                }
+            }
+            default -> {}
+        }
     }
 
     /** Its next lore line for this player ({@code dross.survivor.<role>.line.<n>}), in a cycle. */

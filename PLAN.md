@@ -3469,6 +3469,14 @@ Run the agents **one at a time** (never in parallel). They add to the same share
 
 ## Verify over time
 Built and passing the headless check, but not yet tested in-game. Check these during future play tests and remove each line once confirmed.
+- **The talk screen** (December 27, 2026, the user's pick, design 22 of `quest-previews/talk_screen/`; `quest/talk/`):
+  right-click the Blind Oracle or the Ragged Seeker at the hub (`/dross goto hub`) or the Dross Trader
+  (`/dross goto trader`): the panel slides up at the bottom of the screen (no chat lines, the HUD hidden), the lantern
+  lights, the name banner unrolls, the NPC's own face moves in its ring, the line types itself out (Space finishes it),
+  the replies sit in a column on the right (or keys 1-6); Continue gets his next line, a question is answered on the
+  spot, the Trader's "Let's trade." opens his shop, the Quests tab (or Q) shows the quest and its progress, the X,
+  Goodbye or Esc rolls it up and slides it away; walking more than 10 blocks off closes it; a GUI scale of 4 and a
+  small window still fit.
 - **The trophies as baked block models** (December 26, 2026, the lag fix; `PORT_PLAN.md`, the play test's list;
   `/dross showcase trophies colossus|ratking|huntsman|emberdactyl|trickster` and the creative tab): every design of the
   five bosses looks as it did (pose, colours, its glows lit in the dark, the Huntsman's ice see-through, the

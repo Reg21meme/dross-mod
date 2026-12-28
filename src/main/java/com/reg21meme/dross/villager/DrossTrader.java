@@ -4,8 +4,11 @@ import com.mojang.logging.LogUtils;
 import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.quest.DrossAdvancements;
 import com.reg21meme.dross.quest.DrossGuideBookItem;
+import com.reg21meme.dross.quest.talk.Talk;
+import com.reg21meme.dross.quest.talk.TalkingNpc;
 import com.reg21meme.dross.quest.trader.TraderDialogue;
 import com.reg21meme.dross.quest.trader.TraderProgress;
+import com.reg21meme.dross.quest.trader.TraderTalk;
 import com.reg21meme.dross.registry.ModItems;
 import com.reg21meme.dross.registry.ModParticles;
 import net.minecraft.core.BlockPos;
@@ -17,6 +20,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -83,7 +87,7 @@ import java.util.Optional;
  * <p>
  * Every trader wears the quest trader's skin, skin 2, The Archivist ({@link TraderSkins#QUEST_TRADER}).
  */
-public class DrossTrader extends AbstractVillager
+public class DrossTrader extends AbstractVillager implements TalkingNpc
 {
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -516,9 +520,11 @@ public class DrossTrader extends AbstractVillager
 
     /**
      * Right-click. Only the main hand counts, and sneaking falls through to vanilla. Server side: his quest's next line or
-     * two ({@link TraderDialogue}: his offer, the knight ruins, the Portal Orb, then his reminders; PRE_DROSS_PLAN.md).
-     * Once he's made this player an orb, his shop opens after his line if he has something for them (only the Dross
-     * Guide Book, for players who have "Enter the Dross"); the trading screen never opens before that.
+     * two ({@link TraderDialogue}: his offer, the knight ruins, the Portal Orb, then his reminders; PRE_DROSS_PLAN.md),
+     * on the talk screen (quest/talk/Talk; {@link TraderTalk} builds the page, the user's pick of December 27, 2026).
+     * Once he's made this player an orb, his shop has "Let's trade." on the screen if he has something for them (only
+     * the Dross Guide Book, for players who have "Enter the Dross"); the trading screen never opens before that. A
+     * player whose game can't show the talk screen hears him in chat, and his shop opens straight after his line.
      */
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand)
@@ -540,12 +546,27 @@ public class DrossTrader extends AbstractVillager
 
     private void talkTo(ServerPlayer player)
     {
+        boolean screen = Talk.canShow(player);
+        List<Component> said = new ArrayList<>();
+        boolean[] talking = {true};
         TraderDialogue.Result result = TraderDialogue.talk(player, new TraderDialogue.Speaker()
         {
             @Override
             public void say(Component line)
             {
-                DrossTrader.this.say(player, line);
+                if (!screen)
+                {
+                    DrossTrader.this.say(player, line);
+                }
+                else if (talking[0])
+                {
+                    said.add(line);
+                }
+                else
+                {
+                    // A line that came a moment later (the nearest ruin, worked out off the server thread).
+                    Talk.show(player, TraderTalk.page(player, DrossTrader.this.getId(), DrossTrader.this.getDisplayName(), line, false));
+                }
             }
 
             @Override
@@ -553,16 +574,77 @@ public class DrossTrader extends AbstractVillager
             {
                 DrossTrader.this.conjureOrb();
             }
-        });
-        this.playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, this.getVoicePitch());
-        if (result == TraderDialogue.Result.SHOP && TraderProgress.isShopOpen(player))
-        {
-            this.updateGuideBookOffer(player);
-            if (!this.getOffers().isEmpty())
+
+            @Override
+            public void answer(ServerPlayer who, Component line)
             {
-                this.setTradingPlayer(player);
-                this.openTradingScreen(player, this.getDisplayName(), 1);
+                if (!screen)
+                {
+                    TraderDialogue.Speaker.super.answer(who, line);
+                }
             }
+        });
+        talking[0] = false;
+        this.playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, this.getVoicePitch());
+        boolean shop = result == TraderDialogue.Result.SHOP && this.hasShopFor(player);
+        if (screen)
+        {
+            if (!said.isEmpty())
+            {
+                MutableComponent line = Component.empty().append(said.get(0));
+                for (int i = 1; i < said.size(); i++)
+                {
+                    line.append(" ").append(said.get(i));
+                }
+                Talk.show(player, TraderTalk.page(player, this.getId(), this.getDisplayName(), line, shop));
+            }
+            return;
+        }
+        if (shop)
+        {
+            this.openShop(player);
+        }
+    }
+
+    /** True if his shop is open to this player and has something for them (and fills it for them). */
+    private boolean hasShopFor(ServerPlayer player)
+    {
+        if (!TraderProgress.isShopOpen(player))
+        {
+            return false;
+        }
+        this.updateGuideBookOffer(player);
+        return !this.getOffers().isEmpty();
+    }
+
+    private void openShop(ServerPlayer player)
+    {
+        this.setTradingPlayer(player);
+        this.openTradingScreen(player, this.getDisplayName(), 1);
+    }
+
+    /**
+     * The player's answer on his talk screen: "Continue" (or "Yes, of course.") is another right-click; "Let's trade."
+     * opens his shop, if it has something for them.
+     */
+    @Override
+    public void talkReply(ServerPlayer player, String reply)
+    {
+        if (this.isTrading())
+        {
+            return;
+        }
+        switch (reply)
+        {
+            case Talk.NEXT -> this.talkTo(player);
+            case Talk.TRADE ->
+            {
+                if (this.hasShopFor(player))
+                {
+                    this.openShop(player);
+                }
+            }
+            default -> {}
         }
     }
 

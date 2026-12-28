@@ -33,6 +33,16 @@ public final class OracleDialogue
     private OracleDialogue() {}
 
     /**
+     * True if his next right-click carries his quest on (more of an offer, more thanks, or the next quest's offer after
+     * a hand-in), so the talk screen offers "Continue"; false if it would only repeat a reminder or an old friend's line.
+     */
+    public static boolean hasMore(ServerPlayer player)
+    {
+        OracleState state = OracleProgress.record(player).state();
+        return state == OracleState.AVAILABLE || state == OracleState.DONE;
+    }
+
+    /**
      * His next line for this player, and whatever that click does. Server side only.
      *
      * @return the line (without the speaker's name), or empty when he has no quest talk left for them

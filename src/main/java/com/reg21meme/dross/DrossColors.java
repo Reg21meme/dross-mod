@@ -123,6 +123,39 @@ public final class DrossColors {
     /** "Knight ruins cleared: 3 / 3. Go back to the Dross Trader." above the hotbar: the green of the "!" over him. */
     public static final int TRADER_DONE_TEXT = QUEST_MARKER_DONE;
 
+    // The talk screen (quest/talk/client/TalkScreen), the user's pick of 22 designs (December 27, 2026: No. 22, "Camp
+    // Frame · Rift Column", tools/talk_screen/): design 20's plank frame, banner and lantern in design 1's colours.
+
+    /** The talk screen's frame planks and its banner's edge (deep cobalt). */
+    public static final int TALK_PLANK = PALETTE_DEEP_COBALT;
+
+    /** The talk screen's box, behind the words, and the seams between its planks (blue-black). */
+    public static final int TALK_BOX = 0x050C22;
+
+    /** The talk screen's edges: the box's border, the frame's top, the tabs, the banner's cloth (electric blue). */
+    public static final int TALK_EDGE = PALETTE_MAIN;
+
+    /** The talk screen's outlines and the shadow under its words (almost black). */
+    public static final int TALK_OUTLINE = 0x02060F;
+
+    /** The talk screen's reply buttons, the face's background and an empty progress segment (dark cobalt). */
+    public static final int TALK_BUTTON = 0x0E1E58;
+
+    /** The talk screen's light blue: the typing cursor, the arrows, a quest's name, the face's glowing rim. */
+    public static final int TALK_HIGHLIGHT = PALETTE_HIGHLIGHT;
+
+    /** What the NPC says, and the title under its name (pale blue-white). */
+    public static final int TALK_TEXT = 0xDCE6FF;
+
+    /** A reply already asked (greyed blue), and the lantern's lit moonsilver. */
+    public static final int TALK_TEXT_ASKED = 0x9DB4F0;
+
+    /** The talk screen's white: names, replies, the X, the lantern's flame. */
+    public static final int TALK_WHITE = 0xFFFFFF;
+
+    /** The lantern's moonsilver in shadow. */
+    public static final int TALK_MOONSILVER_DARK = 0x5A6688;
+
     // ---------------------------------------------------------------- World site (world-builder)
 
     /**
