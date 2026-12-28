@@ -4194,6 +4194,15 @@ On December 26 in the Cinder Wastes (world `gt_dec26c`: "cinder_wastes site at -
   (1000 at most)". Nothing in `portal/` had changed since November 7; the laptop was busy at world start (the biome
   map read alongside). The run before passed it. Again on December 26 (world `gt_dec26c`: 1467 ms), the laptop running
   the tests about half as fast as on December 22.
+- **The raged warden and the Rat King's burrow, failed twice in a row** (Boss area, found December 27-28, 2026, on the
+  `talk-screen` branch): in two full fresh runs (worlds `gt_talk1`, `gt_talk2`, both at the test spot 78, -60, 1823)
+  `RageGameTest.ragedWardenFightsTheRatKingAfterHisBurrow` failed with "the Rat King is still under the ground", through
+  its whole time limit (about 20 000 ticks), though his time under the ground is a plain countdown (80 ticks). It passed
+  in every run before (December 22 and 26). Nothing in `boss/` changed on that branch (one method of
+  `RatKingAttackGoal` made visible to a test); the new talk tests moved where the later tests stand. Not understood: the
+  failure now says what he's doing (his action, his ticks since he went under, where, whether that spot is ticking, his
+  target). In `gt_talk2` also `PlagueCrowGameTest.naturalSpawnRule` (a Blightwood spot that read as another biome from
+  3 blocks up: the test may now go down to the spot itself) and the known Rimehorn herd flake.
 - **Two tests failed once each on December 26, not understood** (world `gt_dec26c`, 380 of 387 passed; nothing in their
   areas had changed): `RatKingFightGameTest.movesFollowTheUsersTable`, "first phase MID: CHARGE should be picked 60%
   of the time, but was 0.0%" (his charge never fit the mid target; the test now says why if it fails again: in sight,

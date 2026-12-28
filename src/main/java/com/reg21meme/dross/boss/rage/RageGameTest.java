@@ -1090,6 +1090,7 @@ public final class RageGameTest
         Rage.enrage(warden, RageTeam.RED);
         Rage.enrage(king, RageTeam.GREEN);                  // (it wakes him)
         float[] atPopUp = new float[1];
+        int[] underSince = new int[1];
         List<Entity> spawned = new ArrayList<>(List.of(warden, king));
         helper.startSequence()
                 .thenWaitUntil(() -> {
@@ -1106,10 +1107,16 @@ public final class RageGameTest
                         throw new GameTestAssertException("the Rat King hasn't gone under the ground");
                     }
                 })
+                .thenExecute(() -> underSince[0] = king.tickCount)
                 .thenWaitUntil(() -> {
                     if (king.isUnderground())
                     {
-                        throw new GameTestAssertException("the Rat King is still under the ground");
+                        // (December 28, 2026: failed twice in a row here, not understood: the report says what he's doing)
+                        throw new GameTestAssertException("the Rat King is still under the ground (" + king.getAction()
+                                + ", " + (king.tickCount - underSince[0]) + " of his ticks since he went under, at "
+                                + king.blockPosition() + ", entity ticking there: "
+                                + level.isPositionEntityTicking(king.blockPosition()) + ", removed: " + king.isRemoved()
+                                + ", target " + king.getTarget() + ")");
                     }
                 })
                 .thenExecute(() -> {

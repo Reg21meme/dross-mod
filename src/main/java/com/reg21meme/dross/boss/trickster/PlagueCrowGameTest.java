@@ -889,9 +889,10 @@ public final class PlagueCrowGameTest
                             expect(PlagueCrowSpawns.refusal(dross, spot) == null, DrossBiomes.name(biome) + ": the ground spot should be allowed");
                             // (up to 30 blocks up, still in the same biome: biomes are 3D, and near a border 30 up can
                             // read as the next one's; and in the open: on December 26, 2026 one world's Cinder Wastes spot
-                            // had something in the way up there)
+                            // had something in the way up there; on December 28 one world's Blightwood spot read as
+                            // another biome from 3 up, so it may go down to the spot itself, which reads as the biome)
                             int up = 30;
-                            while (up > 3 && (!dross.getBiome(spot.above(up)).is(biome)
+                            while (up > 0 && (!dross.getBiome(spot.above(up)).is(biome)
                                     || !CrowPerchSearch.empty(dross, spot.above(up)) || !CrowPerchSearch.empty(dross, spot.above(up + 1))))
                             {
                                 up--;
