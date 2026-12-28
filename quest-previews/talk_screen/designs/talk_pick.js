@@ -28,7 +28,7 @@
       name: 'The Dross Trader', title: 'Keeper of the Rift Chapel', face: '../assets/trader_bust.png',
       greet: "Another traveller with an old friend's letter. Come in, come in. You've come about the rift.",
       topics: [
-        ['What is the Dross?', "The Dross is a world of endless night on the other side of the rift. Long ago it tried to swallow ours, and it very nearly did."],
+        ['What is the Dross?', "The Dross is a world of endless night on the other side of the rift. Long ago it tried to invade us, and it very nearly did."],
         ['Who are the knights?', "When the Dross was locked away, not all of it went back through the door. Its knights were left on our side, and they still guard the broken portals they came through, waiting for orders that will never come."],
         ['What can you make?', "Their souls still carry the Dross's magic. With enough of them, I could make something to wake the last whole portal left on our side."]
       ],
