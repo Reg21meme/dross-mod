@@ -17,11 +17,25 @@ import java.util.Optional;
  *   <li>else two questions (answered by his story's lines), "Let's trade." if his shop has something for you, and
  *       "Goodbye.".</li>
  * </ul>
- * Behind the Quests tab, "Knightfall" and the ruins cleared, until he's made you a Portal Orb.
+ * Behind the Quests tab, "Knightfall" and the ruins cleared, until he's made you a Portal Orb. "Goodbye." gets one of
+ * his farewells ({@code dross.talk.bye.trader.<n>}).
  */
 public final class TraderTalk
 {
+    /** How many farewells he has ({@code dross.talk.bye.trader.<n>}). */
+    private static final int FAREWELLS = 4;
+
     private TraderTalk() {}
+
+    /**
+     * Where this player's trader quest stands (its state, his line, the ruins, the round, the orbs): the talk screen
+     * shows his last line again while it hasn't changed (quest/talk/TalkMemory).
+     */
+    public static String stamp(ServerPlayer player)
+    {
+        TraderRecord record = TraderProgress.record(player);
+        return record.state() + ":" + record.line() + ":" + record.ruins() + ":" + record.round() + ":" + record.orbs();
+    }
 
     /**
      * His page for this player.
@@ -37,18 +51,25 @@ public final class TraderTalk
         switch (TraderDialogue.next(player))
         {
             case CONTINUE -> replies.add(Talk.next());
+            case CHALLENGE ->
+            {
+                // "Do you want a challenge?": yes goes on, no leaves (his story waits there).
+                replies.add(Talk.next(Component.translatable("dross.trader.answer")));
+                replies.add(Talk.bye("dross.talk.trader.no", "trader", FAREWELLS, player.getRandom()));
+                return new TalkPage(entityId, name, Component.translatable("dross.talk.title.trader"), line, replies, quest(player));
+            }
             case ANSWER -> replies.add(Talk.next(Component.translatable("dross.trader.answer")));
             case NONE ->
             {
                 replies.add(Talk.topic("dross.talk.trader.dross", "dross.trader.offer.2"));
-                replies.add(Talk.topic("dross.talk.trader.knights", "dross.trader.offer.3"));
+                replies.add(Talk.topic("dross.talk.trader.knights", "dross.trader.offer.5"));
                 if (shop)
                 {
                     replies.add(Talk.trade());
                 }
             }
         }
-        replies.add(Talk.bye());
+        replies.add(Talk.bye("trader", FAREWELLS, player.getRandom()));
         return new TalkPage(entityId, name, Component.translatable("dross.talk.title.trader"), line, replies, quest(player));
     }
 

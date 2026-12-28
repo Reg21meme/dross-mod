@@ -4,6 +4,7 @@ import com.reg21meme.dross.quest.oracle.OracleDialogue;
 import com.reg21meme.dross.quest.oracle.OracleTalk;
 import com.reg21meme.dross.quest.oracle.SeekerDialogue;
 import com.reg21meme.dross.quest.talk.Talk;
+import com.reg21meme.dross.quest.talk.TalkMemory;
 import com.reg21meme.dross.quest.talk.TalkingNpc;
 import com.reg21meme.dross.registry.ModBlocks;
 import com.reg21meme.dross.registry.ModEntities;
@@ -166,6 +167,8 @@ public class Survivor extends PathfinderMob implements TalkingNpc
     private int nextPartnerLookup;
     /** Which line each player hears next (index from 0); starts again from the first after a restart. */
     private final Map<UUID, Integer> nextLine = new HashMap<>();
+    /** The Oracle's last line to each player on the talk screen, shown again when they come back (quest/talk/TalkMemory). */
+    private final TalkMemory said = new TalkMemory();
     @Nullable
     private Player listener;
     private int listenUntil;
@@ -672,25 +675,44 @@ public class Survivor extends PathfinderMob implements TalkingNpc
         }
         if (player instanceof ServerPlayer serverPlayer && this.isAlive() && !this.isCasting())
         {
-            this.speakTo(serverPlayer);
+            this.speakTo(serverPlayer, false);
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
-    private void speakTo(ServerPlayer player)
+    /**
+     * Talks to this player: their next line, or, on the talk screen, the Oracle's last line again if they closed it
+     * without "Continue" and their quest hasn't moved since ({@code onward} false: a right-click).
+     *
+     * @param onward true for the talk screen's "Continue": always the next line
+     */
+    private void speakTo(ServerPlayer player, boolean onward)
     {
         SurvivorRole role = this.getRole();
-        Component line = role == SurvivorRole.MENTOR ? OracleDialogue.talk(player, this).orElse(null)
-                : SeekerDialogue.talk(player).orElse(null);
+        boolean screen = Talk.canShow(player);
+        Component line = null;
+        if (screen && !onward && role == SurvivorRole.MENTOR)
+        {
+            line = this.said.recall(player, OracleTalk.stamp(player)).orElse(null);
+        }
         if (line == null)
         {
-            line = this.nextLoreLine(player, role);
+            line = role == SurvivorRole.MENTOR ? OracleDialogue.talk(player, this).orElse(null)
+                    : SeekerDialogue.talk(player).orElse(null);
+            if (line == null)
+            {
+                line = this.nextLoreLine(player, role);
+            }
+            if (screen && role == SurvivorRole.MENTOR)
+            {
+                this.said.remember(player, line, OracleTalk.stamp(player));
+            }
         }
-        if (Talk.canShow(player))
+        if (screen)
         {
             Talk.show(player, role == SurvivorRole.MENTOR
                     ? OracleTalk.oracle(player, this.getId(), this.getDisplayName(), this.isCasting(), line)
-                    : OracleTalk.seeker(this.getId(), this.getDisplayName(), line));
+                    : OracleTalk.seeker(player, this.getId(), this.getDisplayName(), line));
         }
         else
         {
@@ -720,7 +742,7 @@ public class Survivor extends PathfinderMob implements TalkingNpc
             {
                 if (this.getRole() == SurvivorRole.MENTOR && !this.isCasting())
                 {
-                    this.speakTo(player);
+                    this.speakTo(player, true);
                 }
             }
             case Talk.LISTEN -> this.listen(player);

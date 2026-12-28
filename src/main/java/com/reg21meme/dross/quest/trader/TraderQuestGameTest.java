@@ -386,6 +386,7 @@ public final class TraderQuestGameTest
             {
                 keys.add("dross.trader.offer." + i);
             }
+            keys.add("dross.trader.offer.1.no_letter");
             for (int i = 1; i <= TraderProgress.DONE_LINES; i++)
             {
                 keys.add("dross.trader.done." + i);
@@ -461,7 +462,10 @@ public final class TraderQuestGameTest
             for (int i = 1; i <= TraderProgress.OFFER_LINES; i++)
             {
                 List<String> lines = click(trader, player);
-                expect(lines.equals(List.of("dross.trader.offer." + i)), "click " + i + " should be his offer line " + i + ", but it's " + lines);
+                // (A stand-in player has never found the Weathered Letter: "Do you want a challenge?" first.)
+                String expected = i == 1 && !com.reg21meme.dross.quest.QuestProgress.hasFoundLetter(player)
+                        ? "dross.trader.offer.1.no_letter" : "dross.trader.offer." + i;
+                expect(lines.equals(List.of(expected)), "click " + i + " should be his offer line " + expected + ", but it's " + lines);
                 expect(TraderProgress.record(player).line() == i, "after " + i + " lines he should be at line " + i);
                 expect(!trader.isTrading(), "his trading screen opened during his offer");
             }

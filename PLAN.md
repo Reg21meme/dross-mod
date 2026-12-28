@@ -3477,6 +3477,14 @@ Built and passing the headless check, but not yet tested in-game. Check these du
   spot, the Trader's "Let's trade." opens his shop, the Quests tab (or Q) shows the quest and its progress, the X,
   Goodbye or Esc rolls it up and slides it away; walking more than 10 blocks off closes it; a GUI scale of 4 and a
   small window still fit.
+  Then (the user's first look, December 27): closing (X, Goodbye, Esc) never moves a story on (the right-click shows
+  the last line again; only Continue goes on); Goodbye gets a farewell (the user's picks, `dross.talk.bye.*`) and then
+  closes; the face only glances towards the mouse; text 10% faster; no place in the titles; the Oracle's plea in 6
+  lines and the Trader's offer in 7 ("Do you want a challenge?" with Yes / "No, goodbye." for a player who never
+  found the Weathered Letter), his hand-in lines reworded.
+- **The arrival in the Dross plays on the player's game** (December 27, 2026; `portal/client/ArrivalClient`): go
+  through the portal on a slow arrival (a new world): once "Loading terrain" is gone, the title "The Dross" and the
+  four falling notes, then "Enter the Dross" and the Guide Book (the user heard no notes before).
 - **The trophies as baked block models** (December 26, 2026, the lag fix; `PORT_PLAN.md`, the play test's list;
   `/dross showcase trophies colossus|ratking|huntsman|emberdactyl|trickster` and the creative tab): every design of the
   five bosses looks as it did (pose, colours, its glows lit in the dark, the Huntsman's ice see-through, the

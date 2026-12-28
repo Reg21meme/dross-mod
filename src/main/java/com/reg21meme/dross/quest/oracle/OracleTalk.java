@@ -18,11 +18,26 @@ import java.util.Optional;
  *       Behind the Quests tab, the quest he's given you and how it stands (none once every quest is done).</li>
  *   <li><b>The Ragged Seeker</b>: two questions and "Goodbye."; no quests.</li>
  * </ul>
- * The questions are answered by their old lore lines ({@code dross.survivor.<role>.line.<n>}).
+ * The questions are answered by their old lore lines ({@code dross.survivor.<role>.line.<n>}). "Goodbye." gets one of
+ * their farewells ({@code dross.talk.bye.oracle|seeker.<n>}).
  */
 public final class OracleTalk
 {
+    /** How many farewells each has ({@code dross.talk.bye.oracle.<n>}, {@code dross.talk.bye.seeker.<n>}). */
+    private static final int ORACLE_FAREWELLS = 4;
+    private static final int SEEKER_FAREWELLS = 6;
+
     private OracleTalk() {}
+
+    /**
+     * Where this player's Oracle quests stand (their quest, its state, the line he's at, the kills counted): the
+     * talk screen shows his last line again while it hasn't changed (quest/talk/TalkMemory).
+     */
+    public static String stamp(ServerPlayer player)
+    {
+        OracleRecord record = OracleProgress.record(player);
+        return record.index() + ":" + record.state() + ":" + record.line() + ":" + record.kills();
+    }
 
     /**
      * The Oracle's page for this player.
@@ -47,17 +62,17 @@ public final class OracleTalk
                 replies.add(Talk.topic("dross.talk.oracle.home", "dross.survivor.mentor.line.3"));
             }
         }
-        replies.add(Talk.bye());
+        replies.add(Talk.bye("oracle", ORACLE_FAREWELLS, player.getRandom()));
         return new TalkPage(entityId, name, Component.translatable("dross.talk.title.oracle"), line, replies, quest(player));
     }
 
     /** The Ragged Seeker's page: two questions and "Goodbye.", no quests. */
-    public static TalkPage seeker(int entityId, Component name, Component line)
+    public static TalkPage seeker(ServerPlayer player, int entityId, Component name, Component line)
     {
         return new TalkPage(entityId, name, Component.translatable("dross.talk.title.seeker"), line, List.of(
                 Talk.topic("dross.talk.seeker.teach", "dross.survivor.student.line.3"),
                 Talk.topic("dross.talk.seeker.long", "dross.survivor.student.line.4"),
-                Talk.bye()), Optional.empty());
+                Talk.bye("seeker", SEEKER_FAREWELLS, player.getRandom())), Optional.empty());
     }
 
     /** The Oracle's quest for this player as the Quests tab shows it (empty once every quest is done). */

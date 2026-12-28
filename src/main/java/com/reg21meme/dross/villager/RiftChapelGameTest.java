@@ -706,7 +706,7 @@ public final class RiftChapelGameTest
         player.teleportTo(run.overworld, near.getX() + 0.5D, near.getY() + 8, near.getZ() + 0.5D, 0.0F, 0.0F);
         DrossTrader trader = run.traders().get(0);
         trader.mobInteract(player, InteractionHand.MAIN_HAND);
-        expect(problems, said(player, "dross.trader.offer.1"), "his first right-click didn't give his offer's first line (told: "
+        expect(problems, said(player, "dross.trader.offer.1.no_letter"), "his first right-click didn't give his offer's first line, for someone who never found the letter (told: "
                 + player.messages.stream().map(Component::getString).toList() + ")");
         int result = runCommand(player.createCommandSourceStack().withPermission(2), "dross goto trader");
         BlockPos door = run.chapel.doorstep();

@@ -34,7 +34,7 @@ public final class OracleQuests
     // How many lines each says is part of its entry (offer lines, then done lines). Counts are the plan's first drafts.
 
     /** 0: his story. */
-    public static final OracleQuest ORACLE_PLEA = OracleQuest.talk(DrossAdvancements.ORACLE_PLEA, 7);
+    public static final OracleQuest ORACLE_PLEA = OracleQuest.talk(DrossAdvancements.ORACLE_PLEA, 6);
     /** 1: three Silverwood Giants. Handing it in breaks the forest's barrier (his spell): the Cinder Wastes open. (The
      *  Gravecrags, the mountains, have no barrier for now: the user, November 30, 2026, "for the mountain biomes just
      *  have no barrier for now".) */

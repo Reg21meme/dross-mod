@@ -69,14 +69,23 @@ public class TalkScreen extends Screen
     private static final long TYPE_DELAY_MS = 120;
     private static final long CLOSE_ROLL_MS = 120;
     private static final long CLOSE_SLIDE_MS = 220;
-    private static final long CHAR_MS = 27;
-    private static final long COMMA_MS = 110;
-    private static final long STOP_MS = 230;
+    private static final long CHAR_MS = 25;
+    private static final long COMMA_MS = 100;
+    private static final long STOP_MS = 210;
     private static final long CURSOR_BLINK_MS = 300;
     private static final long FACE_PULSE_MS = 1200;
     private static final long HALO_PULSE_MS = 900;
     private static final long FLAME_MS = 550;
     private static final long WAIT_MS = 5000;
+    /** After "Goodbye.", its farewell stays this long once typed, then the screen closes. */
+    private static final long FAREWELL_HOLD_MS = 1500;
+    /** The face turns gently towards the mouse: this many GUI px for its whole turn, this far at most, this smoothly. */
+    private static final float LOOK_SPREAD = 250.0F;
+    private static final float LOOK_BASE = -0.12F;
+    private static final float LOOK_LEFT = 0.25F;
+    private static final float LOOK_RIGHT = -0.4F;
+    private static final float LOOK_UP_DOWN = 0.15F;
+    private static final float LOOK_EASE_MS = 150.0F;
     private static final int LISTEN_EVERY_TICKS = 40;
     private static final double REACH = 10.0D;
 
@@ -121,6 +130,13 @@ public class TalkScreen extends Screen
     private long waitingSince;
     private Boolean guiWasHidden;
     private int ticks;
+    /** "Goodbye." was chosen: its farewell types out, then the screen closes. */
+    private boolean farewell;
+    private long farewellTypedAt = -1L;
+    /** Where the face looks (the inventory's angle parts, eased towards the mouse) and when it last moved. */
+    private float lookX = LOOK_BASE;
+    private float lookY;
+    private long lookedAt;
 
     // The line being typed: wrapped once for its width, then shown a letter at a time.
     private String lineText = "";
@@ -151,6 +167,7 @@ public class TalkScreen extends Screen
         super(page.name());
         this.page = page;
         this.openedAt = Util.getMillis();
+        this.lookedAt = this.openedAt;
         this.setLine(page.line(), this.openedAt + OPENED_MS + TYPE_DELAY_MS);
     }
 
@@ -171,6 +188,7 @@ public class TalkScreen extends Screen
     {
         this.page = page;
         this.waiting = false;
+        this.farewell = false;
         this.questsOpen = false;
         this.asked.clear();
         this.setLine(page.line(), Util.getMillis() + TYPE_DELAY_MS);
@@ -276,6 +294,18 @@ public class TalkScreen extends Screen
         {
             return super.mouseClicked(mouseX, mouseY, button);
         }
+        if (this.farewell)
+        {
+            if (this.isTyping() && (this.closeTab == null || !this.closeTab.has(mouseX, mouseY)))
+            {
+                this.finishTyping();
+            }
+            else
+            {
+                this.onClose();
+            }
+            return true;
+        }
         if (this.closeTab != null && this.closeTab.has(mouseX, mouseY))
         {
             this.click();
@@ -328,6 +358,10 @@ public class TalkScreen extends Screen
             this.finishTyping();
             return true;
         }
+        if (this.farewell && key != GLFW.GLFW_KEY_ESCAPE)
+        {
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_Q)
         {
             this.toggleQuests();
@@ -364,7 +398,20 @@ public class TalkScreen extends Screen
                 this.waitingSince = Util.getMillis();
                 TalkClient.reply(this.entityId(), reply.id());
             }
-            case CLOSE -> this.onClose();
+            case CLOSE ->
+            {
+                if (reply.answer().getString().isEmpty())
+                {
+                    this.onClose();
+                }
+                else
+                {
+                    // Its farewell, then away (nothing goes to the NPC till it closes: its story waits where it was).
+                    this.farewell = true;
+                    this.questsOpen = false;
+                    this.setLine(reply.answer(), Util.getMillis() + TYPE_DELAY_MS / 2);
+                }
+            }
         }
     }
 
@@ -435,6 +482,17 @@ public class TalkScreen extends Screen
         if (this.waiting && now - this.waitingSince > WAIT_MS)
         {
             this.waiting = false;
+        }
+        if (this.farewell && !this.isClosing() && now >= this.typeFrom && !this.isTyping() && this.wrapWidth > 0)
+        {
+            if (this.farewellTypedAt < 0L)
+            {
+                this.farewellTypedAt = now;
+            }
+            else if (now - this.farewellTypedAt >= FAREWELL_HOLD_MS)
+            {
+                this.onClose();
+            }
         }
 
         // ---- layout
@@ -561,8 +619,8 @@ public class TalkScreen extends Screen
                 List<FormattedCharSequence> label = labels.get(i);
                 int bh = buttonHeight(label.size());
                 Box box = new Box(rx, ry, replyW, bh, i);
-                boolean hover = !this.waiting && !this.isClosing() && box.has(mouseX, mouseY);
-                this.button(g, rx, ry, replyW, label, hover, this.waiting || this.asked.contains(i), false);
+                boolean hover = !this.waiting && !this.farewell && !this.isClosing() && box.has(mouseX, mouseY);
+                this.button(g, rx, ry, replyW, label, hover, this.waiting || this.farewell || this.asked.contains(i), false);
                 this.replyBoxes.add(box);
                 ry += bh + GAP;
             }
@@ -574,8 +632,9 @@ public class TalkScreen extends Screen
         {
             float tall = Math.max(0.5F, living.getBbHeight());
             int scale = Math.round(66.0F / (0.56F * tall));
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx + 8, cy + 6, cx + 72, cy + 72, scale, 0.27F * tall,
-                    mouseX, mouseY, living);
+            this.look(now, cx + 40, cy + 39, mouseX, mouseY);
+            InventoryScreen.renderEntityInInventoryFollowsAngle(g, cx + 8, cy + 6, cx + 72, cy + 72, scale, 0.27F * tall,
+                    this.lookX, this.lookY, living);
         }
 
         // ---- the lantern and the banner (in front of the frame)
@@ -584,6 +643,20 @@ public class TalkScreen extends Screen
     }
 
     // ---- what moves, by the clock
+
+    /**
+     * Eases the face's turn towards the mouse: a little towards the words by default, never more than a glance either
+     * way (the inventory's own follow turns the head right round and tips it far down; the user saw it glitch).
+     */
+    private void look(long now, int centerX, int centerY, int mouseX, int mouseY)
+    {
+        float targetX = Mth.clamp(LOOK_BASE + (centerX - mouseX) / LOOK_SPREAD, LOOK_RIGHT, LOOK_LEFT);
+        float targetY = Mth.clamp((centerY - mouseY) / LOOK_SPREAD, -LOOK_UP_DOWN, LOOK_UP_DOWN);
+        float ease = 1.0F - (float) Math.exp(-Math.max(0L, now - this.lookedAt) / LOOK_EASE_MS);
+        this.lookX += (targetX - this.lookX) * ease;
+        this.lookY += (targetY - this.lookY) * ease;
+        this.lookedAt = now;
+    }
 
     /** How far below its place the frame is (GUI px): up on opening, down on closing. */
     private int slide(long now)

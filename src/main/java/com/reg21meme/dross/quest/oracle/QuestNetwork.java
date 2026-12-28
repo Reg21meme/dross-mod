@@ -22,7 +22,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * boss area's {@link BossGroundsMessage} (the protected grounds near a player that they may not break) and
  * {@code BossHealthTagsMessage} (the Dross bosses' health near a player who turned on /dross health_tags). The talk
  * screen's two go both ways: {@code quest.talk.TalkPageMessage} (an NPC talks to a player) to the client and
- * {@code quest.talk.TalkReplyMessage} (the player answers) to the server.
+ * {@code quest.talk.TalkReplyMessage} (the player answers) to the server. So do the portal area's arrival in the Dross,
+ * {@code portal.ArrivalMessage} (to the client, which plays it) and {@code portal.ArrivalDoneMessage} (back, once over).
  * Registered when NeoForge asks for the mod's messages (this class's own mod-bus subscriber); each is named
  * {@code dross:<message>} and the version below must match on both sides.
  */
@@ -32,7 +33,7 @@ public final class QuestNetwork
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Bump when a message's layout changes: client and server must match. */
-    private static final int PROTOCOL = 8;
+    private static final int PROTOCOL = 9;
 
     private static volatile boolean registered;
 
@@ -51,6 +52,11 @@ public final class QuestNetwork
                 com.reg21meme.dross.boss.BossHealthTagsMessage.STREAM_CODEC, com.reg21meme.dross.boss.BossHealthTagsMessage::handle);
         registrar.playToClient(TalkPageMessage.TYPE, TalkPageMessage.STREAM_CODEC, TalkPageMessage::handle);
         registrar.playToServer(TalkReplyMessage.TYPE, TalkReplyMessage.STREAM_CODEC, TalkReplyMessage::handle);
+        // The portal area's arrival in the Dross: played by the player's game, which says when it's over.
+        registrar.playToClient(com.reg21meme.dross.portal.ArrivalMessage.TYPE, com.reg21meme.dross.portal.ArrivalMessage.STREAM_CODEC,
+                com.reg21meme.dross.portal.ArrivalMessage::handle);
+        registrar.playToServer(com.reg21meme.dross.portal.ArrivalDoneMessage.TYPE, com.reg21meme.dross.portal.ArrivalDoneMessage.STREAM_CODEC,
+                com.reg21meme.dross.portal.ArrivalDoneMessage::handle);
         registered = true;
     }
 

@@ -5,6 +5,7 @@ import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.quest.DrossAdvancements;
 import com.reg21meme.dross.quest.DrossGuideBookItem;
 import com.reg21meme.dross.quest.talk.Talk;
+import com.reg21meme.dross.quest.talk.TalkMemory;
 import com.reg21meme.dross.quest.talk.TalkingNpc;
 import com.reg21meme.dross.quest.trader.TraderDialogue;
 import com.reg21meme.dross.quest.trader.TraderProgress;
@@ -148,6 +149,8 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
     private Long village;
     /** True once he's been checked against the "once a village" rule this time he's loaded (not saved: checked every load). */
     private boolean admitted;
+    /** His last line to each player on the talk screen, shown again when they come back (quest/talk/TalkMemory). */
+    private final TalkMemory lastSaid = new TalkMemory();
 
     public DrossTrader(EntityType<? extends DrossTrader> type, Level level)
     {
@@ -539,14 +542,30 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
         }
         if (player instanceof ServerPlayer serverPlayer)
         {
-            this.talkTo(serverPlayer);
+            this.talkTo(serverPlayer, false);
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
-    private void talkTo(ServerPlayer player)
+    /**
+     * Talks to this player: his next line, or, on the talk screen, his last line again if they closed it without
+     * "Continue" and their quest hasn't moved since ({@code onward} false: a right-click).
+     *
+     * @param onward true for the talk screen's "Continue": always the next line
+     */
+    private void talkTo(ServerPlayer player, boolean onward)
     {
         boolean screen = Talk.canShow(player);
+        if (screen && !onward)
+        {
+            Component again = this.lastSaid.recall(player, TraderTalk.stamp(player)).orElse(null);
+            if (again != null)
+            {
+                this.playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, this.getVoicePitch());
+                Talk.show(player, TraderTalk.page(player, this.getId(), this.getDisplayName(), again, this.hasShopFor(player)));
+                return;
+            }
+        }
         List<Component> said = new ArrayList<>();
         boolean[] talking = {true};
         TraderDialogue.Result result = TraderDialogue.talk(player, new TraderDialogue.Speaker()
@@ -565,6 +584,7 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
                 else
                 {
                     // A line that came a moment later (the nearest ruin, worked out off the server thread).
+                    DrossTrader.this.lastSaid.remember(player, line, TraderTalk.stamp(player));
                     Talk.show(player, TraderTalk.page(player, DrossTrader.this.getId(), DrossTrader.this.getDisplayName(), line, false));
                 }
             }
@@ -596,6 +616,7 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
                 {
                     line.append(" ").append(said.get(i));
                 }
+                this.lastSaid.remember(player, line, TraderTalk.stamp(player));
                 Talk.show(player, TraderTalk.page(player, this.getId(), this.getDisplayName(), line, shop));
             }
             return;
@@ -636,7 +657,7 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
         }
         switch (reply)
         {
-            case Talk.NEXT -> this.talkTo(player);
+            case Talk.NEXT -> this.talkTo(player, true);
             case Talk.TRADE ->
             {
                 if (this.hasShopFor(player))

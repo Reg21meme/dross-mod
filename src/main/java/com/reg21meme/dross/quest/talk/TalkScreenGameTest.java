@@ -98,6 +98,19 @@ public final class TalkScreenGameTest
                     + "Goodbye, not " + ids(oracle));
             expect(problems, oracle.quest().isPresent() && key(oracle.quest().get().status()).equals("dross.talk.quest.new"),
                     "the Oracle's first quest should show as not started: " + oracle.quest());
+            expect(problems, farewell(oracle).startsWith("dross.talk.bye.oracle."), "the Oracle's Goodbye should get one of his "
+                    + "farewells, not " + farewell(oracle));
+
+            // Closing never moves his story on: his line is remembered while their progress stands still.
+            TalkMemory memory = new TalkMemory();
+            String before = OracleTalk.stamp(player);
+            memory.remember(player, line, before);
+            expect(problems, memory.recall(player, OracleTalk.stamp(player)).isPresent(), "his last line should be shown again "
+                    + "while nothing has changed");
+            OracleDialogue.talk(player);
+            expect(problems, !OracleTalk.stamp(player).equals(before) && memory.recall(player, OracleTalk.stamp(player)).isEmpty(),
+                    "once he's said his next line the old one should be forgotten (" + before + " -> " + OracleTalk.stamp(player) + ")");
+            OracleProgress.reset(player);
             TalkPage casting = OracleTalk.oracle(player, 5, Component.literal("Blind Oracle"), true, line);
             expect(problems, ids(casting).equals(List.of("CLOSE:")), "while he casts, only Goodbye, not " + ids(casting));
 
@@ -116,9 +129,10 @@ public final class TalkScreenGameTest
                     "the Forest Giants should show 0 of 3 behind the Quests tab: " + reminding.quest());
 
             // The Ragged Seeker: two questions, no quests.
-            TalkPage seeker = OracleTalk.seeker(6, Component.literal("Ragged Seeker"), line);
+            TalkPage seeker = OracleTalk.seeker(player, 6, Component.literal("Ragged Seeker"), line);
             expect(problems, ids(seeker).equals(List.of("LOCAL:", "LOCAL:", "CLOSE:")) && seeker.quest().isEmpty(),
                     "the Seeker should have two questions, Goodbye and no quests, not " + ids(seeker) + " " + seeker.quest());
+            expect(problems, farewell(seeker).startsWith("dross.talk.bye.seeker."), "the Seeker's Goodbye: " + farewell(seeker));
 
             // The Dross Trader: his offer line by line, then his question.
             expect(problems, TraderDialogue.next(player) == TraderDialogue.Next.CONTINUE, "a new player's trader should have more to say");
@@ -143,7 +157,14 @@ public final class TalkScreenGameTest
                     answers.add(text);
                 }
             };
-            for (int i = 0; i < TraderProgress.OFFER_LINES; i++)
+            TraderDialogue.talk(player, speaker);
+            TalkPage challenge = TraderTalk.page(player, 7, Component.literal("Dross Trader"), line, false);
+            expect(problems, said.size() == 1 && key(said.get(0)).equals("dross.trader.offer.1.no_letter")
+                    && ids(challenge).equals(List.of("SERVER:next", "CLOSE:"))
+                    && key(challenge.replies().get(1).label()).equals("dross.talk.trader.no"),
+                    "with no letter found he should ask \"Do you want a challenge?\" with Yes and \"No, goodbye.\": " + said + " "
+                            + ids(challenge));
+            for (int i = 1; i < TraderProgress.OFFER_LINES; i++)
             {
                 TraderDialogue.talk(player, speaker);
             }
@@ -162,6 +183,7 @@ public final class TalkScreenGameTest
             // An orb made: his questions, his shop, no quests.
             TraderProgress.complete(player);
             TalkPage after = TraderTalk.page(player, 7, Component.literal("Dross Trader"), line, true);
+            expect(problems, farewell(after).startsWith("dross.talk.bye.trader."), "the trader's Goodbye: " + farewell(after));
             expect(problems, ids(after).equals(List.of("LOCAL:", "LOCAL:", "SERVER:trade", "CLOSE:")) && after.quest().isEmpty(),
                     "after the orb the trader should have two questions, Let's trade and Goodbye, and no quests: " + ids(after)
                             + " " + after.quest());
@@ -185,6 +207,12 @@ public final class TalkScreenGameTest
     private static List<String> ids(TalkPage page)
     {
         return page.replies().stream().map(r -> r.kind() + ":" + r.id()).toList();
+    }
+
+    /** The farewell behind a page's "Goodbye." (its last reply). */
+    private static String farewell(TalkPage page)
+    {
+        return key(page.replies().get(page.replies().size() - 1).answer());
     }
 
     private static String key(Component text)

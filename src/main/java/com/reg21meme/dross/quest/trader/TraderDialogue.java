@@ -2,6 +2,7 @@ package com.reg21meme.dross.quest.trader;
 
 import com.reg21meme.dross.boss.knight.ruin.RuinSite;
 import com.reg21meme.dross.quest.DrossAdvancements;
+import com.reg21meme.dross.quest.QuestProgress;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -20,8 +21,9 @@ import java.util.function.Function;
  * is saved, so walking off mid-talk carries on where it stopped.
  *
  * <ul>
- *   <li>{@link TraderState#OFFER} (red ?): each click is the next offer line ({@code offer.1} ... {@code offer.6}, the last
- *       asking if you'll help); the click after it is your answer ({@code answer}, "Yes, of course.", in chat as you), his
+ *   <li>{@link TraderState#OFFER} (red ?): each click is the next offer line ({@code offer.1} ... {@code offer.7}, the last
+ *       asking if you'll help; the first is {@code offer.1.no_letter}, "Do you want a challenge?", for a player who has
+ *       never found the Weathered Letter, the user's request of December 27, 2026); the click after it is your answer ({@code answer}, "Yes, of course.", in chat as you), his
  *       thanks ({@code accepted.1}) and the golden apples: the quest is going.</li>
  *   <li>{@link TraderState#RUINS} (yellow ...): the first click after you agreed is {@code accepted.2}, said with the nearest
  *       ruin you haven't cleared once it's worked out (or {@code accepted.2.no_ruin}); then each click is
@@ -70,6 +72,8 @@ public final class TraderDialogue
         CONTINUE,
         /** Your answer to his question ({@code answer}, "Yes, of course."). */
         ANSWER,
+        /** His "Do you want a challenge?" (no letter): "Yes, of course." goes on, "No, goodbye." leaves. */
+        CHALLENGE,
         /** Only a reminder or an old friend's line again: his questions instead. */
         NONE
     }
@@ -104,7 +108,8 @@ public final class TraderDialogue
         TraderRecord record = TraderProgress.record(player);
         return switch (record.state())
         {
-            case OFFER -> record.line() < TraderProgress.OFFER_LINES ? Next.CONTINUE : Next.ANSWER;
+            case OFFER -> record.line() == 1 && !QuestProgress.hasFoundLetter(player) ? Next.CHALLENGE
+                    : record.line() < TraderProgress.OFFER_LINES ? Next.CONTINUE : Next.ANSWER;
             case RUINS -> record.line() == 0 ? Next.CONTINUE : Next.NONE;
             case READY -> Next.CONTINUE;
             case ORB_GIVEN -> Next.NONE;
@@ -123,7 +128,8 @@ public final class TraderDialogue
     {
         if (record.line() < TraderProgress.OFFER_LINES)
         {
-            speaker.say(Component.translatable("dross.trader.offer." + (record.line() + 1)));
+            speaker.say(Component.translatable(record.line() == 0 && !QuestProgress.hasFoundLetter(player)
+                    ? "dross.trader.offer.1.no_letter" : "dross.trader.offer." + (record.line() + 1)));
             record.line++;
             TraderProgress.saved(player);
             return Result.TALKED;

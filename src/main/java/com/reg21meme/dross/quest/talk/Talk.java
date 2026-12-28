@@ -70,4 +70,20 @@ public final class Talk
     {
         return new TalkPage.Reply(TalkPage.Kind.CLOSE, "", Component.translatable("dross.talk.goodbye"), Component.empty());
     }
+
+    /**
+     * "Goodbye.", and the NPC answers with one of its farewells ({@code dross.talk.bye.<npc>.1} to {@code .<count>}, one
+     * at random) before the screen closes. Nothing else changes: its story waits where it was.
+     */
+    public static TalkPage.Reply bye(String npc, int count, net.minecraft.util.RandomSource random)
+    {
+        return bye("dross.talk.goodbye", npc, count, random);
+    }
+
+    /** The same, labelled as you like ("No, goodbye."). */
+    public static TalkPage.Reply bye(String labelKey, String npc, int count, net.minecraft.util.RandomSource random)
+    {
+        Component farewell = Component.translatable("dross.talk.bye." + npc + "." + (1 + random.nextInt(Math.max(1, count))));
+        return new TalkPage.Reply(TalkPage.Kind.CLOSE, "", Component.translatable(labelKey), farewell);
+    }
 }

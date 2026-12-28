@@ -224,8 +224,8 @@
     S.n++;
     drawText();
     if (S.n >= S.text.length) return;
-    var c = S.text.charAt(S.n - 1), wait = 27;
-    if ('.!?'.indexOf(c) >= 0) wait = 230; else if (',;:'.indexOf(c) >= 0) wait = 110;
+    var c = S.text.charAt(S.n - 1), wait = 25;
+    if ('.!?'.indexOf(c) >= 0) wait = 210; else if (',;:'.indexOf(c) >= 0) wait = 100;
     typingTimer = setTimeout(tick, wait);
   }
   function finishTyping() {

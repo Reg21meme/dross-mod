@@ -5,9 +5,12 @@ import com.reg21meme.dross.DrossColors;
 import com.reg21meme.dross.dimension.ModDimensions;
 import com.reg21meme.dross.quest.DrossAdvancements;
 import com.reg21meme.dross.quest.QuestProgress;
+import com.reg21meme.dross.quest.oracle.QuestNetwork;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -34,35 +37,46 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *       If the player leaves the Dross before then, both happen on their next arrival.</li>
  * </ol>
  * The title text comes from the lang key {@code dimension.dross.dross}; its color is {@link DrossColors#ARRIVAL_TITLE}.
+ *
+ * <p>A player whose game has the mod plays the title and the notes itself, once its "Loading terrain" screen is gone
+ * ({@link ArrivalMessage}, portal/client/ArrivalClient), and says when they're over ({@link ArrivalDoneMessage}); then
+ * the advancement and the book come. (December 27, 2026: played on the server's clock, a busy arrival had them all
+ * come while "Loading terrain" was still up, unheard.) If that answer never comes, they come after
+ * {@link #CLIENT_WAIT_TICKS} anyway. Any other player (a test's stand-in) gets it all on the server's clock, as
+ * before.</p>
  */
 @EventBusSubscriber(modid = Dross.MODID)
 public final class DrossArrival
 {
     // All times are in ticks after arriving (20 ticks = 1 second).
     /** Wait 1 second first, so the title isn't hidden behind the "Loading terrain" screen. */
-    private static final int TITLE_TICK = 20;
+    public static final int TITLE_TICK = 20;
     /**
      * When each note plays ("dun, dun, DUN, dunnn"). The first one starts with the title fading in.
      * The first three are 0.4 s apart; the last waits a little longer (0.5 s) for emphasis.
      */
-    private static final int[] NOTE_TICKS = {TITLE_TICK, TITLE_TICK + 8, TITLE_TICK + 16, TITLE_TICK + 26};
+    public static final int[] NOTE_TICKS = {TITLE_TICK, TITLE_TICK + 8, TITLE_TICK + 16, TITLE_TICK + 26};
     /**
      * Note pitches, each lower than the last: E, D, C#, then a drop to low F#.
      * Same pitch scale as a note block: 2^((clicks - 12) / 12), so 0.5 is the lowest note block note.
      */
-    private static final float[] NOTE_PITCHES = {0.891F, 0.794F, 0.749F, 0.5F};
+    public static final float[] NOTE_PITCHES = {0.891F, 0.794F, 0.749F, 0.5F};
     /** Getting louder; the last note is at full volume (1.0 is the loudest Minecraft plays a sound). */
-    private static final float[] NOTE_VOLUMES = {0.6F, 0.6F, 0.8F, 1.0F};
+    public static final float[] NOTE_VOLUMES = {0.6F, 0.6F, 0.8F, 1.0F};
     /** Grant the advancement 2 seconds after the last note, once it has rung out. */
-    private static final int ADVANCEMENT_TICK = NOTE_TICKS[NOTE_TICKS.length - 1] + 40;
+    public static final int ADVANCEMENT_TICK = NOTE_TICKS[NOTE_TICKS.length - 1] + 40;
+    /** A player whose game plays the arrival itself gets the advancement and the book after this long at the latest. */
+    private static final int CLIENT_WAIT_TICKS = 20 * 60;
 
     // Same timings as the /title command's defaults: 0.5 s fade in, 3.5 s on screen, 1 s fade out.
-    private static final int FADE_IN = 10;
-    private static final int STAY = 70;
-    private static final int FADE_OUT = 20;
+    public static final int FADE_IN = 10;
+    public static final int STAY = 70;
+    public static final int FADE_OUT = 20;
 
     /** Players in the middle of their arrival sequence, and how many ticks since they arrived. */
     private static final Map<UUID, Integer> ARRIVING = new HashMap<>();
+    /** Those of them whose own game plays the title and the notes. */
+    private static final Set<UUID> ON_CLIENT = new HashSet<>();
 
     private DrossArrival() {}
 
@@ -70,6 +84,34 @@ public final class DrossArrival
     static void start(ServerPlayer player)
     {
         ARRIVING.put(player.getUUID(), 0);
+        if (player.connection != null && player.connection.hasChannel(ArrivalMessage.TYPE))
+        {
+            ON_CLIENT.add(player.getUUID());
+            QuestNetwork.sendTo(player, ArrivalMessage.INSTANCE);
+        }
+        else
+        {
+            ON_CLIENT.remove(player.getUUID());
+        }
+    }
+
+    /** This player's game has played the title and the notes: the advancement and the book now. */
+    static void finishedOnClient(ServerPlayer player)
+    {
+        UUID id = player.getUUID();
+        if (ARRIVING.containsKey(id) && ON_CLIENT.contains(id) && player.level().dimension() == ModDimensions.DROSS_LEVEL)
+        {
+            ARRIVING.remove(id);
+            ON_CLIENT.remove(id);
+            onSequenceFinished(player.server, player);
+        }
+    }
+
+    /** The big "The Dross" title, in the arrival's colour. */
+    public static Component title()
+    {
+        return Component.translatable("dimension.dross.dross")
+                .withStyle(style -> style.withColor(TextColor.fromRgb(DrossColors.ARRIVAL_TITLE)));
     }
 
     @SubscribeEvent
@@ -88,11 +130,23 @@ public final class DrossArrival
             // Stop if they logged out or already left the Dross.
             if (player == null || player.level().dimension() != ModDimensions.DROSS_LEVEL)
             {
+                ON_CLIENT.remove(entry.getKey());
                 it.remove();
                 continue;
             }
             int tick = entry.getValue() + 1;
             entry.setValue(tick);
+            if (ON_CLIENT.contains(entry.getKey()))
+            {
+                // Their game plays it and says when it's over (finishedOnClient); this is only the fallback.
+                if (tick >= CLIENT_WAIT_TICKS)
+                {
+                    ON_CLIENT.remove(entry.getKey());
+                    onSequenceFinished(server, player);
+                    it.remove();
+                }
+                continue;
+            }
 
             if (tick == TITLE_TICK)
             {
@@ -119,9 +173,7 @@ public final class DrossArrival
         player.connection.send(new ClientboundSetTitlesAnimationPacket(FADE_IN, STAY, FADE_OUT));
         // Clear any leftover subtitle from an earlier /title command.
         player.connection.send(new ClientboundSetSubtitleTextPacket(Component.empty()));
-        player.connection.send(new ClientboundSetTitleTextPacket(
-                Component.translatable("dimension.dross.dross")
-                        .withStyle(style -> style.withColor(TextColor.fromRgb(DrossColors.ARRIVAL_TITLE)))));
+        player.connection.send(new ClientboundSetTitleTextPacket(title()));
     }
 
     /**

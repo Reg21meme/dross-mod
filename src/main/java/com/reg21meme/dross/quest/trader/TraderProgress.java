@@ -53,7 +53,7 @@ public final class TraderProgress
     public static final int CATHEDRAL_ROUNDING = 100;
 
     /** His offer's lines ({@code dross.trader.offer.<n>}), a click each; the click after the last is your answer. */
-    public static final int OFFER_LINES = 6;
+    public static final int OFFER_LINES = 7;
     /** His hand-in lines for the first orb ({@code dross.trader.done.<n>}), a click each. */
     public static final int DONE_LINES = 4;
     /** The hand-in line he makes the orb on (1 is the first)... */
