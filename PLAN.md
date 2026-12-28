@@ -4209,7 +4209,13 @@ On December 26 in the Cinder Wastes (world `gt_dec26c`: "cinder_wastes site at -
   `gt_talk3` (54 minutes, the laptop busy): the known igloo-floor light flake (`sunken_warren_04`), five
   `CinderMobsGameTest` tests and the Frostfolk showcase test whose far land never started loading in time (known, a
   busy laptop), and once `RatKingFightGameTest.burrowsWithMoreRatsEachTime`, "he should have 10 rats alive, but has 8"
-  (first burrow; passed in every run before; not looked into).
+  (first burrow; passed in every run before; not looked into). The next run with the fix (`gt_talk4`, 37 minutes):
+  384 of 389, the warden test passed; failed: the known igloo-floor light flake (`huntsman_village_10`), the known
+  tree in the air (`featuresperbiome`, Cinder Wastes), and three first seen there, not looked into:
+  `PlagueCrowGameTest.peckBackIsHalfAHeart` ("something should be able to hurt the crow": its first hit refused,
+  likely still invulnerable from something else's), `hardyCropsStayInTheDark` ("the sealed box should be dark, but it
+  has light 15": the light engine not caught up) and `cinderWastesSpawnOnlyItsOwnMobs` ("a lava golem would spawn at
+  5992, 63, 5554 with no lava near": that world's land).
 - **Two tests failed once each on December 26, not understood** (world `gt_dec26c`, 380 of 387 passed; nothing in their
   areas had changed): `RatKingFightGameTest.movesFollowTheUsersTable`, "first phase MID: CHARGE should be picked 60%
   of the time, but was 0.0%" (his charge never fit the mid target; the test now says why if it fails again: in sight,
