@@ -63,7 +63,7 @@ public final class TraderProgress
      * the dialogue ... like the portal orb and the cathedral words").
      */
     public static final int CATHEDRAL_LINE = 2;
-    /** His lines for a player who has been to the Dross ({@code dross.trader.after.<n>}), in turn. */
+    /** His lines for a player who has been to the Dross ({@code dross.trader.after.<n>}), one at random, never twice in a row. */
     public static final int AFTER_LINES = 3;
 
     private TraderProgress() {}

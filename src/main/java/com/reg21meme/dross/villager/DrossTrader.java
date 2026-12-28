@@ -36,6 +36,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtTradingPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
@@ -151,6 +152,15 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
     private boolean admitted;
     /** His last line to each player on the talk screen, shown again when they come back (quest/talk/TalkMemory). */
     private final TalkMemory lastSaid = new TalkMemory();
+    /**
+     * The player he's talking to: he stands still and looks at them for {@link #LISTEN_TICKS} after each line, kept
+     * going while their talk screen is open (the user, December 27, 2026: "he moves around ... it closes the menu").
+     */
+    @Nullable
+    private Player listener;
+    private int listenUntil;
+    private static final int LISTEN_TICKS = 60;
+    private static final double LISTEN_RANGE = 10.0D;
 
     public DrossTrader(EntityType<? extends DrossTrader> type, Level level)
     {
@@ -172,6 +182,7 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
+        this.goalSelector.addGoal(1, new ListenGoal(this));
         this.goalSelector.addGoal(2, new OpenDoorGoal(this, true)); // opens his door, and closes it behind him
         this.goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.6D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.5D));
@@ -555,6 +566,7 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
      */
     private void talkTo(ServerPlayer player, boolean onward)
     {
+        this.listen(player);
         boolean screen = Talk.canShow(player);
         if (screen && !onward)
         {
@@ -584,7 +596,7 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
                 else
                 {
                     // A line that came a moment later (the nearest ruin, worked out off the server thread).
-                    DrossTrader.this.lastSaid.remember(player, line, TraderTalk.stamp(player));
+                    DrossTrader.this.keep(player, line);
                     Talk.show(player, TraderTalk.page(player, DrossTrader.this.getId(), DrossTrader.this.getDisplayName(), line, false));
                 }
             }
@@ -616,7 +628,7 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
                 {
                     line.append(" ").append(said.get(i));
                 }
-                this.lastSaid.remember(player, line, TraderTalk.stamp(player));
+                this.keep(player, line);
                 Talk.show(player, TraderTalk.page(player, this.getId(), this.getDisplayName(), line, shop));
             }
             return;
@@ -665,7 +677,86 @@ public class DrossTrader extends AbstractVillager implements TalkingNpc
                     this.openShop(player);
                 }
             }
+            case Talk.LISTEN -> this.listen(player);
+            case Talk.BYE ->
+            {
+                if (this.listener == player)
+                {
+                    this.listener = null;
+                }
+            }
             default -> {}
+        }
+    }
+
+    /**
+     * Keeps this line to show again if they close the screen and come back, but only mid-story ("Continue" or his
+     * question to come); a reminder or an old friend's line is fresh each right-click.
+     */
+    private void keep(ServerPlayer player, Component line)
+    {
+        if (TraderDialogue.next(player) != TraderDialogue.Next.NONE)
+        {
+            this.lastSaid.remember(player, line, TraderTalk.stamp(player));
+        }
+        else
+        {
+            this.lastSaid.forget(player);
+        }
+    }
+
+    /** Stands still and looks at this player for a moment (their open talk screen keeps it going). */
+    private void listen(Player player)
+    {
+        this.listener = player;
+        this.listenUntil = Math.max(this.listenUntil, this.tickCount + LISTEN_TICKS);
+    }
+
+    /** The player he's listening to, or null (none, gone, or walked off). */
+    @Nullable
+    private Player listener()
+    {
+        Player player = this.listener;
+        if (player != null && (this.tickCount > this.listenUntil || !player.isAlive() || player.level() != this.level()
+                || this.distanceToSqr(player) > LISTEN_RANGE * LISTEN_RANGE))
+        {
+            this.listener = null;
+            return null;
+        }
+        return player;
+    }
+
+    /** While he's listening to someone: stand still and look at them. */
+    private static final class ListenGoal extends Goal
+    {
+        private final DrossTrader trader;
+
+        ListenGoal(DrossTrader trader)
+        {
+            this.trader = trader;
+            this.setFlags(java.util.EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse()
+        {
+            return this.trader.listener() != null;
+        }
+
+        @Override
+        public void start()
+        {
+            this.trader.getNavigation().stop();
+        }
+
+        @Override
+        public void tick()
+        {
+            Player player = this.trader.listener();
+            if (player != null)
+            {
+                this.trader.getLookControl().setLookAt(player, 30.0F, 30.0F);
+            }
         }
     }
 

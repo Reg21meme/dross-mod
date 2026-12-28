@@ -201,10 +201,17 @@ public final class TraderDialogue
     {
         if (DrossAdvancements.has(player, DrossAdvancements.ENTERED_THE_DROSS))
         {
-            int line = Math.floorMod(record.line(), TraderProgress.AFTER_LINES);
-            record.line = (line + 1) % TraderProgress.AFTER_LINES;
+            // One at random, never the one he said last (the user, December 27, 2026: "make sure all lines have a
+            // fair chance"); record.line keeps the last one, 1 and up (0: none yet).
+            int last = record.line();
+            int line = 1 + player.getRandom().nextInt(TraderProgress.AFTER_LINES - (last >= 1 && last <= TraderProgress.AFTER_LINES ? 1 : 0));
+            if (last >= 1 && line >= last)
+            {
+                line++;
+            }
+            record.line = line;
             TraderProgress.saved(player);
-            speaker.say(Component.translatable("dross.trader.after." + (line + 1)));
+            speaker.say(Component.translatable("dross.trader.after." + line));
             return Result.SHOP;
         }
         if (!TraderProgress.hasOrb(player) && !TraderProgress.isCathedralLit(player.server))

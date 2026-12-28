@@ -705,7 +705,15 @@ public class Survivor extends PathfinderMob implements TalkingNpc
             }
             if (screen && role == SurvivorRole.MENTOR)
             {
-                this.said.remember(player, line, OracleTalk.stamp(player));
+                // Kept only mid-story ("Continue" to come); a reminder or an old friend's line is fresh each time.
+                if (OracleDialogue.hasMore(player))
+                {
+                    this.said.remember(player, line, OracleTalk.stamp(player));
+                }
+                else
+                {
+                    this.said.forget(player);
+                }
             }
         }
         if (screen)

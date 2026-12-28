@@ -656,12 +656,17 @@ public final class TraderQuestGameTest
             expectState(player, TraderState.ORB_GIVEN, OracleMarker.NONE, "after the trader part of /dross quest complete");
             expect(DrossAdvancements.has(player, DrossAdvancements.KNIGHTFALL) && DrossAdvancements.has(player, DrossAdvancements.PORTAL_ORB),
                     "/dross quest complete should grant Knightfall and The Portal Orb");
+            java.util.Set<String> heard = new java.util.HashSet<>();
+            String last = null;
             for (int round = 0; round < 2; round++)
             {
-                for (int i = 1; i <= TraderProgress.AFTER_LINES; i++)
+                for (int i = 1; i <= TraderProgress.AFTER_LINES * 4; i++)
                 {
                     List<String> lines = click(trader, player);
-                    expect(lines.equals(List.of("dross.trader.after." + i)), "after the Dross his line " + i + " should come, not " + lines);
+                    expect(lines.size() == 1 && lines.get(0).startsWith("dross.trader.after.") && !lines.get(0).equals(last),
+                            "after the Dross one of his lines should come, never the same twice in a row (last " + last + "), not " + lines);
+                    last = lines.get(0);
+                    heard.add(last);
                     expect(trader.getTradingPlayer() == player, "his shop should open after his line once he's made them an orb");
                     expect(trader.getOffers().stream().anyMatch(offer -> offer.getResult().is(ModItems.DROSS_GUIDE_BOOK.get())),
                             "his shop should sell the Guide Book to a player who has been to the Dross");
@@ -671,6 +676,7 @@ public final class TraderQuestGameTest
                             "the trade should end, and the Guide Book's offer go, when the screen is closed");
                 }
             }
+            expect(heard.size() == TraderProgress.AFTER_LINES, "in 24 clicks every one of his after lines should come at least once: " + heard);
             expect(!TraderProgress.hasOrb(player), "(no orb was given here)");
             expect(TraderProgress.state(player) == TraderState.ORB_GIVEN, "with no orb but having been to the Dross, no new round should start");
         });
