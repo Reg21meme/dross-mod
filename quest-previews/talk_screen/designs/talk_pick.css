@@ -1,0 +1,114 @@
+/* The picked talk screen: design 20's camp frame, banner and lantern in design 1's colours, with design 1's face frame.
+   Sizes are GUI scale 3: every length a multiple of 3 (3 CSS px = 1 Minecraft GUI px). No blur, no smooth gradients. */
+body{margin:0;background:#02060F}
+.pick{position:relative;width:1280px;height:720px;overflow:hidden;font-family:'Pixelify Sans',monospace;font-size:24px;line-height:27px;color:#FFFFFF;text-shadow:3px 3px 0 #02060F;user-select:none}
+.pick *{box-sizing:border-box}
+.pick [hidden]{display:none!important}
+.pick p{margin:0}
+.pick button{font:inherit;color:inherit;text-shadow:inherit;margin:0;cursor:pointer}
+.pick button:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.world{position:absolute;left:0;top:0;width:1280px;height:720px;image-rendering:pixelated}
+
+/* The whole screen, bottom of the window; it slides (translateY, set by the script). */
+.ui{position:absolute;left:48px;top:426px;width:1182px;height:270px}
+
+/* The lantern's light on the world: hard-edged octagons, behind everything. */
+.halo{display:none;position:absolute;left:0;top:0;z-index:0;pointer-events:none;animation:hpulse 1.8s steps(1) infinite}
+.halo i{position:absolute;display:block;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.halo .h2{left:-21px;top:-81px;width:108px;height:108px;background:rgba(127,168,255,0.09)}
+.halo .h1{left:0;top:-60px;width:66px;height:66px;background:rgba(127,168,255,0.13)}
+.ui.glow .halo{display:block}
+@keyframes hpulse{0%{opacity:1}50%{opacity:0.65}}
+
+/* Quests and X: tabs standing on the frame's top edge; they rise out from behind it. */
+.tabs{position:absolute;right:24px;top:-42px;z-index:1;display:flex;gap:9px}
+.tab{height:42px;padding:0 15px;display:flex;align-items:center;gap:9px;background:#050C22;border:3px solid #2E6BFF;border-bottom:0;
+  box-shadow:0 -3px 0 #02060F,-3px 0 0 #02060F,3px 0 0 #02060F,-3px -3px 0 #02060F,3px -3px 0 #02060F}
+.tab.x{width:48px;padding:0;justify-content:center}
+.tab:hover{background:#2E6BFF}
+.tab.on{background:#0B2A9E;border-color:#7FA8FF}
+
+/* The frame: cobalt silverwood planks, moonsilver nails, and design 1's dark box inside. */
+.frame{position:absolute;left:0;top:0;width:1182px;height:270px;z-index:2;
+  background:repeating-linear-gradient(90deg,#0B2A9E 0 141px,#050C22 141px 144px);
+  box-shadow:inset 0 3px 0 #2E6BFF,0 0 0 3px #02060F,9px 9px 0 3px rgba(2,6,15,0.6)}
+.nail{position:absolute;width:9px;height:9px;background:#7FA8FF;box-shadow:inset -3px -3px 0 #2E6BFF,inset 3px 3px 0 #DCE6FF}
+.nail.tl{left:3px;top:3px}.nail.tr{right:3px;top:3px}.nail.bl{left:3px;bottom:3px}.nail.br{right:3px;bottom:3px}
+.patch{display:none;position:absolute;left:0;top:0;width:96px;height:15px;background:rgba(127,168,255,0.22);box-shadow:inset 0 3px 0 #7FA8FF}
+.ui.lit .patch{display:block}
+.inset{position:absolute;left:15px;top:15px;width:1152px;height:240px;background:#050C22;border:3px solid #2E6BFF}
+
+/* Design 1's face: a cobalt frame whose rim glows on and off. */
+.face{position:absolute;left:18px;top:12px;width:204px;height:210px;border:6px solid #0B2A9E;background:#0E1E58;box-shadow:0 0 0 3px #2E6BFF;animation:fpulse 2.4s steps(1) infinite}
+.face img{display:block;width:192px;height:198px;image-rendering:pixelated}
+.face.flash{animation:none;border-color:#2E6BFF;box-shadow:0 0 0 3px #DCE6FF}
+@keyframes fpulse{0%,100%{box-shadow:0 0 0 3px #2E6BFF}50%{box-shadow:0 0 0 3px #7FA8FF}}
+
+/* What they say, typed out. The untyped rest is laid out but invisible, so words never jump lines. */
+.say{position:absolute;left:246px;top:12px;width:882px;color:#DCE6FF}
+.say .rest{color:transparent;text-shadow:none}
+.cursor{position:absolute;left:0;top:0;width:12px;height:21px;background:#7FA8FF;box-shadow:3px 3px 0 #02060F;animation:blink 0.6s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Your replies. */
+.replies{position:absolute;left:246px;right:18px;bottom:12px;display:flex;flex-wrap:wrap;gap:9px}
+.reply{display:flex;align-items:center;gap:12px;height:45px;padding:0 15px 0 12px;text-align:left;white-space:nowrap;background:#0E1E58;border:3px solid #0B2A9E;color:#FFFFFF}
+.reply svg{flex:none;color:#7FA8FF}
+.reply:hover{background:#2E6BFF}
+.reply:hover svg{color:#FFFFFF}
+.reply.asked{color:#9DB4F0}
+.reply.asked svg{color:#2E6BFF}
+
+/* Quests. */
+.q{position:absolute;left:246px;top:12px;width:882px}
+.q-name{font-family:Silkscreen,monospace;color:#7FA8FF}
+.q-text{margin-top:12px;color:#DCE6FF}
+.q-prog{margin-top:21px;display:flex;align-items:center;gap:15px}
+.segs{display:flex;gap:6px}
+.seg{height:24px;border:3px solid #02060F;background:#0E1E58}
+.seg.done{background:#2E6BFF;box-shadow:inset 0 6px 0 #7FA8FF}
+
+/* The column version (design 1's own layout): line in the middle, replies in a column at the right. */
+.col .say{width:504px}
+.col .q{width:504px}
+.divider{position:absolute;left:768px;top:12px;width:3px;height:210px;background:#0B2A9E}
+.col .replies{left:789px;right:auto;top:12px;bottom:auto;width:339px;height:210px;flex-direction:column;flex-wrap:nowrap;justify-content:center}
+.col .reply{width:339px;height:auto;min-height:45px;padding:6px 12px;align-items:flex-start;white-space:normal}
+.col .reply svg{margin-top:3px}
+.side{position:absolute;left:789px;top:30px;width:339px;display:flex;flex-direction:column;gap:9px}
+.side .reply{margin-top:12px}
+
+/* The lantern, standing on the frame's top-left corner (its base on the frame's top edge). */
+.lantern{position:absolute;left:9px;top:-63px;z-index:3;width:48px;height:60px;
+  filter:drop-shadow(3px 0 0 #02060F) drop-shadow(-3px 0 0 #02060F) drop-shadow(0 3px 0 #02060F) drop-shadow(0 -3px 0 #02060F)}
+.lantern svg{display:block}
+.lantern .on,.lantern .sp,.lantern .fl{opacity:0}
+.ui.spark .lantern .sp{opacity:1}
+.ui.lit .lantern .sp{opacity:0}
+.ui.lit .lantern .on{opacity:1}
+.ui.lit .lantern .f1{animation:fa 0.55s steps(1) infinite}
+.ui.lit .lantern .f2{animation:fb 0.55s steps(1) infinite}
+.ui.lit .lantern .f3{animation:fc 0.55s steps(1) infinite}
+@keyframes fa{0%{opacity:1}40%{opacity:0}}
+@keyframes fb{0%{opacity:0}40%{opacity:1}70%{opacity:0}}
+@keyframes fc{0%{opacity:0}70%{opacity:1}100%{opacity:1}}
+
+/* The name banner: blue cloth hung over the frame's top edge, toothed hem. It unrolls (clip-path, set by the script). */
+.banner{position:absolute;left:72px;top:-57px;z-index:3}
+.cloth{padding:9px 15px 3px;background:#2E6BFF;border:3px solid #0B2A9E;border-bottom:0;white-space:nowrap;
+  box-shadow:0 -3px 0 #02060F,-3px 0 0 #02060F,3px 0 0 #02060F,-3px -3px 0 #02060F,3px -3px 0 #02060F}
+.b-name{font-family:Silkscreen,monospace;font-size:21px;line-height:24px;color:#FFFFFF;text-shadow:3px 3px 0 #0B2A9E}
+.b-title{color:#DCE6FF;text-shadow:3px 3px 0 #0B2A9E}
+.teeth{height:3px;margin:0 3px}
+.teeth.t1{background:repeating-linear-gradient(90deg,#2E6BFF 0 12px,transparent 12px 18px)}
+.teeth.t2{background:repeating-linear-gradient(90deg,#2E6BFF 0 9px,#0B2A9E 9px 12px,transparent 12px 18px)}
+.teeth.t3{background:repeating-linear-gradient(90deg,#02060F 0 12px,transparent 12px 18px)}
+
+/* After closing (mock-up only: in the game you right-click someone). */
+.closed{position:absolute;left:0;top:597px;width:1280px;display:flex;flex-direction:column;align-items:center;gap:15px}
+.closed .hint{color:#9DB4F0}
+.closed .who{display:flex;gap:15px}
+.closed button{height:45px;padding:0 15px 0 12px;display:flex;align-items:center;gap:12px;background:#050C22;border:3px solid #2E6BFF;box-shadow:0 0 0 3px #02060F}
+.closed button:hover{background:#2E6BFF}
+
+@media (prefers-reduced-motion: reduce){.face,.cursor,.halo,.ui.lit .lantern .fl{animation:none}.ui.lit .lantern .f1{opacity:1}}

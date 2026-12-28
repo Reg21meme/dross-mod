@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dross talk screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen&display=swap">
+<style>
+body{margin:0;background:#050C22;color:#DCE6FF;font-family:'Pixelify Sans',monospace}
+a{color:#FFFFFF}
+
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:#02060F}
+nav{display:flex;align-items:center;gap:15px;padding:9px 15px;background:#0E1E58;border-bottom:3px solid #0B2A9E;flex-wrap:wrap}
+nav a,nav button{font:inherit;font-size:20px;color:#FFFFFF;background:#0B2A9E;border:3px solid #2E6BFF;padding:3px 12px;text-decoration:none;cursor:pointer}
+nav a:hover,nav button:hover{background:#2E6BFF}
+#title{font-size:22px;color:#FFFFFF}
+#title b{color:#7FA8FF;margin-right:9px}
+#blurb{font-size:17px;color:#9DB4F0;flex:1;min-width:240px}
+#stage{flex:1;position:relative;overflow:hidden}
+#frame{position:absolute;width:1280px;height:720px;border:0;transform-origin:0 0}
+
+</style>
+</head>
+<body>
+<nav>
+<a href="index.html">All designs</a>
+<button type="button" id="prev">&lt; Prev</button>
+<button type="button" id="next">Next &gt;</button>
+<button type="button" id="again">Start again</button>
+<span id="title"></span>
+<span id="blurb"></span>
+</nav>
+<div id="stage"><iframe id="frame" title="Design"></iframe></div>
+<script>
+var D = [{"n": 1, "file": "D01-rift-box.html", "title": "Rift Box", "blurb": "A wide box across the bottom with his portrait in a cobalt frame and the replies at its right."}, {"n": 2, "file": "D02-letterbox.html", "title": "Cinematic Letterbox", "blurb": "Film-style black bars; he stands in the world, his line a subtitle with the replies beside it."}, {"n": 3, "file": "D03-speech-bubble.html", "title": "Speech Bubble", "blurb": "A pixel speech bubble from his head; your replies stack at the bottom right."}, {"n": 4, "file": "D04-guide-book.html", "title": "Dross Guide Book", "blurb": "The Dross Guide Book open: him and his line on the left page, your replies on the right."}, {"n": 5, "file": "D05-stone-tablet.html", "title": "Cathedral Stone Tablet", "blurb": "A cracked Fallen Cathedral slab with the words carved in and glowing blue."}, {"n": 6, "file": "D06-compact-card.html", "title": "Compact Card", "blurb": "A small card in the middle, quick to read, the world barely dimmed."}, {"n": 7, "file": "D07-rift-portal.html", "title": "Rift Portal", "blurb": "Framed by a Dross portal: dark stone and an electric-blue rift edge."}, {"n": 8, "file": "D08-ward-runes.html", "title": "Ward Rune Ring", "blurb": "A ring of glowing ward runes around him; the replies are rune-stones."}, {"n": 9, "file": "D09-stained-glass.html", "title": "Cathedral Window", "blurb": "A cathedral window with him in the centre pane, the words on a stone sill."}, {"n": 10, "file": "D10-moonsilver-plate.html", "title": "Moonsilver Nameplate", "blurb": "An engraved moonsilver panel with rivets; the replies are smaller plates."}, {"n": 11, "file": "D11-blindfold.html", "title": "Blindfold Band", "blurb": "His blue blindfold stretched across the screen holds his line; the replies hang like tags."}, {"n": 12, "file": "D12-fate-cards.html", "title": "Fate Cards", "blurb": "The replies are tall pixel cards fanned along the bottom."}, {"n": 13, "file": "D13-side-panel.html", "title": "Side Panel", "blurb": "A full-height panel on the right; he stands clear in the world on the left."}, {"n": 14, "file": "D14-split-halves.html", "title": "Rift Split Halves", "blurb": "His half and your half, a jagged rift crack between them."}, {"n": 15, "file": "D15-radial.html", "title": "Halo Radial Ring", "blurb": "The replies sit around him on a pixel ring; his line below."}, {"n": 16, "file": "D16-ledger.html", "title": "Record Ledger", "blurb": "A record-keeper's terminal: [1] [2] [3] key caps, a blinking cursor, [Q] Quests, [Esc] Close."}, {"n": 17, "file": "D17-scroll.html", "title": "Moonsilver Scroll", "blurb": "A dark-blue cloth scroll between moonsilver rods, a rune hem at the bottom."}, {"n": 18, "file": "D18-hotbar.html", "title": "Hotbar Slots", "blurb": "Everything low, just above the hotbar: bevelled slots with number keys."}, {"n": 19, "file": "D19-echo.html", "title": "Echo", "blurb": "No box at all: he stands in the world and his words float beside him."}, {"n": 20, "file": "D20-camp-frame.html", "title": "Camp Frame", "blurb": "A frame of silverwood planks, a cloth name banner and a blue lantern."}, {"n": 21, "file": "D21-camp-rift.html", "title": "Camp Frame \u00b7 Rift", "blurb": "20's frame, banner and lantern in 1's colours, with 1's glowing face frame; the replies in a row. It slides up, the lantern lights, the line types out; X, Goodbye. or Esc slides it away."}, {"n": 22, "file": "D22-camp-rift-column.html", "title": "Camp Frame \u00b7 Rift Column", "blurb": "The same, with 1's own layout inside: the line in the middle, a divider, the replies in a column on the right."}];
+var stage = document.getElementById('stage'), frame = document.getElementById('frame');
+var want = new URLSearchParams(location.search).get('d');
+var i = Math.max(0, D.findIndex(function (d) { return String(d.n) === want; }));
+function fit() {
+  var s = Math.min(stage.clientWidth / 1280, stage.clientHeight / 720);
+  frame.style.transform = 'scale(' + s + ')';
+  frame.style.left = ((stage.clientWidth - 1280 * s) / 2) + 'px';
+  frame.style.top = ((stage.clientHeight - 720 * s) / 2) + 'px';
+}
+function show() {
+  var d = D[i];
+  frame.src = 'designs/' + d.file;
+  document.getElementById('title').innerHTML = '<b>' + String(d.n).padStart(2, '0') + '</b>' + d.title;
+  document.getElementById('blurb').textContent = d.blurb;
+  document.title = d.title + ': Dross talk screen';
+  history.replaceState(null, '', '?d=' + d.n);
+  fit();
+}
+document.getElementById('prev').onclick = function () { i = (i + D.length - 1) % D.length; show(); };
+document.getElementById('next').onclick = function () { i = (i + 1) % D.length; show(); };
+document.getElementById('again').onclick = function () { frame.src = frame.src; };
+addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft') document.getElementById('prev').click();
+  if (e.key === 'ArrowRight') document.getElementById('next').click();
+});
+addEventListener('resize', fit);
+show();
+</script>
+</body>
+</html>

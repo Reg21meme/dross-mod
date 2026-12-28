@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fate Cards: Dross talk screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen&display=swap">
+<style>
+body{margin:0}
+.d12 button{cursor:pointer;font:inherit;text-shadow:inherit;margin:0;box-sizing:border-box}
+.d12 .card{clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+.d12 .card:hover{transform:translateY(-9px);background:#0B2A9E !important;color:#FFFFFF !important}
+.d12 .q:hover,.d12 .btn:hover{background:#2E6BFF !important}
+.d12 button:focus-visible{outline:3px solid #FFFFFF;outline-offset:-9px}
+.d12 .shim{animation:d12s 2.4s steps(2) infinite}
+@keyframes d12s{50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){.d12 .shim{animation:none}}
+</style>
+</helmet>
+<div class="d12" style="position: relative; width: 1280px; height: 720px; overflow: hidden; font-family: 'Pixelify Sans', monospace; font-size: 24px; line-height: 27px; color: #FFFFFF; text-shadow: 3px 3px 0 #02060F">
+<img src="/_blob/dbc437b58eba8caeb05a3ad9acb28a8b" alt="" style="position: absolute; inset: 0; width: 1280px; height: 720px; image-rendering: pixelated">
+<svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs><path id="d12p" d="M1 0h1v1h-1zM0 1h3v1h-3zM1 2h1v1h-1z"/></defs></svg>
+<sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; background: rgba(2,6,15,0.5)"></div>
+<div style="position: absolute; left: 495px; top: 30px; width: 288px; height: 252px; overflow: hidden">
+<img src="/_blob/1bc7d16526357488a7b9514825ffd793" alt="The Blind Oracle" style="position: absolute; left: 0; top: 0; width: 288px; height: 633px; image-rendering: pixelated">
+</div>
+<div style="position: absolute; left: 219px; top: 282px; width: 840px; height: 180px; box-sizing: border-box; background: #0E1E58; border: 3px solid #050C22; border-top: 0; box-shadow: 0 6px 0 #02060F"></div>
+<svg aria-hidden="true" width="840" height="15" viewBox="0 0 280 5" shape-rendering="crispEdges" style="position: absolute; left: 219px; top: 282px">
+<defs><pattern id="d12dm" width="8" height="5" patternUnits="userSpaceOnUse"><path fill="#2E6BFF" d="M3 0h2v1h-2zM2 1h4v1h-4zM1 2h6v1h-6zM2 3h4v1h-4zM3 4h2v1h-2z"/><path fill="#7FA8FF" d="M3 2h2v1h-2z"/></pattern></defs>
+<rect width="280" height="5" fill="#0B2A9E"/><rect width="280" height="5" fill="url(#d12dm)"/>
+</svg>
+<svg aria-hidden="true" width="840" height="15" viewBox="0 0 280 5" shape-rendering="crispEdges" style="position: absolute; left: 219px; top: 462px">
+<defs><pattern id="d12fr" width="4" height="5" patternUnits="userSpaceOnUse"><path fill="#0B2A9E" d="M1 0h2v4h-2z"/><path fill="#2E6BFF" d="M1 4h2v1h-2z"/></pattern></defs>
+<rect width="280" height="5" fill="url(#d12fr)"/>
+</svg>
+<button type="button" class="btn" aria-label="Close" onClick="{{ close }}" style="position: absolute; left: 1005px; top: 306px; width: 39px; height: 39px; padding: 0; border: 3px solid #7FA8FF; background: #050C22; color: #DCE6FF; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 6 6" shape-rendering="crispEdges" fill="currentColor"><path d="M0 0h2v1h-2zM4 0h2v1h-2zM1 1h4v1h-4zM2 2h2v2h-2zM1 4h4v1h-4zM0 5h2v1h-2zM4 5h2v1h-2z"/></svg></button>
+<sc-if value="{{ isTalk }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 246px; top: 309px; width: 786px">
+<div style="font-family: 'Silkscreen', monospace">THE BLIND ORACLE</div>
+<div style="color: #9DB4F0">Survivor of the Dross · The Hub</div>
+<p style="margin: 6px 0 0">{{ npcLine }}</p>
+</div>
+<div style="position: absolute; left: 285px; top: 492px; display: flex; gap: 12px; align-items: flex-start">
+<button type="button" class="card" onClick="{{ askWho }}" style="{{ whoStyle }}"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#2E6BFF" d="M4 0h4v1h-4zM2 1h8v2h-8zM1 3h10v9h-10z"/><path fill="#DCE6FF" d="M3 4h6v6h-6z"/><path fill="#7FA8FF" d="M2 5h8v2h-8z"/></svg>Who are you?<svg aria-hidden="true" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" style="margin-top: auto"><use href="#d12p" fill="#2E6BFF"/></svg></button>
+<button type="button" class="card" onClick="{{ askPlace }}" style="{{ placeStyle }}"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#7FA8FF" d="M5 0h1v2h-1zM4 2h3v3h-3zM3 5h5v6h-5z"/><path fill="#050C22" d="M5 6h1v2h-1z"/><path fill="#2E6BFF" d="M0 11h12v1h-12z"/><path fill="#DCE6FF" d="M10 1h1v1h-1z"/></svg>What is this place?<svg aria-hidden="true" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" style="margin-top: auto"><use href="#d12p" fill="#2E6BFF"/></svg></button>
+<button type="button" class="card" onClick="{{ close }}" style="width: 168px; height: 204px; padding: 18px 12px 15px; border: 3px solid #7FA8FF; background: #050C22; color: #FFFFFF; box-shadow: inset 0 0 0 3px #050C22, inset 0 0 0 6px #2E6BFF; display: flex; flex-direction: column; align-items: center; gap: 12px"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#DCE6FF" d="M4 1h5v1h-5zM2 2h3v1h-3zM1 3h3v6h-3zM2 9h3v1h-3zM4 10h5v1h-5z"/><path fill="#7FA8FF" d="M9 5h1v1h-1z"/></svg>Goodbye.<svg aria-hidden="true" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" style="margin-top: auto"><use href="#d12p" fill="#2E6BFF"/></svg></button>
+<button type="button" class="card q" onClick="{{ openQuests }}" style="margin-top: 18px; width: 168px; height: 204px; padding: 18px 12px 15px; border: 3px solid #DCE6FF; background: #0B2A9E; color: #FFFFFF; box-shadow: inset 0 0 0 3px #0B2A9E, inset 0 0 0 6px #7FA8FF; display: flex; flex-direction: column; align-items: center; gap: 12px"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#7FA8FF" d="M5 0h2v12h-2zM0 5h12v2h-12zM4 4h4v4h-4z"/><path class="shim" fill="#FFFFFF" d="M5 5h2v2h-2z"/></svg>Quests<svg aria-hidden="true" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" style="margin-top: auto"><use href="#d12p" fill="#DCE6FF"/></svg></button>
+</div>
+</sc-if>
+<sc-if value="{{ isQuests }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 246px; top: 309px; width: 786px">
+<div style="display: flex; gap: 15px"><span style="color: #9DB4F0">Quest</span><span style="font-weight: 600">The Forest Giants</span></div>
+<p style="margin: 6px 0 0">Giants walk the silver forest around us, tall as its trees. Bring down three of them.</p>
+<div style="margin-top: 9px; display: flex; align-items: center; gap: 6px">
+<div style="width: 24px; height: 33px; box-sizing: border-box; border: 3px solid #DCE6FF; background: #0B2A9E; display: flex; align-items: center; justify-content: center"><div style="width: 6px; height: 6px; background: #DCE6FF"></div></div>
+<div style="width: 24px; height: 33px; box-sizing: border-box; border: 3px solid #3A4A7A; background: #050C22"></div>
+<div style="width: 24px; height: 33px; box-sizing: border-box; border: 3px solid #3A4A7A; background: #050C22"></div>
+<span style="margin-left: 12px">1 / 3 fallen</span>
+</div>
+</div>
+<button type="button" class="card" onClick="{{ back }}" style="position: absolute; left: 555px; top: 492px; width: 168px; height: 204px; padding: 18px 12px 15px; border: 3px solid #7FA8FF; background: #050C22; color: #FFFFFF; box-shadow: inset 0 0 0 3px #050C22, inset 0 0 0 6px #2E6BFF; display: flex; flex-direction: column; align-items: center; gap: 12px"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#7FA8FF" d="M3 5h8v2h-8zM4 3h1v6h-1zM3 4h1v4h-1zM2 5h1v2h-1z"/></svg>Back<svg aria-hidden="true" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges" style="margin-top: auto"><use href="#d12p" fill="#2E6BFF"/></svg></button>
+</sc-if>
+</sc-if>
+<sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="btn" onClick="{{ reopen }}" style="position: absolute; left: 480px; top: 636px; width: 318px; height: 45px; padding: 6px 15px; border: 3px solid #7FA8FF; background: #050C22; color: #FFFFFF; box-shadow: 3px 3px 0 #02060F; display: flex; align-items: center; justify-content: center; gap: 12px; white-space: nowrap"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges"><use href="#d12p" fill="#7FA8FF"/></svg>Talk to the Oracle<svg aria-hidden="true" width="9" height="9" viewBox="0 0 3 3" shape-rendering="crispEdges"><use href="#d12p" fill="#7FA8FF"/></svg></button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 'talk', line: 'greet' }; }
+  renderVals() {
+    const lines = {
+      greet: "Footsteps I don't know, and the hum of the rift on you. Welcome, traveller. No one has walked in from outside in a very long time.",
+      who: "They call me the Oracle, though my eyes went dark long ago. We were on the wrong side of the door when it shut.",
+      place: "The Dross. A world of endless night. Long ago it went to war on the other worlds, and we locked it away. Now it is waking again."
+    };
+    const s = this.state;
+    const base = 'width: 168px; height: 204px; padding: 18px 12px 15px; border: 3px solid; display: flex; flex-direction: column; align-items: center; gap: 12px; ';
+    const fresh = base + 'border-color: #7FA8FF; background: #050C22; color: #FFFFFF; box-shadow: inset 0 0 0 3px #050C22, inset 0 0 0 6px #2E6BFF';
+    const asked = base + 'border-color: #3A4A7A; background: #02060F; color: #9DB4F0; box-shadow: inset 0 0 0 3px #02060F, inset 0 0 0 6px #22305C';
+    return {
+      isOpen: s.view !== 'closed',
+      isTalk: s.view === 'talk', isQuests: s.view === 'quests', isClosed: s.view === 'closed',
+      npcLine: lines[s.line],
+      whoStyle: 'margin-top: 18px; ' + (s.line === 'who' ? asked : fresh),
+      placeStyle: s.line === 'place' ? asked : fresh,
+      askWho: () => this.setState({ line: 'who' }),
+      askPlace: () => this.setState({ line: 'place' }),
+      openQuests: () => this.setState({ view: 'quests' }),
+      back: () => this.setState({ view: 'talk' }),
+      close: () => this.setState({ view: 'closed' }),
+      reopen: () => this.setState({ view: 'talk', line: 'greet' })
+    };
+  }
+}
+</script>
+</body>
+</html>

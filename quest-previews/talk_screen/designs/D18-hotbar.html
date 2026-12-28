@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hotbar: Dross talk screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen&display=swap">
+<style>
+body{margin:0}
+.d18 *{box-sizing:border-box}
+.d18 button{cursor:pointer;font:inherit;color:#FFFFFF;margin:0}
+.d18 .ch{display:flex;align-items:center;gap:15px;height:66px;padding:0 21px 0 0;background:#050C22;border:3px solid #0B2A9E;box-shadow:3px 3px 0 #02060F;white-space:nowrap}
+.d18 .ch:hover{border-color:#7FA8FF}
+.d18 .ch:hover .sl{background:#2E6BFF}
+.d18 .sl{position:relative;width:60px;height:60px;flex:none;background:#0E1E58;box-shadow:inset 3px 3px 0 #02060F,inset -3px -3px 0 #2E6BFF}
+.d18 .ic{position:absolute;left:9px;top:9px}
+.d18 .k{position:absolute;right:6px;bottom:0;color:#FFFFFF}
+.d18 .lb{animation:d18t 2.4s infinite}
+@keyframes d18t{0%,49%{border-top-color:#2E6BFF}50%,100%{border-top-color:#7FA8FF}}
+@media (prefers-reduced-motion: reduce){.d18 .lb{animation:none}}
+</style>
+</helmet>
+<div class="d18" style="position: relative; width: 1280px; height: 720px; overflow: hidden; font-family: 'Pixelify Sans', monospace; font-size: 24px; line-height: 27px; color: #FFFFFF; text-shadow: 3px 3px 0 #02060F">
+<img src="../assets/backdrop.png" alt="" style="position: absolute; inset: 0; width: 1280px; height: 720px; image-rendering: pixelated">
+<sc-if value="{{ isTalk }}" hint-placeholder-val="{{ true }}">
+  <div class="lb" style="position: absolute; left: 189px; top: 423px; width: 900px; display: flex; gap: 15px; padding: 12px 15px; background: rgba(5,12,34,0.92); border: 3px solid #0B2A9E; border-top-color: #2E6BFF">
+    <div class="sl" style="width: 102px; height: 105px; padding: 3px 0 0 3px"><img src="../assets/oracle_bust.png" alt="The Blind Oracle" style="display: block; width: 96px; height: 99px; image-rendering: pixelated"></div>
+    <div style="flex: 1">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 15px">
+        <span style="font-family: Silkscreen, monospace">The Blind Oracle</span>
+        <span style="color: #9DB4F0">Survivor of the Dross · The Hub</span>
+      </div>
+      <p style="margin: 3px 0 0; min-height: 81px">{{ npcLine }}</p>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; top: 576px; width: 1280px; display: flex; justify-content: center; gap: 12px">
+    <button type="button" class="ch" onClick="{{ askWho }}" style="{{ whoStyle }}"><span class="sl"><svg class="ic" aria-hidden="true" width="30" height="42" viewBox="0 0 5 7" shape-rendering="crispEdges" fill="#7FA8FF"><rect x="1" y="0" width="3" height="1"/><rect x="0" y="1" width="1" height="2"/><rect x="4" y="1" width="1" height="2"/><rect x="3" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/></svg><span class="k">1</span></span>Who are you?</button>
+    <button type="button" class="ch" onClick="{{ askPlace }}" style="{{ placeStyle }}"><span class="sl"><svg class="ic" aria-hidden="true" width="30" height="42" viewBox="0 0 5 7" shape-rendering="crispEdges" fill="#7FA8FF"><rect x="2" y="0" width="1" height="2"/><rect x="1" y="2" width="3" height="4"/><rect x="0" y="6" width="5" height="1"/><rect x="2" y="3" width="1" height="1" fill="#02060F"/></svg><span class="k">2</span></span>What is this place?</button>
+    <button type="button" class="ch" onClick="{{ close }}"><span class="sl"><svg class="ic" aria-hidden="true" width="30" height="42" viewBox="0 0 5 7" shape-rendering="crispEdges"><rect x="0" y="0" width="5" height="7" fill="#7FA8FF"/><rect x="1" y="1" width="3" height="6" fill="#02060F"/><rect x="2" y="3" width="1" height="1" fill="#7FA8FF"/></svg><span class="k">3</span></span>Goodbye.</button>
+    <button type="button" class="ch" onClick="{{ openQuests }}"><span class="sl"><svg class="ic" aria-hidden="true" width="30" height="42" viewBox="0 0 5 7" shape-rendering="crispEdges"><rect x="1" y="1" width="3" height="5" fill="#DCE6FF"/><rect x="0" y="0" width="5" height="1" fill="#7FA8FF"/><rect x="0" y="6" width="5" height="1" fill="#7FA8FF"/><rect x="1" y="2" width="3" height="1" fill="#0B2A9E"/><rect x="1" y="4" width="2" height="1" fill="#0B2A9E"/></svg><span class="k">Q</span></span>Quests</button>
+    <button type="button" class="ch" aria-label="Close" onClick="{{ close }}" style="padding: 0"><span class="sl"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 6 6" shape-rendering="crispEdges" fill="#FFFFFF" style="left: 21px"><rect x="0" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="1" y="1" width="4" height="1"/><rect x="2" y="2" width="2" height="2"/><rect x="1" y="4" width="4" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="4" y="5" width="2" height="1"/></svg><span class="k">Esc</span></span></button>
+  </div>
+</sc-if>
+<sc-if value="{{ isQuests }}" hint-placeholder-val="{{ false }}">
+  <div class="lb" style="position: absolute; left: 189px; top: 423px; width: 900px; display: flex; gap: 15px; padding: 12px 15px; background: rgba(5,12,34,0.92); border: 3px solid #0B2A9E; border-top-color: #2E6BFF">
+    <div class="sl" style="width: 102px; height: 105px; padding: 3px 0 0 3px"><img src="../assets/oracle_bust.png" alt="The Blind Oracle" style="display: block; width: 96px; height: 99px; image-rendering: pixelated"></div>
+    <div style="flex: 1">
+      <div style="display: flex; align-items: baseline; gap: 15px">
+        <span style="color: #9DB4F0">Quests</span>
+        <span style="font-family: Silkscreen, monospace">The Forest Giants</span>
+        <span style="margin-left: auto; color: #DCE6FF">1 / 3 fallen</span>
+      </div>
+      <p style="margin: 3px 0 0; min-height: 54px">Giants walk the silver forest around us, tall as its trees. Bring down three of them.</p>
+      <div style="display: flex; gap: 6px; margin-top: 9px">
+        <span style="width: 120px; height: 18px; background: #2E6BFF; border: 3px solid #7FA8FF"></span>
+        <span style="width: 120px; height: 18px; background: #02060F; border: 3px solid #0B2A9E"></span>
+        <span style="width: 120px; height: 18px; background: #02060F; border: 3px solid #0B2A9E"></span>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; top: 576px; width: 1280px; display: flex; justify-content: center; gap: 12px">
+    <button type="button" class="ch" onClick="{{ back }}"><span class="sl"><svg class="ic" aria-hidden="true" width="42" height="42" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="#7FA8FF" style="left: 6px"><rect x="0" y="3" width="7" height="1"/><rect x="1" y="2" width="1" height="3"/><rect x="2" y="1" width="1" height="5"/></svg><span class="k">Q</span></span>Back</button>
+    <button type="button" class="ch" aria-label="Close" onClick="{{ close }}" style="padding: 0"><span class="sl"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 6 6" shape-rendering="crispEdges" fill="#FFFFFF" style="left: 21px"><rect x="0" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="1" y="1" width="4" height="1"/><rect x="2" y="2" width="2" height="2"/><rect x="1" y="4" width="4" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="4" y="5" width="2" height="1"/></svg><span class="k">Esc</span></span></button>
+  </div>
+</sc-if>
+<sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 0; top: 576px; width: 1280px; display: flex; justify-content: center">
+    <button type="button" class="ch" onClick="{{ reopen }}"><span class="sl"><svg class="ic" aria-hidden="true" width="30" height="42" viewBox="0 0 5 7" shape-rendering="crispEdges" fill="#7FA8FF"><rect x="0" y="1" width="5" height="4"/><rect x="1" y="5" width="1" height="2"/><rect x="1" y="2" width="3" height="1" fill="#02060F"/></svg></span>Talk to the Oracle</button>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 'talk', line: 'greet' }; }
+  renderVals() {
+    const lines = {
+      greet: "Footsteps I don't know, and the hum of the rift on you. Welcome, traveller. No one has walked in from outside in a very long time.",
+      who: "They call me the Oracle, though my eyes went dark long ago. We were on the wrong side of the door when it shut.",
+      place: "The Dross. A world of endless night. Long ago it went to war on the other worlds, and we locked it away. Now it is waking again."
+    };
+    const s = this.state;
+    const asked = 'color: #9DB4F0', fresh = 'color: #FFFFFF';
+    return {
+      isTalk: s.view === 'talk', isQuests: s.view === 'quests', isClosed: s.view === 'closed',
+      npcLine: lines[s.line],
+      whoStyle: s.line === 'who' ? asked : fresh,
+      placeStyle: s.line === 'place' ? asked : fresh,
+      askWho: () => this.setState({ line: 'who' }),
+      askPlace: () => this.setState({ line: 'place' }),
+      openQuests: () => this.setState({ view: 'quests' }),
+      back: () => this.setState({ view: 'talk' }),
+      close: () => this.setState({ view: 'closed' }),
+      reopen: () => this.setState({ view: 'talk', line: 'greet' })
+    };
+  }
+}
+</script>
+</body>
+</html>
