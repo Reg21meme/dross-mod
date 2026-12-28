@@ -243,6 +243,12 @@ final class RatKingBurrow
         }
         double step = Math.min(RatKingTuning.UNDERGROUND_SPEED, distance);
         Vec3 next = here.add(to.scale(step / distance));
+        if (!level.isPositionEntityTicking(BlockPos.containing(next)))
+        {
+            // Never into land the game isn't running (past the edge of what's loaded round the players, or a test
+            // arena's wall): he'd freeze there under the ground. He waits at the edge instead.
+            return;
+        }
         double y = groundY(level, next.x, next.z, here.y);
         this.king.setPos(next.x, y, next.z);
         this.king.face((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F);
@@ -329,7 +335,7 @@ final class RatKingBurrow
                 for (double turn : POPUP_TURNS)
                 {
                     Vec3 at = target.position().add(rotate(away, turn).scale(RatKingTuning.POPUP_DISTANCE + shift));
-                    spot = standingSpot(level, type, at, target.getY());
+                    spot = running(level, standingSpot(level, type, at, target.getY()));
                     if (spot != null)
                     {
                         break;
@@ -396,6 +402,13 @@ final class RatKingBurrow
             }
         }
         return null;
+    }
+
+    /** The spot, or null if the game isn't running the land there (he'd freeze in the middle of popping up). */
+    @Nullable
+    private static Vec3 running(ServerLevel level, @Nullable Vec3 spot)
+    {
+        return spot != null && level.isPositionEntityTicking(BlockPos.containing(spot)) ? spot : null;
     }
 
     private static Vec3 rotate(Vec3 dir, double degrees)

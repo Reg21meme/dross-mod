@@ -1111,7 +1111,8 @@ public final class RageGameTest
                 .thenWaitUntil(() -> {
                     if (king.isUnderground())
                     {
-                        // (December 28, 2026: failed twice in a row here, not understood: the report says what he's doing)
+                        // (December 28, 2026: failed three runs in a row here: he tunnelled after the warden through the
+                        // arena's wall into land the test doesn't keep running, and froze there; he never does now)
                         throw new GameTestAssertException("the Rat King is still under the ground (" + king.getAction()
                                 + ", " + (king.tickCount - underSince[0]) + " of his ticks since he went under, at "
                                 + king.blockPosition() + ", entity ticking there: "

@@ -4194,15 +4194,22 @@ On December 26 in the Cinder Wastes (world `gt_dec26c`: "cinder_wastes site at -
   (1000 at most)". Nothing in `portal/` had changed since November 7; the laptop was busy at world start (the biome
   map read alongside). The run before passed it. Again on December 26 (world `gt_dec26c`: 1467 ms), the laptop running
   the tests about half as fast as on December 22.
-- **The raged warden and the Rat King's burrow, failed twice in a row** (Boss area, found December 27-28, 2026, on the
-  `talk-screen` branch): in two full fresh runs (worlds `gt_talk1`, `gt_talk2`, both at the test spot 78, -60, 1823)
+- **The raged warden and the Rat King's burrow, failed three runs in a row: FIXED** (Boss area, found December 27-28,
+  2026): in full fresh runs (worlds `gt_talk1`, `gt_talk2`, `gt_talk3`, all at the test spot 78, -60, 1823)
   `RageGameTest.ragedWardenFightsTheRatKingAfterHisBurrow` failed with "the Rat King is still under the ground", through
-  its whole time limit (about 20 000 ticks), though his time under the ground is a plain countdown (80 ticks). It passed
-  in every run before (December 22 and 26). Nothing in `boss/` changed on that branch (one method of
-  `RatKingAttackGoal` made visible to a test); the new talk tests moved where the later tests stand. Not understood: the
-  failure now says what he's doing (his action, his ticks since he went under, where, whether that spot is ticking, his
-  target). In `gt_talk2` also `PlagueCrowGameTest.naturalSpawnRule` (a Blightwood spot that read as another biome from
-  3 blocks up: the test may now go down to the spot itself) and the known Rimehorn herd flake.
+  its whole time limit. It had passed in every run before (December 22 and 26): the new talk tests moved where the
+  later tests stand. The report added for `gt_talk3` said why: "BURROWED, 32 of his ticks since he went under, at
+  96, -60, 1831, entity ticking there: false". Under the ground he tunnels to 4 blocks from his target on his own side;
+  with him between the warden and the arena's east wall that's past the wall, and he went through it (nothing stops him
+  under the ground) into a chunk the test doesn't keep running, and froze there. Fixed in the game, not the test
+  (`RatKingBurrow`): he never tunnels into land the game isn't running (he waits at its edge), and never pops up there
+  (the next spot round his target). In a real game the land round a player always runs, but a raged mob's target could
+  stand at the edge of it. Also in `gt_talk2`: `PlagueCrowGameTest.naturalSpawnRule` (a Blightwood spot that read as
+  another biome from 3 blocks up: the test may now go down to the spot itself) and the known Rimehorn herd flake. In
+  `gt_talk3` (54 minutes, the laptop busy): the known igloo-floor light flake (`sunken_warren_04`), five
+  `CinderMobsGameTest` tests and the Frostfolk showcase test whose far land never started loading in time (known, a
+  busy laptop), and once `RatKingFightGameTest.burrowsWithMoreRatsEachTime`, "he should have 10 rats alive, but has 8"
+  (first burrow; passed in every run before; not looked into).
 - **Two tests failed once each on December 26, not understood** (world `gt_dec26c`, 380 of 387 passed; nothing in their
   areas had changed): `RatKingFightGameTest.movesFollowTheUsersTable`, "first phase MID: CHARGE should be picked 60%
   of the time, but was 0.0%" (his charge never fit the mid target; the test now says why if it fails again: in sight,
